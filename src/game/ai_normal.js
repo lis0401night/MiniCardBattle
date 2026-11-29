@@ -167,11 +167,101 @@ function hasDeferredChildActionSkill(c) {
 }
 
 /**
+ * スキル分岐ツリー構築やアドホック配置展開において、奇襲（ambush）配置直後の
+ * 単体戦闘および破壊トリガー（反撃破壊・分裂・誘爆・報復・守護・身替・加護等）を
+ * 仮想盤面ペア（自陣・相手陣）および一時墓地配列へ反映する。
+ * グローバルな乱数生成器状態（RNG）を汚染しないよう呼び出し前後で確実に復元する。
+ *
+ * @param {Array<object|null>} myBoard - 戦闘結果を反映する自陣仮想盤面配列（コピー済み）
+ * @param {Array<object|null>} oppBoard - 戦闘結果を反映する相手陣仮想盤面配列（コピー済み）
+ * @param {number} lane - 奇襲攻撃を行うレーンインデックス (0〜2)
+ * @param {'red'|'blue'} [side='red'] - 奇襲攻撃を行う陣営
+ * @param {Array<number>|null} [mySealedLanes=null] - 自陣の封印レーン配列
+ * @param {Array<number>|null} [oppSealedLanes=null] - 相手陣の封印レーン配列
+ * @param {Array<object>|null} [discardBuffer=null] - 自陣の一時墓地カード配列（破壊された非トークンカードを追記）
+ * @returns {void}
+ */
+function simulateAmbushSingleCombatOnBoards(
+  myBoard,
+  oppBoard,
+  lane,
+  side = 'red',
+  mySealedLanes = null,
+  oppSealedLanes = null,
+  discardBuffer = null
+) {
+  if (!Array.isArray(myBoard) || !Array.isArray(oppBoard)) return;
+  if (lane === undefined || lane === null || lane < 0 || lane > 2) return;
+  if (!myBoard[lane]) return;
+
+  const isRed = side === 'red';
+  const resolvedMySealed =
+    mySealedLanes ||
+    (isRed
+      ? GameState.enemySealedLanes || [0, 0, 0]
+      : GameState.playerSealedLanes || [0, 0, 0]);
+  const resolvedOppSealed =
+    oppSealedLanes ||
+    (isRed
+      ? GameState.playerSealedLanes || [0, 0, 0]
+      : GameState.enemySealedLanes || [0, 0, 0]);
+
+  // 奇襲攻撃を行うカード自身は実戦・再生処理と同様に解決保護を解除し、反撃でパワー0以下になれば即時破壊されるようにする
+  myBoard[lane].isSkillResolving = false;
+
+  const combatSimState = {
+    playerBoard: isRed ? oppBoard : myBoard,
+    enemyBoard: isRed ? myBoard : oppBoard,
+    playerSealedLanes: isRed ? [...resolvedOppSealed] : [...resolvedMySealed],
+    enemySealedLanes: isRed ? [...resolvedMySealed] : [...resolvedOppSealed],
+    playerHP: GameState.playerHP ?? 25,
+    enemyHP: GameState.enemyHP ?? 25,
+    playerMaxHP: GameState.playerMaxHP || 25,
+    enemyMaxHP: GameState.enemyMaxHP || 25,
+    playerHand: [],
+    enemyHand: [],
+    playerDiscard: [],
+    enemyDiscard: [],
+    valkyriaGuardBlue: GameState.valkyriaGuardBlue || 0,
+    valkyriaGuardRed: GameState.valkyriaGuardRed || 0,
+    phaseBypassDamageTaken: 0,
+  };
+
+  const combatEvents = [];
+  const savedRNG = getCurrentRNG();
+  try {
+    applySingleCombat(combatSimState, side, lane, combatEvents);
+    processDestructionTriggers(combatSimState, combatEvents);
+  } finally {
+    setCurrentRNG(savedRNG);
+  }
+
+  // 自陣側の通常カード（およびその装備品）が反撃・守護・誘爆等で破壊された場合、後続の復活等が参照できるよう一時墓地へ追記
+  if (Array.isArray(discardBuffer)) {
+    for (const ev of combatEvents) {
+      if (ev.type === 'destroy_cards' && Array.isArray(ev.targets)) {
+        for (const target of ev.targets) {
+          if (target.side !== side || !target.card) continue;
+          if (Array.isArray(target.card.equippedCards)) {
+            for (const eq of target.card.equippedCards) {
+              if (eq && !eq.isToken) discardBuffer.push(eq);
+            }
+          }
+          if (!target.card.isToken) {
+            discardBuffer.push(target.card);
+          }
+        }
+      }
+    }
+  }
+}
+
+/**
  * スキルツリー構築（buildSkillBranch / buildSkillBranchAdhoc）において、
  * トークン配置スキル（servant / clone / ambush）の選択レーン組み合わせ（combo）を
- * 仮想盤面と一時墓地リストへ反映した新しい配列ペアを生成する。
- * 直後に続く「処刑（execute）」等のスキル分岐が、配置されたトークン（「虚空」等）を
- * 盤面上の対象カードとして正確に認識できるようにするために使用する。
+ * 仮想盤面と一時墓地リストへ反映した新しい配列群を生成する。
+ * 直後に続く「処刑（execute）」等のスキル分岐が、配置されたトークン（「虚空」等）や
+ * 奇襲（ambush）の即時戦闘によるトークン破壊・盤面変化を正確に認識できるようにするために使用する。
  *
  * @param {Array<object|null>} sourceBoard - 配置前の自陣仮想盤面配列
  * @param {Array<object>} sourceDiscarded - 配置前の一時墓地カード配列
@@ -180,7 +270,10 @@ function hasDeferredChildActionSkill(c) {
  * @param {object|null} parentCard - スキル発動元の親カードオブジェクト
  * @param {Array<number>} sealedLanes - 自陣の封印レーン配列
  * @param {'red'|'blue'} [side='red'] - 配置を行う陣営
- * @returns {{ nextBoard: Array<object|null>, nextDiscarded: Array<object> }} 更新後の盤面と一時墓地配列
+ * @param {Array<object|null>|null} [sourceOppBoard=null] - 配置前の相手陣仮想盤面配列（ambush単体戦闘反映用）
+ * @param {Array<number>|null} [oppSealedLanes=null] - 相手陣の封印レーン配列
+ * @param {boolean} [simulateAmbushCombat=true] - ambush配置直後に単体戦闘と破壊トリガーを仮想盤面へ反映するか
+ * @returns {{ nextBoard: Array<object|null>, nextOppBoard: Array<object|null>|null, nextDiscarded: Array<object> }} 更新後の自陣盤面・相手陣盤面・一時墓地配列
  */
 function applySimTokenComboToBoard(
   sourceBoard,
@@ -189,12 +282,18 @@ function applySimTokenComboToBoard(
   sk,
   parentCard,
   sealedLanes,
-  side = 'red'
+  side = 'red',
+  sourceOppBoard = null,
+  oppSealedLanes = null,
+  simulateAmbushCombat = true
 ) {
   const nextBoard = sourceBoard.map((c) => (c ? cloneCard(c) : null));
+  const nextOppBoard = Array.isArray(sourceOppBoard)
+    ? sourceOppBoard.map((c) => (c ? cloneCard(c) : null))
+    : null;
   const nextDiscarded = [...sourceDiscarded];
   if (!Array.isArray(combo) || combo.length === 0) {
-    return { nextBoard, nextDiscarded };
+    return { nextBoard, nextOppBoard, nextDiscarded };
   }
 
   let tokenPower = sk.value ?? 1;
@@ -255,9 +354,28 @@ function applySimTokenComboToBoard(
       }
       nextBoard[tLane] = simToken;
     }
+
+    // 奇襲（ambush）の場合、配置直後の単体戦闘と破壊トリガーを仮想盤面へ即時反映し、
+    // 戦闘で破壊されたトークンを後続の処刑（execute）等が生存カードと誤認するバグを防ぐ
+    if (
+      sk.id === 'ambush' &&
+      simulateAmbushCombat &&
+      nextOppBoard &&
+      nextBoard[tLane]
+    ) {
+      simulateAmbushSingleCombatOnBoards(
+        nextBoard,
+        nextOppBoard,
+        tLane,
+        side,
+        sealedLanes,
+        oppSealedLanes,
+        nextDiscarded
+      );
+    }
   }
 
-  return { nextBoard, nextDiscarded };
+  return { nextBoard, nextOppBoard, nextDiscarded };
 }
 
 /**
@@ -1628,10 +1746,35 @@ export function processActionSequence(
           : action.targetLane !== undefined
             ? [action.targetLane]
             : [];
-        const selectedTargets = tgtLanes.map((l) => ({
-          lane: l,
-          card: simState.enemyBoard[l],
-        }));
+        // 処刑実行時点の実際の自陣生存カード数に対し、指定レーンのうち実在するカード数が不足している場合
+        // （例: 直前の奇襲戦闘でトークンが破壊されて空きレーンになったのに、そこを処刑対象にしている分岐）は、
+        // 実戦では起こり得ない「処刑の空振り（ノーコスト化）」を防ぐため無効分岐として棄却する
+        const actualOccupiedCount = simState.enemyBoard.filter(
+          (c) => c !== null
+        ).length;
+        const requestedCount =
+          action.count !== undefined &&
+          action.count !== null &&
+          action.count > 0
+            ? action.count
+            : tgtLanes.length || 1;
+        const requiredCount = Math.min(requestedCount, actualOccupiedCount);
+        const uniqueTgtLanes = [...new Set(tgtLanes)].filter(
+          (l) => l !== undefined && l >= 0 && l < 3
+        );
+        const validTgtLanes = uniqueTgtLanes.filter(
+          (l) => simState.enemyBoard[l] !== null
+        );
+        if (validTgtLanes.length < requiredCount) {
+          return null;
+        }
+
+        const selectedTargets = validTgtLanes
+          .slice(0, requiredCount)
+          .map((l) => ({
+            lane: l,
+            card: simState.enemyBoard[l],
+          }));
 
         for (const { lane: tgtLane, card: expectedCard } of selectedTargets) {
           if (
@@ -2361,9 +2504,14 @@ export function processActionSequence(
       if (existingCard && hasSkill(existingCard, 'startup')) {
         skillWasHandledByEquip = true;
         consumeStartupSkill(existingCard);
-        simState.enemyDiscard.push(playedCard);
-        simState._abortedByStartup = true;
-        actionQueue.length = 0; // 起動消滅したため、このカードによる後続の連鎖アクションをすべてキャンセル
+        if (!playedCard.isToken) {
+          simState.enemyDiscard.push(playedCard);
+        }
+        // 奇襲トークンの配置（play_adhoc + isAmbush）は親カードの待機スキル（処刑等）を中断しない（実戦 skillLogic.js と一致）
+        if (!(action.type === 'play_adhoc' && action.isAmbush)) {
+          simState._abortedByStartup = true;
+          actionQueue.length = 0; // 起動消滅したため、このカードによる後続の連鎖アクションをすべてキャンセル
+        }
       } else if (existingCard && canEquipCard(playedCard, existingCard)) {
         skillWasHandledByEquip = true;
         const targetCard = existingCard;
@@ -2656,16 +2804,30 @@ export function processActionSequence(
           simState.enemyBoard[lIdx] = null;
         }
 
-        // 【奇襲（ambush）】play_adhocで配置されたカードが奇襲を持つ場合、または奇襲トークンとして配置された場合、ただちに単体戦闘と破壊トリガーをシミュレート
+        // 【奇襲（ambush）】play_adhocで配置されたカード自身が奇襲スキルを持つ場合、ただちに単体戦闘と破壊トリガーをシミュレート
         if (
           action.type === 'play_adhoc' &&
-          (action.isAmbush || hasSkill(playedCard, 'ambush')) &&
+          !action.isAmbush &&
+          hasSkill(playedCard, 'ambush') &&
           simState.enemyBoard[lIdx]
         ) {
           simState.enemyBoard[lIdx].isSkillResolving = false;
           applySingleCombat(simState, 'red', lIdx, []);
           processDestructionTriggers(simState, []);
         }
+      }
+
+      // 【奇襲（ambush）トークン配置の即時攻撃】
+      // 通常配置・上書き・装備合体・起動消費のいずれであっても、配置先レーンにカードが残っていれば
+      // 実戦（skillLogic.js）および token_placement と同様に即時単体戦闘と破壊トリガーをシミュレートする
+      if (
+        action.type === 'play_adhoc' &&
+        action.isAmbush &&
+        simState.enemyBoard[lIdx]
+      ) {
+        simState.enemyBoard[lIdx].isSkillResolving = false;
+        applySingleCombat(simState, 'red', lIdx, []);
+        processDestructionTriggers(simState, []);
       }
 
       // 【連鎖スキル完了後の保留スキル発動】
@@ -3619,6 +3781,7 @@ export function getBestSimulatedMove() {
                       type: 'execute',
                       targetLane: combo[0],
                       targetLanes: combo,
+                      count: execVal,
                     };
                     let newlyDiscarded = [...currentDiscarded];
                     const nextEnemyBoard = activeEnemyBoard.map((c) =>
@@ -3803,6 +3966,7 @@ export function getBestSimulatedMove() {
                     : null;
                   const {
                     nextBoard: nextEnemyBoardAfterToken,
+                    nextOppBoard: nextPlayerBoardAfterToken,
                     nextDiscarded: nextDiscardedAfterToken,
                   } = applySimTokenComboToBoard(
                     activeEnemyBoard,
@@ -3810,8 +3974,11 @@ export function getBestSimulatedMove() {
                     combo,
                     sk,
                     activeEnemyBoard[lane] || card,
-                    mySealedLanes,
-                    'red'
+                    localMySealedLanes,
+                    'red',
+                    activePlayerBoard,
+                    GameState.playerSealedLanes || [0, 0, 0],
+                    remainingSkills.length > 0
                   );
                   let nextBranches = buildSkillBranch(
                     remainingSkills,
@@ -3820,7 +3987,7 @@ export function getBestSimulatedMove() {
                     currentDepth,
                     nextDiscardedAfterToken,
                     nextEnemyBoardAfterToken,
-                    activePlayerBoard,
+                    nextPlayerBoardAfterToken || activePlayerBoard,
                     currentUsedDeck,
                     nextMinLane,
                     nextTokenKey
@@ -4141,12 +4308,19 @@ export function getBestSimulatedMove() {
                 initialDiscarded.push(localMyBoard[lane]);
               }
               const nextEnemyBoard = localMyBoard.map((c) =>
-                c ? { ...c } : null
+                c ? cloneCard(c) : null
               );
-              nextEnemyBoard[lane] = {
-                ...card,
-                owner: 'red',
-              };
+              const projectedParentCard = cloneCard(card);
+              projectedParentCard.owner = 'red';
+              projectedParentCard.isSkillResolving = true;
+              if (
+                projectedParentCard.currentPower === undefined ||
+                projectedParentCard.currentPower === null
+              ) {
+                projectedParentCard.currentPower =
+                  projectedParentCard.power || 0;
+              }
+              nextEnemyBoard[lane] = projectedParentCard;
 
               let skillChains = buildSkillBranch(
                 effectiveSkills,
@@ -7629,6 +7803,7 @@ export function buildSkillBranchAdhoc(
           type: 'execute',
           targetLane: combo[0],
           targetLanes: combo,
+          count: execVal,
         };
         let newlyDiscarded = [...currentDiscard];
         const nextEnemyBoard = activeEnemyBoard.map((c) =>
@@ -7966,8 +8141,12 @@ export function buildSkillBranchAdhoc(
         summonId: sk.summonId,
         lanes: combo,
       };
+      const oppSealedLanes = isRed
+        ? GameState.playerSealedLanes || [0, 0, 0]
+        : GameState.enemySealedLanes || [0, 0, 0];
       const {
         nextBoard: nextMyBoardAfterToken,
+        nextOppBoard: nextOppBoardAfterToken,
         nextDiscarded: nextDiscardAfterToken,
       } = applySimTokenComboToBoard(
         activeMyBoard,
@@ -7976,13 +8155,18 @@ export function buildSkillBranchAdhoc(
         sk,
         (laneIdx >= 0 ? activeMyBoard[laneIdx] : null) || parentCard,
         sealedLanes,
-        owner
+        owner,
+        activeOppBoard,
+        oppSealedLanes,
+        remainingSkills.length > 0
       );
+      const resolvedOppBoardAfterToken =
+        nextOppBoardAfterToken || activeOppBoard;
       const nextEnemyBoardAfterToken = isRed
         ? nextMyBoardAfterToken
-        : activeEnemyBoard;
+        : resolvedOppBoardAfterToken;
       const nextPlayerBoardAfterToken = isRed
-        ? activePlayerBoard
+        ? resolvedOppBoardAfterToken
         : nextMyBoardAfterToken;
       let nextBranches = callNextBranch(
         remainingSkills,
@@ -10552,20 +10736,53 @@ export function evaluateAdhocTokenLanes(
 
         // スキルブランチを展開
         let initialDiscarded = [];
-        if (
-          l !== -1 &&
-          GameState.enemyBoard[l] !== null &&
-          !GameState.enemyBoard[l].isToken
-        ) {
-          initialDiscarded.push(GameState.enemyBoard[l]);
-        }
         const nextEnemyBoard = GameState.enemyBoard.map((c) =>
-          c ? { ...c } : null
+          c ? cloneCard(c) : null
         );
-        nextEnemyBoard[l] = {
-          ...tokenCard,
-          owner: 'red',
-        };
+        const nextPlayerBoard = GameState.playerBoard.map((c) =>
+          c ? cloneCard(c) : null
+        );
+        const placedToken = cloneCard(tokenCard);
+        placedToken.owner = 'red';
+        if (
+          placedToken.currentPower === undefined ||
+          placedToken.currentPower === null
+        ) {
+          placedToken.currentPower = placedToken.power || 0;
+        }
+        if (l !== -1) {
+          const existingCard = nextEnemyBoard[l];
+          if (existingCard && hasSkill(existingCard, 'startup')) {
+            consumeStartupSkill(existingCard);
+            if (!placedToken.isToken) {
+              initialDiscarded.push(placedToken);
+            }
+          } else if (existingCard && canEquipCard(placedToken, existingCard)) {
+            applyEquipment(existingCard, placedToken);
+          } else {
+            if (existingCard && !existingCard.isToken) {
+              initialDiscarded.push(existingCard);
+            }
+            nextEnemyBoard[l] = placedToken;
+          }
+          // 奇襲（ambush）トークン配置の場合、後続待機スキル（処刑等）の分岐生成前に
+          // 単体戦闘と破壊トリガーを仮想盤面へ反映し、戦闘で破壊されたトークンを処刑対象と誤認するバグを防ぐ
+          if (
+            playAction.isAmbush &&
+            branchSkills.length > 0 &&
+            nextEnemyBoard[l]
+          ) {
+            simulateAmbushSingleCombatOnBoards(
+              nextEnemyBoard,
+              nextPlayerBoard,
+              l,
+              'red',
+              sealedLanes,
+              GameState.playerSealedLanes || [0, 0, 0],
+              initialDiscarded
+            );
+          }
+        }
 
         let skillChains = buildSkillBranchAdhoc(
           branchSkills,
@@ -10575,7 +10792,7 @@ export function evaluateAdhocTokenLanes(
           initialDiscarded,
           l,
           nextEnemyBoard,
-          GameState.playerBoard,
+          nextPlayerBoard,
           tokenCard,
           'red'
         );

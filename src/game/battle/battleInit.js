@@ -17,6 +17,7 @@ import {
   saveActiveBattleSession,
   clearActiveBattleSession,
   saveLastSyncStateToRoom,
+  setupBattleDisconnectHandlers,
 } from '../../services/multiplayer.js';
 import {
   renderBoard,
@@ -259,7 +260,9 @@ function syncConfigSkins() {
   }
   applySkinToConfig(GameState.playerConfig, GameState.playerSkins);
   if (checkIsStoryMode() || checkIsFreeMode()) return;
-  applySkinToConfig(GameState.enemyConfig, GameState.enemySkins);
+  applySkinToConfig(GameState.enemyConfig, GameState.enemySkins, {
+    allowPlayerStorageFallback: false,
+  });
 }
 
 // ==========================================
@@ -793,7 +796,9 @@ export function initBattleState() {
     }
     // フリーバトル・ストーリー・チュートリアルは標準キャラクター画像を使用するため敵スキン自動同期を適用しない
     if (!checkIsTutorialMode() && !checkIsStoryMode() && !checkIsFreeMode()) {
-      applySkinToConfig(GameState.enemyConfig, GameState.enemySkins);
+      applySkinToConfig(GameState.enemyConfig, GameState.enemySkins, {
+        allowPlayerStorageFallback: false,
+      });
     }
 
     // 夢幻の闘技祭（トーナメント）の場合、退避したトーナメント専用名（「アイギス？」「マキナ？」等）を確実に再適用・保護する
@@ -1521,6 +1526,12 @@ export async function executeRejoinBattle(session, roomData) {
     GameState.playerSkins = { [myCharId]: mySkin };
     GameState.enemySkins = { [opCharId]: opSkin };
 
+    // 表示名・台詞・currentSkin を最新スキン設定に合わせて復元（敵側にはプレイヤー保存スキンを漏洩させない）
+    applySkinToConfig(GameState.playerConfig, GameState.playerSkins);
+    applySkinToConfig(GameState.enemyConfig, GameState.enemySkins, {
+      allowPlayerStorageFallback: false,
+    });
+
     const myPlaymat = myData?.leaderConfig?.playmat || null;
     const opPlaymat = opData?.leaderConfig?.playmat || null;
     GameState.playerConfig.playmat = myPlaymat;
@@ -1588,7 +1599,12 @@ export async function executeRejoinBattle(session, roomData) {
     GameState.battlePhase = BATTLE_PHASE.MAIN_ACTION;
     GameState.canPlayCard = GameState.currentTurn === 'player';
 
-    // 5. ルーム変更監視を再開（相手の切断検知に必要）
+    // 5. 切断監視マネージャー起動＆自身のオンライン復帰（isOnline: true / onDisconnect 再登録）を完了させてからルーム監視を開始
+    // （listenToRoom より先にハンドラ登録と isOnline 復旧を完了させることで、相手側の切断待機解除と状態監視漏れを防ぐ）
+    initOnlineDisconnectManager();
+    await setupBattleDisconnectHandlers();
+
+    // 6. ルーム変更監視を再開（相手の切断検知に必要）
     listenToRoom(session.roomId);
 
     // 復帰時に既に存在する過去アクションのキー一覧を収集
@@ -1610,7 +1626,7 @@ export async function executeRejoinBattle(session, roomData) {
       existingActionKeys = new Set(Object.keys(roomData.actions || {}));
     }
 
-    // 6. アクション受信リスナー起動（過去アクションを除外し、未反映アクションおよび新規アクションのみ受信）
+    // 7. アクション受信リスナー起動（過去アクションを除外し、未反映アクションおよび新規アクションのみ受信）
     listenToRoomActions((snapshotVal, actionKey) => {
       const { action, actor } = snapshotVal;
       const isMe = actor === (getIsHost() ? 'host' : 'client');
@@ -1620,9 +1636,6 @@ export async function executeRejoinBattle(session, roomData) {
       }
       dispatchBattleAction(action, true);
     }, existingActionKeys);
-
-    // 7. 切断監視マネージャー起動（対戦用切断ポリシー適用 & 相手のオンライン状態監視）
-    initOnlineDisconnectManager();
 
     // 8. 画面をバトル画面へ切り替え
     switchScreen('screen-battle');

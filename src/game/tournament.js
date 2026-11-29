@@ -16,8 +16,24 @@ import {
   getTournamentVenueDialogue,
   getTournamentWinDialogue,
 } from '../utils/constants/eventTournamentDialogues.js';
+import { reportStorageFailure } from '../utils/errorReporter.js';
 import { playSound, switchScreen } from '../utils/gameUtils.js';
 import { SOUNDS } from '../utils/sounds.js';
+
+/** トーナメント中断セーブデータの LocalStorage キー */
+const TOURNAMENT_SAVE_KEY = 'mini_card_battle_tournament_save';
+
+/** トーナメント専用デッキスナップショットの LocalStorage キー */
+const TOURNAMENT_DECK_OBJ_KEY = 'mini_card_battle_tournament_deck_obj';
+
+/**
+ * 削除（removeItem）したにもかかわらずストレージ側に残存してしまったゴースト文字列。
+ * iOS PWA 等で万一 removeItem が黙って反映されなかった場合でも、同一セッション内で
+ * 再挑戦時に古い再開画面へ戻されるのを確実に防ぐために保持する。
+ * 新たに saveTournamentProgress() が実行されたタイミングでリセットされる。
+ * @type {string | null}
+ */
+let clearedGhostTournamentSaveRaw = null;
 
 /** トーナメントに参加する実在NPCキャラクター数 */
 const TOURNAMENT_REAL_CHARACTER_COUNT = 11;
@@ -288,6 +304,126 @@ export function startTournamentMatch() {
 
 // トーナメント中断・再開機能
 
+/**
+ * 指定されたキーの値を LocalStorage から安全に取得する。
+ *
+ * @param {string} key - 読み取る LocalStorage キー
+ * @returns {string | null} 取得した文字列、存在しないか例外発生時は null
+ */
+function safeReadStorageItem(key) {
+  try {
+    return localStorage.getItem(key);
+  } catch (error) {
+    console.error(`Failed to read ${key} from localStorage:`, error);
+    return null;
+  }
+}
+
+/**
+ * 指定されたキーを LocalStorage から安全に削除し、実際に消去されたかを検証する。
+ * 初回の removeItem 後に値が残っていた場合は、空文字上書きと再削除を試行し、
+ * それでも消えない場合は診断メタ情報をサーバーログへ報告する。
+ *
+ * @param {string} key - 削除対象の LocalStorage キー
+ * @returns {{ removed: boolean, remainingRaw: string | null }} 削除成否および残存生文字列
+ */
+function removeStorageKeyWithVerification(key) {
+  let caughtError = null;
+  try {
+    localStorage.removeItem(key);
+  } catch (error) {
+    caughtError = error;
+  }
+
+  let remaining = safeReadStorageItem(key);
+  if (remaining !== null) {
+    // removeItem が反映されなかった環境向けのフォールバック（空文字上書き経由で再削除を試行）
+    try {
+      localStorage.setItem(key, '');
+      localStorage.removeItem(key);
+    } catch (retryError) {
+      if (!caughtError) caughtError = retryError;
+    }
+    remaining = safeReadStorageItem(key);
+  }
+
+  if (remaining !== null) {
+    reportStorageFailure('remove', key, {
+      error: caughtError,
+      reason: caughtError ? 'exception' : 'still_exists',
+      expected: null,
+      actual: `len:${remaining.length}`,
+    });
+    return { removed: false, remainingRaw: remaining };
+  }
+
+  if (caughtError) {
+    reportStorageFailure('remove', key, {
+      error: caughtError,
+      reason: 'exception_recovered',
+      expected: null,
+      actual: null,
+    });
+  }
+
+  return { removed: true, remainingRaw: null };
+}
+
+/**
+ * 保存済みのトーナメント中断セーブデータを安全に読み取って検証する。
+ * 消去済みゴースト文字列と一致する場合は null を返し、破損JSONを検知した場合は自動でクリアする。
+ *
+ * @returns {Object | null} 有効なトーナメントセーブデータ、未保存または無効時は null
+ */
+export function readTournamentSaveData() {
+  const json = safeReadStorageItem(TOURNAMENT_SAVE_KEY);
+  if (!json) return null;
+
+  // 同一セッション内で削除済みのゴーストデータがストレージ上に残存していた場合は無視する
+  if (
+    clearedGhostTournamentSaveRaw !== null &&
+    json === clearedGhostTournamentSaveRaw
+  ) {
+    return null;
+  }
+
+  try {
+    const parsed = JSON.parse(json);
+    if (
+      !parsed ||
+      typeof parsed !== 'object' ||
+      !parsed.tournament ||
+      typeof parsed.tournament !== 'object'
+    ) {
+      console.warn(
+        '[Tournament] 不正な形式の中断データを検知したためクリアします。'
+      );
+      clearTournamentSave();
+      return null;
+    }
+    return parsed;
+  } catch (e) {
+    console.error('Failed to parse tournament save', e);
+    clearTournamentSave();
+    return null;
+  }
+}
+
+/**
+ * 有効なトーナメント中断セーブデータが存在するかどうかを判定する。
+ *
+ * @returns {boolean} 再開可能な中断データが存在すれば true
+ */
+export function hasActiveTournamentSave() {
+  return readTournamentSaveData() !== null;
+}
+
+/**
+ * 現在のトーナメント進行状況を LocalStorage に保存する。
+ * 新規保存時にはセッション内の消去済みゴースト記録を解除し、書き込み反映確認も行う。
+ *
+ * @returns {boolean} 保存および反映確認に成功した場合は true
+ */
 export function saveTournamentProgress() {
   const pConf = GameState.playerConfig ? { ...GameState.playerConfig } : null;
   if (pConf && GameState.pendingCharId) {
@@ -306,17 +442,47 @@ export function saveTournamentProgress() {
     deckEditDone: GameState.tournament?.deckEditDone || false,
     playerHP: GameState.playerHP,
   };
-  localStorage.setItem(
-    'mini_card_battle_tournament_save',
-    JSON.stringify(saveData)
-  );
+  const serialized = JSON.stringify(saveData);
+
+  // 新たな進行を保存するため、過去のゴースト削除記録をクリア
+  clearedGhostTournamentSaveRaw = null;
+
+  try {
+    localStorage.setItem(TOURNAMENT_SAVE_KEY, serialized);
+    const verified = safeReadStorageItem(TOURNAMENT_SAVE_KEY);
+    if (verified !== serialized) {
+      localStorage.setItem(TOURNAMENT_SAVE_KEY, serialized);
+      const retryVerified = safeReadStorageItem(TOURNAMENT_SAVE_KEY);
+      if (retryVerified !== serialized) {
+        reportStorageFailure('set', TOURNAMENT_SAVE_KEY, {
+          reason: 'verify_mismatch',
+          expected: `len:${serialized.length}`,
+          actual: retryVerified === null ? null : `len:${retryVerified.length}`,
+        });
+        return false;
+      }
+    }
+    return true;
+  } catch (error) {
+    console.error('Failed to save tournament progress:', error);
+    reportStorageFailure('set', TOURNAMENT_SAVE_KEY, {
+      error,
+      reason: 'exception',
+      expected: `len:${serialized.length}`,
+    });
+    return false;
+  }
 }
 
+/**
+ * 保存済みのトーナメント中断データから GameState を復元し、再開先の画面へ遷移する。
+ *
+ * @returns {boolean} 復元および遷移に成功した場合は true
+ */
 export function loadTournamentProgress() {
-  const json = localStorage.getItem('mini_card_battle_tournament_save');
-  if (json) {
+  const saveData = readTournamentSaveData();
+  if (saveData) {
     try {
-      const saveData = JSON.parse(json);
       GameState.tournament = saveData.tournament;
 
       if (saveData.playerConfig) {
@@ -373,9 +539,22 @@ export function loadTournamentProgress() {
   return false;
 }
 
+/**
+ * トーナメント中断データと専用デッキスナップショットを LocalStorage および GameState から消去する。
+ * 削除後に実際に消えたかを検証し、万一ストレージ上に残存した場合はゴースト記録と診断ログ送信を行う。
+ *
+ * @returns {void}
+ */
 export function clearTournamentSave() {
-  localStorage.removeItem('mini_card_battle_tournament_save');
-  localStorage.removeItem('mini_card_battle_tournament_deck_obj');
+  const saveRemoveResult =
+    removeStorageKeyWithVerification(TOURNAMENT_SAVE_KEY);
+  // 削除できた場合はゴースト記録を空にし、残存した場合のみ該当文字列をセッション内遮断対象とする
+  clearedGhostTournamentSaveRaw = saveRemoveResult.removed
+    ? null
+    : saveRemoveResult.remainingRaw;
+
+  removeStorageKeyWithVerification(TOURNAMENT_DECK_OBJ_KEY);
+
   // メモリ上のトーナメント状態もクリア（goBackFromSelect等での誤参照を防止）
   GameState.tournament = null;
 

@@ -690,9 +690,9 @@ export function executeGameOver() {
 export function startSatanCastleStillTest(charId) {
   playSound(SOUNDS.seClick);
 
-  // テスト用の一時的なゲーム状態をセット
+  // テスト用の一時的なゲーム状態をセット（マスタ汚染防止のためコピー代入）
   if (charId && CHARACTERS[charId]) {
-    GameState.playerConfig = CHARACTERS[charId];
+    GameState.playerConfig = { ...CHARACTERS[charId] };
   }
 
   GameState.gameMode = 'still_test';

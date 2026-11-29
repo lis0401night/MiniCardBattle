@@ -73,6 +73,9 @@ let isTimeoutTriggered = false;
 /** @type {boolean} */
 let isTimerPaused = false;
 
+/** @type {boolean} 通信切断待機によるタイマー一時停止ロックフラグ */
+let isDisconnectPaused = false;
+
 /** @type {number} */
 let pausedRemainingMs = 0;
 
@@ -144,10 +147,27 @@ function _runTimerInternal({
   const warningThresholdMs = ONLINE_TIMER_WARNING_SEC * 1000;
   const startTimestamp = performance.now();
   isTimeoutTriggered = false;
-  isTimerPaused = false;
   pausedRemainingMs = initialRemainingMs;
   currentOnTimeout = onTimeout;
   currentOnFailsafeTimeout = onFailsafeTimeout;
+
+  // 通信切断待機中は新規タイマー起動・スタック復元時もカウントダウンを開始せず一時停止状態で保持する
+  if (isDisconnectPaused) {
+    isTimerPaused = true;
+    currentTimerState = {
+      isActive: true,
+      type,
+      owner,
+      durationMs,
+      remainingMs: initialRemainingMs,
+      isWarning: false,
+      progress: 1.0,
+    };
+    notifySubscribers();
+    return;
+  }
+
+  isTimerPaused = false;
 
   const isWarning = initialRemainingMs <= warningThresholdMs;
   const progress = isWarning
@@ -357,7 +377,8 @@ export function startOnlineTimer({
   turnRemainingMs[owner] = remaining;
 
   // すでにターン持ち時間を使い切っている場合（0秒以下）は即座にタイムアウト処理を実行
-  if (remaining <= 0) {
+  // ただし通信切断待機中（isDisconnectPaused）は復帰後に処理するため一時停止登録に留める
+  if (remaining <= 0 && !isDisconnectPaused) {
     if (owner === 'blue' && typeof onTimeout === 'function') {
       try {
         onTimeout();
@@ -409,9 +430,14 @@ export function pauseOnlineTimer() {
 
 /**
  * 一時停止していたオンライン対戦タイマーを残余時間から再開する。
+ * 通信切断待機ロック中（isDisconnectPaused）は、アクション終了等の通常契機では再開しない。
+ *
+ * @returns {void}
  */
 export function resumeOnlineTimer() {
-  if (!isTimerPaused || !currentTimerState.isActive) return;
+  if (isDisconnectPaused || !isTimerPaused || !currentTimerState.isActive) {
+    return;
+  }
   isTimerPaused = false;
 
   _runTimerInternal({
@@ -422,6 +448,28 @@ export function resumeOnlineTimer() {
     onTimeout: currentOnTimeout,
     onFailsafeTimeout: currentOnFailsafeTimeout,
   });
+}
+
+/**
+ * 通信切断待機に伴うタイマーの一時停止ロックを設定・解除する。
+ * ロック中は既存の稼働中タイマーを停止するだけでなく、マリガン開始やターン開始等で
+ * 新規に `startOnlineTimer()` が呼ばれた場合も一時停止状態で保持し、復帰時に再開する。
+ *
+ * @param {boolean} paused - 切断待機ロックを有効にするなら true、解除して再開するなら false
+ * @returns {void}
+ */
+export function setOnlineTimerDisconnectPaused(paused) {
+  const nextPaused = Boolean(paused);
+  if (nextPaused) {
+    isDisconnectPaused = true;
+    pauseOnlineTimer();
+    return;
+  }
+
+  isDisconnectPaused = false;
+  if (isTimerPaused && currentTimerState.isActive) {
+    resumeOnlineTimer();
+  }
 }
 
 /**
@@ -501,6 +549,7 @@ export function getTurnRemainingMs(owner = 'blue') {
  * 対戦終了時等にタイマーリソース・退避スタックを完全解放する。
  */
 export function cleanupOnlineTimer() {
+  isDisconnectPaused = false;
   stopOnlineTimer(true);
   pausedTimerStack = [];
   turnRemainingMs.blue = ONLINE_TIMER_MAIN_PHASE_SEC * 1000;

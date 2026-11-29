@@ -78,6 +78,7 @@ import {
 import { showDefenseBattleList } from '../../services/uiMainCore.js';
 import {
   DEFENSE_POINTS_KEY,
+  DEFENSE_SUCCESS_POINTS,
   DEFENSE_TOTAL_POINTS_KEY,
   DEFENSE_TARGETS_KEY,
   EXCHANGE_LINEUPS_BY_MODE,
@@ -116,9 +117,6 @@ const DEFENSE_WIN_POINTS = {
 
 /** 「格上」判定を強化する総ポイント倍率 */
 const DEFENSE_FAR_HIGHER_RATIO = 2;
-
-/** 防衛成功時に防衛側へ付与するポイント */
-const DEFENSE_SUCCESS_POINTS = 3;
 
 /**
  * プレイヤーおよび敵のHPを判定し、勝敗が決したかチェックする。

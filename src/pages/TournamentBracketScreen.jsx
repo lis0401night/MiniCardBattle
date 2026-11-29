@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   clearTournamentSave,
   saveTournamentProgress,
@@ -7,6 +7,7 @@ import {
 import { showAlertModal, showConfirmModal } from '../services/uiModals.js';
 import { GameState } from '../state/gameState.js';
 import { SCHOOL_NAMES } from '../utils/constants/eventTournamentDialogues.js';
+import { reportStorageFailure } from '../utils/errorReporter.js';
 import { playSound, switchScreen } from '../utils/gameUtils.js';
 import { savePointsToServer } from '../utils/apiUtils.js';
 import { SOUNDS } from '../utils/sounds.js';
@@ -22,6 +23,8 @@ const BOX_WIDTH = 300;
 const BOX_HEIGHT = 70;
 const CHAMPION_WIDTH = 180;
 const CHAMPION_X = 460;
+/** トーナメント勝利数に応じた獲得大会ポイント一覧（0勝〜4勝） */
+const TOURNAMENT_WIN_POINTS_MAP = [0, 1, 3, 6, 10];
 
 const getYPos = (r, idx) => {
   if (r === 0) {
@@ -37,11 +40,22 @@ const getVX = (r, isRight) => {
   return isRight ? rightVX[r] : leftVX[r];
 };
 
+/**
+ * トーナメント進行表（ブラケット）画面コンポーネント。
+ * 各ラウンドの対戦開始・一時中断・終了時の大会ポイント精算とセーブ消去を制御する。
+ *
+ * @returns {JSX.Element} トーナメントブラケット画面要素
+ */
 export default function TournamentBracketScreen() {
   const [, setRenderCounter] = useState(0);
+  // 終了時の「メニューへ戻る」ボタン連打によるポイント二重加算・二重遷移を防止するフラグ
+  const isFinishingRef = useRef(false);
 
   useEffect(() => {
-    const handleActive = () => setRenderCounter((c) => c + 1);
+    const handleActive = () => {
+      isFinishingRef.current = false;
+      setRenderCounter((c) => c + 1);
+    };
     const screen = document.getElementById('screen-tournament-bracket');
     if (screen) {
       const observer = new MutationObserver((mutations) => {
@@ -66,13 +80,22 @@ export default function TournamentBracketScreen() {
   const currentRound = t.round; // 1..5
   const isFinished = t.playerLost || currentRound > 4;
 
+  /**
+   * 終了時は大会ポイント精算・セーブデータ消去を行い、進行中は次ラウンドの対戦を開始する。
+   *
+   * @returns {void}
+   */
   const handleNext = () => {
     playSound?.(SOUNDS?.seClick);
     if (isFinished) {
-      let winCount = t.playerLost ? currentRound - 1 : 4;
-      // 勝利数に応じたポイント: 0勝=0pt, 1勝=1pt, 2勝=3pt, 3勝=6pt, 4勝(優勝)=10pt
-      const pointsMap = [0, 1, 3, 6, 10];
-      let points = pointsMap[winCount] || 0;
+      if (isFinishingRef.current) return;
+      isFinishingRef.current = true;
+
+      const winCount = t.playerLost ? Math.max(0, currentRound - 1) : 4;
+      const points =
+        TOURNAMENT_WIN_POINTS_MAP[
+          Math.min(winCount, TOURNAMENT_WIN_POINTS_MAP.length - 1)
+        ] || 0;
       clearTournamentSave();
       // トーナメント終了後、通常モードに戻すためGameStateをリセット
       GameState.tournament = null;
@@ -84,8 +107,18 @@ export default function TournamentBracketScreen() {
           parseInt(localStorage.getItem(TOURNAMENT_TOTAL_POINTS_KEY), 10) || 0;
         currentPts += points;
         totalPts += points;
-        localStorage.setItem(TOURNAMENT_POINTS_KEY, String(currentPts));
-        localStorage.setItem(TOURNAMENT_TOTAL_POINTS_KEY, String(totalPts));
+        try {
+          localStorage.setItem(TOURNAMENT_POINTS_KEY, String(currentPts));
+          localStorage.setItem(TOURNAMENT_TOTAL_POINTS_KEY, String(totalPts));
+        } catch (error) {
+          console.error('大会ポイントのローカル保存に失敗しました:', error);
+          reportStorageFailure('set', TOURNAMENT_POINTS_KEY, {
+            error,
+            reason: 'exception',
+            expected: String(currentPts),
+            screen: 'screen-tournament-bracket',
+          });
+        }
 
         // サーバーにポイントを同期（keepalive: true により画面遷移しても裏で最後まで送信されます）
         savePointsToServer(

@@ -195,8 +195,14 @@ export async function checkCanRejoinActiveBattle() {
     }
 
     const roomData = snapshot.val();
-    // 対戦中（status === 'battle'）かつ双方が揃っていることを確認
-    if (roomData.status !== 'battle' || !roomData.host || !roomData.client) {
+    // 対戦中（status === 'battle'）かつ双方が揃っており、復帰に必要な盤面スナップショット（lastSyncState）が存在することを確認
+    // （マリガン中など初回同期前の切断は決定論的に復元できないため、復帰モーダルを出さずにセッションを消去する）
+    if (
+      roomData.status !== 'battle' ||
+      !roomData.host ||
+      !roomData.client ||
+      !roomData.lastSyncState
+    ) {
       clearActiveBattleSession();
       return null;
     }

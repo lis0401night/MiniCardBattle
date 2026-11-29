@@ -4,7 +4,7 @@
 import { CARD_MASTER } from './cards.js';
 import { SKIN_MASTER, buildPlaymatId, buildSkinId } from './skins.js';
 
-export const GAME_VERSION = '0.6.2';
+export const GAME_VERSION = '0.6.3';
 export const GAME_KEY_PREFIX = 'mini_card_battle_';
 export const DEFAULT_PLAYER_NAME = 'プレイヤー';
 export const DEFAULT_PLAYER_ICON = 'player';
@@ -433,6 +433,8 @@ export const DEFENSE_TARGET_COUNT = 5;
 export const HIGH_TIER_PICK_COUNT = 1;
 export const MID_TIER_PICK_COUNT = 2;
 export const LOW_TIER_PICK_COUNT = 2;
+/** 防衛成功1回あたりに防衛側へ付与される防衛ポイント */
+export const DEFENSE_SUCCESS_POINTS = 3;
 
 /**
  * バージョン付きの背景スタイルオブジェクトを生成します。

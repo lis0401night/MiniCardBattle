@@ -2135,18 +2135,31 @@ export function getStoredPlayerSkinId(charId) {
  *
  * @param {Object} config - GameState.playerConfig または GameState.enemyConfig
  * @param {Object|string} [skinMapOrSkinId] - GameState.playerSkins / GameState.enemySkins オブジェクト、または単一のスキンID文字列
+ * @param {Object} [options] - 解決オプション
+ * @param {boolean} [options.allowPlayerStorageFallback=true] - スキン未指定時にプレイヤーのLocalStorage保存スキンへフォールバックするか（敵側では false を指定しプレイヤー設定の漏洩を防ぐ）
  * @returns {void}
  */
-export function applySkinToConfig(config, skinMapOrSkinId) {
+export function applySkinToConfig(config, skinMapOrSkinId, options = {}) {
   if (!config || !config.id) return;
 
   const charObj = CHARACTERS[config.id] || config;
+  // マスタ定数 CHARACTERS[id] 自体が直接渡された場合は破壊的汚染を防ぐため書き込みをブロックする
+  if (CHARACTERS[config.id] && config === CHARACTERS[config.id]) {
+    console.warn(
+      `[applySkinToConfig] マスタ定数 CHARACTERS.${config.id} への直接書き込みをブロックしました。コピーオブジェクトを渡してください。`
+    );
+    return;
+  }
+
+  const { allowPlayerStorageFallback = true } = options || {};
   const selSkin =
     typeof skinMapOrSkinId === 'string'
       ? skinMapOrSkinId
       : skinMapOrSkinId?.[config.id] ||
         config.currentSkin ||
-        getStoredPlayerSkinId(config.id) ||
+        (allowPlayerStorageFallback
+          ? getStoredPlayerSkinId(config.id)
+          : null) ||
         'default';
 
   config.currentSkin = selSkin;

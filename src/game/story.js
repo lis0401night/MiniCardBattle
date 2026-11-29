@@ -25,7 +25,10 @@ import {
  * @param {string} charId - プレイヤーが選択したキャラクターID
  */
 export function initStoryMode(charId) {
-  GameState.playerConfig = CHARACTERS[charId];
+  // マスタ定数 CHARACTERS の破壊的汚染を防ぐためコピーを生成して代入する
+  GameState.playerConfig = CHARACTERS[charId]
+    ? { ...CHARACTERS[charId] }
+    : null;
   GameState.enemySkins = {};
 
   // 他のキャラクターのIDをランダムに並び替え（プレイヤー自身および対戦相手除外対象キャラクターは除く）
@@ -171,7 +174,10 @@ export function resumeStoryProgress(savedData) {
       : AI_LEVEL.NORMAL;
   GameState.currentDeckIndex = savedData.currentDeckIndex;
 
-  GameState.playerConfig = CHARACTERS[savedData.pendingCharId];
+  // マスタ定数 CHARACTERS の破壊的汚染を防ぐためコピーを生成して代入する
+  GameState.playerConfig = CHARACTERS[savedData.pendingCharId]
+    ? { ...CHARACTERS[savedData.pendingCharId] }
+    : null;
 
   // 保存されているデッキインデックスの最新デッキをロードする
   if (typeof window.loadDeck === 'function') {

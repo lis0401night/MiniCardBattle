@@ -588,10 +588,18 @@ export async function syncModePoints(mode, serverPlayerData = null) {
       localPts = parseInt(localStorage.getItem(DEFENSE_POINTS_KEY), 10) || 0;
       localTotal =
         parseInt(localStorage.getItem(DEFENSE_TOTAL_POINTS_KEY), 10) || 0;
-      const wins = parseInt(localStorage.getItem(DEFENSE_WINS_KEY), 10) || 0;
+      const localWins =
+        parseInt(localStorage.getItem(DEFENSE_WINS_KEY), 10) || 0;
+      const serverWins = serverPlayerData
+        ? parseInt(serverPlayerData.defense_wins, 10) || 0
+        : 0;
+      // サーバー側の防衛勝利数がローカルより進んでいる場合（防衛戦TOPを開く前にランキング等を開いた場合）に
+      // 古いローカル値でサーバーの defense_wins を上書き巻き戻ししないよう最大値を採用する。
+      // ※ローカルの DEFENSE_WINS_KEY 自体はここでは更新せず、DefenseMenuScreen での防衛成功通知を保持する。
+      const mergedWins = Math.max(localWins, serverWins);
 
       endpoint = 'update_points.php';
-      extraData = { defense_wins: wins };
+      extraData = { defense_wins: mergedWins };
 
       if (serverPlayerData) {
         sPts = serverPlayerData.points || 0;

@@ -158,4 +158,53 @@ test('applySkinToConfig: 学園スキン適用時にトーナメント名（「�
   assert.strictEqual(enemyConfig.subtitle, '');
 });
 
+// 8. マスタ定数 CHARACTERS の非汚染・敵側へのプレイヤー保存スキン漏洩防止テスト
+test('applySkinToConfig: 別スキン適用後もマスタ CHARACTERS.knight の台詞・スキン状態が汚染されないこと', () => {
+  const originalDialogue = CHARACTERS.knight.dialogue;
+  const originalSkin = CHARACTERS.knight.currentSkin;
+
+  const playerConfig = { ...CHARACTERS.knight };
+  applySkinToConfig(playerConfig, { knight: 'assassin' });
+  assert.strictEqual(playerConfig.currentSkin, 'assassin');
+  assert.strictEqual(CHARACTERS.knight.dialogue, originalDialogue);
+  assert.strictEqual(CHARACTERS.knight.currentSkin, originalSkin);
+
+  // デフォルトスキンの敵キャラへ適用した際にデフォルト台詞が維持されること
+  const enemyConfig = { ...CHARACTERS.knight };
+  applySkinToConfig(
+    enemyConfig,
+    { knight: 'default' },
+    { allowPlayerStorageFallback: false }
+  );
+  assert.strictEqual(enemyConfig.currentSkin, 'default');
+  assert.strictEqual(enemyConfig.dialogue, originalDialogue);
+});
+
+test('applySkinToConfig: マスタ本体 CHARACTERS.knight が直接渡されても破壊的書き込みをブロックすること', () => {
+  const originalDialogue = CHARACTERS.knight.dialogue;
+  const originalSkin = CHARACTERS.knight.currentSkin;
+
+  applySkinToConfig(CHARACTERS.knight, { knight: 'assassin' });
+  assert.strictEqual(CHARACTERS.knight.dialogue, originalDialogue);
+  assert.strictEqual(CHARACTERS.knight.currentSkin, originalSkin);
+});
+
+test('applySkinToConfig: allowPlayerStorageFallback:false 時はLocalStorageのプレイヤー保存スキンが敵へ漏洩しないこと', () => {
+  const prevStorage = globalThis.localStorage;
+  globalThis.localStorage = {
+    getItem: (key) =>
+      key === 'mini_card_battle_player_skins'
+        ? JSON.stringify({ knight: 'assassin' })
+        : null,
+  };
+  try {
+    const enemyConfig = { ...CHARACTERS.knight };
+    applySkinToConfig(enemyConfig, {}, { allowPlayerStorageFallback: false });
+    assert.strictEqual(enemyConfig.currentSkin, 'default');
+    assert.strictEqual(enemyConfig.dialogue, CHARACTERS.knight.dialogue);
+  } finally {
+    globalThis.localStorage = prevStorage;
+  }
+});
+
 console.log(`\n全テスト実行完了: ${passCount} / ${passCount} PASS (ALL OK)`);

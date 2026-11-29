@@ -1,11 +1,13 @@
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
 import BackButton from '../components/BackButton.jsx';
 import {
   clearTournamentSave,
   loadTournamentProgress,
+  readTournamentSaveData,
 } from '../game/tournament.js';
 import { showAlertModal, showConfirmModal } from '../services/uiModals.js';
 import { GameState } from '../state/gameState.js';
+import { savePointsToServer } from '../utils/apiUtils.js';
 import {
   CHARACTERS,
   getIconFramePath,
@@ -13,8 +15,11 @@ import {
 } from '../utils/constants/characters.js';
 import {
   DEFAULT_PLAYER_NAME,
+  TOURNAMENT_POINTS_KEY,
+  TOURNAMENT_TOTAL_POINTS_KEY,
   appendVersionQuery,
 } from '../utils/constants/config.js';
+import { reportStorageFailure } from '../utils/errorReporter.js';
 import { playSound, switchScreen } from '../utils/gameUtils.js';
 import { SOUNDS } from '../utils/sounds.js';
 
@@ -58,16 +63,11 @@ const TOURNAMENT_WIN_POINTS_MAP = [0, 1, 3, 6, 10];
  * @returns {JSX.Element} トーナメント再開画面要素
  */
 export default function TournamentResumeScreen() {
+  // リタイア確定処理の二重実行（連打による大会ポイント二重加算）を防ぐフラグ
+  const isRetiringRef = useRef(false);
+
   const saveData = useMemo(() => {
-    const json = localStorage.getItem('mini_card_battle_tournament_save');
-    if (json) {
-      try {
-        return JSON.parse(json);
-      } catch (e) {
-        console.error(e);
-      }
-    }
-    return null;
+    return readTournamentSaveData();
   }, []);
 
   const tState = saveData?.tournament;
@@ -126,13 +126,18 @@ export default function TournamentResumeScreen() {
   };
 
   /**
-   * トーナメントをリタイアし、勝利数に応じた大会ポイントを精算して初期化する
+   * トーナメントをリタイアし、勝利数に応じた大会ポイントを精算して初期化する。
+   * 二重実行ガード・サーバー同期・ゲームモード復帰を含めて安全に完了させる。
    * @returns {void}
    */
   const handleRestart = () => {
+    if (isRetiringRef.current) return;
     showConfirmModal(
       '中断データを消去して、最初からやり直します。よろしいですか？\n（勝利数に応じた大会ポイントは獲得できます）',
       () => {
+        if (isRetiringRef.current) return;
+        isRetiringRef.current = true;
+
         playSound(SOUNDS.seClick);
         const winCount = Math.max(0, currentRound - 1);
         const points =
@@ -140,24 +145,34 @@ export default function TournamentResumeScreen() {
             Math.min(winCount, TOURNAMENT_WIN_POINTS_MAP.length - 1)
           ] || 0;
         clearTournamentSave();
+        // トーナメント終了後、通常モードに戻すためGameStateをリセット（ブラケット終了時と統一）
+        GameState.gameMode = 'free';
 
         if (points > 0) {
           let currentPts =
-            parseInt(
-              localStorage.getItem('mini_card_battle_tournament_points')
-            ) || 0;
+            parseInt(localStorage.getItem(TOURNAMENT_POINTS_KEY), 10) || 0;
           let totalPts =
-            parseInt(
-              localStorage.getItem('mini_card_battle_tournament_total_points')
-            ) || 0;
+            parseInt(localStorage.getItem(TOURNAMENT_TOTAL_POINTS_KEY), 10) ||
+            0;
           currentPts += points;
           totalPts += points;
-          localStorage.setItem(
-            'mini_card_battle_tournament_points',
-            currentPts
-          );
-          localStorage.setItem(
-            'mini_card_battle_tournament_total_points',
+          try {
+            localStorage.setItem(TOURNAMENT_POINTS_KEY, String(currentPts));
+            localStorage.setItem(TOURNAMENT_TOTAL_POINTS_KEY, String(totalPts));
+          } catch (error) {
+            console.error('大会ポイントのローカル保存に失敗しました:', error);
+            reportStorageFailure('set', TOURNAMENT_POINTS_KEY, {
+              error,
+              reason: 'exception',
+              expected: String(currentPts),
+              screen: 'screen-tournament-resume',
+            });
+          }
+
+          // サーバーに大会ポイントを同期（keepalive: true により画面遷移後も送信を完了）
+          savePointsToServer(
+            'update_tournament_points.php',
+            currentPts,
             totalPts
           );
 

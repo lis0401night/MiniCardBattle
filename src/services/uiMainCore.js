@@ -3,7 +3,10 @@ import {
   initHighDifficultyEventMode,
   loadPlayerDeck,
 } from '../game/events.js';
-import { initTournamentMode } from '../game/tournament.js';
+import {
+  hasActiveTournamentSave,
+  initTournamentMode,
+} from '../game/tournament.js';
 import {
   CHARACTERS,
   getSkinImage,
@@ -909,7 +912,9 @@ export function goBackFromDeckEdit(isCancel = false) {
     } else {
       GameState.pendingCharId =
         GameState.decks[GameState.currentDeckIndex].leaderId;
-      GameState.playerConfig = CHARACTERS[GameState.pendingCharId];
+      GameState.playerConfig = CHARACTERS[GameState.pendingCharId]
+        ? { ...CHARACTERS[GameState.pendingCharId] }
+        : null;
       initTournamentMode();
     }
   } else if (GameState.gameMode === 'create_deck') {
@@ -1026,10 +1031,7 @@ export function startGameMode(mode) {
   }
 
   if (mode === 'tournament') {
-    const savedTournament = localStorage.getItem(
-      'mini_card_battle_tournament_save'
-    );
-    if (savedTournament) {
+    if (hasActiveTournamentSave()) {
       GameState.appState = 'tournament_resume';
       switchScreen('screen-tournament-resume');
       return;
@@ -1541,7 +1543,9 @@ export function confirmCharSelect() {
 
   if (GameState.appState === 'select_player') {
     if (GameState.gameMode === 'practice') {
-      GameState.playerConfig = CHARACTERS[GameState.pendingCharId];
+      GameState.playerConfig = CHARACTERS[GameState.pendingCharId]
+        ? { ...CHARACTERS[GameState.pendingCharId] }
+        : null;
       GameState.appState = APP_STATE_SELECT_ENEMY_DECK;
       if (window.forceUpdateDeckList) window.forceUpdateDeckList();
       return;
@@ -1582,7 +1586,9 @@ export function confirmCharSelect() {
       const enemyCharId = getEventEnemyCharId(GameState.gameMode);
       initFortuneEventMode(GameState.pendingCharId, enemyCharId);
     } else if (GameState.gameMode === 'tournament') {
-      GameState.playerConfig = CHARACTERS[GameState.pendingCharId];
+      GameState.playerConfig = CHARACTERS[GameState.pendingCharId]
+        ? { ...CHARACTERS[GameState.pendingCharId] }
+        : null;
       initTournamentMode();
     } else if (GameState.gameMode === 'free_deck_edit') {
       // マイデッキ編集時はそのままデッキ編成画面へ移行
@@ -1729,7 +1735,9 @@ export function confirmCharSelect() {
     GameState.difficulty = DIFFICULTY.HARD;
     confirmStageSelect('practice');
   } else if (GameState.appState === 'select_enemy') {
-    GameState.enemyConfig = CHARACTERS[GameState.pendingCharId];
+    GameState.enemyConfig = CHARACTERS[GameState.pendingCharId]
+      ? { ...CHARACTERS[GameState.pendingCharId] }
+      : null;
     GameState.appState = 'select_difficulty';
     switchScreen('screen-difficulty');
   }
@@ -1843,7 +1851,9 @@ export function confirmStageSelect(stageId) {
       GameState.battleCount = 1;
       GameState.appState = 'pre_dialogue';
       applySkinToConfig(GameState.playerConfig, GameState.playerSkins);
-      applySkinToConfig(GameState.enemyConfig, GameState.enemySkins);
+      applySkinToConfig(GameState.enemyConfig, GameState.enemySkins, {
+        allowPlayerStorageFallback: false,
+      });
       GameState.dialogueQueue = [
         {
           speaker: 'enemy',

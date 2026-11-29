@@ -132,6 +132,90 @@ export function reportError(type, message, stack = '', extra = {}) {
 }
 
 /**
+ * LocalStorage のメタ統計情報（キー数・総文字数）を安全に計測する。
+ * セーブデータ本文や個人情報は一切含めず、容量超過やストレージ異常の診断のみに使用する。
+ *
+ * @returns {{ keyCount: number, totalChars: number, storageError?: string }} メタ統計情報
+ */
+export function getLocalStorageStats() {
+  try {
+    if (typeof localStorage === 'undefined') {
+      return { keyCount: 0, totalChars: 0, storageError: 'unavailable' };
+    }
+    let totalChars = 0;
+    const keyCount = localStorage.length;
+    for (let i = 0; i < keyCount; i++) {
+      const k = localStorage.key(i);
+      if (k) {
+        totalChars += k.length;
+        const v = localStorage.getItem(k);
+        if (typeof v === 'string') {
+          totalChars += v.length;
+        }
+      }
+    }
+    return { keyCount, totalChars };
+  } catch (err) {
+    return {
+      keyCount: -1,
+      totalChars: -1,
+      storageError: err?.name || String(err),
+    };
+  }
+}
+
+/**
+ * LocalStorage の書き込み・削除に失敗または未反映となった際に、
+ * 個人セーブ内容を含まない診断メタ情報のみを既存の reportError 経由でサーバーへ記録する。
+ *
+ * @param {'set'|'remove'} operation - 失敗した操作種別
+ * @param {string} key - 対象の LocalStorage キー名
+ * @param {Object} [detail={}] - 診断補助情報
+ * @param {unknown} [detail.error] - 発生した例外オブジェクト
+ * @param {string} [detail.reason] - 失敗理由（例: 'exception', 'verify_mismatch', 'still_exists'）
+ * @param {string|number|null} [detail.expected] - 期待値（数値や長さ等の非機密値）
+ * @param {string|number|null} [detail.actual] - 実測値（数値や長さ等の非機密値）
+ * @param {string} [detail.screen] - 発生画面ID（省略時は現在の画面ID）
+ * @returns {void}
+ */
+export function reportStorageFailure(operation, key, detail = {}) {
+  try {
+    const err = detail?.error;
+    const reason = detail?.reason || (err ? 'exception' : 'unknown');
+    const errorName = err?.name || '';
+    const errorMessage = err?.message || (err ? String(err) : '');
+    const stats = getLocalStorageStats();
+
+    const summaryMessage = `localStorage.${operation} failed (${reason}) for ${key}${errorName ? `: ${errorName}` : ''}`;
+    const diagnosticPayload = JSON.stringify({
+      operation,
+      key,
+      reason,
+      errorName,
+      errorMessage: errorMessage.substring(0, 300),
+      expected: detail?.expected ?? null,
+      actual: detail?.actual ?? null,
+      keyCount: stats.keyCount,
+      totalChars: stats.totalChars,
+      storageError: stats.storageError || null,
+      isStandalonePwa:
+        typeof window !== 'undefined' &&
+        (window.navigator?.standalone === true ||
+          window.matchMedia?.('(display-mode: standalone)')?.matches === true),
+    });
+
+    reportError(
+      `storage_${operation}_failed`,
+      summaryMessage,
+      diagnosticPayload,
+      detail?.screen ? { screen: detail.screen } : {}
+    );
+  } catch {
+    // 診断ログ送信の失敗でゲーム処理へ影響させない
+  }
+}
+
+/**
  * index.html のインラインスクリプトから呼び出すための軽量送信関数。
  * モジュール読み込み完了後に window に公開される。
  */

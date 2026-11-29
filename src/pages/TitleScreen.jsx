@@ -17,7 +17,7 @@ import {
   clearActiveBattleSession,
 } from '../services/multiplayer.js';
 import { executeRejoinBattle } from '../game/battle/index.js';
-import { showConfirmModal } from '../services/uiModals.js';
+import { showAlertModal, showConfirmModal } from '../services/uiModals.js';
 
 const CARD_ROTATION_INTERVAL_MS = 20000; // カード切り替え間隔（ミリ秒）
 
@@ -128,12 +128,21 @@ export default function TitleScreen() {
         showConfirmModal(
           '進行中のオンライン対戦が見つかりました。\n対戦に復帰しますか？',
           async () => {
-            const success = await executeRejoinBattle(
-              rejoinInfo.session,
-              rejoinInfo.roomData
-            );
+            // 確認モーダル表示中にも盤面進行やタイムアウト決着が起き得るため、押下時点で最新ルーム情報を再取得する
+            const latestRejoinInfo = await checkCanRejoinActiveBattle();
+            const success = latestRejoinInfo
+              ? await executeRejoinBattle(
+                  latestRejoinInfo.session,
+                  latestRejoinInfo.roomData
+                )
+              : false;
             if (!success) {
-              proceedToModeSelect();
+              showAlertModal(
+                '対戦がすでに終了しているか、通信状態により復帰できませんでした。',
+                () => {
+                  proceedToModeSelect();
+                }
+              );
             }
           },
           () => {

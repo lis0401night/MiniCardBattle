@@ -16,7 +16,7 @@ import {
   leaveRoom,
 } from '../../services/multiplayer.js';
 import { ONLINE_DISCONNECT_WAIT_SEC } from '../../utils/constants/onlineTimer.js';
-import { pauseOnlineTimer, resumeOnlineTimer } from './onlineTimer.js';
+import { setOnlineTimerDisconnectPaused } from './onlineTimer.js';
 import { sendSyncStateNow } from './battleQueue.js';
 import { endBattle, cleanupBattleState } from './battleResult.js';
 import { triggerFinishVisuals } from '../../services/uiBattle.js';
@@ -106,8 +106,8 @@ function getOpponentData(roomData) {
 function startCountdown() {
   if (countdownIntervalId !== null) return;
 
-  // 対戦の思考・選択タイマーを一時停止
-  pauseOnlineTimer();
+  // 対戦の思考・選択・マリガンタイマーを切断待機ロックで一時停止（新規起動やアクション終了再開も抑止）
+  setOnlineTimerDisconnectPaused(true);
 
   currentDisconnectState = {
     ...currentDisconnectState,
@@ -188,8 +188,8 @@ function handleReconnected() {
     };
     notifySubscribers();
 
-    // 対戦タイマーを再開
-    resumeOnlineTimer();
+    // 切断待機ロックを解除し、一時停止していた対戦タイマーを再開
+    setOnlineTimerDisconnectPaused(false);
   }, 1500);
 }
 
@@ -268,6 +268,9 @@ function resetDisconnectInternalState() {
     unsubscribeFirebaseConn();
     unsubscribeFirebaseConn = null;
   }
+
+  // 切断待機によるタイマー一時停止ロックを確実に解除
+  setOnlineTimerDisconnectPaused(false);
 
   // 対戦用のルーム更新ハンドラを解除
   multiplayerCallbacks.onRoomUpdated = null;
