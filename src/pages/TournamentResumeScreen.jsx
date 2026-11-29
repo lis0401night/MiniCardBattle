@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import BackButton from '../components/BackButton.jsx';
 import {
   clearTournamentSave,
@@ -66,8 +66,13 @@ export default function TournamentResumeScreen() {
   // リタイア確定処理の二重実行（連打による大会ポイント二重加算）を防ぐフラグ
   const isRetiringRef = useRef(false);
 
-  const saveData = useMemo(() => {
-    return readTournamentSaveData();
+  // 破損データ検知時の自動クリアや削除未確認の再検証は副作用を伴うため、描画中ではなく useEffect で実行する
+  const [saveData, setSaveData] = useState(null);
+  const [isSaveLoaded, setIsSaveLoaded] = useState(false);
+
+  useEffect(() => {
+    setSaveData(readTournamentSaveData());
+    setIsSaveLoaded(true);
   }, []);
 
   const tState = saveData?.tournament;
@@ -223,6 +228,20 @@ export default function TournamentResumeScreen() {
       }
     }
   };
+
+  if (!isSaveLoaded) {
+    return (
+      <div
+        id="screen-tournament-resume"
+        className="screen active"
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      />
+    );
+  }
 
   if (!saveData) {
     return (

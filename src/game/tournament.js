@@ -30,10 +30,19 @@ const TOURNAMENT_DECK_OBJ_KEY = 'mini_card_battle_tournament_deck_obj';
  * 削除（removeItem）したにもかかわらずストレージ側に残存してしまったゴースト文字列。
  * iOS PWA 等で万一 removeItem が黙って反映されなかった場合でも、同一セッション内で
  * 再挑戦時に古い再開画面へ戻されるのを確実に防ぐために保持する。
- * 新たに saveTournamentProgress() が実行されたタイミングでリセットされる。
+ * 新たに saveTournamentProgress() が書き込み検証まで成功したタイミングでリセットされる。
  * @type {string | null}
  */
 let clearedGhostTournamentSaveRaw = null;
+
+/**
+ * clearTournamentSave() 時の削除確認用 getItem() がストレージ例外で失敗し、
+ * 削除成否を確認できなかったことを示すフラグ。
+ * true の間は次回の readTournamentSaveData() で再削除・再確認を行い、
+ * 旧セーブデータが誤って復活するのを防ぐ。
+ * @type {boolean}
+ */
+let isTournamentSaveClearPendingVerification = false;
 
 /** トーナメントに参加する実在NPCキャラクター数 */
 const TOURNAMENT_REAL_CHARACTER_COUNT = 11;
@@ -305,27 +314,39 @@ export function startTournamentMatch() {
 // トーナメント中断・再開機能
 
 /**
+ * 指定されたキーの値を LocalStorage から安全に取得し、読取成否と取得値を分けて返す。
+ * 「キー未存在（ok: true, value: null）」と「読取例外（ok: false）」を厳密に区別するために使用する。
+ *
+ * @param {string} key - 読み取る LocalStorage キー
+ * @returns {{ ok: boolean, value: string | null, error: unknown }} 読取成否・取得文字列・発生例外
+ */
+function readStorageItemWithStatus(key) {
+  try {
+    return { ok: true, value: localStorage.getItem(key), error: null };
+  } catch (error) {
+    console.error(`Failed to read ${key} from localStorage:`, error);
+    return { ok: false, value: null, error };
+  }
+}
+
+/**
  * 指定されたキーの値を LocalStorage から安全に取得する。
  *
  * @param {string} key - 読み取る LocalStorage キー
  * @returns {string | null} 取得した文字列、存在しないか例外発生時は null
  */
 function safeReadStorageItem(key) {
-  try {
-    return localStorage.getItem(key);
-  } catch (error) {
-    console.error(`Failed to read ${key} from localStorage:`, error);
-    return null;
-  }
+  return readStorageItemWithStatus(key).value;
 }
 
 /**
  * 指定されたキーを LocalStorage から安全に削除し、実際に消去されたかを検証する。
- * 初回の removeItem 後に値が残っていた場合は、空文字上書きと再削除を試行し、
- * それでも消えない場合は診断メタ情報をサーバーログへ報告する。
+ * 初回の removeItem 後に値が残っていた場合は、空文字上書きと再削除を試行する。
+ * 確認用の読取自体が例外で失敗した場合は削除成功と誤認せず verificationFailed: true を返し、
+ * 診断メタ情報をサーバーログへ報告する。
  *
  * @param {string} key - 削除対象の LocalStorage キー
- * @returns {{ removed: boolean, remainingRaw: string | null }} 削除成否および残存生文字列
+ * @returns {{ removed: boolean, remainingRaw: string | null, verificationFailed: boolean }} 削除成否・残存生文字列・確認読取失敗フラグ
  */
 function removeStorageKeyWithVerification(key) {
   let caughtError = null;
@@ -335,8 +356,17 @@ function removeStorageKeyWithVerification(key) {
     caughtError = error;
   }
 
-  let remaining = safeReadStorageItem(key);
-  if (remaining !== null) {
+  let readResult = readStorageItemWithStatus(key);
+  if (!readResult.ok) {
+    reportStorageFailure('remove', key, {
+      error: readResult.error || caughtError,
+      reason: 'verify_read_failed',
+      expected: null,
+    });
+    return { removed: false, remainingRaw: null, verificationFailed: true };
+  }
+
+  if (readResult.value !== null) {
     // removeItem が反映されなかった環境向けのフォールバック（空文字上書き経由で再削除を試行）
     try {
       localStorage.setItem(key, '');
@@ -344,17 +374,29 @@ function removeStorageKeyWithVerification(key) {
     } catch (retryError) {
       if (!caughtError) caughtError = retryError;
     }
-    remaining = safeReadStorageItem(key);
+    readResult = readStorageItemWithStatus(key);
+    if (!readResult.ok) {
+      reportStorageFailure('remove', key, {
+        error: readResult.error || caughtError,
+        reason: 'verify_read_failed',
+        expected: null,
+      });
+      return { removed: false, remainingRaw: null, verificationFailed: true };
+    }
   }
 
-  if (remaining !== null) {
+  if (readResult.value !== null) {
     reportStorageFailure('remove', key, {
       error: caughtError,
       reason: caughtError ? 'exception' : 'still_exists',
       expected: null,
-      actual: `len:${remaining.length}`,
+      actual: `len:${readResult.value.length}`,
     });
-    return { removed: false, remainingRaw: remaining };
+    return {
+      removed: false,
+      remainingRaw: readResult.value,
+      verificationFailed: false,
+    };
   }
 
   if (caughtError) {
@@ -366,16 +408,30 @@ function removeStorageKeyWithVerification(key) {
     });
   }
 
-  return { removed: true, remainingRaw: null };
+  return { removed: true, remainingRaw: null, verificationFailed: false };
 }
 
 /**
  * 保存済みのトーナメント中断セーブデータを安全に読み取って検証する。
- * 消去済みゴースト文字列と一致する場合は null を返し、破損JSONを検知した場合は自動でクリアする。
+ * 削除未確認状態の場合は再削除・再確認を優先して行い、消去済みゴースト文字列と一致する場合は null を返す。
+ * 破損JSONまたは不正形式を検知した場合は自動でクリアする。
  *
  * @returns {Object | null} 有効なトーナメントセーブデータ、未保存または無効時は null
  */
 export function readTournamentSaveData() {
+  // 直前の削除時に確認読取が失敗していた場合は、ここで改めて削除と反映確認を試行し、旧セーブ復活を防ぐ
+  if (isTournamentSaveClearPendingVerification) {
+    const retryRemove = removeStorageKeyWithVerification(TOURNAMENT_SAVE_KEY);
+    if (retryRemove.removed) {
+      clearedGhostTournamentSaveRaw = null;
+      isTournamentSaveClearPendingVerification = false;
+    } else if (!retryRemove.verificationFailed) {
+      clearedGhostTournamentSaveRaw = retryRemove.remainingRaw;
+      isTournamentSaveClearPendingVerification = false;
+    }
+    return null;
+  }
+
   const json = safeReadStorageItem(TOURNAMENT_SAVE_KEY);
   if (!json) return null;
 
@@ -420,7 +476,7 @@ export function hasActiveTournamentSave() {
 
 /**
  * 現在のトーナメント進行状況を LocalStorage に保存する。
- * 新規保存時にはセッション内の消去済みゴースト記録を解除し、書き込み反映確認も行う。
+ * 書き込みおよび反映確認に成功した場合にのみ、セッション内の消去済みゴースト記録と削除未確認フラグを解除する。
  *
  * @returns {boolean} 保存および反映確認に成功した場合は true
  */
@@ -444,9 +500,6 @@ export function saveTournamentProgress() {
   };
   const serialized = JSON.stringify(saveData);
 
-  // 新たな進行を保存するため、過去のゴースト削除記録をクリア
-  clearedGhostTournamentSaveRaw = null;
-
   try {
     localStorage.setItem(TOURNAMENT_SAVE_KEY, serialized);
     const verified = safeReadStorageItem(TOURNAMENT_SAVE_KEY);
@@ -462,6 +515,9 @@ export function saveTournamentProgress() {
         return false;
       }
     }
+    // 新規保存と反映確認に成功した後にのみ、旧セーブに対するゴースト遮断・削除未確認状態を解除する
+    clearedGhostTournamentSaveRaw = null;
+    isTournamentSaveClearPendingVerification = false;
     return true;
   } catch (error) {
     console.error('Failed to save tournament progress:', error);
@@ -548,10 +604,18 @@ export function loadTournamentProgress() {
 export function clearTournamentSave() {
   const saveRemoveResult =
     removeStorageKeyWithVerification(TOURNAMENT_SAVE_KEY);
-  // 削除できた場合はゴースト記録を空にし、残存した場合のみ該当文字列をセッション内遮断対象とする
-  clearedGhostTournamentSaveRaw = saveRemoveResult.removed
-    ? null
-    : saveRemoveResult.remainingRaw;
+  if (saveRemoveResult.removed) {
+    // 削除完了を確認できた場合のみゴースト記録・削除未確認状態を解除
+    clearedGhostTournamentSaveRaw = null;
+    isTournamentSaveClearPendingVerification = false;
+  } else if (saveRemoveResult.verificationFailed) {
+    // 確認用の読取自体が例外で失敗した場合は削除成功と誤認せず、
+    // 既存のゴースト記録を保持したまま削除未確認フラグを立てて次回読取時に再確認する
+    isTournamentSaveClearPendingVerification = true;
+  } else {
+    clearedGhostTournamentSaveRaw = saveRemoveResult.remainingRaw;
+    isTournamentSaveClearPendingVerification = false;
+  }
 
   removeStorageKeyWithVerification(TOURNAMENT_DECK_OBJ_KEY);
 
