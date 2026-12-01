@@ -16,6 +16,7 @@ import {
   evaluateTriggerSimulation,
   evaluateAdhocInspireChoice,
   evaluateAdhocProtectionChoice,
+  evaluateAdhocGrantSkillChoice,
   evaluateAdhocDominateChoice,
   evaluateAdhocSkillChoice,
   evaluateAdhocExecuteChoice,
@@ -344,6 +345,7 @@ export function evaluateBestTriggerMove(validTriggerCards, owner = 'red') {
 export {
   evaluateAdhocInspireChoice,
   evaluateAdhocProtectionChoice,
+  evaluateAdhocGrantSkillChoice,
   evaluateAdhocDominateChoice,
   evaluateAdhocSkillChoice,
   evaluateAdhocExecuteChoice,

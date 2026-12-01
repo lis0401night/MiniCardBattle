@@ -1,7 +1,10 @@
 import { GameState } from '../state/gameState.js';
 import { AI_SKILL_UTILITY } from '../utils/constants/aiSkillValues.js';
 import { CARD_MASTER } from '../utils/constants/cards.js';
-import { ACTIVE_SKILLS } from '../utils/constants/skills.js';
+import {
+  ACTIVE_SKILLS,
+  GRANT_SKILL_TARGET_MAP,
+} from '../utils/constants/skills.js';
 import {
   checkIsEasyAI,
   getAdventRequirement,
@@ -9,6 +12,7 @@ import {
   getCurrentRNG,
   getSeededRandom,
   getSkillValue,
+  grantCardSkill,
   hasSkill,
   isProtectedZeroPowerCard,
   matchesAssembleTarget,
@@ -161,6 +165,9 @@ function hasDeferredChildActionSkill(c) {
     'resurrect',
     'inspire',
     'protection',
+    'grant_deadly',
+    'grant_sturdy',
+    'grant_absorb',
     'dominate',
   ];
   return deferredIds.some((id) => hasSkill(c, id));
@@ -1598,6 +1605,9 @@ export function processActionSequence(
                   'invoke',
                   'inspire',
                   'protection',
+                  'grant_deadly',
+                  'grant_sturdy',
+                  'grant_absorb',
                   'dominate',
                   'awake',
                   'awake_legendary',
@@ -1842,6 +1852,15 @@ export function processActionSequence(
           const c = simState.enemyBoard[tgtLane];
           c.valkyriaGuard = true;
           c.valkyriaGuardTurns = VALKYRIA_GUARD_TURNS;
+        }
+        continue;
+      }
+
+      if (GRANT_SKILL_TARGET_MAP[action.type]) {
+        const tgtLane = action.targetLane;
+        if (tgtLane !== undefined && simState.enemyBoard[tgtLane] !== null) {
+          const targetSkill = GRANT_SKILL_TARGET_MAP[action.type];
+          grantCardSkill(simState.enemyBoard[tgtLane], targetSkill);
         }
         continue;
       }
@@ -2551,6 +2570,9 @@ export function processActionSequence(
                 'execute',
                 'inspire',
                 'protection',
+                'grant_deadly',
+                'grant_sturdy',
+                'grant_absorb',
                 'dominate',
               ].includes(sk.id)
             ) {
@@ -2742,6 +2764,9 @@ export function processActionSequence(
                 'execute',
                 'inspire',
                 'protection',
+                'grant_deadly',
+                'grant_sturdy',
+                'grant_absorb',
                 'dominate',
                 'invoke',
               ].includes(sk.id)
@@ -3189,6 +3214,9 @@ export function getBestSimulatedMove() {
                       'execute',
                       'inspire',
                       'protection',
+                      'grant_deadly',
+                      'grant_sturdy',
+                      'grant_absorb',
                       'dominate',
                     ].includes(s.id)
                   )
@@ -3239,6 +3267,9 @@ export function getBestSimulatedMove() {
                 'execute', // 処刑は強制配置系（破壊対象選択）のため、自動キャンセルの対象外とする
                 'inspire', // 鼓舞は対象が存在すれば対象選択、いなければスキップするため自律分岐
                 'protection', // 保護も対象が存在すれば対象選択、いなければスキップするため自律分岐
+                'grant_deadly', // 付与(必殺)も対象が存在すれば対象選択、いなければスキップするため自律分岐
+                'grant_sturdy', // 付与(頑丈)も対象が存在すれば対象選択、いなければスキップするため自律分岐
+                'grant_absorb', // 付与(吸収)も対象が存在すれば対象選択、いなければスキップするため自律分岐
                 'dominate', // 支配は明示的なキャンセルノードを自前生成するため自動キャンセルの対象外とする
               ].includes(sk.id);
               if (!isPlacementSkill) {
@@ -4141,6 +4172,49 @@ export function getBestSimulatedMove() {
                     currentUsedDeck
                   );
                 }
+              } else if (GRANT_SKILL_TARGET_MAP[sk.id]) {
+                const targetSkill = GRANT_SKILL_TARGET_MAP[sk.id];
+                const occupiedLanes = [0, 1, 2].filter(
+                  (j) => activeEnemyBoard[j] !== null
+                );
+                if (occupiedLanes.length > 0) {
+                  for (let tgtLane of occupiedLanes) {
+                    let grantNode = {
+                      type: sk.id,
+                      targetLane: tgtLane,
+                    };
+                    const nextEnemyBoard = activeEnemyBoard.map((c) =>
+                      c ? cloneCard(c) : null
+                    );
+                    if (nextEnemyBoard[tgtLane]) {
+                      grantCardSkill(nextEnemyBoard[tgtLane], targetSkill);
+                    }
+                    let nextBranches = buildSkillBranch(
+                      remainingSkills,
+                      currentUsedHand,
+                      currentUsedDiscard,
+                      currentDepth,
+                      currentDiscarded,
+                      nextEnemyBoard,
+                      activePlayerBoard,
+                      currentUsedDeck
+                    );
+                    for (let nb of nextBranches) {
+                      results.push([grantNode, ...nb]);
+                    }
+                  }
+                } else {
+                  return buildSkillBranch(
+                    remainingSkills,
+                    currentUsedHand,
+                    currentUsedDiscard,
+                    currentDepth,
+                    currentDiscarded,
+                    activeEnemyBoard,
+                    activePlayerBoard,
+                    currentUsedDeck
+                  );
+                }
               } else if (sk.id === 'dominate') {
                 const maxP = sk.value || 0;
                 const oppBoard = activePlayerBoard;
@@ -4828,6 +4902,9 @@ export function getBestSimulatedMove() {
         'force',
         'inspire',
         'protection',
+        'grant_deadly',
+        'grant_sturdy',
+        'grant_absorb',
         'dominate',
       ];
       const hasBranchingSkills = effectiveCard.skills.some((s) =>
@@ -4966,6 +5043,9 @@ export function getBestSimulatedMove() {
       'puppet',
       'inspire',
       'protection',
+      'grant_deadly',
+      'grant_sturdy',
+      'grant_absorb',
       'dominate',
       'execute',
       'snipe',
@@ -5486,6 +5566,9 @@ export function getBestSimulatedMove() {
                 'force',
                 'inspire',
                 'protection',
+                'grant_deadly',
+                'grant_sturdy',
+                'grant_absorb',
                 'dominate',
               ].includes(s.id)
             );
@@ -7273,6 +7356,9 @@ export function buildSkillBranchAdhoc(
     'execute',
     'inspire',
     'protection',
+    'grant_deadly',
+    'grant_sturdy',
+    'grant_absorb',
     'dominate',
   ].includes(sk.id);
   if (!isPlacementSkill) {
@@ -8077,6 +8163,57 @@ export function buildSkillBranchAdhoc(
         leaderSkillContext
       );
     }
+  } else if (GRANT_SKILL_TARGET_MAP[sk.id]) {
+    const targetSkill = GRANT_SKILL_TARGET_MAP[sk.id];
+    const occupiedLanes = [0, 1, 2].filter((j) => activeMyBoard[j] !== null);
+    if (occupiedLanes.length > 0) {
+      for (let tgtLane of occupiedLanes) {
+        let grantNode = {
+          type: sk.id,
+          targetLane: tgtLane,
+        };
+        const nextEnemyBoard = activeEnemyBoard.map((c) =>
+          c ? cloneCard(c) : null
+        );
+        const nextPlayerBoard = activePlayerBoard.map((c) =>
+          c ? cloneCard(c) : null
+        );
+        const nextMyBoard = isRed ? nextEnemyBoard : nextPlayerBoard;
+        if (nextMyBoard[tgtLane]) {
+          grantCardSkill(nextMyBoard[tgtLane], targetSkill);
+        }
+        let nextBranches = callNextBranch(
+          remainingSkills,
+          currentUsedHand,
+          currentUsedDiscard,
+          currentDepth,
+          currentDiscard,
+          laneIdx,
+          nextEnemyBoard,
+          nextPlayerBoard,
+          parentCard,
+          owner,
+          leaderSkillContext
+        );
+        for (let nb of nextBranches) {
+          results.push([grantNode, ...nb]);
+        }
+      }
+    } else {
+      return callNextBranch(
+        remainingSkills,
+        currentUsedHand,
+        currentUsedDiscard,
+        currentDepth,
+        currentDiscard,
+        laneIdx,
+        activeEnemyBoard,
+        activePlayerBoard,
+        parentCard,
+        owner,
+        leaderSkillContext
+      );
+    }
   } else if (sk.id === 'convert' || sk.id === 'draw' || sk.id === 'reinforce') {
     const count = sk.value || 1;
     let handIndices = [];
@@ -8534,6 +8671,9 @@ export function buildCardPlayTreeAdhoc(
                   'forge',
                   'inspire',
                   'protection',
+                  'grant_deadly',
+                  'grant_sturdy',
+                  'grant_absorb',
                   'dominate',
                   'execute',
                   'berserk',
@@ -8823,6 +8963,63 @@ export function evaluateAdhocProtectionChoice(myBoard, owner = 'red') {
     if (targetBoard[candLane]) {
       targetBoard[candLane].valkyriaGuard = true;
       targetBoard[candLane].valkyriaGuardTurns = VALKYRIA_GUARD_TURNS;
+    }
+
+    processDestructionTriggers(simState, []);
+    let score = evaluateTurnOutcome(simState, owner);
+    score += (isRed ? 0.001 : -0.001) / lanePriorityOrder[candLane];
+
+    if (isRed) {
+      if (score > bestScore) {
+        bestScore = score;
+        bestLane = candLane;
+      }
+    } else {
+      if (score < bestScore) {
+        bestScore = score;
+        bestLane = candLane;
+      }
+    }
+  }
+
+  return bestLane;
+}
+
+/**
+ * 付与（grant_deadly / grant_sturdy / grant_absorb）スキルの直前シミュレーション評価。
+ * スキル解決の直前に最新盤面（GameState）に基づいて全味方カード（自身含む・能力の有無問わず）をシミュレートし、
+ * 対象能力を付与することで最も盤面アドバンテージが高まる最善対象レーンを決定する。
+ *
+ * @param {Array<object|null>} myBoard - 味方盤面カード配列
+ * @param {'deadly' | 'sturdy' | 'absorb'} targetSkill - 付与する能力ID（'deadly' / 'sturdy' / 'absorb'）
+ * @param {'red' | 'blue'} [owner='red'] - スキル発動陣営
+ * @returns {number|null} 最善対象レーン番号（対象なしの場合は null）
+ */
+export function evaluateAdhocGrantSkillChoice(
+  myBoard,
+  targetSkill,
+  owner = 'red'
+) {
+  if (!myBoard || !targetSkill) return null;
+
+  // 自陣の配置済みレーン（自身含む）を抽出
+  const candidateLanes = [0, 1, 2].filter((j) => myBoard[j] !== null);
+  if (candidateLanes.length === 0) return null;
+  if (candidateLanes.length === 1) return candidateLanes[0];
+
+  const initialSimState = buildInitialSimState();
+  const isRed = owner === 'red';
+  const lanePriorityOrder = { 0: 1, 2: 2, 1: 3 };
+
+  let bestScore = isRed ? -Infinity : Infinity;
+  let bestLane = candidateLanes[0];
+
+  for (const candLane of candidateLanes) {
+    const simState = structuredClone(initialSimState);
+    const targetBoard = isRed ? simState.enemyBoard : simState.playerBoard;
+
+    if (targetBoard[candLane]) {
+      grantCardSkill(targetBoard[candLane], targetSkill);
     }
 
     processDestructionTriggers(simState, []);
@@ -10479,6 +10676,53 @@ export function evaluateAdhocSkillChoice(
             null,
             bestPlacementLane
           );
+        } else if (GRANT_SKILL_TARGET_MAP[choiceSkill.id]) {
+          // 付与（必殺・頑丈・吸収）：自陣の全配置済み味方カード（自身含む）をシミュレートし、最善対象レーンに付与する
+          const candBoard = isRed ? simState.enemyBoard : simState.playerBoard;
+          const candidateLanes = [0, 1, 2].filter(
+            (l) => candBoard && candBoard[l] !== null
+          );
+          if (candidateLanes.length > 0) {
+            let bestTargetLane = candidateLanes[0];
+            let bestSubScore = isRed ? -Infinity : Infinity;
+
+            for (const candLane of candidateLanes) {
+              const testState = structuredClone(simState);
+              applyActiveSkillLogic(
+                testState,
+                owner,
+                lane,
+                choiceSkill.id,
+                choiceSkill.value,
+                [],
+                null,
+                candLane
+              );
+              const subScore = evaluateTurnOutcome(testState, owner);
+              if (isRed) {
+                if (subScore > bestSubScore) {
+                  bestSubScore = subScore;
+                  bestTargetLane = candLane;
+                }
+              } else {
+                if (subScore < bestSubScore) {
+                  bestSubScore = subScore;
+                  bestTargetLane = candLane;
+                }
+              }
+            }
+
+            applyActiveSkillLogic(
+              simState,
+              owner,
+              lane,
+              choiceSkill.id,
+              choiceSkill.value,
+              [],
+              null,
+              bestTargetLane
+            );
+          }
         } else if (choiceSkill.id === 'summon' || choiceSkill.id === 'forge') {
           // 手札からの召喚・鍛造：手札に対象カードが存在するか判定し、精密にシミュレート（不在なら不発）
           simulateAdhocChoiceSummon(simState, owner, lane, choiceSkill);

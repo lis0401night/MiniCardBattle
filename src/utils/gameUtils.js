@@ -1301,6 +1301,35 @@ export function applyUnleashSkill(card) {
 }
 
 /**
+ * 対象カードに指定した能力スキル（例: 'deadly', 'sturdy'）を付与する共通処理。
+ * `'none'` のダミースキルを除去し、既に同一スキルを所持している場合は重複付与せずに false を返す。
+ *
+ * @param {object|null|undefined} card - 能力を付与する対象カードオブジェクト
+ * @param {string} skillId - 付与するスキルID（例: 'deadly', 'sturdy'）
+ * @returns {boolean} 新たにスキルを付与できた場合は true、対象不正または既に所持していた場合は false
+ */
+export function grantCardSkill(card, skillId) {
+  if (!card || !skillId) return false;
+  if (!Array.isArray(card.skills)) {
+    card.skills = [];
+  }
+  // 'none' が入っている場合は消去する
+  card.skills = card.skills.filter((s) =>
+    typeof s === 'string' ? s !== 'none' : Boolean(s && s.id !== 'none')
+  );
+  // 重複付与を防ぐ（必殺・頑丈等は最大1個まで）
+  if (
+    card.skills.some((s) =>
+      typeof s === 'string' ? s === skillId : s.id === skillId
+    )
+  ) {
+    return false;
+  }
+  card.skills.push({ id: skillId });
+  return true;
+}
+
+/**
  * 親カードの召喚時スキル解決中に生成・配置された子カード／トークンを紐付けて管理するマップ。
  * カードオブジェクト自体に余計な参照プロパティを持たせず、シリアライズやクローンへの影響を防ぐ。
  * @type {WeakMap<object, Set<object>>}

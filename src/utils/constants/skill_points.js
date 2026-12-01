@@ -148,12 +148,12 @@ export const SKILL_POINTS = {
     multiplier: 1,
   },
   summon: {
-    base: 2,
+    base: 1,
     multiplier: 1,
   },
   assemble: {
-    base: 3,
-    multiplier: 0,
+    base: 1,
+    multiplier: 1,
   },
   immune: {
     base: 1,
@@ -379,7 +379,7 @@ export const SKILL_POINTS = {
     multiplier: -3,
   },
   dominate: {
-    base: 1,
+    base: 0,
     multiplier: 1,
   },
   buff_void: {
@@ -423,10 +423,14 @@ export const SKILL_POINTS = {
     multiplier: 0,
   },
   grant_deadly: {
-    base: 1,
+    base: 2,
     multiplier: 0,
   },
   grant_sturdy: {
+    base: 1,
+    multiplier: 0,
+  },
+  grant_absorb: {
     base: 1,
     multiplier: 0,
   },
@@ -436,14 +440,14 @@ export const SKILL_POINTS = {
   },
   inspire: {
     base: 0,
-    multiplier: 1,
+    multiplier: 1 / 3,
   },
   supremacy: {
-    base: 0,
+    base: -1,
     multiplier: 0,
   },
   unleash: {
-    base: 0,
+    base: 1,
     multiplier: 0,
   },
   all_forms: {
@@ -459,7 +463,7 @@ export const SKILL_POINTS = {
     multiplier: 0,
   },
   advent: {
-    base: 0,
+    base: 5,
     multiplier: -1,
   },
 };

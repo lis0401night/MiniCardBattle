@@ -145,7 +145,10 @@ const SUMMER_SKINS = {
     description:
       'アグニカの神より賜った特別休暇。水着姿になっても、エリート戦乙女の威厳は崩さない。',
   }),
-  // TODO: 魔皇女 ベルカ（daughter）の水着スキンを今後追加予定（追加時は skinDialogues.js の SUMMER_DIALOGUES にも台詞を追加すること）
+  daughter: makeSkinEntry('daughter', 'summer', '常夏の魔皇女', {
+    description:
+      '南国ビーチでバカンスを満喫する魔界の皇女。余裕たっぷりのスタイルで夏を支配する。',
+  }),
 };
 
 // ---------------------------------------------------------------------------
@@ -192,7 +195,10 @@ const SCHOOL_SKINS = {
   valkyria: makeSkinEntry('valkyria', 'school', '陸上部のエース', {
     description: '誰よりも速く、誰よりも高くを目指す。自称「エリートランナー」',
   }),
-  // TODO: 魔皇女 ベルカ（daughter）を今後「夢幻の闘技祭（tournament）」に参戦させる場合は、学園スキンもここに追加すること
+  daughter: makeSkinEntry('daughter', 'school', '距離感ゼロのクラスメイト', {
+    description:
+      '休み時間になると勝手にあなたの机へ腰掛けてくる。そこが彼女のお気に入りらしい。',
+  }),
 };
 
 // ---------------------------------------------------------------------------

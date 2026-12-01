@@ -3,8 +3,8 @@
  * マキナの夢幻の闘技祭専用デッキ構成データ
  */
 export default [
+  // 起動速攻
   [
-    // 起動速攻
     'agent',
     'agent',
     'agent',
@@ -26,8 +26,8 @@ export default [
     'liberator',
     'liberator',
   ],
+  // 起動誘発
   [
-    // 起動誘発
     'prototype',
     'prototype',
     'motorcycle',
@@ -49,26 +49,49 @@ export default [
     'liberator',
     'liberator',
   ],
-  // アグロ
+  // シスターズ
   [
-    'lion',
-    'lion',
-    'lion',
-    'lion',
-    'redrider',
-    'redrider',
-    'redrider',
-    'redrider',
-    'laser',
-    'laser',
-    'laser',
-    'laser',
-    'father',
-    'father',
-    'father',
-    'father',
-    'goldship',
-    'goldship',
+    'sisters',
+    'sisters',
+    'punishment',
+    'punishment',
+    'punishment',
+    'raid',
+    'raid',
+    'raid',
+    'raid',
+    'rampage',
+    'rampage',
+    'rampage',
+    'rampage',
+    'caller',
+    'caller',
+    'caller',
+    'student',
+    'student',
+    'student',
+    'student',
+  ],
+  // 反魂
+  [
+    'beast',
+    'beast',
+    'beast',
+    'beast',
+    'doll',
+    'doll',
+    'ghoul',
+    'ghoul',
+    'ghoul',
+    'ghoul',
+    'ghost',
+    'ghost',
+    'ghost',
+    'ghost',
+    'lantern',
+    'lantern',
+    'lantern',
+    'lantern',
     'tomoe',
     'tomoe',
   ],

@@ -26,7 +26,7 @@ import { applyActiveSkillLogic } from './activeSkills.js';
 export const GOD_FLAME_AMOUNT = 3;
 /** 断罪のクロスのダメージ量および回復量 */
 export const CONDEMNATION_AMOUNT = 5;
-/** 凶兆(portent)の強化基準HP。自分のリーダーHPがこの値を下回るほど強化される */
+/** 凶兆(portent)の基準HP。召喚時に（この値 - 自分リーダーのHP）だけパワーが増減する */
 export const PORTENT_THRESHOLD_HP = 13;
 /** ラグナロクの全体カードダメージ量 */
 export const RAGNAROK_CARD_DAMAGE_AMOUNT = 2;

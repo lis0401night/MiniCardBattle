@@ -10,6 +10,7 @@ import { getAIDiscardIndices } from '../../utils/aiDiscardLogic.js';
 import { CARD_MASTER } from '../../utils/constants/cards.js';
 import {
   FATE_ESTIMATED_DAMAGE,
+  GRANT_SKILL_TARGET_MAP,
   METAMORPH_ESTIMATED_POWER,
 } from '../../utils/constants/skills.js';
 import {
@@ -20,6 +21,7 @@ import {
   getCardCurrentPower,
   getSeededRandom,
   getSkillValue,
+  grantCardSkill,
   grantCardStatus,
   hasSkill,
   matchesAssembleTarget,
@@ -557,11 +559,14 @@ export function applyActiveSkillLogic(
       break;
     }
     case 'portent': {
+      // 【「凶兆」スキル処理】
+      // 召喚時、基準HP(13)と自分リーダーの現在HPとの差分（13 - 現在HP）だけ自身のパワーを増減する
+      // HPが13未満なら増加（正）、13より大きいなら減少（負）、13ちょうどなら変動なし
       const currentHp =
-        owner === 'blue' ? state?.playerHP || 0 : state?.enemyHP || 0;
-      const bonus = Math.max(0, PORTENT_THRESHOLD_HP - currentHp);
-      if (bonus > 0) {
-        let amt = bonus;
+        owner === 'blue' ? (state?.playerHP ?? 0) : (state?.enemyHP ?? 0);
+      const diff = PORTENT_THRESHOLD_HP - currentHp;
+      if (diff !== 0) {
+        let amt = diff;
         const isReversed = isReverseActive(state);
         if (isReversed) amt = -amt;
         c.currentPower += amt;
@@ -1857,42 +1862,44 @@ export function applyActiveSkillLogic(
       break;
     }
     case 'grant_deadly':
-    case 'grant_sturdy': {
-      const targetSkill = sid === 'grant_deadly' ? 'deadly' : 'sturdy';
-      const myBoard = owner === 'blue' ? state.playerBoard : state.enemyBoard;
-
-      for (let i = 0; i < 3; i++) {
-        const tc = myBoard[i];
-        if (tc && tc !== c) {
-          const originalCard = CARD_MASTER.find(
-            (m) => m.id === (tc.baseId || tc.id)
-          );
-          const isVanilla = originalCard
-            ? !originalCard.skills ||
-              originalCard.skills.length === 0 ||
-              originalCard.skills.every((s) => s.id === 'none')
-            : !tc.skills ||
-              tc.skills.length === 0 ||
-              tc.skills.every((s) => s.id === 'none');
-          if (isVanilla) {
-            if (!tc.skills) {
-              tc.skills = [];
-            }
-            tc.skills = tc.skills.filter((s) => s.id !== 'none');
-
-            // 重複付与を防ぐ（頑丈や必殺は最大1個まで）
-            if (!tc.skills.some((s) => s.id === targetSkill)) {
-              tc.skills.push({ id: targetSkill });
-              events.push({
-                type: 'add_skill',
-                side: owner,
-                lane: i,
-                skillId: targetSkill,
-                value: 0,
-                source: sid,
-              });
-            }
-          }
+    case 'grant_sturdy':
+    case 'grant_absorb': {
+      // 【付与(必殺) / 付与(頑丈) / 付与(吸収)】
+      // 召喚時、味方カード1体（自身含む・能力の有無問わず）を選択し、対象能力を付与する（重複付与なし）。
+      // simulatedLane 指定時はそのレーンを適用し、未指定時は未所持優先・高パワー順で決定する。
+      const targetSkill = GRANT_SKILL_TARGET_MAP[sid];
+      const myOccupiedLanes = b
+        .map((bc, i) => (bc !== null ? i : -1))
+        .filter((i) => i !== -1);
+      if (myOccupiedLanes.length > 0) {
+        let targetLane;
+        if (
+          simulatedLane !== undefined &&
+          simulatedLane !== null &&
+          b[simulatedLane]
+        ) {
+          targetLane = simulatedLane;
+        } else {
+          myOccupiedLanes.sort((i1, i2) => {
+            const has1 = hasSkill(b[i1], targetSkill);
+            const has2 = hasSkill(b[i2], targetSkill);
+            if (has1 !== has2) return has1 ? 1 : -1;
+            const diff = (b[i2].currentPower || 0) - (b[i1].currentPower || 0);
+            if (diff !== 0) return diff;
+            return i1 - i2;
+          });
+          targetLane = myOccupiedLanes[0];
+        }
+        const targetCard = b[targetLane];
+        if (targetCard && grantCardSkill(targetCard, targetSkill)) {
+          events.push({
+            type: 'add_skill',
+            side: owner,
+            lane: targetLane,
+            skillId: targetSkill,
+            value: 0,
+            source: sid,
+          });
         }
       }
       break;
@@ -2112,8 +2119,8 @@ export function applyActiveSkillLogic(
     }
     case 'shuffle': {
       // 【攪乱(shuffle)スキル処理】
-      // 汎用エンジン（AI評価用）では shuffle イベントの生成のみを行い、手札・墓地・山札の状態更新は行わない。
-      // 実戦における手札・墓地の山札戻し（トークン消滅）および減った手札と同数の引き直しは src/game/skillLogic.js が担当する。
+      // 汎用エンジン（AI評価用）では shuffle イベントの生成のみを行い、手札・山札の状態更新は行わない。
+      // 実戦における手札のみの山札戻し（トークン消滅・墓地は維持）および減った手札と同数の引き直しは src/game/skillLogic.js が担当する。
       events.push({ type: 'shuffle', side: owner, source: 'shuffle' });
       break;
     }

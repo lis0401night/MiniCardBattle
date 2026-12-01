@@ -3,7 +3,7 @@
  * マリア専用の夢幻の闘技祭用デッキ構成データ
  */
 export default [
-  // 装備
+  // リアニ装備
   [
     'snowwhite',
     'snowwhite',
@@ -13,10 +13,10 @@ export default [
     'graverobber',
     'graverobber',
     'graverobber',
-    'dwarf',
-    'dwarf',
-    'dwarf',
-    'dwarf',
+    'ghost',
+    'ghost',
+    'ghost',
+    'ghost',
     'servant',
     'servant',
     'servant',
@@ -80,8 +80,8 @@ export default [
     'nurikabe',
     'dreadnought',
     'dreadnought',
-    'dreadnought',
-    'dreadnought',
+    'fish',
+    'fish',
     'tomb',
     'tomb',
     'tomb',
@@ -94,28 +94,5 @@ export default [
     'light',
     'light',
     'light',
-  ],
-  // 反魂
-  [
-    'beast',
-    'beast',
-    'beast',
-    'beast',
-    'doll',
-    'doll',
-    'ghoul',
-    'ghoul',
-    'ghoul',
-    'ghoul',
-    'ghost',
-    'ghost',
-    'ghost',
-    'ghost',
-    'lantern',
-    'lantern',
-    'lantern',
-    'lantern',
-    'tomoe',
-    'tomoe',
   ],
 ];

@@ -109,8 +109,40 @@ function getCardOrderMap(): array {
 }
 
 /**
+ * 旧カードIDから現行カードIDへのマイグレーション対応表（クライアント側 deck.js の CARD_ID_MIGRATION_MAP と同期すること）
+ */
+const CARD_ID_MIGRATION_MAP = [
+    'copy' => 'eye',
+    'chameleon' => 'instructor',
+    'mech' => 'cop',
+    'zombie' => 'fly',
+    'bigai' => 'bigeye',
+    'wish' => 'rampage',
+    'nectromancer' => 'necromancer',
+    'atronach' => 'lightningatronach',
+    'valkyrie' => 'rocktitan',
+    'hammer' => 'catoblepas',
+    'ippondatara' => 'tomoe',
+    'flagellant' => 'curtain',
+    'crocodile' => 'vulture',
+    'ritual' => 'cultist',
+];
+
+/**
+ * 旧カードIDを現行カードIDへ変換します。
+ * マイグレーション対象外の場合は入力IDをそのまま返します。
+ * 
+ * @param string $cardId サニタイズ済みカードID
+ * @return string マイグレーション後のカードID
+ */
+function migrateCardIdPhp(string $cardId): string {
+    return CARD_ID_MIGRATION_MAP[$cardId] ?? $cardId;
+}
+
+/**
  * 所持カード（インベントリ）データをサニタイズします。
- * キーを安全なカードIDに正規化し、カードマスタに存在するカードのみ枚数を正の整数（1〜99）に制限して保持します。
+ * キーを安全なカードIDに正規化・旧IDマイグレーションし、カードマスタに存在するカードのみ枚数を正の整数（1〜99）に制限して保持します。
+ * 旧IDと新IDの双方が存在する場合は枚数を合算してカード消失を防ぎます。
  * 
  * @param mixed $inventory 入力インベントリデータ
  * @return array サニタイズ済みインベントリマップ
@@ -122,10 +154,10 @@ function sanitizeInventory($inventory): array {
     $cardOrderMap = getCardOrderMap();
     $sanitized = [];
     foreach ($inventory as $cardId => $count) {
-        $safeCardId = preg_replace('/[^a-zA-Z0-9_]/', '', (string) $cardId);
+        $safeCardId = migrateCardIdPhp(preg_replace('/[^a-zA-Z0-9_]/', '', (string) $cardId));
         $intCount = intval($count);
         if ($safeCardId !== '' && isset($cardOrderMap[$safeCardId]) && $intCount > 0) {
-            $sanitized[$safeCardId] = min($intCount, 99);
+            $sanitized[$safeCardId] = min(($sanitized[$safeCardId] ?? 0) + $intCount, 99);
         }
     }
     return $sanitized;
@@ -133,7 +165,7 @@ function sanitizeInventory($inventory): array {
 
 /**
  * 解放済みプレミアムカード配列をサニタイズします。
- * カードマスタに存在する安全なカードIDのみを抽出し、重複を排除します。
+ * 旧カードIDのマイグレーションを行い、カードマスタに存在する安全なカードIDのみを抽出して重複を排除します。
  * 
  * @param mixed $unlockedPremium 入力プレミアムカード配列
  * @return array サニタイズ済みプレミアムカードID配列
@@ -145,7 +177,7 @@ function sanitizeUnlockedPremiumCards($unlockedPremium): array {
     $cardOrderMap = getCardOrderMap();
     $sanitized = [];
     foreach ($unlockedPremium as $cardId) {
-        $safeCardId = preg_replace('/[^a-zA-Z0-9_]/', '', (string) $cardId);
+        $safeCardId = migrateCardIdPhp(preg_replace('/[^a-zA-Z0-9_]/', '', (string) $cardId));
         if ($safeCardId !== '' && isset($cardOrderMap[$safeCardId])) {
             $sanitized[] = $safeCardId;
         }
@@ -164,7 +196,7 @@ function sanitizeUnlockedPremiumCards($unlockedPremium): array {
 
 /**
  * 解放済みシャインカード配列をサニタイズします。
- * カードマスタに存在する安全なカードIDのみを抽出し、重複を排除します。
+ * 旧カードIDのマイグレーションを行い、カードマスタに存在する安全なカードIDのみを抽出して重複を排除します。
  * 
  * @param mixed $unlockedShine 入力シャインカード配列
  * @return array サニタイズ済みシャインカードID配列
@@ -176,7 +208,7 @@ function sanitizeUnlockedShineCards($unlockedShine): array {
     $cardOrderMap = getCardOrderMap();
     $sanitized = [];
     foreach ($unlockedShine as $cardId) {
-        $safeCardId = preg_replace('/[^a-zA-Z0-9_]/', '', (string) $cardId);
+        $safeCardId = migrateCardIdPhp(preg_replace('/[^a-zA-Z0-9_]/', '', (string) $cardId));
         if ($safeCardId !== '' && isset($cardOrderMap[$safeCardId])) {
             $sanitized[] = $safeCardId;
         }
@@ -246,12 +278,12 @@ function sanitizeDeckList($rawDeck): array {
             break;
         }
         if (is_scalar($item)) {
-            $cleaned_id = preg_replace('/[^a-zA-Z0-9_]/', '', (string) $item);
+            $cleaned_id = migrateCardIdPhp(preg_replace('/[^a-zA-Z0-9_]/', '', (string) $item));
             if ($cleaned_id !== '' && isset($cardOrderMap[$cleaned_id])) {
                 $result[] = $cleaned_id;
             }
         } else if (is_array($item) && isset($item['id']) && is_scalar($item['id'])) {
-            $cleaned_id = preg_replace('/[^a-zA-Z0-9_]/', '', (string) $item['id']);
+            $cleaned_id = migrateCardIdPhp(preg_replace('/[^a-zA-Z0-9_]/', '', (string) $item['id']));
             if ($cleaned_id !== '' && isset($cardOrderMap[$cleaned_id])) {
                 $isPrem = !empty($item['isPremium']);
                 $isShine = !empty($item['isShine']);

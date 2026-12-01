@@ -17,6 +17,7 @@ import {
 import { waitAIThinkingDelay } from './battle/thinkingState.js';
 import {
   ACTIVE_SKILLS,
+  GRANT_SKILL_TARGET_MAP,
   PASSIVE_SKILLS,
   SKILLS,
 } from '../utils/constants/skills.js';
@@ -31,6 +32,7 @@ import {
   findCardIndexInZone,
   getCardCurrentPower,
   getCardImgUrl,
+  grantCardSkill,
   grantCardStatus,
   getSeededRandom,
   getSkillTargetLabel,
@@ -106,6 +108,7 @@ import {
   evaluateBestResurrectChoice,
   evaluateAdhocInspireChoice,
   evaluateAdhocProtectionChoice,
+  evaluateAdhocGrantSkillChoice,
   evaluateAdhocExecuteChoice,
   evaluateAdhocCullChoice,
   evaluateAdhocSummonMove,
@@ -693,6 +696,7 @@ export async function resolveActiveSkillEffect(
       hack: '改竄',
       grant_deadly: '付与(必殺)',
       grant_sturdy: '付与(頑丈)',
+      grant_absorb: '付与(吸収)',
       bind: '拘束',
       buff: '強化',
       reverse: '反転',
@@ -1741,10 +1745,9 @@ export async function resolveActiveSkillEffect(
     // 各陣営の手札から減った枚数（トークンを含む戻す直前の手札枚数）を記録
     const removedHandCounts = { blue: 0, red: 0 };
 
-    // お互いの手札と墓地をデッキに戻す（捨てずに直接戻す。トークンはデッキに紛れないよう除外・消滅）
+    // お互いの手札のみをデッキに戻す（墓地はリセットせず維持。トークンはデッキに紛れないよう除外・消滅）
     processOrder.forEach((p) => {
       const h = p === 'blue' ? GameState.playerHand : GameState.enemyHand;
-      const g = p === 'blue' ? GameState.playerDiscard : GameState.enemyDiscard;
       const d = p === 'blue' ? GameState.playerDeck : GameState.enemyDeck;
 
       // トークンも含めた元の手札枚数を記録（後続の引き直し枚数に使用）
@@ -1757,17 +1760,9 @@ export async function resolveActiveSkillEffect(
           d.push(card);
         }
       }
-
-      // 墓地の全カードをデッキに戻す（トークンは除外）
-      while (g.length > 0) {
-        const card = g.pop();
-        if (!card.isToken && !card.id?.startsWith('token_')) {
-          d.push(card);
-        }
-      }
     });
 
-    // 手札と墓地がデッキに戻った状態で一度待機し、UIを更新
+    // 手札がデッキに戻った状態で一度待機し、UIを更新
     updateDeckDisplay('blue');
     updateDeckDisplay('red');
     renderHand();
@@ -1780,14 +1775,17 @@ export async function resolveActiveSkillEffect(
       // デッキを再シャッフル
       shuffleArray(d);
 
-      // それぞれ減った手札と同数（トークン含む）だけ山札トップ（配列末尾）から引き直す
+      // それぞれ減った手札と同数（トークン含む）だけカードを引く
+      // （手札にトークンが含まれており山札が不足した場合は、通常のドロー処理 drawCard による山札補充を適用）
       const drawCount = removedHandCounts[p] || 0;
       for (let i = 0; i < drawCount; i++) {
-        if (d.length > 0) {
-          const card = d.pop();
+        if (GameState.isBattleEnded) break;
+        const prevLen = h.length;
+        drawCard(p);
+        if (h.length > prevLen) {
+          const card = h[h.length - 1];
           // 新しいUIDを割り当てる（同じカードが手元に戻ってきた時のKey重複エラーを防ぐため）
           card.uid = `${p}_${Math.floor(getSeededRandom() * 1000000000)}_${getSeededRandom().toString(36).substr(2, 5)}`;
-          h.push(card);
         }
       }
     });
@@ -4482,64 +4480,82 @@ export async function resolveActiveSkillEffect(
         }
       }
     }
-  } else if (skillId === 'grant_deadly' || skillId === 'grant_sturdy') {
+  } else if (GRANT_SKILL_TARGET_MAP[skillId]) {
+    // 【「付与(必殺) / 付与(頑丈) / 付与(吸収)」スキル処理】
+    // 召喚時、味方カード1体（自身含む・能力の有無問わず）を選択し、対象能力を付与する（重複付与なし）。
     const isBlue = o === 'blue';
     const myBoard = isBlue ? GameState.playerBoard : GameState.enemyBoard;
-    const targetSkill = skillId === 'grant_deadly' ? 'deadly' : 'sturdy';
-    const side = isBlue ? 'player' : 'enemy';
+    const targetSkill = GRANT_SKILL_TARGET_MAP[skillId];
+    const grantPopupLabel = SKILLS[targetSkill]?.name || targetSkill;
 
-    let activated = false;
-    for (let i = 0; i < 3; i++) {
-      const tc = myBoard[i];
-      if (tc && tc !== c) {
-        // 元々の能力を持たないカードを判定
-        const originalCard = CARD_MASTER.find(
-          (m) => m.id === (tc.baseId || tc.id)
-        );
-        const isVanilla = originalCard
-          ? !originalCard.skills ||
-            originalCard.skills.length === 0 ||
-            originalCard.skills.every((s) => s.id === 'none')
-          : !tc.skills ||
-            tc.skills.length === 0 ||
-            tc.skills.every((s) => s.id === 'none');
-        if (isVanilla) {
-          if (!tc.skills) {
-            tc.skills = [];
+    // 自陣の配置済みレーンを収集（自身含む）
+    const occupiedLanes = myBoard
+      .map((bc, i) => (bc !== null ? i : -1))
+      .filter((i) => i !== -1);
+
+    if (occupiedLanes.length === 0) {
+      // 対象となる味方カードが存在しないため不発
+      if (cEl) createDamagePopup(cEl, '対象なし', '#94a3b8');
+      await sleep(300);
+    } else {
+      let selectedLanes = [];
+      if (
+        o === 'red' &&
+        GameState.gameMode !== 'online' &&
+        GameState.gameMode !== 'pvp'
+      ) {
+        if (checkIsEasyAI()) {
+          // Easy AI: 味方（自身含む）で対象スキル未所持を優先し、最もパワーの高いカードを選択
+          const sortedLanes = [...occupiedLanes].sort((a, b) => {
+            const hasA = hasSkill(myBoard[a], targetSkill);
+            const hasB = hasSkill(myBoard[b], targetSkill);
+            if (hasA !== hasB) return hasA ? 1 : -1;
+            const diff =
+              (myBoard[b].currentPower || 0) - (myBoard[a].currentPower || 0);
+            if (diff !== 0) return diff;
+            return a - b;
+          });
+          selectedLanes = [sortedLanes[0]];
+        } else {
+          // Normal以上: 常に最新盤面に基づいた直前シミュレーションで最善対象を選択
+          const bestLane = evaluateAdhocGrantSkillChoice(
+            myBoard,
+            targetSkill,
+            o
+          );
+          selectedLanes = [bestLane !== null ? bestLane : occupiedLanes[0]];
+        }
+        await waitAIThinkingDelay();
+      } else {
+        // プレイヤーの場合：味方カード1枚を選択させる（自身[l]も対象に含めるため除外リストは空）
+        selectedLanes = await waitPlayerAlliedLaneSelection(1, o, false, []);
+      }
+
+      if (selectedLanes && selectedLanes.length > 0) {
+        const targetLane = selectedLanes[0];
+        const targetCard = myBoard[targetLane];
+        if (targetCard) {
+          // 重複付与を防ぎつつ対象スキルを付与（既に所持している場合も選択自体は有効）
+          grantCardSkill(targetCard, targetSkill);
+
+          playSound(SOUNDS.seSkill);
+          const sidePrefix = isBlue ? 'player' : 'enemy';
+          const tEl = document.querySelector(
+            `#${sidePrefix}-lanes .cell[data-lane="${targetLane}"] .card`
+          );
+          if (tEl) {
+            createDamagePopup(tEl, grantPopupLabel, '#c084fc');
           }
-          // 'none' が入っている場合は消去する
-          tc.skills = tc.skills.filter((s) => s.id !== 'none');
 
-          // 重複付与を防ぐ（頑丈や必殺は最大1個まで）
-          if (!tc.skills.some((s) => s.id === targetSkill)) {
-            tc.skills.push({ id: targetSkill });
-
-            // ポップアップなどの演出を各カードに表示
-            const tEl = document.querySelector(
-              `#${side}-lanes .cell[data-lane="${i}"] .card`
-            );
-            if (tEl) {
-              createDamagePopup(
-                tEl,
-                targetSkill === 'deadly' ? '必殺' : '頑丈',
-                '#c084fc'
-              );
-            }
-            if (window.updateCardVisualsReact) {
-              window.updateCardVisualsReact(i, side);
-            }
-            activated = true;
+          renderBoard();
+          if (window.updateCardVisualsReact) {
+            window.updateCardVisualsReact(targetLane, sidePrefix);
+          } else if (window.updateBattleUIHook) {
+            window.updateBattleUIHook();
           }
+          await sleep(200);
         }
       }
-    }
-
-    if (activated) {
-      playSound(SOUNDS.seSkill);
-      if (window.updateBattleUIHook) {
-        window.updateBattleUIHook();
-      }
-      await sleep(500);
     }
   } else if (skillId === 'buff') {
     // 【「強化」スキル処理】

@@ -70,8 +70,17 @@ export const CARD_ID_MIGRATION_MAP = {
   ippondatara: 'tomoe',
   flagellant: 'curtain',
   crocodile: 'vulture',
+  ritual: 'cultist',
 };
 
+/**
+ * 旧カードIDを現行のカードIDへ移行する。
+ * 文字列IDおよびカードオブジェクト（`{ id, isPremium, isShine }` 等）の双方に対応し、
+ * 既存の個体属性を保持したまま `id` のみ新IDへ変換する。
+ *
+ * @param {string|object} id - カードID文字列またはカード設定オブジェクト
+ * @returns {string|object} マイグレーション後のカードIDまたはカード設定オブジェクト
+ */
 export function migrateCardId(id) {
   if (typeof id === 'string') {
     return CARD_ID_MIGRATION_MAP[id] || id;
@@ -595,12 +604,24 @@ export function migrateAllSaveData() {
             }
             if (deck.premiumCards && Array.isArray(deck.premiumCards)) {
               const originalPremium = [...deck.premiumCards];
-              deck.premiumCards = deck.premiumCards.map((id) =>
-                migrateCardId(id)
+              deck.premiumCards = Array.from(
+                new Set(deck.premiumCards.map((id) => migrateCardId(id)))
               );
               if (
                 JSON.stringify(originalPremium) !==
                 JSON.stringify(deck.premiumCards)
+              ) {
+                changed = true;
+              }
+            }
+            if (deck.shineCards && Array.isArray(deck.shineCards)) {
+              const originalShine = [...deck.shineCards];
+              deck.shineCards = Array.from(
+                new Set(deck.shineCards.map((id) => migrateCardId(id)))
+              );
+              if (
+                JSON.stringify(originalShine) !==
+                JSON.stringify(deck.shineCards)
               ) {
                 changed = true;
               }
@@ -615,7 +636,12 @@ export function migrateAllSaveData() {
       }
     }
 
-    // Helper to migrate a single deck object
+    /**
+     * 単一デッキオブジェクト保存キー内のカード配列・プレミアム配列・シャイン配列を移行する。
+     *
+     * @param {string} key - LocalStorage のキー名
+     * @returns {void}
+     */
     const migrateDeckObj = (key) => {
       const saved = localStorage.getItem(key);
       if (saved) {
@@ -630,12 +656,22 @@ export function migrateAllSaveData() {
           }
           if (deck.premiumCards && Array.isArray(deck.premiumCards)) {
             const originalPremium = [...deck.premiumCards];
-            deck.premiumCards = deck.premiumCards.map((id) =>
-              migrateCardId(id)
+            deck.premiumCards = Array.from(
+              new Set(deck.premiumCards.map((id) => migrateCardId(id)))
             );
             if (
               JSON.stringify(originalPremium) !==
               JSON.stringify(deck.premiumCards)
+            )
+              changed = true;
+          }
+          if (deck.shineCards && Array.isArray(deck.shineCards)) {
+            const originalShine = [...deck.shineCards];
+            deck.shineCards = Array.from(
+              new Set(deck.shineCards.map((id) => migrateCardId(id)))
+            );
+            if (
+              JSON.stringify(originalShine) !== JSON.stringify(deck.shineCards)
             )
               changed = true;
           }
@@ -648,10 +684,11 @@ export function migrateAllSaveData() {
       }
     };
 
-    // 3. 防衛、宮殿、トーナメントのデッキオブジェクト
+    // 3. 防衛、宮殿、トーナメント、ストーリーのデッキオブジェクト
     migrateDeckObj('mini_card_battle_defense_deck_obj');
     migrateDeckObj('mini_card_battle_dungeon_deck_obj');
     migrateDeckObj('mini_card_battle_tournament_deck_obj');
+    migrateDeckObj('mini_card_battle_story_deck_obj');
 
     // 4. 古い防衛デッキの配列 (mini_card_battle_deck_defense)
     const oldDefKey = 'mini_card_battle_deck_defense';
@@ -706,7 +743,12 @@ export function migrateAllSaveData() {
       }
     }
 
-    // Helper to migrate plain string arrays in localStorage
+    /**
+     * LocalStorage に保存されたカードID文字列配列を移行・重複排除する。
+     *
+     * @param {string} key - LocalStorage のキー名
+     * @returns {void}
+     */
     const migratePlainArray = (key) => {
       const saved = localStorage.getItem(key);
       if (saved) {
@@ -714,7 +756,9 @@ export function migrateAllSaveData() {
           const arr = JSON.parse(saved);
           if (Array.isArray(arr)) {
             const original = [...arr];
-            const migrated = arr.map((id) => migrateCardId(id));
+            const migrated = Array.from(
+              new Set(arr.map((id) => migrateCardId(id)))
+            );
             if (JSON.stringify(original) !== JSON.stringify(migrated)) {
               localStorage.setItem(key, JSON.stringify(migrated));
             }
@@ -725,9 +769,12 @@ export function migrateAllSaveData() {
       }
     };
 
-    // 6. プレミアム設定と解放状況
+    // 6. プレミアム・シャイン設定および解放状況
     migratePlainArray('mini_card_battle_premium_cards');
     migratePlainArray('mini_card_battle_unlocked_premium');
+    migratePlainArray('mini_card_battle_unlocked_premium_cards');
+    migratePlainArray('mini_card_battle_shine_cards');
+    migratePlainArray('mini_card_battle_unlocked_shine_cards');
 
     // 7. 現在の GameState にインメモリデータがあればそれらも移行
     if (GameState) {
@@ -738,16 +785,29 @@ export function migrateAllSaveData() {
       }
 
       if (GameState.premiumCards && Array.isArray(GameState.premiumCards)) {
-        GameState.premiumCards = GameState.premiumCards.map((id) =>
-          migrateCardId(id)
+        GameState.premiumCards = Array.from(
+          new Set(GameState.premiumCards.map((id) => migrateCardId(id)))
         );
       }
       if (
         GameState.unlockedPremiumCards &&
         Array.isArray(GameState.unlockedPremiumCards)
       ) {
-        GameState.unlockedPremiumCards = GameState.unlockedPremiumCards.map(
-          (id) => migrateCardId(id)
+        GameState.unlockedPremiumCards = Array.from(
+          new Set(GameState.unlockedPremiumCards.map((id) => migrateCardId(id)))
+        );
+      }
+      if (GameState.shineCards && Array.isArray(GameState.shineCards)) {
+        GameState.shineCards = Array.from(
+          new Set(GameState.shineCards.map((id) => migrateCardId(id)))
+        );
+      }
+      if (
+        GameState.unlockedShineCards &&
+        Array.isArray(GameState.unlockedShineCards)
+      ) {
+        GameState.unlockedShineCards = Array.from(
+          new Set(GameState.unlockedShineCards.map((id) => migrateCardId(id)))
         );
       }
     }

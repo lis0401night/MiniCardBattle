@@ -14,6 +14,7 @@ import {
 } from '../utils/gameUtils.js';
 import { simulateMove } from './ai_normal.js';
 import { getValidSummonLanes } from './battle/index.js';
+import { isReverseActive, PORTENT_THRESHOLD_HP } from './engine.js';
 
 /**
  * ミニカードバトル - 敵AIロジック（初級・ランダム版）
@@ -421,6 +422,17 @@ export function canResolveStandaloneSkill(
           presentBoardCards,
         })
       );
+    }
+
+    case 'portent': {
+      // 凶兆（13 - 自分リーダーHP だけパワー増減、反転時は符号反転）:
+      // 発動後のパワーが1以上となり場に残れる場合のみ有効と判定する
+      const currentHp = isBlue
+        ? (gameState?.playerHP ?? 0)
+        : (gameState?.enemyHP ?? 0);
+      const rawDiff = PORTENT_THRESHOLD_HP - currentHp;
+      const effectiveDiff = isReverseActive(gameState) ? -rawDiff : rawDiff;
+      return getCardCurrentPower(card) + effectiveDiff > 0;
     }
 
     default:
