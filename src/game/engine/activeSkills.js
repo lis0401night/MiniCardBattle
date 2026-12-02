@@ -10,7 +10,6 @@ import { getAIDiscardIndices } from '../../utils/aiDiscardLogic.js';
 import { CARD_MASTER } from '../../utils/constants/cards.js';
 import {
   FATE_ESTIMATED_DAMAGE,
-  GRANT_SKILL_TARGET_MAP,
   METAMORPH_ESTIMATED_POWER,
 } from '../../utils/constants/skills.js';
 import {
@@ -79,6 +78,7 @@ import { applySingleCombat } from './combat.js';
  * @param {Array<object>} [events=[]] - 発生したイベントを記録する配列
  * @param {Array<number>|null} [simulatedTokenLanes=null] - シミュレーション用トークン配置対象レーン配列
  * @param {number|undefined} [simulatedLane=undefined] - 移動・配置先のシミュレーション用レーン番号
+ * @param {object|null} [skillObj=null] - 発動元のスキル定義オブジェクト（`grant` の `targetSkill` 等の追加属性参照用）
  * @returns {Array<object>} 解決後に発生したイベントログ配列
  */
 export function applyActiveSkillLogic(
@@ -89,7 +89,8 @@ export function applyActiveSkillLogic(
   val,
   events = [],
   simulatedTokenLanes = null,
-  simulatedLane = undefined
+  simulatedLane = undefined,
+  skillObj = null
 ) {
   const b = owner === 'blue' ? state.playerBoard : state.enemyBoard;
   const eB = owner === 'blue' ? state.enemyBoard : state.playerBoard;
@@ -681,7 +682,8 @@ export function applyActiveSkillLogic(
               subSk.value,
               events,
               simulatedTokenLanes,
-              simulatedLane
+              simulatedLane,
+              subSk
             );
           }
         }
@@ -1861,17 +1863,20 @@ export function applyActiveSkillLogic(
       }
       break;
     }
-    case 'grant_deadly':
-    case 'grant_sturdy':
-    case 'grant_absorb': {
-      // 【付与(必殺) / 付与(頑丈) / 付与(吸収)】
-      // 召喚時、味方カード1体（自身含む・能力の有無問わず）を選択し、対象能力を付与する（重複付与なし）。
+    case 'grant': {
+      // 【付与（grant）】
+      // 召喚時、味方カード1体（自身含む・能力の有無問わず）を選択し、targetSkill で指定された能力を付与する（重複付与なし）。
       // simulatedLane 指定時はそのレーンを適用し、未指定時は未所持優先・高パワー順で決定する。
-      const targetSkill = GRANT_SKILL_TARGET_MAP[sid];
+      const targetSkill =
+        skillObj?.targetSkill ||
+        (Array.isArray(c?.skills)
+          ? c.skills.find((s) => s && s.id === 'grant' && s.targetSkill)
+              ?.targetSkill
+          : null);
       const myOccupiedLanes = b
         .map((bc, i) => (bc !== null ? i : -1))
         .filter((i) => i !== -1);
-      if (myOccupiedLanes.length > 0) {
+      if (targetSkill && myOccupiedLanes.length > 0) {
         let targetLane;
         if (
           simulatedLane !== undefined &&

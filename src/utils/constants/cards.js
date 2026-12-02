@@ -827,7 +827,7 @@ export const CARD_MASTER = [
     name: 'ダーク・エンチャンター',
     rarity: 1,
     power: 3,
-    skills: [{ id: 'grant_deadly' }],
+    skills: [{ id: 'grant', targetSkill: 'deadly' }],
     voiceCategory: 'human_male_old',
     flavor:
       '闇の魔力を注ぎ込み、魂を調律する老魔術師。その秘術を施された者は、敵を確実に葬る致命の刃となる。',
@@ -838,7 +838,7 @@ export const CARD_MASTER = [
     name: '紫煙のカルティスト',
     rarity: 1,
     power: 4,
-    skills: [{ id: 'grant_absorb' }],
+    skills: [{ id: 'grant', targetSkill: 'absorb' }],
     voiceCategory: 'human_female_sexy',
     flavor:
       '禁断の香を焚き、邪悪な祝福を授ける侍祭。その煙を纏った者は、敵の命を喰らい尽くす。',
@@ -849,7 +849,7 @@ export const CARD_MASTER = [
     name: '教団の職工',
     rarity: 1,
     power: 4,
-    skills: [{ id: 'grant_sturdy' }],
+    skills: [{ id: 'grant', targetSkill: 'sturdy' }],
     voiceCategory: 'devil',
     flavor:
       '仲間の肉体を無慈悲に改造する悪魔。身を捩るほどの激痛の代償として、冷たく強固な金属の体を与える。',
@@ -3084,7 +3084,10 @@ export const CARD_MASTER = [
       { id: 'servant', value: 3, summonId: 'token_skeleton' },
       { id: 'choice', value: 1 },
     ],
-    choices: [{ id: 'grant_deadly' }, { id: 'grant_sturdy' }],
+    choices: [
+      { id: 'grant', targetSkill: 'deadly' },
+      { id: 'grant', targetSkill: 'sturdy' },
+    ],
     voiceCategory: 'devil',
     flavor:
       '絶望の空の下、悪魔の王は亡者の軍勢を率いる。その黒き矛が示す先にあるのは、絶対的な死と破壊のみ。',

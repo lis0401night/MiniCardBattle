@@ -771,7 +771,17 @@ export function simulateDiscardCardsFromHand(state, side, cards, events = []) {
         if (!ACTIVE_SKILLS.includes(skId)) continue;
         const skVal =
           typeof sk === 'object' && sk.value !== undefined ? sk.value : null;
-        applyActiveSkillLogic(state, side, targetLane, skId, skVal, events);
+        applyActiveSkillLogic(
+          state,
+          side,
+          targetLane,
+          skId,
+          skVal,
+          events,
+          null,
+          undefined,
+          typeof sk === 'object' ? sk : null
+        );
       }
     } else {
       // 召喚不可の場合は通常通り墓地へ送る

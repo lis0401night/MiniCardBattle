@@ -1301,11 +1301,11 @@ export function applyUnleashSkill(card) {
 }
 
 /**
- * 対象カードに指定した能力スキル（例: 'deadly', 'sturdy'）を付与する共通処理。
+ * 対象カードに指定した能力スキル（例: 'deadly', 'sturdy', 'absorb'）を付与する共通処理。
  * `'none'` のダミースキルを除去し、既に同一スキルを所持している場合は重複付与せずに false を返す。
  *
  * @param {object|null|undefined} card - 能力を付与する対象カードオブジェクト
- * @param {string} skillId - 付与するスキルID（例: 'deadly', 'sturdy'）
+ * @param {string} skillId - 付与するスキルID（例: 'deadly', 'sturdy', 'absorb'）
  * @returns {boolean} 新たにスキルを付与できた場合は true、対象不正または既に所持していた場合は false
  */
 export function grantCardSkill(card, skillId) {
@@ -1866,7 +1866,7 @@ export function getSkillTargetLabel(sk) {
 }
 
 /**
- * 対象指定に応じて表示名（ターゲットラベル）を動的に変化させる召喚・探索系スキルID一覧。
+ * 対象指定に応じて表示名（ターゲットラベル）を動的に変化させる召喚・探索・付与系スキルID一覧。
  * @type {ReadonlyArray<string>}
  */
 export const TARGET_RULE_SKILLS = Object.freeze([
@@ -1875,12 +1875,13 @@ export const TARGET_RULE_SKILLS = Object.freeze([
   'explore',
   'resurrect',
   'assemble',
+  'grant',
 ]);
 
 /**
  * スキル集約（同一スキルの count++ マージ）から除外すべきかを判定する共通関数。
  * 「選択（choice）」「命令（force）」「覇道（supremacy）」、および
- * ターゲットラベルが付与された特殊召喚スキル（summon, call, explore, resurrect, assemble）は
+ * ターゲットラベルが付与された対象指定スキル（summon, call, explore, resurrect, assemble, grant）は
  * 固有の分岐情報や対象情報を持つため、重複集約せず個別に表示します。
  *
  * @param {Object|string} sk - 判定対象のスキルオブジェクトまたはスキルID
@@ -1896,7 +1897,7 @@ export function isSkillMergeExcluded(sk) {
 /**
  * スキルオブジェクトから表示用の名前、値、アイコン、結合名を解決する共通ヘルパー関数
  * @param {object|string} sk - スキル定義オブジェクトまたはスキルID文字列
- * @returns {{ id: string, name: string, value: string|number, icon: string, fullName: string, targetId: string|null, targetIds: Array|null, targetKeyword: string|null }}
+ * @returns {{ id: string, name: string, value: string|number, icon: string, fullName: string, targetId: string|null, targetIds: Array|null, targetKeyword: string|null, targetSkill: string|null, self: boolean }}
  */
 export function getSkillBadgeInfo(sk) {
   if (!sk) {
@@ -1909,6 +1910,7 @@ export function getSkillBadgeInfo(sk) {
       targetId: null,
       targetIds: null,
       targetKeyword: null,
+      targetSkill: null,
       self: false,
     };
   }
@@ -1917,6 +1919,7 @@ export function getSkillBadgeInfo(sk) {
   const targetId = typeof sk === 'object' ? sk.targetId : null;
   const targetIds = typeof sk === 'object' ? sk.targetIds : null;
   const targetKeyword = typeof sk === 'object' ? sk.targetKeyword : null;
+  const targetSkill = typeof sk === 'object' ? (sk.targetSkill ?? null) : null;
   const isSelf =
     typeof sk === 'object' ? Boolean(sk.self || sk.targetSelf) : false;
   const s = SKILLS[id];
@@ -1931,6 +1934,7 @@ export function getSkillBadgeInfo(sk) {
       targetId,
       targetIds,
       targetKeyword,
+      targetSkill,
       self: isSelf,
     };
   }
@@ -1938,7 +1942,7 @@ export function getSkillBadgeInfo(sk) {
   let displayName = s.name;
   let displayVal = val;
 
-  // 召喚(summon)、号令(call)、探索(explore)、復活(resurrect)、召集(assemble)のターゲット別共通表示処理
+  // 召喚(summon)、号令(call)、探索(explore)、復活(resurrect)、召集(assemble)、付与(grant)のターゲット別共通表示処理
   if (TARGET_RULE_SKILLS.includes(id)) {
     const targetLabel = getSkillTargetLabel(sk);
     if (targetLabel) {
@@ -1960,6 +1964,7 @@ export function getSkillBadgeInfo(sk) {
     targetId,
     targetIds,
     targetKeyword,
+    targetSkill,
     self: isSelf,
   };
 }

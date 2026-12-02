@@ -33,7 +33,7 @@ import {
   MAX_CARD_COPIES,
   appendVersionQuery,
 } from '../utils/constants/config.js';
-import { CHAR_FORTUNE_HANDICAPS } from '../utils/constants/fortuneHandicaps.js';
+import { findMatchingFortuneBanRule } from '../utils/constants/fortuneHandicaps.js';
 import {
   checkIsFortuneMode,
   checkIsHighDiffMode,
@@ -372,34 +372,25 @@ export default function DeckEditorScreen({ switchScreen }) {
 
   const isFortuneMode = checkIsFortuneMode(effectiveMode);
 
-  // 特級目標（fortuneハンディキャップ）で有効な禁止スキルID一覧を毎回算出する
-  const activeBannedSkillIds = (() => {
-    if (!isFortuneMode || !GameState.fortuneHandicaps) return [];
+  const fortuneEnemyCharId = isFortuneMode
+    ? getEventEnemyCharId(effectiveMode)
+    : null;
 
-    const enemyCharId = getEventEnemyCharId(effectiveMode);
-    const handicapsList = CHAR_FORTUNE_HANDICAPS[enemyCharId] || [];
-
-    return handicapsList
-      .filter((h) => h.type === 'ban_skill' && GameState.fortuneHandicaps[h.id])
-      .flatMap((rule) => rule.skillIds || [rule.skillId]);
-  })();
-
-  // カードが特級目標（fortuneハンディキャップ）によって禁止されているか判定する
+  /**
+   * カードが特級目標（fortuneハンディキャップ）によって禁止されているか判定する。
+   * 文字列スキルIDおよびピンポイント条件オブジェクト（例: `{ id: 'grant', targetSkill: 'absorb' }`）の双方に対応する。
+   *
+   * @param {object} template - 判定対象のカードテンプレート
+   * @returns {boolean} 使用禁止対象であれば true
+   */
   const isCardBannedByFortune = (template) => {
-    if (activeBannedSkillIds.length === 0) return false;
-
-    const hasSkillLocal = (c, skillId) => {
-      const inSkills = (c.skills || []).some((s) => s.id === skillId);
-      if (inSkills) return true;
-      const inChoices = (c.choices || []).some((s) => s.id === skillId);
-      if (inChoices) return true;
-      const inChoices2 = (c.choices2 || []).some((s) => s.id === skillId);
-      if (inChoices2) return true;
-      return false;
-    };
-
-    return activeBannedSkillIds.some((skillId) =>
-      hasSkillLocal(template, skillId)
+    if (!isFortuneMode || !GameState.fortuneHandicaps) return false;
+    return Boolean(
+      findMatchingFortuneBanRule(
+        template,
+        fortuneEnemyCharId,
+        GameState.fortuneHandicaps
+      )
     );
   };
 

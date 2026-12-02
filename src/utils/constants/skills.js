@@ -680,7 +680,7 @@ export const SKILLS = {
   },
   dodge: {
     name: '回避',
-    icon: '💠',
+    icon: '🪶',
     desc: (val) =>
       `${val}以上のダメージを無効化する。（「スタン」状態の場合は無効）`,
   },
@@ -1279,38 +1279,28 @@ export const SKILLS = {
     desc: () =>
       'ターン開始時、お互いの手札を全て捨てる。その後、お互いにカードを3枚引く。',
   },
-  grant_deadly: {
-    name: '付与(必殺)',
-    icon: '☠️',
+  grant: {
+    name: '付与',
+    icon: '🪬',
     /**
-     * 「付与(必殺)」スキルの説明テキストを生成する。
-     * 召喚時、自分の場のカード1体（自身含む・能力の有無問わず）を選択し「必殺」を付与する。
+     * 「付与」スキルの説明テキストを生成する。
+     * 対象能力（`targetSkill`）が指定されている場合は該当能力名を含む具体的な説明文を、
+     * 未指定（スキル図鑑・フィルタ一覧など）の場合は汎用説明文を返す。
      *
+     * @param {number|undefined} val - スキル値（未使用）
+     * @param {object|null|undefined} sk - スキルオブジェクトまたはカードオブジェクト
      * @returns {string} スキル説明文
      */
-    desc: () => '召喚時、自分の場のカード1体を選択し、「必殺」を付与する。',
-  },
-  grant_sturdy: {
-    name: '付与(頑丈)',
-    icon: '⛰',
-    /**
-     * 「付与(頑丈)」スキルの説明テキストを生成する。
-     * 召喚時、自分の場のカード1体（自身含む・能力の有無問わず）を選択し「頑丈」を付与する。
-     *
-     * @returns {string} スキル説明文
-     */
-    desc: () => '召喚時、自分の場のカード1体を選択し、「頑丈」を付与する。',
-  },
-  grant_absorb: {
-    name: '付与(吸収)',
-    icon: '💖',
-    /**
-     * 「付与(吸収)」スキルの説明テキストを生成する。
-     * 召喚時、自分の場のカード1体（自身含む・能力の有無問わず）を選択し「吸収」を付与する。
-     *
-     * @returns {string} スキル説明文
-     */
-    desc: () => '召喚時、自分の場のカード1体を選択し、「吸収」を付与する。',
+    desc: (val, sk) => {
+      const targetSkills = resolveTargetSkills(sk, 'grant');
+      if (targetSkills.length > 0) {
+        const targetNames = targetSkills
+          .map((sId) => `「${SKILLS?.[sId]?.name || sId}」`)
+          .join('、');
+        return `召喚時、自分の場のカード1体を選択し、${targetNames}を付与する。`;
+      }
+      return '召喚時、自分の場のカード1体を選択し、指定された能力を付与する。';
+    },
   },
   buff: {
     name: '強化',
@@ -1485,9 +1475,7 @@ export const ACTIVE_SKILLS = [
   'treason',
   'oblivion',
   'silence',
-  'grant_deadly',
-  'grant_sturdy',
-  'grant_absorb',
+  'grant',
   'buff',
   'inspire',
   'supremacy',
@@ -1597,7 +1585,7 @@ export const SKILL_CATEGORIES = [
         skills: ['servant', 'ambush', 'clone', 'resurrect', 'puppet'],
       },
       {
-        name: '強化：自身',
+        name: 'パワー上昇',
         skills: [
           'buff',
           'buff_void',
@@ -1608,23 +1596,15 @@ export const SKILL_CATEGORIES = [
           'replicate',
           'portent',
           'invade',
+          'support',
+          'support_void',
+          'inspire',
+          'bless',
         ],
       },
       {
-        name: '強化：味方',
-        skills: ['support', 'support_void', 'inspire'],
-      },
-      {
-        name: '強化：手札',
-        skills: ['bless'],
-      },
-      {
-        name: '能力・状態付与：自身',
-        skills: ['stealth', 'unleash'],
-      },
-      {
         name: '能力・状態付与：味方',
-        skills: ['protection', 'grant_deadly', 'grant_sturdy', 'grant_absorb'],
+        skills: ['stealth', 'unleash', 'protection', 'grant'],
       },
       {
         name: '能力・状態付与：敵',
@@ -1743,16 +1723,6 @@ export const SKILL_CATEGORIES = [
     ],
   },
 ];
-
-/**
- * 味方単体への能力付与スキルIDから、付与先パッシブスキルIDへの対応マップ。
- * 実戦・エンジン・AI分岐探索で共通参照し、付与系スキル追加時の取りこぼしを防止する。
- */
-export const GRANT_SKILL_TARGET_MAP = Object.freeze({
-  grant_deadly: 'deadly',
-  grant_sturdy: 'sturdy',
-  grant_absorb: 'absorb',
-});
 
 /**
  * 相手リーダーに直接ダメージを与えるカードスキルID一覧定数

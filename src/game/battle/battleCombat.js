@@ -65,10 +65,7 @@ import {
   waitPlayerHandSelection,
   waitPlayerLaneSelection,
 } from './battleSelection.js';
-import {
-  CHAR_FORTUNE_HANDICAPS,
-  HANDICAP_TYPES,
-} from '../../utils/constants/fortuneHandicaps.js';
+import { findMatchingFortuneBanRule } from '../../utils/constants/fortuneHandicaps.js';
 import { evaluateBestTriggerMove } from '../ai.js';
 import { waitAIThinkingDelay } from './thinkingState.js';
 
@@ -1321,43 +1318,25 @@ export async function playCard(o, hI, l, depth = 0, isAbilitySummon = false) {
   const playingCard = h[hI];
   if (!playingCard) return false;
 
-  // 特級目標によるカードプレイ制限（プレイヤーのみ）
+  // 特級目標によるカードプレイ制限（プレイヤーのみ・ピンポイント禁止条件含む）
   if (
     o === 'blue' &&
     checkIsFortuneMode(GameState.gameMode) &&
     GameState.fortuneHandicaps
   ) {
     const enemyCharId = getFortuneEnemyCharId(GameState.gameMode);
-    const handicapsList = CHAR_FORTUNE_HANDICAPS[enemyCharId] || [];
-
-    const activeBanRules = handicapsList.filter(
-      (rule) =>
-        rule.type === HANDICAP_TYPES.BAN_SKILL &&
-        GameState.fortuneHandicaps[rule.id]
+    const matchedBanRule = findMatchingFortuneBanRule(
+      playingCard,
+      enemyCharId,
+      GameState.fortuneHandicaps
     );
-
-    if (activeBanRules.length > 0) {
-      const hasSkillOrChoice = (card, skillId) => {
-        if (hasSkill(card, skillId)) return true;
-        if ((card.choices || []).some((s) => s.id === skillId)) return true;
-        if ((card.choices2 || []).some((s) => s.id === skillId)) return true;
-        return false;
-      };
-
-      for (const rule of activeBanRules) {
-        // skillIds配列内のいずれかのスキルを持っていれば使用禁止
-        const forbiddenIds = rule.skillIds || [rule.skillId]; // 互換性のためskillIdも考慮
-        for (const fId of forbiddenIds) {
-          if (fId && hasSkillOrChoice(playingCard, fId)) {
-            if (window.showAlertModalHook) {
-              window.showAlertModalHook(
-                `特級目標により「${rule.name.replace(/使用禁止/g, '')}」カードは使用できません。`
-              );
-            }
-            return false;
-          }
-        }
+    if (matchedBanRule) {
+      if (window.showAlertModalHook) {
+        window.showAlertModalHook(
+          `特級目標により「${matchedBanRule.name.replace(/使用禁止/g, '')}」カードは使用できません。`
+        );
       }
+      return false;
     }
   }
 

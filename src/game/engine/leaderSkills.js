@@ -2102,7 +2102,17 @@ export function applyLeaderSkillLogic(
         if (Array.isArray(unionCard.skills)) {
           unionCard.skills.forEach((sk) => {
             if (ACTIVE_SKILLS.includes(sk.id) && board[l] === unionCard) {
-              applyActiveSkillLogic(state, owner, l, sk.id, sk.value, events);
+              applyActiveSkillLogic(
+                state,
+                owner,
+                l,
+                sk.id,
+                sk.value,
+                events,
+                null,
+                undefined,
+                sk
+              );
             }
           });
         }
@@ -2128,7 +2138,17 @@ export function applyLeaderSkillLogic(
         if (Array.isArray(restoredCard.skills)) {
           restoredCard.skills.forEach((sk) => {
             if (ACTIVE_SKILLS.includes(sk.id) && board[l] === restoredCard) {
-              applyActiveSkillLogic(state, owner, l, sk.id, sk.value, events);
+              applyActiveSkillLogic(
+                state,
+                owner,
+                l,
+                sk.id,
+                sk.value,
+                events,
+                null,
+                undefined,
+                sk
+              );
             }
           });
         }
@@ -2325,7 +2345,10 @@ export function applyLeaderSkillLogic(
                       l,
                       sk.id,
                       sk.value,
-                      events
+                      events,
+                      null,
+                      undefined,
+                      sk
                     );
                   }
                 });
@@ -2357,7 +2380,10 @@ export function applyLeaderSkillLogic(
                       l,
                       sk.id,
                       sk.value,
-                      events
+                      events,
+                      null,
+                      undefined,
+                      sk
                     );
                   }
                 });

@@ -2174,6 +2174,7 @@ export async function waitSkillChoice(
         choice?.choiceGroup ?? '',
         choice?.summonId ?? '',
         choice?.targetId ?? '',
+        choice?.targetSkill ?? '',
       ].join('|');
 
     let results = [];
@@ -2293,7 +2294,11 @@ export async function waitSkillChoice(
           cardOwner,
           lane,
           choices[i].id,
-          choices[i].value
+          choices[i].value,
+          [],
+          null,
+          undefined,
+          choices[i]
         );
         // 2. カードオーナーのターン戦闘フェーズ
         calculateCombatPhase(simState, cardOwner);

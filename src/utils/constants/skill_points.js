@@ -422,16 +422,9 @@ export const SKILL_POINTS = {
     base: 0,
     multiplier: 0,
   },
-  grant_deadly: {
-    base: 2,
-    multiplier: 0,
-  },
-  grant_sturdy: {
-    base: 1,
-    multiplier: 0,
-  },
-  grant_absorb: {
-    base: 1,
+  // grant: 特殊計算（付与対象能力のスコアと同点、grant自体は0）
+  grant: {
+    base: 0,
     multiplier: 0,
   },
   buff: {

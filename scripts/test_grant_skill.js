@@ -1,6 +1,6 @@
 /**
- * 「付与(必殺)（grant_deadly）」「付与(頑丈)（grant_sturdy）」の
- * 対象選択式（自身含む・能力有無問わず1体選択・重複付与なし）仕様のユニットテスト
+ * 「付与（grant）」統合スキル仕様（targetSkill指定・自身含む1体選択・重複付与なし）、
+ * 表示バッジ・AI分岐・運命の邂逅ピンポイント禁止判定・回避アイコン変更のユニットテスト
  * 実行コマンド: node scripts/test_grant_skill.js
  */
 
@@ -41,18 +41,31 @@ globalThis.Audio = class {
   removeEventListener() {}
 };
 
-const { grantCardSkill, hasSkill } = await import('../src/utils/gameUtils.js');
-const { SKILLS, ACTIVE_SKILLS, GRANT_SKILL_TARGET_MAP } =
+const {
+  getSkillBadgeInfo,
+  grantCardSkill,
+  hasSkill,
+  isSkillMergeExcluded,
+  TARGET_RULE_SKILLS,
+} = await import('../src/utils/gameUtils.js');
+const { SKILLS, ACTIVE_SKILLS } =
   await import('../src/utils/constants/skills.js');
 const { SKILL_POINTS } = await import('../src/utils/constants/skill_points.js');
 const { CARD_MASTER } = await import('../src/utils/constants/cards.js');
 const { AI_LEVEL } = await import('../src/utils/constants/config.js');
+const {
+  HANDICAP_TYPES,
+  matchesFortuneSkillBanCondition,
+  isCardMatchedByFortuneBanRule,
+  findMatchingFortuneBanRule,
+} = await import('../src/utils/constants/fortuneHandicaps.js');
 const { applyActiveSkillLogic } = await import('../src/game/engine.js');
 const { resolveActiveSkillEffect } = await import('../src/game/skillLogic.js');
 const {
   evaluateAdhocGrantSkillChoice,
   evaluateAdhocSkillChoice,
   getBestSimulatedMove,
+  getUniqueChoiceCombinations,
 } = await import('../src/game/ai_normal.js');
 const { GameState } = await import('../src/state/gameState.js');
 
@@ -207,11 +220,13 @@ console.log('\n=== 2. エンジン計算 applyActiveSkillLogic ===');
 {
   // simulatedLane 指定: 能力持ちカード・自身への単体付与（他の味方には付与しない）
   {
+    const grantDeadlySk = { id: 'grant', targetSkill: 'deadly' };
+    const grantSturdySk = { id: 'grant', targetSkill: 'sturdy' };
     const selfCard = createCard({
       id: 'enchanter',
       name: 'ダーク・エンチャンター',
-      power: 4,
-      skills: [{ id: 'grant_deadly' }],
+      power: 3,
+      skills: [grantDeadlySk],
     });
     const skilledAlly = createCard({
       id: 'ally_pierce',
@@ -228,8 +243,8 @@ console.log('\n=== 2. エンジン計算 applyActiveSkillLogic ===');
     });
     const events = [];
 
-    // 能力持ちのレーン1へ付与
-    applyActiveSkillLogic(state, 'blue', 0, 'grant_deadly', 0, events, null, 1);
+    // 能力持ちのレーン1へ付与（skillObj省略時は c.skills からフォールバック解決）
+    applyActiveSkillLogic(state, 'blue', 0, 'grant', 0, events, null, 1);
     assert(
       hasSkill(skilledAlly, 'deadly') &&
         !hasSkill(selfCard, 'deadly') &&
@@ -240,25 +255,27 @@ console.log('\n=== 2. エンジン計算 applyActiveSkillLogic ===');
       events.length === 1 &&
         events[0].type === 'add_skill' &&
         events[0].lane === 1 &&
-        events[0].skillId === 'deadly',
+        events[0].skillId === 'deadly' &&
+        events[0].source === 'grant',
       'add_skill イベントが選択レーン(1)のみに対して1件発行されること'
     );
 
-    // 発動元自身（レーン0）へ頑丈付与
+    // 第9引数 skillObj で頑丈を指定し、発動元自身（レーン0）へ頑丈付与
     const events2 = [];
     applyActiveSkillLogic(
       state,
       'blue',
       0,
-      'grant_sturdy',
+      'grant',
       0,
       events2,
       null,
-      0
+      0,
+      grantSturdySk
     );
     assert(
       hasSkill(selfCard, 'sturdy') && !hasSkill(vanillaAlly, 'sturdy'),
-      'simulatedLane=0 指定時、発動元自身にも頑丈を付与できること'
+      'skillObj指定 + simulatedLane=0 で発動元自身にも頑丈を付与できること'
     );
 
     // 既に必殺を持つレーン1を再度指定しても重複せずイベントも増えない
@@ -267,11 +284,12 @@ console.log('\n=== 2. エンジン計算 applyActiveSkillLogic ===');
       state,
       'blue',
       0,
-      'grant_deadly',
+      'grant',
       0,
       events3,
       null,
-      1
+      1,
+      grantDeadlySk
     );
     assert(
       skilledAlly.skills.filter((s) => s.id === 'deadly').length === 1 &&
@@ -282,6 +300,7 @@ console.log('\n=== 2. エンジン計算 applyActiveSkillLogic ===');
 
   // simulatedLane 未指定: 未所持優先・高パワー順で1体のみ付与
   {
+    const grantSturdySk = { id: 'grant', targetSkill: 'sturdy' };
     const alreadySturdyHigh = createCard({
       power: 8,
       skills: [{ id: 'sturdy' }],
@@ -292,12 +311,22 @@ console.log('\n=== 2. エンジン計算 applyActiveSkillLogic ===');
     });
     const ungrantedLow = createCard({
       power: 2,
-      skills: [],
+      skills: [grantSturdySk],
     });
     const state = createTestState({
       playerBoard: [alreadySturdyHigh, ungrantedMid, ungrantedLow],
     });
-    applyActiveSkillLogic(state, 'blue', 2, 'grant_sturdy', 0, []);
+    applyActiveSkillLogic(
+      state,
+      'blue',
+      2,
+      'grant',
+      0,
+      [],
+      null,
+      undefined,
+      grantSturdySk
+    );
     assert(
       hasSkill(ungrantedMid, 'sturdy') &&
         !hasSkill(ungrantedLow, 'sturdy') &&
@@ -329,12 +358,13 @@ console.log(
     GameState.enemySealedLanes = [0, 0, 0];
 
     // 3-A. プレイヤー選択（自身・能力持ち・既に必殺持ちの全3体が選択可能であること）
+    const grantDeadlySk = { id: 'grant', targetSkill: 'deadly' };
     const enchanter = createCard({
       id: 'enchanter',
       name: 'ダーク・エンチャンター',
       owner: 'blue',
-      power: 4,
-      skills: [{ id: 'grant_deadly' }],
+      power: 3,
+      skills: [grantDeadlySk],
     });
     const allyWithSkill = createCard({
       id: 'ally_sk',
@@ -355,8 +385,9 @@ console.log(
       'blue',
       0,
       enchanter,
-      'grant_deadly',
-      undefined
+      'grant',
+      undefined,
+      grantDeadlySk
     );
 
     // 選択待ち状態に入るのを待機（ポップアップ後の200msスリープを考慮）
@@ -391,8 +422,9 @@ console.log(
       'blue',
       0,
       enchanter,
-      'grant_deadly',
-      undefined
+      'grant',
+      undefined,
+      grantDeadlySk
     );
     for (let i = 0; i < 30 && !GameState.isAlliedTargetMode; i++) {
       await new Promise((r) => setTimeout(r, 25));
@@ -407,12 +439,13 @@ console.log(
 
     // 3-C. 敵側 Easy AI での実行（未所持・最高パワーの味方に付与されること）
     GameState.aiLevel = AI_LEVEL.EASY;
+    const grantSturdySk = { id: 'grant', targetSkill: 'sturdy' };
     const redMetalworker = createCard({
       id: 'metalworker',
       name: '教団の職工',
       owner: 'red',
       power: 4,
-      skills: [{ id: 'grant_sturdy' }],
+      skills: [grantSturdySk],
     });
     const redAlreadySturdy = createCard({
       id: 'red_sturdy',
@@ -431,8 +464,9 @@ console.log(
       'red',
       0,
       redMetalworker,
-      'grant_sturdy',
-      undefined
+      'grant',
+      undefined,
+      grantSturdySk
     );
     assert(
       hasSkill(redSkilledAlly, 'sturdy') && !hasSkill(redMetalworker, 'sturdy'),
@@ -445,8 +479,9 @@ console.log(
       'blue',
       0,
       enchanter,
-      'grant_deadly',
-      undefined
+      'grant',
+      undefined,
+      grantDeadlySk
     );
     assert(
       GameState.isAlliedTargetMode === false,
@@ -496,7 +531,7 @@ console.log('\n=== 4. 通常AI 直前シミュレーション・choice評価・�
       id: 'high_ally',
       owner: 'red',
       power: 4,
-      skills: [{ id: 'grant_deadly' }],
+      skills: [{ id: 'grant', targetSkill: 'deadly' }],
     });
     const hugePlayerCard = createCard({
       id: 'huge_enemy',
@@ -517,8 +552,15 @@ console.log('\n=== 4. 通常AI 直前シミュレーション・choice評価・�
       `evaluateAdhocGrantSkillChoice: 正面にパワー10の敵がいるレーン0の味方へ必殺付与を選ぶこと (actual: ${bestDeadlyLane})`
     );
 
-    // 4-B. evaluateAdhocSkillChoice: 戦慄の先導者(dread)の choice(grant_deadly / grant_sturdy) 評価が動作すること
+    // 4-B. getUniqueChoiceCombinations & evaluateAdhocSkillChoice:
+    // 戦慄の先導者(dread)の choice(grant(deadly) / grant(sturdy)) が重複排除されず2択維持され、有利な必殺を選ぶこと
     const dreadMaster = CARD_MASTER.find((c) => c.id === 'dread');
+    const uniqueCombos = getUniqueChoiceCombinations(dreadMaster.choices, 1);
+    assert(
+      uniqueCombos.length === 2,
+      `getUniqueChoiceCombinations: dreadのgrant(deadly)とgrant(sturdy)が別選択肢として2通り維持されること (actual: ${uniqueCombos.length})`
+    );
+
     const dreadCard = createCard({
       ...JSON.parse(JSON.stringify(dreadMaster)),
       owner: 'red',
@@ -535,11 +577,12 @@ console.log('\n=== 4. 通常AI 直前シミュレーション・choice評価・�
     assert(
       Array.isArray(pickedChoices) &&
         pickedChoices.length === 1 &&
-        pickedChoices[0].id === 'grant_deadly',
-      `戦慄の先導者の choice 評価が正面の敵(パワー10)突破に有利な grant_deadly を選択すること (actual: ${pickedChoices?.[0]?.id})`
+        pickedChoices[0].id === 'grant' &&
+        pickedChoices[0].targetSkill === 'deadly',
+      `戦慄の先導者の choice 評価が正面の敵(パワー10)突破に有利な grant(deadly) を選択すること (actual: ${JSON.stringify(pickedChoices?.[0])})`
     );
 
-    // 4-C. getBestSimulatedMove: 手札にダーク・エンチャンターのみがある盤面で正常に grant_deadly アクションを探索・決定できること
+    // 4-C. getBestSimulatedMove: 手札にダーク・エンチャンターのみがある盤面で正常に grant(deadly) アクションを探索・決定できること
     const enchanterMaster = CARD_MASTER.find((c) => c.id === 'enchanter');
     const enchanterHand = createCard({
       ...JSON.parse(JSON.stringify(enchanterMaster)),
@@ -552,7 +595,9 @@ console.log('\n=== 4. 通常AI 直前シミュレーション・choice評価・�
     const move = getBestSimulatedMove();
     const hasGrantNode =
       Array.isArray(move?.actionQueue) &&
-      move.actionQueue.some((a) => a.type === 'grant_deadly');
+      move.actionQueue.some(
+        (a) => a.type === 'grant' && a.targetSkill === 'deadly'
+      );
     assert(
       move && move.index === 0 && move.lane === 0 && hasGrantNode,
       `getBestSimulatedMove: ダーク・エンチャンター単体召喚で正面敵(レーン0)へ出し自身へ必殺付与する手を決定できること (lane: ${move?.lane}, queue: ${JSON.stringify(move?.actionQueue)})`
@@ -562,47 +607,76 @@ console.log('\n=== 4. 通常AI 直前シミュレーション・choice評価・�
   }
 }
 
-console.log('\n=== 5. スキルマスタ説明文の整合性 ===');
+console.log(
+  '\n=== 5. スキルマスタ・バッジ表示・ポイント・回避アイコン整合性 ==='
+);
 {
-  const deadlyDesc = SKILLS.grant_deadly.desc();
-  const sturdyDesc = SKILLS.grant_sturdy.desc();
-  const absorbDesc = SKILLS.grant_absorb.desc();
+  const genericDesc = SKILLS.grant.desc();
+  const deadlyDesc = SKILLS.grant.desc(undefined, {
+    id: 'grant',
+    targetSkill: 'deadly',
+  });
+  const sturdyDesc = SKILLS.grant.desc(undefined, {
+    id: 'grant',
+    targetSkill: 'sturdy',
+  });
+  const absorbDesc = SKILLS.grant.desc(undefined, {
+    id: 'grant',
+    targetSkill: 'absorb',
+  });
+
   assert(
-    deadlyDesc.includes('自分の場のカード1体を選択') &&
+    SKILLS.grant.name === '付与' &&
+      SKILLS.grant.icon === '🪬' &&
+      ACTIVE_SKILLS.includes('grant') &&
+      TARGET_RULE_SKILLS.includes('grant') &&
+      !SKILLS.grant_deadly &&
+      !SKILLS.grant_sturdy &&
+      !SKILLS.grant_absorb &&
+      SKILL_POINTS.grant?.base === 0 &&
+      SKILL_POINTS.grant?.multiplier === 0,
+    'SKILLS.grant / ACTIVE_SKILLS / TARGET_RULE_SKILLS / SKILL_POINTS が単一スキル grant（アイコン🪬・基礎点0）へ統合されていること'
+  );
+
+  assert(
+    genericDesc.includes('指定された能力を付与') &&
       deadlyDesc.includes('「必殺」を付与') &&
-      !deadlyDesc.includes('元々の能力を持たない') &&
-      !deadlyDesc.includes('全て'),
-    `SKILLS.grant_deadly.desc() が対象選択式を正しく説明していること (actual: ${deadlyDesc})`
-  );
-  assert(
-    sturdyDesc.includes('自分の場のカード1体を選択') &&
       sturdyDesc.includes('「頑丈」を付与') &&
-      !sturdyDesc.includes('元々の能力を持たない') &&
-      !sturdyDesc.includes('全て'),
-    `SKILLS.grant_sturdy.desc() が対象選択式を正しく説明していること (actual: ${sturdyDesc})`
+      absorbDesc.includes('「吸収」を付与'),
+    `SKILLS.grant.desc が汎用説明および targetSkill 別の具体説明を生成すること (deadly: ${deadlyDesc})`
   );
+
+  const badgeDeadly = getSkillBadgeInfo({ id: 'grant', targetSkill: 'deadly' });
+  const badgeSturdy = getSkillBadgeInfo({ id: 'grant', targetSkill: 'sturdy' });
+  const badgeAbsorb = getSkillBadgeInfo({ id: 'grant', targetSkill: 'absorb' });
   assert(
-    SKILLS.grant_absorb.name === '付与(吸収)' &&
-      SKILLS.grant_absorb.icon === SKILLS.absorb.icon &&
-      absorbDesc.includes('自分の場のカード1体を選択') &&
-      absorbDesc.includes('「吸収」を付与') &&
-      ACTIVE_SKILLS.includes('grant_absorb') &&
-      GRANT_SKILL_TARGET_MAP.grant_absorb === 'absorb' &&
-      SKILL_POINTS.grant_absorb?.base === 1 &&
-      SKILL_POINTS.grant_absorb?.multiplier === 0,
-    `SKILLS.grant_absorb / ACTIVE_SKILLS / GRANT_SKILL_TARGET_MAP / SKILL_POINTS が整合していること (desc: ${absorbDesc})`
+    badgeDeadly.fullName === '付与(必殺)' &&
+      badgeDeadly.icon === '🪬' &&
+      badgeSturdy.fullName === '付与(頑丈)' &&
+      badgeAbsorb.fullName === '付与(吸収)' &&
+      isSkillMergeExcluded({ id: 'grant', targetSkill: 'deadly' }) === true,
+    `getSkillBadgeInfo / isSkillMergeExcluded が召喚・号令と同様に「付与(対象)」表示を返すこと (${badgeDeadly.fullName}, ${badgeSturdy.fullName}, ${badgeAbsorb.fullName})`
+  );
+
+  assert(
+    SKILLS.dodge.icon === '🪶',
+    `SKILLS.dodge のアイコンが羽根(🪶)に変更されていること (actual: ${SKILLS.dodge.icon})`
   );
 }
 
-console.log('\n=== 6. 付与(吸収) (grant_absorb) のエンジン・実戦・AI検証 ===');
+console.log(
+  '\n=== 6. 付与(吸収) ({ id: grant, targetSkill: absorb }) のエンジン・実戦・AI検証 ==='
+);
 {
+  const grantAbsorbSk = { id: 'grant', targetSkill: 'absorb' };
+
   // 6-A. エンジン計算: simulatedLane 指定で能力持ち味方1体のみへ吸収を付与し、重複付与しないこと
   {
-    const ritualCard = createCard({
+    const cultistCard = createCard({
       id: 'cultist',
-      name: '教団の儀式',
-      power: 2,
-      skills: [{ id: 'grant_absorb' }],
+      name: '紫煙のカルティスト',
+      power: 4,
+      skills: [grantAbsorbSk],
     });
     const skilledAlly = createCard({
       id: 'ally_pierce',
@@ -610,18 +684,28 @@ console.log('\n=== 6. 付与(吸収) (grant_absorb) のエンジン・実戦・A
       skills: [{ id: 'pierce' }],
     });
     const state = createTestState({
-      playerBoard: [ritualCard, skilledAlly, null],
+      playerBoard: [cultistCard, skilledAlly, null],
     });
     const events = [];
-    applyActiveSkillLogic(state, 'blue', 0, 'grant_absorb', 0, events, null, 1);
+    applyActiveSkillLogic(
+      state,
+      'blue',
+      0,
+      'grant',
+      0,
+      events,
+      null,
+      1,
+      grantAbsorbSk
+    );
     assert(
       hasSkill(skilledAlly, 'absorb') &&
-        !hasSkill(ritualCard, 'absorb') &&
+        !hasSkill(cultistCard, 'absorb') &&
         events.length === 1 &&
         events[0].type === 'add_skill' &&
         events[0].skillId === 'absorb' &&
         events[0].lane === 1,
-      'エンジン: grant_absorb で指定レーンの能力持ち味方のみへ吸収が付与されること'
+      'エンジン: grant(absorb) で指定レーンの能力持ち味方のみへ吸収が付与されること'
     );
 
     const eventsDup = [];
@@ -629,11 +713,12 @@ console.log('\n=== 6. 付与(吸収) (grant_absorb) のエンジン・実戦・A
       state,
       'blue',
       0,
-      'grant_absorb',
+      'grant',
       0,
       eventsDup,
       null,
-      1
+      1,
+      grantAbsorbSk
     );
     assert(
       skilledAlly.skills.filter((s) => s.id === 'absorb').length === 1 &&
@@ -670,12 +755,12 @@ console.log('\n=== 6. 付与(吸収) (grant_absorb) のエンジン・実戦・A
     GameState.enemyConfig = { leaderSkill: null };
 
     // プレイヤー選択: 発動元自身(0)と味方(1)の両方が選べ、選択した味方(1)へ吸収が付与されること
-    const pRitual = createCard({
+    const pCultist = createCard({
       id: 'cultist',
-      name: '教団の儀式',
+      name: '紫煙のカルティスト',
       owner: 'blue',
-      power: 2,
-      skills: [{ id: 'grant_absorb' }],
+      power: 4,
+      skills: [grantAbsorbSk],
     });
     const pBigAlly = createCard({
       id: 'big_ally',
@@ -683,15 +768,16 @@ console.log('\n=== 6. 付与(吸収) (grant_absorb) のエンジン・実戦・A
       power: 8,
       skills: [{ id: 'sturdy' }],
     });
-    GameState.playerBoard = [pRitual, pBigAlly, null];
+    GameState.playerBoard = [pCultist, pBigAlly, null];
     GameState.enemyBoard = [null, null, null];
 
     const pPromise = resolveActiveSkillEffect(
       'blue',
       0,
-      pRitual,
-      'grant_absorb',
-      undefined
+      pCultist,
+      'grant',
+      undefined,
+      grantAbsorbSk
     );
     for (let i = 0; i < 30 && !GameState.isAlliedTargetMode; i++) {
       await new Promise((r) => setTimeout(r, 25));
@@ -700,12 +786,12 @@ console.log('\n=== 6. 付与(吸収) (grant_absorb) のエンジン・実戦・A
       GameState.isAlliedTargetMode === true &&
         GameState.targetValidLanes?.includes(0) &&
         GameState.targetValidLanes?.includes(1),
-      '実戦プレイヤー: grant_absorb 発動時に自身(0)および味方(1)が選択可能であること'
+      '実戦プレイヤー: grant(absorb) 発動時に自身(0)および味方(1)が選択可能であること'
     );
     window.handleAlliedLaneClick(1);
     await pPromise;
     assert(
-      hasSkill(pBigAlly, 'absorb') && !hasSkill(pRitual, 'absorb'),
+      hasSkill(pBigAlly, 'absorb') && !hasSkill(pCultist, 'absorb'),
       '実戦プレイヤー: 選択した味方(レーン1)のみへ吸収が付与されること'
     );
 
@@ -715,7 +801,7 @@ console.log('\n=== 6. 付与(吸収) (grant_absorb) のエンジン・実戦・A
       id: 'e_low',
       owner: 'red',
       power: 2,
-      skills: [{ id: 'grant_absorb' }],
+      skills: [grantAbsorbSk],
     });
     const eHigh = createCard({
       id: 'e_high',
@@ -739,13 +825,10 @@ console.log('\n=== 6. 付与(吸収) (grant_absorb) のエンジン・実戦・A
       `evaluateAdhocGrantSkillChoice(absorb): 回復量・生存力に優れる高パワー味方(レーン1)を選ぶこと (actual: ${bestAbsorbLane})`
     );
 
-    // getBestSimulatedMove: 教団の儀式（grant_absorb）を手札に持つ通常AIが grant_absorb アクションを探索・決定できること
+    // getBestSimulatedMove: 紫煙のカルティスト（grant(absorb)）を手札に持つ通常AIが grant(absorb) アクションを探索・決定できること
     const cultistMaster = CARD_MASTER.find((c) => c.id === 'cultist');
     const cultistHand = createCard({
-      ...(cultistMaster
-        ? JSON.parse(JSON.stringify(cultistMaster))
-        : { id: 'cultist', name: '教団の儀式', power: 3 }),
-      skills: [{ id: 'grant_absorb' }],
+      ...JSON.parse(JSON.stringify(cultistMaster)),
       owner: 'red',
     });
     GameState.enemyHand = [cultistHand];
@@ -755,14 +838,162 @@ console.log('\n=== 6. 付与(吸収) (grant_absorb) のエンジン・実戦・A
     const absorbMove = getBestSimulatedMove();
     const hasAbsorbNode =
       Array.isArray(absorbMove?.actionQueue) &&
-      absorbMove.actionQueue.some((a) => a.type === 'grant_absorb');
+      absorbMove.actionQueue.some(
+        (a) => a.type === 'grant' && a.targetSkill === 'absorb'
+      );
     assert(
       absorbMove && absorbMove.index === 0 && hasAbsorbNode,
-      `getBestSimulatedMove: grant_absorb 所持カードの召喚で grant_absorb アクションを決定できること (lane: ${absorbMove?.lane}, queue: ${JSON.stringify(absorbMove?.actionQueue)})`
+      `getBestSimulatedMove: 紫煙のカルティストの召喚で grant(absorb) アクションを決定できること (lane: ${absorbMove?.lane}, queue: ${JSON.stringify(absorbMove?.actionQueue)})`
     );
   } finally {
     restore();
   }
+}
+
+console.log(
+  '\n=== 7. 運命の邂逅：スキル禁止のピンポイント条件・後方互換検証 ==='
+);
+{
+  const enchanter = CARD_MASTER.find((c) => c.id === 'enchanter');
+  const cultist = CARD_MASTER.find((c) => c.id === 'cultist');
+  const metalworker = CARD_MASTER.find((c) => c.id === 'metalworker');
+  const dread = CARD_MASTER.find((c) => c.id === 'dread');
+  const deadlyUnit = createCard({
+    id: 'pure_deadly',
+    skills: [{ id: 'deadly' }],
+  });
+
+  // 7-A. ピンポイント禁止: 「付与(吸収)禁止」は cultist のみに一致
+  const banGrantAbsorbRule = {
+    id: 'test_ban_grant_absorb',
+    type: HANDICAP_TYPES.BAN_SKILL,
+    skillIds: [{ id: 'grant', targetSkill: 'absorb' }],
+    name: '「付与(吸収)」使用禁止',
+    cost: 2,
+  };
+  assert(
+    isCardMatchedByFortuneBanRule(cultist, banGrantAbsorbRule) === true &&
+      isCardMatchedByFortuneBanRule(enchanter, banGrantAbsorbRule) === false &&
+      isCardMatchedByFortuneBanRule(metalworker, banGrantAbsorbRule) ===
+        false &&
+      isCardMatchedByFortuneBanRule(dread, banGrantAbsorbRule) === false,
+    'ピンポイント禁止 { id: grant, targetSkill: absorb } が紫煙のカルティストのみを禁止すること'
+  );
+
+  // 7-B. ピンポイント禁止: 「付与(必殺)禁止」は enchanter と choice内に持つ dread を禁止し、cultist / metalworker は許可
+  const banGrantDeadlyRule = {
+    id: 'test_ban_grant_deadly',
+    type: HANDICAP_TYPES.BAN_SKILL,
+    skillIds: [{ id: 'grant', targetSkill: 'deadly' }],
+    name: '「付与(必殺)」使用禁止',
+    cost: 2,
+  };
+  assert(
+    isCardMatchedByFortuneBanRule(enchanter, banGrantDeadlyRule) === true &&
+      isCardMatchedByFortuneBanRule(dread, banGrantDeadlyRule) === true &&
+      isCardMatchedByFortuneBanRule(cultist, banGrantDeadlyRule) === false &&
+      isCardMatchedByFortuneBanRule(metalworker, banGrantDeadlyRule) ===
+        false &&
+      isCardMatchedByFortuneBanRule(deadlyUnit, banGrantDeadlyRule) === false,
+    'ピンポイント禁止 { id: grant, targetSkill: deadly } が enchanter と dread(choice内)のみを禁止すること'
+  );
+
+  // 7-C. 文字列 'grant' 指定: 全ての付与系カードを一括禁止
+  const banAllGrantRule = {
+    id: 'test_ban_all_grant',
+    type: HANDICAP_TYPES.BAN_SKILL,
+    skillIds: ['grant'],
+    name: '「付与」使用禁止',
+    cost: 2,
+  };
+  assert(
+    isCardMatchedByFortuneBanRule(enchanter, banAllGrantRule) === true &&
+      isCardMatchedByFortuneBanRule(cultist, banAllGrantRule) === true &&
+      isCardMatchedByFortuneBanRule(metalworker, banAllGrantRule) === true &&
+      isCardMatchedByFortuneBanRule(dread, banAllGrantRule) === true &&
+      isCardMatchedByFortuneBanRule(deadlyUnit, banAllGrantRule) === false,
+    "文字列 'grant' 指定で全ての付与系カード（choice内含む）を一括禁止できること"
+  );
+
+  // 7-D. 実マスタ（valkyria: ban_deadly / ban_sturdy）で素の能力とピンポイント付与禁止が連動すること
+  const sturdyUnit = createCard({
+    id: 'pure_sturdy',
+    skills: [{ id: 'sturdy' }],
+  });
+  const matchedDeadlyPure = findMatchingFortuneBanRule(deadlyUnit, 'valkyria', {
+    ban_deadly: true,
+  });
+  const matchedDeadlyEnchanter = findMatchingFortuneBanRule(
+    enchanter,
+    'valkyria',
+    { ban_deadly: true }
+  );
+  const matchedDeadlyDread = findMatchingFortuneBanRule(dread, 'valkyria', {
+    ban_deadly: true,
+  });
+  const unmatchedDeadlyCultist = findMatchingFortuneBanRule(
+    cultist,
+    'valkyria',
+    { ban_deadly: true }
+  );
+  const unmatchedDeadlyMetalworker = findMatchingFortuneBanRule(
+    metalworker,
+    'valkyria',
+    { ban_deadly: true }
+  );
+  assert(
+    matchedDeadlyPure?.id === 'ban_deadly' &&
+      matchedDeadlyPure?.name === '「必殺」「付与(必殺)」使用禁止' &&
+      matchedDeadlyEnchanter?.id === 'ban_deadly' &&
+      matchedDeadlyDread?.id === 'ban_deadly' &&
+      unmatchedDeadlyCultist === null &&
+      unmatchedDeadlyMetalworker === null,
+    'valkyria の ban_deadly が「必殺」および「付与(必殺)」所持カード（choice含む）を禁止し他付与は許可すること'
+  );
+
+  const matchedSturdyPure = findMatchingFortuneBanRule(sturdyUnit, 'valkyria', {
+    ban_sturdy: true,
+  });
+  const matchedSturdyMetalworker = findMatchingFortuneBanRule(
+    metalworker,
+    'valkyria',
+    { ban_sturdy: true }
+  );
+  const matchedSturdyDread = findMatchingFortuneBanRule(dread, 'valkyria', {
+    ban_sturdy: true,
+  });
+  const unmatchedSturdyEnchanter = findMatchingFortuneBanRule(
+    enchanter,
+    'valkyria',
+    { ban_sturdy: true }
+  );
+  const unmatchedSturdyCultist = findMatchingFortuneBanRule(
+    cultist,
+    'valkyria',
+    { ban_sturdy: true }
+  );
+  assert(
+    matchedSturdyPure?.id === 'ban_sturdy' &&
+      matchedSturdyPure?.name === '「頑丈」「付与(頑丈)」使用禁止' &&
+      matchedSturdyMetalworker?.id === 'ban_sturdy' &&
+      matchedSturdyDread?.id === 'ban_sturdy' &&
+      unmatchedSturdyEnchanter === null &&
+      unmatchedSturdyCultist === null,
+    'valkyria の ban_sturdy が「頑丈」および「付与(頑丈)」所持カード（choice含む）を禁止し他付与は許可すること'
+  );
+
+  // 7-E. 将来拡張の targetKeyword ピンポイント一致も機能すること
+  assert(
+    matchesFortuneSkillBanCondition(
+      { id: 'summon', targetKeyword: '傭兵' },
+      { id: 'summon', targetKeyword: '傭兵' }
+    ) === true &&
+      matchesFortuneSkillBanCondition(
+        { id: 'summon', targetKeyword: '騎士' },
+        { id: 'summon', targetKeyword: '傭兵' }
+      ) === false,
+    'targetKeyword 条件オブジェクトによるピンポイント一致も正常に機能すること'
+  );
 }
 
 console.log(`\n結果: ${passedCount}件成功 / ${failedCount}件失敗`);

@@ -17,7 +17,6 @@ import {
 import { waitAIThinkingDelay } from './battle/thinkingState.js';
 import {
   ACTIVE_SKILLS,
-  GRANT_SKILL_TARGET_MAP,
   PASSIVE_SKILLS,
   SKILLS,
 } from '../utils/constants/skills.js';
@@ -694,9 +693,7 @@ export async function resolveActiveSkillEffect(
       recurse: '再帰',
       replicate: '複製',
       hack: '改竄',
-      grant_deadly: '付与(必殺)',
-      grant_sturdy: '付与(頑丈)',
-      grant_absorb: '付与(吸収)',
+      grant: '付与',
       bind: '拘束',
       buff: '強化',
       reverse: '反転',
@@ -715,6 +712,7 @@ export async function resolveActiveSkillEffect(
       'resurrect',
       'assemble',
       'trigger',
+      'grant',
     ];
     if (TARGET_RULE_SKILLS.includes(skillId)) {
       const targetLabel = getSkillTargetLabel(currentSkill);
@@ -4480,20 +4478,22 @@ export async function resolveActiveSkillEffect(
         }
       }
     }
-  } else if (GRANT_SKILL_TARGET_MAP[skillId]) {
-    // 【「付与(必殺) / 付与(頑丈) / 付与(吸収)」スキル処理】
-    // 召喚時、味方カード1体（自身含む・能力の有無問わず）を選択し、対象能力を付与する（重複付与なし）。
+  } else if (skillId === 'grant') {
+    // 【「付与（grant）」スキル処理】
+    // 召喚時、味方カード1体（自身含む・能力の有無問わず）を選択し、targetSkill で指定された能力を付与する（重複付与なし）。
     const isBlue = o === 'blue';
     const myBoard = isBlue ? GameState.playerBoard : GameState.enemyBoard;
-    const targetSkill = GRANT_SKILL_TARGET_MAP[skillId];
-    const grantPopupLabel = SKILLS[targetSkill]?.name || targetSkill;
+    const targetSkill = currentSkill?.targetSkill || null;
+    const grantPopupLabel = targetSkill
+      ? SKILLS[targetSkill]?.name || targetSkill
+      : '';
 
     // 自陣の配置済みレーンを収集（自身含む）
     const occupiedLanes = myBoard
       .map((bc, i) => (bc !== null ? i : -1))
       .filter((i) => i !== -1);
 
-    if (occupiedLanes.length === 0) {
+    if (!targetSkill || occupiedLanes.length === 0) {
       // 対象となる味方カードが存在しないため不発
       if (cEl) createDamagePopup(cEl, '対象なし', '#94a3b8');
       await sleep(300);

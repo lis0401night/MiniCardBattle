@@ -1,10 +1,7 @@
 import { GameState } from '../state/gameState.js';
 import { AI_SKILL_UTILITY } from '../utils/constants/aiSkillValues.js';
 import { CARD_MASTER } from '../utils/constants/cards.js';
-import {
-  ACTIVE_SKILLS,
-  GRANT_SKILL_TARGET_MAP,
-} from '../utils/constants/skills.js';
+import { ACTIVE_SKILLS } from '../utils/constants/skills.js';
 import {
   checkIsEasyAI,
   getAdventRequirement,
@@ -165,9 +162,7 @@ function hasDeferredChildActionSkill(c) {
     'resurrect',
     'inspire',
     'protection',
-    'grant_deadly',
-    'grant_sturdy',
-    'grant_absorb',
+    'grant',
     'dominate',
   ];
   return deferredIds.some((id) => hasSkill(c, id));
@@ -651,7 +646,7 @@ function serializeBoardCardKey(c) {
     ? c.skills
         .map(
           (s) =>
-            `${s.id}:${s.value ?? ''}:${s.choiceGroup ?? ''}:${s.summonId ?? ''}`
+            `${s.id}:${s.value ?? ''}:${s.choiceGroup ?? ''}:${s.summonId ?? ''}:${s.targetSkill ?? ''}`
         )
         .join(',')
     : '';
@@ -1230,7 +1225,7 @@ export const getUniqueChoiceCombinations = (choicesArray, count) => {
       .map((i) => {
         const sk = choicesArray[i];
         if (!sk) return 'null';
-        return `${sk.id}_${sk.value || 0}_${sk.summonId || ''}_${sk.choiceGroup || ''}`;
+        return `${sk.id}_${sk.value || 0}_${sk.summonId || ''}_${sk.choiceGroup || ''}_${sk.targetSkill || ''}`;
       })
       .sort()
       .join('|');
@@ -1258,7 +1253,7 @@ export function getCardSignature(card) {
     ? card.skills
         .map(
           (s) =>
-            `${s.id}_${s.value || 0}_${s.choiceGroup || ''}_${s.summonId || ''}`
+            `${s.id}_${s.value || 0}_${s.choiceGroup || ''}_${s.summonId || ''}_${s.targetSkill || ''}`
         )
         .join(',')
     : '';
@@ -1605,9 +1600,7 @@ export function processActionSequence(
                   'invoke',
                   'inspire',
                   'protection',
-                  'grant_deadly',
-                  'grant_sturdy',
-                  'grant_absorb',
+                  'grant',
                   'dominate',
                   'awake',
                   'awake_legendary',
@@ -1685,7 +1678,8 @@ export function processActionSequence(
                   sk.value,
                   [],
                   null,
-                  undefined
+                  undefined,
+                  sk
                 );
               }
             });
@@ -1856,10 +1850,14 @@ export function processActionSequence(
         continue;
       }
 
-      if (GRANT_SKILL_TARGET_MAP[action.type]) {
+      if (action.type === 'grant') {
         const tgtLane = action.targetLane;
-        if (tgtLane !== undefined && simState.enemyBoard[tgtLane] !== null) {
-          const targetSkill = GRANT_SKILL_TARGET_MAP[action.type];
+        const targetSkill = action.targetSkill;
+        if (
+          targetSkill &&
+          tgtLane !== undefined &&
+          simState.enemyBoard[tgtLane] !== null
+        ) {
           grantCardSkill(simState.enemyBoard[tgtLane], targetSkill);
         }
         continue;
@@ -2570,9 +2568,7 @@ export function processActionSequence(
                 'execute',
                 'inspire',
                 'protection',
-                'grant_deadly',
-                'grant_sturdy',
-                'grant_absorb',
+                'grant',
                 'dominate',
               ].includes(sk.id)
             ) {
@@ -2586,7 +2582,8 @@ export function processActionSequence(
               sk.value,
               [],
               cLanesForEquip,
-              undefined
+              undefined,
+              sk
             );
             if (simState._actionQueue && simState._actionQueue.length > 0) {
               actionQueue.push(...simState._actionQueue);
@@ -2764,9 +2761,7 @@ export function processActionSequence(
                 'execute',
                 'inspire',
                 'protection',
-                'grant_deadly',
-                'grant_sturdy',
-                'grant_absorb',
+                'grant',
                 'dominate',
                 'invoke',
               ].includes(sk.id)
@@ -2792,7 +2787,8 @@ export function processActionSequence(
                   sk.value,
                   [],
                   action.cardTokenLanes ? [...action.cardTokenLanes] : null,
-                  undefined
+                  undefined,
+                  sk
                 );
               }
             }
@@ -3214,9 +3210,7 @@ export function getBestSimulatedMove() {
                       'execute',
                       'inspire',
                       'protection',
-                      'grant_deadly',
-                      'grant_sturdy',
-                      'grant_absorb',
+                      'grant',
                       'dominate',
                     ].includes(s.id)
                   )
@@ -3267,9 +3261,7 @@ export function getBestSimulatedMove() {
                 'execute', // 処刑は強制配置系（破壊対象選択）のため、自動キャンセルの対象外とする
                 'inspire', // 鼓舞は対象が存在すれば対象選択、いなければスキップするため自律分岐
                 'protection', // 保護も対象が存在すれば対象選択、いなければスキップするため自律分岐
-                'grant_deadly', // 付与(必殺)も対象が存在すれば対象選択、いなければスキップするため自律分岐
-                'grant_sturdy', // 付与(頑丈)も対象が存在すれば対象選択、いなければスキップするため自律分岐
-                'grant_absorb', // 付与(吸収)も対象が存在すれば対象選択、いなければスキップするため自律分岐
+                'grant', // 付与も対象が存在すれば対象選択、いなければスキップするため自律分岐
                 'dominate', // 支配は明示的なキャンセルノードを自前生成するため自動キャンセルの対象外とする
               ].includes(sk.id);
               if (!isPlacementSkill) {
@@ -4172,15 +4164,16 @@ export function getBestSimulatedMove() {
                     currentUsedDeck
                   );
                 }
-              } else if (GRANT_SKILL_TARGET_MAP[sk.id]) {
-                const targetSkill = GRANT_SKILL_TARGET_MAP[sk.id];
+              } else if (sk.id === 'grant') {
+                const targetSkill = sk.targetSkill;
                 const occupiedLanes = [0, 1, 2].filter(
                   (j) => activeEnemyBoard[j] !== null
                 );
-                if (occupiedLanes.length > 0) {
+                if (targetSkill && occupiedLanes.length > 0) {
                   for (let tgtLane of occupiedLanes) {
                     let grantNode = {
-                      type: sk.id,
+                      type: 'grant',
+                      targetSkill,
                       targetLane: tgtLane,
                     };
                     const nextEnemyBoard = activeEnemyBoard.map((c) =>
@@ -4902,9 +4895,7 @@ export function getBestSimulatedMove() {
         'force',
         'inspire',
         'protection',
-        'grant_deadly',
-        'grant_sturdy',
-        'grant_absorb',
+        'grant',
         'dominate',
       ];
       const hasBranchingSkills = effectiveCard.skills.some((s) =>
@@ -5043,9 +5034,7 @@ export function getBestSimulatedMove() {
       'puppet',
       'inspire',
       'protection',
-      'grant_deadly',
-      'grant_sturdy',
-      'grant_absorb',
+      'grant',
       'dominate',
       'execute',
       'snipe',
@@ -5566,9 +5555,7 @@ export function getBestSimulatedMove() {
                 'force',
                 'inspire',
                 'protection',
-                'grant_deadly',
-                'grant_sturdy',
-                'grant_absorb',
+                'grant',
                 'dominate',
               ].includes(s.id)
             );
@@ -7084,6 +7071,7 @@ export function simulateCardPlacementOnBoard(
             'execute',
             'inspire',
             'protection',
+            'grant',
             'dominate',
           ].includes(sk.id)
         ) {
@@ -7097,7 +7085,8 @@ export function simulateCardPlacementOnBoard(
           sk.value,
           [],
           null,
-          undefined
+          undefined,
+          sk
         );
       });
     }
@@ -7356,9 +7345,7 @@ export function buildSkillBranchAdhoc(
     'execute',
     'inspire',
     'protection',
-    'grant_deadly',
-    'grant_sturdy',
-    'grant_absorb',
+    'grant',
     'dominate',
   ].includes(sk.id);
   if (!isPlacementSkill) {
@@ -8163,13 +8150,14 @@ export function buildSkillBranchAdhoc(
         leaderSkillContext
       );
     }
-  } else if (GRANT_SKILL_TARGET_MAP[sk.id]) {
-    const targetSkill = GRANT_SKILL_TARGET_MAP[sk.id];
+  } else if (sk.id === 'grant') {
+    const targetSkill = sk.targetSkill;
     const occupiedLanes = [0, 1, 2].filter((j) => activeMyBoard[j] !== null);
-    if (occupiedLanes.length > 0) {
+    if (targetSkill && occupiedLanes.length > 0) {
       for (let tgtLane of occupiedLanes) {
         let grantNode = {
-          type: sk.id,
+          type: 'grant',
+          targetSkill,
           targetLane: tgtLane,
         };
         const nextEnemyBoard = activeEnemyBoard.map((c) =>
@@ -8671,9 +8659,7 @@ export function buildCardPlayTreeAdhoc(
                   'forge',
                   'inspire',
                   'protection',
-                  'grant_deadly',
-                  'grant_sturdy',
-                  'grant_absorb',
+                  'grant',
                   'dominate',
                   'execute',
                   'berserk',
@@ -8986,12 +8972,12 @@ export function evaluateAdhocProtectionChoice(myBoard, owner = 'red') {
 }
 
 /**
- * 付与（grant_deadly / grant_sturdy / grant_absorb）スキルの直前シミュレーション評価。
+ * 付与（`grant`）スキルの直前シミュレーション評価。
  * スキル解決の直前に最新盤面（GameState）に基づいて全味方カード（自身含む・能力の有無問わず）をシミュレートし、
- * 対象能力を付与することで最も盤面アドバンテージが高まる最善対象レーンを決定する。
+ * 対象能力（`targetSkill`）を付与することで最も盤面アドバンテージが高まる最善対象レーンを決定する。
  *
  * @param {Array<object|null>} myBoard - 味方盤面カード配列
- * @param {'deadly' | 'sturdy' | 'absorb'} targetSkill - 付与する能力ID（'deadly' / 'sturdy' / 'absorb'）
+ * @param {string} targetSkill - 付与する能力ID（例: 'deadly' / 'sturdy' / 'absorb'）
  * @param {'red' | 'blue'} [owner='red'] - スキル発動陣営
  * @returns {number|null} 最善対象レーン番号（対象なしの場合は null）
  */
@@ -10676,8 +10662,8 @@ export function evaluateAdhocSkillChoice(
             null,
             bestPlacementLane
           );
-        } else if (GRANT_SKILL_TARGET_MAP[choiceSkill.id]) {
-          // 付与（必殺・頑丈・吸収）：自陣の全配置済み味方カード（自身含む）をシミュレートし、最善対象レーンに付与する
+        } else if (choiceSkill.id === 'grant' && choiceSkill.targetSkill) {
+          // 付与（grant）：自陣の全配置済み味方カード（自身含む）をシミュレートし、最善対象レーンに targetSkill を付与する
           const candBoard = isRed ? simState.enemyBoard : simState.playerBoard;
           const candidateLanes = [0, 1, 2].filter(
             (l) => candBoard && candBoard[l] !== null
@@ -10696,7 +10682,8 @@ export function evaluateAdhocSkillChoice(
                 choiceSkill.value,
                 [],
                 null,
-                candLane
+                candLane,
+                choiceSkill
               );
               const subScore = evaluateTurnOutcome(testState, owner);
               if (isRed) {
@@ -10720,7 +10707,8 @@ export function evaluateAdhocSkillChoice(
               choiceSkill.value,
               [],
               null,
-              bestTargetLane
+              bestTargetLane,
+              choiceSkill
             );
           }
         } else if (choiceSkill.id === 'summon' || choiceSkill.id === 'forge') {
@@ -11597,6 +11585,7 @@ export function simulateMove(
                 'execute',
                 'inspire',
                 'protection',
+                'grant',
                 'dominate',
               ].includes(sk.id)
             ) {
@@ -11609,7 +11598,9 @@ export function simulateMove(
               sk.id,
               sk.value,
               [],
-              cLanesForPass
+              cLanesForPass,
+              undefined,
+              sk
             );
           });
         } else {
@@ -11722,6 +11713,7 @@ export function simulateMove(
                   'execute',
                   'inspire',
                   'protection',
+                  'grant',
                   'dominate',
                 ].includes(sk.id)
               ) {
@@ -11732,7 +11724,9 @@ export function simulateMove(
                   sk.id,
                   sk.value,
                   [],
-                  cLanesForPass
+                  cLanesForPass,
+                  undefined,
+                  sk
                 );
               }
             });

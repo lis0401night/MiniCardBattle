@@ -387,6 +387,48 @@
         }
       }
 
+      /**
+       * 単一スキル1個あたりの評価スコアを計算する。
+       * `grant` は特殊計算として付与対象能力（`targetSkill`）と同一スコアを返し、`grant` 自体は 0 とする。
+       *
+       * @param {string} skillId - スキルID
+       * @param {number|undefined} rawVal - スキル効果値
+       * @param {number} cardPower - カードの基本パワー
+       * @param {string|null|undefined} [targetSkill=null] - 付与先スキルID（`grant` 用）
+       * @returns {number} スキル1個あたりの評価スコア
+       */
+      function calculateSingleSkillScore(
+        skillId,
+        rawVal,
+        cardPower,
+        targetSkill = null
+      ) {
+        if (!skillId) return 0;
+        if (skillId === 'grant') {
+          // 付与（grant）は特殊計算として付与対象能力と同点（grant 自体は 0、自己参照はガード）
+          if (!targetSkill || targetSkill === 'grant') return 0;
+          return calculateSingleSkillScore(targetSkill, rawVal, cardPower);
+        }
+        if (skillId === 'sturdy' || skillId === 'absorb') {
+          // 頑丈・吸収はパワー4につき1点（端数切り上げ。パワー5なら2点）
+          return Math.ceil((cardPower || 0) / 4);
+        }
+        if (skillId === 'dodge') {
+          // 回避は5を基準に5未満なら1+(5-val)点、5以上なら1点
+          const val = rawVal === undefined || rawVal === 0 ? 5 : rawVal;
+          return val >= 5 ? 1 : 1 + (5 - val);
+        }
+        const p = pointSettings[skillId] || { base: 0, multiplier: 0 };
+        const val = rawVal === undefined || rawVal === 0 ? 1 : rawVal;
+        return Number(p.base || 0) + Number(val) * Number(p.multiplier || 0);
+      }
+
+      /**
+       * カード全体の総合評価スコアを計算する。
+       *
+       * @param {object} card - カードマスタ定義オブジェクト
+       * @returns {number} 小数第1位に丸めた評価スコア
+       */
       function calculateScore(card) {
         let score = card.power || 0;
         const activeSkills = [];
@@ -396,6 +438,7 @@
               id: sk.id,
               val: sk.value || 0,
               choiceGroup: sk.choiceGroup,
+              targetSkill: sk.targetSkill || null,
             })
           );
 
@@ -406,10 +449,10 @@
           score = Math.floor((card.power || 0) / 2) + 1;
         }
 
-        // 同一スキル（ID+value+choiceGroup）を集約
+        // 同一スキル（ID+value+choiceGroup+targetSkill）を集約
         const groupedSkills = [];
         activeSkills.forEach((sk) => {
-          const key = `${sk.id}_${sk.val}_${sk.choiceGroup ?? ''}`;
+          const key = `${sk.id}_${sk.val}_${sk.choiceGroup ?? ''}_${sk.targetSkill ?? ''}`;
           const existing = groupedSkills.find((g) => g.key === key);
           if (existing) {
             existing.count++;
@@ -420,16 +463,19 @@
 
         groupedSkills.forEach((sk) => {
           if (sk.id === 'double_power' || sk.id === 'decay') return;
-          if (sk.id === 'sturdy' || sk.id === 'absorb') {
-            // 頑丈・吸収はパワー4につき1点（端数切り上げ。パワー5なら2点）
-            score += Math.ceil((card.power || 0) / 4) * sk.count;
-            return;
-          }
-          if (sk.id === 'dodge') {
-            // 回避は5を基準に5未満なら1+(5-val)点、5以上なら1点
-            const val = sk.val === undefined || sk.val === 0 ? 5 : sk.val;
-            const dodgeScore = val >= 5 ? 1 : 1 + (5 - val);
-            score += dodgeScore * sk.count;
+          if (
+            sk.id === 'sturdy' ||
+            sk.id === 'absorb' ||
+            sk.id === 'dodge' ||
+            sk.id === 'grant'
+          ) {
+            score +=
+              calculateSingleSkillScore(
+                sk.id,
+                sk.val,
+                card.power,
+                sk.targetSkill
+              ) * sk.count;
             return;
           }
 
@@ -442,12 +488,12 @@
           ) {
             let choiceTotal = 0;
             choicesArr.forEach((cho) => {
-              const p = pointSettings[cho.id] || { base: 0, multiplier: 0 };
-              const choVal =
-                cho.value === undefined || cho.value === 0 ? 1 : cho.value;
-              choiceTotal +=
-                Number(p.base || 0) +
-                Number(choVal) * Number(p.multiplier || 0);
+              choiceTotal += calculateSingleSkillScore(
+                cho.id,
+                cho.value,
+                card.power,
+                cho.targetSkill
+              );
             });
             const pickCount = sk.val === undefined || sk.val === 0 ? 1 : sk.val;
             const selfBaseSkillP = pointSettings[sk.id] || {
@@ -559,10 +605,10 @@
                     <td class="p-2 md:p-4">
                         <div class="flex flex-col md:flex-row flex-wrap gap-1 md:gap-2">
                             ${(() => {
-                              // 同一スキル（ID+value+choiceGroup）を集約
+                              // 同一スキル（ID+value+choiceGroup+targetSkill）を集約
                               const grouped = [];
                               (c.skills || []).forEach((sk) => {
-                                const key = `${sk.id || sk}_${sk.value ?? ''}_${sk.choiceGroup ?? ''}`;
+                                const key = `${sk.id || sk}_${sk.value ?? ''}_${sk.choiceGroup ?? ''}_${sk.targetSkill ?? ''}`;
                                 const existing = grouped.find(
                                   (g) => g.key === key
                                 );
@@ -578,6 +624,10 @@
                                     name: sk.id || sk,
                                     icon: '✨',
                                   };
+                                  const displaySkillName =
+                                    (sk.id || sk) === 'grant' && sk.targetSkill
+                                      ? `${s.name}(${skillData[sk.targetSkill]?.name || sk.targetSkill})`
+                                      : s.name;
                                   const countSuffix =
                                     sk.count > 1
                                       ? ` <span class="text-indigo-500 font-black">×${sk.count}</span>`
@@ -586,7 +636,7 @@
                                 <div class="flex items-center gap-1 md:gap-2 px-1.5 md:px-2.5 py-1 rounded-xl bg-slate-100 text-[9px] md:text-[10px] font-bold text-slate-600 border border-slate-200 shadow-sm transition-all hover:bg-white hover:border-indigo-200">
                                     <span class="md:scale-125">${s.icon}</span>
                                     <div class="flex flex-col leading-none">
-                                        <span class="text-[6px] md:text-[7px] text-slate-400 uppercase font-black">${s.name}</span>
+                                        <span class="text-[6px] md:text-[7px] text-slate-400 uppercase font-black">${displaySkillName}</span>
                                         <span>${sk.value || sk.val || ''}${countSuffix}</span>
                                     </div>
                                 </div>`;
@@ -610,9 +660,13 @@
                                           name: cho.id,
                                           icon: '✨',
                                         };
+                                        const choName =
+                                          cho.id === 'grant' && cho.targetSkill
+                                            ? `${cs.name}(${skillData[cho.targetSkill]?.name || cho.targetSkill})`
+                                            : cs.name;
                                         return `
                                         <div class="flex items-center gap-1 px-1.5 py-0.5 rounded shadow-sm bg-white border border-slate-200 text-[8px] font-bold text-slate-600">
-                                            <span>${cs.icon}</span><span class="uppercase">${cs.name}</span><span>${cho.value || ''}</span>
+                                            <span>${cs.icon}</span><span class="uppercase">${choName}</span><span>${cho.value || ''}</span>
                                         </div>`;
                                       })
                                       .join('');
@@ -694,6 +748,12 @@
                     <div class="mt-auto h-full flex flex-col items-center justify-center p-2 rounded-xl border border-dashed border-indigo-500/30 bg-indigo-500/5">
                         <span class="text-[9px] md:text-[10px] font-black text-indigo-400 tracking-wider">特殊計算</span>
                         <span class="text-[8px] md:text-[9px] font-bold text-slate-400 mt-0.5 text-center">5未満: 1 + (5 - 値)<br/>5以上: 1</span>
+                    </div>`;
+            } else if (k === 'grant') {
+              settingsArea = `
+                    <div class="mt-auto h-full flex flex-col items-center justify-center p-2 rounded-xl border border-dashed border-indigo-500/30 bg-indigo-500/5">
+                        <span class="text-[9px] md:text-[10px] font-black text-indigo-400 tracking-wider">特殊計算</span>
+                        <span class="text-[8px] md:text-[9px] font-bold text-slate-400 mt-0.5 text-center">付与する能力と同点<br/>（grant 自体は 0）</span>
                     </div>`;
             }
 

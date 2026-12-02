@@ -35,15 +35,15 @@ export const HANDICAP_MASTER = {
   ban_sturdy: {
     id: 'ban_sturdy',
     type: HANDICAP_TYPES.BAN_SKILL,
-    skillIds: ['sturdy'],
-    name: '「頑丈」使用禁止',
+    skillIds: ['sturdy', { id: 'grant', targetSkill: 'sturdy' }],
+    name: '「頑丈」「付与(頑丈)」使用禁止',
     cost: 2,
   },
   ban_deadly: {
     id: 'ban_deadly',
     type: HANDICAP_TYPES.BAN_SKILL,
-    skillIds: ['deadly'],
-    name: '「必殺」使用禁止',
+    skillIds: ['deadly', { id: 'grant', targetSkill: 'deadly' }],
+    name: '「必殺」「付与(必殺)」使用禁止',
     cost: 2,
   },
   ban_quick: {
@@ -197,3 +197,129 @@ export const CHAR_FORTUNE_HANDICAPS = {
     HANDICAP_MASTER.enemy_leader_skill_change,
   ],
 };
+
+/**
+ * 単一のスキル定義（カード上のスキル／選択肢／覇道サブスキル）が、
+ * 特級目標の禁止条件（文字列ID、または `{ id, targetSkill, targetId, targetKeyword, summonId }` 形式のピンポイント条件）に一致するか判定する。
+ *
+ * 例:
+ * - `'grant'` -> 付与先を問わずすべての「付与」スキルに一致
+ * - `{ id: 'grant', targetSkill: 'absorb' }` -> 「付与(吸収)」のみにピンポイント一致
+ * - `{ id: 'summon', targetKeyword: '傭兵' }` -> 「召喚(傭兵)」のみにピンポイント一致
+ *
+ * @param {string|object|null|undefined} skillEntry - カードが保持するスキル定義
+ * @param {string|object|null|undefined} banCondition - 禁止ルール内の条件（スキルID文字列または条件オブジェクト）
+ * @returns {boolean} 禁止条件に一致すれば true
+ */
+export function matchesFortuneSkillBanCondition(skillEntry, banCondition) {
+  if (!skillEntry || !banCondition) return false;
+
+  const sk = typeof skillEntry === 'string' ? { id: skillEntry } : skillEntry;
+  if (!sk.id) return false;
+
+  // 従来の文字列指定（例: 'deadly', 'grant'）はスキルID完全一致で判定
+  if (typeof banCondition === 'string') {
+    return sk.id === banCondition;
+  }
+
+  if (typeof banCondition !== 'object' || !banCondition.id) {
+    return false;
+  }
+
+  // 条件オブジェクト指定: スキルID必須一致 + 指定された追加属性をすべてAND照合
+  if (sk.id !== banCondition.id) return false;
+
+  if (banCondition.targetSkill !== undefined) {
+    const matchedTargetSkill =
+      sk.targetSkill === banCondition.targetSkill ||
+      sk.targetSkills === banCondition.targetSkill ||
+      (Array.isArray(sk.targetSkills) &&
+        sk.targetSkills.includes(banCondition.targetSkill));
+    if (!matchedTargetSkill) return false;
+  }
+
+  if (banCondition.targetId !== undefined) {
+    const matchedTargetId =
+      sk.targetId === banCondition.targetId ||
+      (Array.isArray(sk.targetIds) &&
+        sk.targetIds.includes(banCondition.targetId));
+    if (!matchedTargetId) return false;
+  }
+
+  if (
+    banCondition.targetKeyword !== undefined &&
+    sk.targetKeyword !== banCondition.targetKeyword
+  ) {
+    return false;
+  }
+
+  if (
+    banCondition.summonId !== undefined &&
+    sk.summonId !== banCondition.summonId
+  ) {
+    return false;
+  }
+
+  return true;
+}
+
+/**
+ * カードが指定された単一の特級目標「スキル使用禁止（BAN_SKILL）」ルールに該当するか判定する。
+ * 通常の `skills` に加え、`choices` / `choices2` / `supremacySkills` 内のスキルも対象に含める。
+ *
+ * @param {object|null|undefined} card - 判定対象のカード（テンプレートまたはバトル中インスタンス）
+ * @param {object|null|undefined} rule - `HANDICAP_MASTER` の禁止ルール定義
+ * @returns {boolean} ルールにより使用禁止となる場合は true
+ */
+export function isCardMatchedByFortuneBanRule(card, rule) {
+  if (!card || !rule || rule.type !== HANDICAP_TYPES.BAN_SKILL) return false;
+
+  const conditions = Array.isArray(rule.skillIds)
+    ? rule.skillIds
+    : rule.skillId
+      ? [rule.skillId]
+      : [];
+  if (conditions.length === 0) return false;
+
+  const skillEntries = [
+    ...(Array.isArray(card.skills) ? card.skills : []),
+    ...(Array.isArray(card.choices) ? card.choices : []),
+    ...(Array.isArray(card.choices2) ? card.choices2 : []),
+    ...(Array.isArray(card.supremacySkills) ? card.supremacySkills : []),
+  ];
+
+  return conditions.some((condition) =>
+    skillEntries.some((entry) =>
+      matchesFortuneSkillBanCondition(entry, condition)
+    )
+  );
+}
+
+/**
+ * 運命の邂逅モードにおいて有効化されている特級目標（BAN_SKILL）の中から、
+ * 指定カードに最初に該当する禁止ルールを検索して返す。
+ *
+ * @param {object|null|undefined} card - 判定対象のカード
+ * @param {string|null|undefined} enemyCharId - 対戦相手のキャラクターID（例: 'automata', 'valkyria', 'daughter'）
+ * @param {Record<string, boolean>|null|undefined} fortuneHandicaps - 有効化されている特級目標フラグマップ
+ * @returns {object|null} 該当した禁止ルール定義（いずれにも該当しない場合は null）
+ */
+export function findMatchingFortuneBanRule(
+  card,
+  enemyCharId,
+  fortuneHandicaps
+) {
+  if (!card || !enemyCharId || !fortuneHandicaps) return null;
+
+  const handicapsList = CHAR_FORTUNE_HANDICAPS[enemyCharId] || [];
+  for (const rule of handicapsList) {
+    if (
+      rule.type === HANDICAP_TYPES.BAN_SKILL &&
+      fortuneHandicaps[rule.id] &&
+      isCardMatchedByFortuneBanRule(card, rule)
+    ) {
+      return rule;
+    }
+  }
+  return null;
+}
