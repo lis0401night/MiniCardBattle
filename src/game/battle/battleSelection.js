@@ -7,6 +7,8 @@
  * 選択完了を非同期で待機し、結果を返す関数の集まりです。
  * ===========================================
  */
+import { t } from '../../i18n/index.js';
+import { getCardName } from '../../i18n/masterAccessors.js';
 import {
   evaluateBestLanesForToken,
   evaluateAdhocDominateChoice,
@@ -236,7 +238,7 @@ export async function waitPlayerLaneSelection(
   tokenLanes = null,
   checkConstraints = true,
   canCancel = false,
-  buttonText = '配置完了',
+  buttonText = null,
   _skipImmediateDiscard = false, // 【追加】後続の playCard 等で破棄を行う場合、この関数内での即時破棄をスキップするフラグ
   pendingSkills = []
 ) {
@@ -544,7 +546,7 @@ export async function waitPlayerLaneSelection(
     GameState.placementValidLanes = [...validLanes];
     GameState.isPlacementCancelable = canCancel;
     GameState.placementCheckConstraints = checkConstraints;
-    GameState.placementButtonText = buttonText;
+    GameState.placementButtonText = buttonText || t('battle:hud.confirmPlace');
     GameState.placementRestrictLanes = tokenLanes || null;
     GameState.selectedCardIndex = null; // 配置モード開始時に手札の選択解除
     updateCardDetail(null);
@@ -589,7 +591,7 @@ export async function waitPlayerLaneSelection(
       GameState.placementValidLanes = null;
       GameState.isPlacementCancelable = false;
       GameState.placementCheckConstraints = true;
-      GameState.placementButtonText = '配置完了';
+      GameState.placementButtonText = t('battle:hud.confirmPlace');
       GameState.placementRestrictLanes = null;
       GameState.placementSelectedLanes = [];
       window.handlePlacementLaneClick = null;
@@ -694,20 +696,24 @@ export async function waitPlayerLaneSelection(
           laneIndex !== 1
         ) {
           playSound(SOUNDS.seDamage);
-          showAlertModal(`1ターン目は中央のレーンにしか召喚できません。`);
+          showAlertModal(t('battle:constraints.turn1CenterPeriod'));
           return;
         }
         if (hasSkill(newCard, 'legendary') && laneIndex !== 1) {
           playSound(SOUNDS.seDamage);
           showAlertModal(
-            `「${newCard.name}」は伝説のカードのため、中央のレーンにしか召喚できません。`
+            t('battle:constraints.legendaryCard', {
+              cardName: getCardName(newCard),
+            })
           );
           return;
         }
         if (hasSkill(newCard, 'takeover') && board[laneIndex] === null) {
           playSound(SOUNDS.seDamage);
           showAlertModal(
-            `「${newCard.name}」は生贄のカードのため、既にカードがあるレーンにしか召喚できません。`
+            t('battle:constraints.takeoverCard', {
+              cardName: getCardName(newCard),
+            })
           );
           return;
         }
@@ -716,7 +722,9 @@ export async function waitPlayerLaneSelection(
           if (!targetCard || !hasSkill(targetCard, 'legendary')) {
             playSound(SOUNDS.seDamage);
             showAlertModal(
-              `「${newCard.name}」は頂点のカードのため、自分の場の伝説カードの上にしか召喚できません。`
+              t('battle:constraints.apexCard', {
+                cardName: getCardName(newCard),
+              })
             );
             return;
           }
@@ -727,7 +735,9 @@ export async function waitPlayerLaneSelection(
           if (oppBoard[laneIndex] === null) {
             playSound(SOUNDS.seDamage);
             showAlertModal(
-              `「${newCard.name}」は挑戦を持つため、正面に敵がいるレーンにしか召喚できません。`
+              t('battle:constraints.challengeFront', {
+                cardName: getCardName(newCard),
+              })
             );
             return;
           }
@@ -797,11 +807,17 @@ export function canEquipCard(playingCard, targetCard) {
  * @returns {string} 確認ダイアログのメッセージ
  */
 function buildOverwriteConfirmMessage(existingCard, tokenCard) {
-  const tokenName = tokenCard ? tokenCard.name : 'トークン';
+  const tokenName = tokenCard
+    ? getCardName(tokenCard)
+    : t('common:terms.token');
+  const existingName = getCardName(existingCard);
 
   // 0. 起動の判定（合体や装備に優先して処理される）
   if (hasSkill(existingCard, 'startup')) {
-    return `「${tokenName}」で「${existingCard.name}」を起動しますか？`;
+    return t('battle:confirm.overwriteStartup', {
+      tokenName,
+      existingName,
+    });
   }
 
   // 1. 合体の判定
@@ -810,16 +826,22 @@ function buildOverwriteConfirmMessage(existingCard, tokenCard) {
     tokenCard.skills &&
     tokenCard.skills.find((s) => s.id === 'union');
   if (unionSkill && matchesUnionMaterial(existingCard, unionSkill)) {
-    return `「${existingCard.name}」と合体しますか？`;
+    return t('battle:confirm.overwriteUnion', { existingName });
   }
 
   // 2. 装備の判定（共通ヘルパーcanEquipCardで憑依・反射等の制限を考慮して判定）
   if (canEquipCard(tokenCard, existingCard)) {
-    return `「${existingCard.name}」に「${tokenName}」を装備しますか？`;
+    return t('battle:confirm.overwriteEquip', {
+      existingName,
+      tokenName,
+    });
   }
 
   // 3. 通常の破棄配置
-  return `「${existingCard.name}」を破棄して「${tokenName}」を配置しますか？`;
+  return t('battle:confirm.overwriteReplace', {
+    existingName,
+    tokenName,
+  });
 }
 
 /**
@@ -2642,21 +2664,21 @@ export async function waitPlayerInvokeCardSelection(
         resolve(res || null);
       },
       {
-        title: '招来するカードを選択',
-        desc: `降臨${maxAdventVal}以下のカードを1枚選び、自分のレーンに召喚します。`,
+        title: t('battle:prompts.invokeModalTitle'),
+        desc: t('battle:prompts.invokeModalDesc', { maxAdvent: maxAdventVal }),
         canCancel: true,
         sections: [
           {
             key: 'hand',
-            label: '手札',
+            label: t('common:terms.hand'),
             cards: safeHandCards,
-            emptyText: '手札に対象カードがありません',
+            emptyText: t('battle:prompts.invokeHandEmpty'),
           },
           {
             key: 'deck',
-            label: '山札',
+            label: t('common:terms.deck'),
             cards: safeDeckCards,
-            emptyText: '山札に対象カードがありません',
+            emptyText: t('battle:prompts.invokeDeckEmpty'),
           },
         ],
       }

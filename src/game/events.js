@@ -1,3 +1,10 @@
+import { isEnglish } from '../i18n/index.js';
+import { getLocalizedPreBattleLine } from '../i18n/characterDialoguesLoader.js';
+import {
+  ensureEventDialogueEnLoaded,
+  getLoadedEventDialogueEn,
+  overlayEventDialogueNodes,
+} from '../i18n/eventDialoguesLoader.js';
 import {
   CHARACTERS,
   getSkinImage,
@@ -19,135 +26,206 @@ import { performFadeTransition } from '../services/uiMainCore.js';
 import { startPreparedBattle } from './progression.js';
 import { applySkinToConfig } from './battle/battleInit.js';
 
+/** イベント会話初期化・遷移の多重起動防止フラグ */
+let isEventTransitionPending = false;
+
 /**
- * 汎用：高難易度イベントの初期化（サタン含む全高難易度キャラ共通）
+ * 指定イベントモード・プレイヤーキャラ・スキンに対応する会話ノード配列を現在言語で解決する。
+ * 日本語正本ノードの `speaker` 等の演出メタデータを非破壊で継承し、
+ * 英語モードかつ該当チャンクがロード済みの場合はテキストのみをオーバーレイする。
+ *
+ * @param {Record<string, Record<string, Array<object>>>} dialoguesSource - 日本語正本イベント会話マップ
+ * @param {string} modeKey - イベントモードキー（例: `'event_satan_high'`）
+ * @param {string} playerCharId - プレイヤーキャラクターID
+ * @param {string} playerSkinId - プレイヤー適用スキンID
+ * @returns {Array<object>} 解決済み会話ノード配列
  */
-export function initHighDifficultyEventMode(playerCharId, enemyCharId) {
-  const eventConfig = CHARACTERS[enemyCharId]?.event_high;
-  if (!eventConfig) {
-    console.error('High difficulty event config not found for', enemyCharId);
-    return;
-  }
-
-  GameState.playerConfig = { ...CHARACTERS[playerCharId] };
-  GameState.enemyConfig = {
-    ...CHARACTERS[enemyCharId],
-    hp: eventConfig.maxHP,
-    name: eventConfig.name,
-    leaderSkill: eventConfig.leaderSkill,
-  };
-
-  const modeKey = `event_${enemyCharId}_high`;
-  GameState.gameMode = modeKey;
-  GameState.aiLevel = AI_LEVEL.NORMAL;
-  GameState.difficulty = DIFFICULTY.HARD;
-  GameState.battleCount = 7;
-  GameState.selectedStageId = enemyCharId; // ステージはボスのホーム
-
-  // startGameMode で enemySkins は既にリセット済み
-  GameState.enemySkins[enemyCharId] = `${enemyCharId}_high`;
-
-  if (typeof getSkinImage === 'function') {
-    GameState.enemyConfig.image = getSkinImage(
-      GameState.enemyConfig,
-      `${enemyCharId}_high`,
-      'image'
-    );
-    GameState.enemyConfig.imageLose = getSkinImage(
-      GameState.enemyConfig,
-      `${enemyCharId}_high`,
-      'imageLose'
-    );
-    GameState.enemyConfig.icon = getSkinImage(
-      GameState.enemyConfig,
-      `${enemyCharId}_high`,
-      'icon'
-    );
-  }
-
-  GameState.appState = 'story_intro';
-
-  const playerSkinId =
-    GameState.playerSkins?.[playerCharId] ||
-    GameState.playerConfig?.currentSkin ||
-    getStoredPlayerSkinId(playerCharId) ||
-    'default';
-  if (!GameState.playerSkins) GameState.playerSkins = {};
-  GameState.playerSkins[playerCharId] = playerSkinId;
-  applySkinToConfig(GameState.playerConfig, GameState.playerSkins);
-
+function resolveEventDialogueList(
+  dialoguesSource,
+  modeKey,
+  playerCharId,
+  playerSkinId
+) {
+  const modeDialogues = dialoguesSource?.[modeKey] || {};
   const skinKey =
-    playerSkinId !== 'default' ? `${playerCharId}_${playerSkinId}` : null;
+    playerSkinId && playerSkinId !== 'default'
+      ? `${playerCharId}_${playerSkinId}`
+      : null;
 
-  const dialogues =
-    (skinKey && EVENT_DIALOGUES[modeKey]?.[skinKey]) ||
-    EVENT_DIALOGUES[modeKey]?.[playerCharId] ||
-    EVENT_DIALOGUES[modeKey]?.['default'] ||
-    [];
-
-  if (dialogues.length >= 3) {
-    GameState.dialogueQueue = [dialogues[0], dialogues[1], dialogues[2]];
+  let matchedKey = null;
+  if (skinKey && modeDialogues[skinKey]) {
+    matchedKey = skinKey;
+  } else if (modeDialogues[playerCharId]) {
+    matchedKey = playerCharId;
+  } else if (modeDialogues['default']) {
+    matchedKey = 'default';
   }
 
-  performFadeTransition(() => {
-    setupDialogueScreen();
-  });
+  const jaList = matchedKey ? modeDialogues[matchedKey] : [];
+  if (!isEnglish() || !matchedKey) {
+    return jaList;
+  }
+
+  const enModeData = getLoadedEventDialogueEn(modeKey);
+  const enTexts = enModeData?.[matchedKey];
+  return overlayEventDialogueNodes(jaList, enTexts);
 }
 
 /**
- * 汎用：運命の邂逅イベントの初期化
+ * 汎用：高難易度イベントの初期化（サタン含む全高難易度キャラ共通）。
+ * 英語モード時は該当イベントの英語版会話チャンクを遅延ロードしてから導入会話へ遷移する。
+ *
+ * @param {string} playerCharId - プレイヤーキャラクターID
+ * @param {string} enemyCharId - 敵ボスキャラクターID
+ * @returns {Promise<void>}
  */
-export function initFortuneEventMode(playerCharId, enemyCharId) {
-  const eventConfig = CHARACTERS[enemyCharId]?.event_fortune;
-  if (!eventConfig) {
-    console.error('Fortune event config not found for', enemyCharId);
-    return;
+export async function initHighDifficultyEventMode(playerCharId, enemyCharId) {
+  if (isEventTransitionPending) return;
+  isEventTransitionPending = true;
+  try {
+    const eventConfig = CHARACTERS[enemyCharId]?.event_high;
+    if (!eventConfig) {
+      console.error('High difficulty event config not found for', enemyCharId);
+      return;
+    }
+
+    const modeKey = `event_${enemyCharId}_high`;
+    if (isEnglish()) {
+      await ensureEventDialogueEnLoaded(modeKey);
+    }
+
+    GameState.playerConfig = { ...CHARACTERS[playerCharId] };
+    GameState.enemyConfig = {
+      ...CHARACTERS[enemyCharId],
+      hp: eventConfig.maxHP,
+      name: eventConfig.name,
+      leaderSkill: eventConfig.leaderSkill,
+    };
+
+    GameState.gameMode = modeKey;
+    GameState.aiLevel = AI_LEVEL.NORMAL;
+    GameState.difficulty = DIFFICULTY.HARD;
+    GameState.battleCount = 7;
+    GameState.selectedStageId = enemyCharId; // ステージはボスのホーム
+
+    // startGameMode で enemySkins は既にリセット済み
+    GameState.enemySkins[enemyCharId] = `${enemyCharId}_high`;
+
+    if (typeof getSkinImage === 'function') {
+      GameState.enemyConfig.image = getSkinImage(
+        GameState.enemyConfig,
+        `${enemyCharId}_high`,
+        'image'
+      );
+      GameState.enemyConfig.imageLose = getSkinImage(
+        GameState.enemyConfig,
+        `${enemyCharId}_high`,
+        'imageLose'
+      );
+      GameState.enemyConfig.icon = getSkinImage(
+        GameState.enemyConfig,
+        `${enemyCharId}_high`,
+        'icon'
+      );
+    }
+
+    GameState.appState = 'story_intro';
+
+    const playerSkinId =
+      GameState.playerSkins?.[playerCharId] ||
+      GameState.playerConfig?.currentSkin ||
+      getStoredPlayerSkinId(playerCharId) ||
+      'default';
+    if (!GameState.playerSkins) GameState.playerSkins = {};
+    GameState.playerSkins[playerCharId] = playerSkinId;
+    applySkinToConfig(GameState.playerConfig, GameState.playerSkins);
+
+    const dialogues = resolveEventDialogueList(
+      EVENT_DIALOGUES,
+      modeKey,
+      playerCharId,
+      playerSkinId
+    );
+
+    if (dialogues.length >= 3) {
+      GameState.dialogueQueue = [dialogues[0], dialogues[1], dialogues[2]];
+    }
+
+    performFadeTransition(() => {
+      setupDialogueScreen();
+    });
+  } finally {
+    isEventTransitionPending = false;
   }
+}
 
-  GameState.playerConfig = { ...CHARACTERS[playerCharId] };
-  GameState.enemyConfig = {
-    ...CHARACTERS[enemyCharId],
-    hp: CHARACTERS[enemyCharId].hp || 20,
-    name: eventConfig.name,
-    leaderSkill: CHARACTERS[enemyCharId].leaderSkill,
-  };
+/**
+ * 汎用：運命の邂逅イベントの初期化。
+ * 英語モード時は該当イベントの英語版会話チャンクを遅延ロードしてから導入会話へ遷移する。
+ *
+ * @param {string} playerCharId - プレイヤーキャラクターID
+ * @param {string} enemyCharId - 敵キャラクターID
+ * @returns {Promise<void>}
+ */
+export async function initFortuneEventMode(playerCharId, enemyCharId) {
+  if (isEventTransitionPending) return;
+  isEventTransitionPending = true;
+  try {
+    const eventConfig = CHARACTERS[enemyCharId]?.event_fortune;
+    if (!eventConfig) {
+      console.error('Fortune event config not found for', enemyCharId);
+      return;
+    }
 
-  const modeKey = `event_${enemyCharId}_fortune`;
-  GameState.gameMode = modeKey;
-  GameState.battleCount = 7;
-  GameState.selectedStageId = CHARACTERS[enemyCharId].stageId || enemyCharId;
+    const modeKey = `event_${enemyCharId}_fortune`;
+    if (isEnglish()) {
+      await ensureEventDialogueEnLoaded(modeKey);
+    }
 
-  GameState.enemySkins[enemyCharId] = 'default';
+    GameState.playerConfig = { ...CHARACTERS[playerCharId] };
+    GameState.enemyConfig = {
+      ...CHARACTERS[enemyCharId],
+      hp: CHARACTERS[enemyCharId].hp || 20,
+      name: eventConfig.name,
+      leaderSkill: CHARACTERS[enemyCharId].leaderSkill,
+    };
 
-  GameState.appState = 'story_intro';
+    GameState.gameMode = modeKey;
+    GameState.battleCount = 7;
+    GameState.selectedStageId = CHARACTERS[enemyCharId].stageId || enemyCharId;
 
-  const fortuneSkinId =
-    GameState.playerSkins?.[playerCharId] ||
-    GameState.playerConfig?.currentSkin ||
-    getStoredPlayerSkinId(playerCharId) ||
-    'default';
-  if (!GameState.playerSkins) GameState.playerSkins = {};
-  GameState.playerSkins[playerCharId] = fortuneSkinId;
-  applySkinToConfig(GameState.playerConfig, GameState.playerSkins);
+    GameState.enemySkins[enemyCharId] = 'default';
 
-  const fortuneSkinKey =
-    fortuneSkinId !== 'default' ? `${playerCharId}_${fortuneSkinId}` : null;
+    GameState.appState = 'story_intro';
 
-  const dialogues =
-    (fortuneSkinKey && EVENT_FORTUNE_DIALOGUES[modeKey]?.[fortuneSkinKey]) ||
-    EVENT_FORTUNE_DIALOGUES[modeKey]?.[playerCharId] ||
-    EVENT_FORTUNE_DIALOGUES[modeKey]?.['default'] ||
-    [];
+    const fortuneSkinId =
+      GameState.playerSkins?.[playerCharId] ||
+      GameState.playerConfig?.currentSkin ||
+      getStoredPlayerSkinId(playerCharId) ||
+      'default';
+    if (!GameState.playerSkins) GameState.playerSkins = {};
+    GameState.playerSkins[playerCharId] = fortuneSkinId;
+    applySkinToConfig(GameState.playerConfig, GameState.playerSkins);
 
-  if (dialogues.length >= 3) {
-    GameState.dialogueQueue = [dialogues[0], dialogues[1], dialogues[2]];
-  } else {
-    GameState.dialogueQueue = dialogues;
+    const dialogues = resolveEventDialogueList(
+      EVENT_FORTUNE_DIALOGUES,
+      modeKey,
+      playerCharId,
+      fortuneSkinId
+    );
+
+    if (dialogues.length >= 3) {
+      GameState.dialogueQueue = [dialogues[0], dialogues[1], dialogues[2]];
+    } else {
+      GameState.dialogueQueue = dialogues;
+    }
+
+    performFadeTransition(() => {
+      setupDialogueScreen();
+    });
+  } finally {
+    isEventTransitionPending = false;
   }
-
-  performFadeTransition(() => {
-    setupDialogueScreen();
-  });
 }
 
 /**
@@ -161,6 +239,9 @@ export function handleEventProgression() {
     GameState.appState = 'pre_dialogue';
 
     if (GameState.gameMode.startsWith('event_')) {
+      if (isEnglish()) {
+        ensureEventDialogueEnLoaded(GameState.gameMode);
+      }
       performFadeTransition(() => {
         setupEventConfrontation();
       });
@@ -196,69 +277,83 @@ export function handleEventProgression() {
  * ダイアログ定義配列のインデックス [3] 以降を対峙パートとして抽出し、
  * 6要素を超える場合は [3] 以降の全掛け合いを順番にキューへ積み、
  * 従来形式（6要素以下）で [5] が省略されている場合は preBattleLine で補完する。
+ * 英語モード時は該当イベントの英語版チャンクを遅延ロードしてからオーバーレイする。
  *
- * @returns {void}
+ * @returns {Promise<void>}
  */
-export function setupEventConfrontation() {
-  GameState.appState = 'pre_dialogue';
-  const charId = GameState.playerConfig.id;
-  const isFortune = GameState.gameMode?.endsWith('_fortune');
-  const dialoguesSource = isFortune ? EVENT_FORTUNE_DIALOGUES : EVENT_DIALOGUES;
-  const modeDialogues = dialoguesSource[GameState.gameMode] || {};
+export async function setupEventConfrontation() {
+  if (isEventTransitionPending) return;
+  isEventTransitionPending = true;
+  try {
+    GameState.appState = 'pre_dialogue';
+    const modeKey = GameState.gameMode;
+    if (isEnglish() && modeKey) {
+      await ensureEventDialogueEnLoaded(modeKey);
+    }
 
-  const confrontationSkinId =
-    GameState.playerSkins?.[charId] ||
-    GameState.playerConfig?.currentSkin ||
-    'default';
-  const confrontationSkinKey =
-    confrontationSkinId !== 'default'
-      ? `${charId}_${confrontationSkinId}`
-      : null;
+    const charId = GameState.playerConfig.id;
+    const isFortune = modeKey?.endsWith('_fortune');
+    const dialoguesSource = isFortune
+      ? EVENT_FORTUNE_DIALOGUES
+      : EVENT_DIALOGUES;
 
-  const dialogs =
-    (confrontationSkinKey && modeDialogues[confrontationSkinKey]) ||
-    modeDialogues[charId] ||
-    modeDialogues['default'] ||
-    [];
+    const confrontationSkinId =
+      GameState.playerSkins?.[charId] ||
+      GameState.playerConfig?.currentSkin ||
+      'default';
 
-  let confrontationLines = [];
-  if (dialogs.length > 6) {
-    // [3] 以降に複数ターンの掛け合いが定義されている場合は全要素を順番に展開する
-    confrontationLines = dialogs.slice(3).map((line) => ({ ...line }));
-  } else {
-    // 3:対峙描写, 4:敵ボス台詞
-    if (dialogs[3]) confrontationLines.push({ ...dialogs[3] });
-    if (dialogs[4]) confrontationLines.push({ ...dialogs[4] });
+    const dialogs = resolveEventDialogueList(
+      dialoguesSource,
+      modeKey,
+      charId,
+      confrontationSkinId
+    );
 
-    // 5:プレイヤーの返し台詞
-    // ミラーマッチ等で [5] に専用台詞が手動設定されている場合はそれを使う。
-    // 無い場合でも、キャラクターの preBattleLine があれば動的にそれを第三の台詞として表示する。
-    if (dialogs[5]) {
-      confrontationLines.push({ ...dialogs[5] });
+    let confrontationLines = [];
+    if (dialogs.length > 6) {
+      // [3] 以降に複数ターンの掛け合いが定義されている場合は全要素を順番に展開する
+      confrontationLines = dialogs.slice(3).map((line) => ({ ...line }));
     } else {
-      const baseChar = CHARACTERS[charId] || GameState.playerConfig;
-      const skinsObj = GameState.playerConfig?.skins || baseChar?.skins;
-      const skinDef =
-        confrontationSkinId !== 'default' &&
-        skinsObj &&
-        (skinsObj[confrontationSkinId] ||
-          skinsObj[`${charId}_${confrontationSkinId}`] ||
-          (confrontationSkinId.includes('_')
-            ? skinsObj[confrontationSkinId.split('_').slice(1).join('_')]
-            : null));
-      const fallbackLine =
-        skinDef?.preBattleLine || GameState.playerConfig?.preBattleLine;
-      if (fallbackLine) {
-        confrontationLines.push({
-          speaker: 'player',
-          text: fallbackLine,
-        });
+      // 3:対峙描写, 4:敵ボス台詞
+      if (dialogs[3]) confrontationLines.push({ ...dialogs[3] });
+      if (dialogs[4]) confrontationLines.push({ ...dialogs[4] });
+
+      // 5:プレイヤーの返し台詞
+      // ミラーマッチ等で [5] に専用台詞が手動設定されている場合はそれを使う。
+      // 無い場合でも、キャラクターの preBattleLine があれば動的にそれを第三の台詞として表示する。
+      if (dialogs[5]) {
+        confrontationLines.push({ ...dialogs[5] });
+      } else {
+        const baseChar = CHARACTERS[charId] || GameState.playerConfig;
+        const skinsObj = GameState.playerConfig?.skins || baseChar?.skins;
+        const skinDef =
+          confrontationSkinId !== 'default' &&
+          skinsObj &&
+          (skinsObj[confrontationSkinId] ||
+            skinsObj[`${charId}_${confrontationSkinId}`] ||
+            (confrontationSkinId.includes('_')
+              ? skinsObj[confrontationSkinId.split('_').slice(1).join('_')]
+              : null));
+        const fallbackLine = getLocalizedPreBattleLine(
+          GameState.playerConfig,
+          confrontationSkinId,
+          isEnglish(),
+          skinDef?.preBattleLine || GameState.playerConfig?.preBattleLine || ''
+        );
+        if (fallbackLine) {
+          confrontationLines.push({
+            speaker: 'player',
+            text: fallbackLine,
+          });
+        }
       }
     }
-  }
 
-  GameState.dialogueQueue = confrontationLines;
-  setupDialogueScreen();
+    GameState.dialogueQueue = confrontationLines;
+    setupDialogueScreen();
+  } finally {
+    isEventTransitionPending = false;
+  }
 }
 
 /**

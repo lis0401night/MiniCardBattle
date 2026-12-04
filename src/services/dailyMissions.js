@@ -7,6 +7,7 @@
  */
 
 import { saveDeck } from './deck.js';
+import { t } from '../i18n/index.js';
 import { GameState } from '../state/gameState.js';
 import {
   checkIsDungeonMode,
@@ -213,7 +214,7 @@ export function claimDailyMissionReward(missionId) {
   if (checkIsPackVol01Completed()) {
     return {
       success: false,
-      error: 'パックのカードがコンプリート済みのため受け取れません。',
+      error: t('modes:services.dailyMissions.packCompleted'),
     };
   }
 
@@ -222,15 +223,24 @@ export function claimDailyMissionReward(missionId) {
   const missionState = data.missions[missionId];
 
   if (!missionDef || !missionState) {
-    return { success: false, error: '指定されたミッションが存在しません。' };
+    return {
+      success: false,
+      error: t('modes:services.dailyMissions.missionNotFound'),
+    };
   }
 
   if (missionState.progress < missionDef.targetCount) {
-    return { success: false, error: 'ミッションが未達成です。' };
+    return {
+      success: false,
+      error: t('modes:services.dailyMissions.missionIncomplete'),
+    };
   }
 
   if (missionState.isClaimed) {
-    return { success: false, error: '既に受け取り済みです。' };
+    return {
+      success: false,
+      error: t('modes:services.dailyMissions.alreadyClaimed'),
+    };
   }
 
   // 対象パック（vol1:ビギニング）を取得
@@ -239,7 +249,7 @@ export function claimDailyMissionReward(missionId) {
   if (!packDef) {
     return {
       success: false,
-      error: '報酬パックのマスターデータが見つかりません。',
+      error: t('modes:services.dailyMissions.packMasterMissing'),
     };
   }
 
@@ -247,7 +257,10 @@ export function claimDailyMissionReward(missionId) {
   const currentInventory = { ...(GameState.playerInventory || {}) };
   const drawnCardId = drawCardFromPack(packDef, currentInventory);
   if (!drawnCardId) {
-    return { success: false, error: 'カードの抽選に失敗しました。' };
+    return {
+      success: false,
+      error: t('modes:services.dailyMissions.drawFailed'),
+    };
   }
 
   // インベントリに加算

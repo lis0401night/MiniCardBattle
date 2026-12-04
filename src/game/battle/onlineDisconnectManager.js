@@ -6,6 +6,7 @@
  * 復帰時の盤面再同期（syncState）、およびタイムアウト時の切断判定（不戦勝）を処理する。
  */
 
+import { t } from '../../i18n/index.js';
 import { GameState } from '../../state/gameState.js';
 import {
   getIsHost,
@@ -206,25 +207,22 @@ function handleDisconnectTimeout() {
     cleanupOnlineDisconnectManager();
     stopAllBGM();
 
-    showAlertModal(
-      'インターネット通信が回復しなかったため、対戦を終了します。',
-      async () => {
-        // 対戦状態とモードフラグを完全に破棄
-        const subMode = GameState.onlineSubMode;
-        cleanupBattleState();
-        GameState.onlineSubMode = null;
+    showAlertModal(t('battle:disconnect.selfTimeoutAlert'), async () => {
+      // 対戦状態とモードフラグを完全に破棄
+      const subMode = GameState.onlineSubMode;
+      cleanupBattleState();
+      GameState.onlineSubMode = null;
 
-        // ルームからの完全退室を待機
-        await leaveRoom().catch(() => {});
+      // ルームからの完全退室を待機
+      await leaveRoom().catch(() => {});
 
-        // クイックマッチかルームマッチかに応じて適切な待機・メニュー画面へ遷移
-        switchScreen(
-          subMode === 'quick'
-            ? 'screen-online-quick-match'
-            : 'screen-online-room-match'
-        );
-      }
-    );
+      // クイックマッチかルームマッチかに応じて適切な待機・メニュー画面へ遷移
+      switchScreen(
+        subMode === 'quick'
+          ? 'screen-online-quick-match'
+          : 'screen-online-room-match'
+      );
+    });
     return;
   }
 
@@ -241,15 +239,12 @@ function handleDisconnectTimeout() {
     }
     GameState.lastBattleResult = 'win';
 
-    showAlertModal(
-      '対戦相手の通信が切断されたため、あなたの不戦勝となります。',
-      () => {
-        triggerFinishVisuals();
-        setTimeout(() => {
-          endBattle();
-        }, 1000);
-      }
-    );
+    showAlertModal(t('battle:disconnect.opponentTimeoutAlert'), () => {
+      triggerFinishVisuals();
+      setTimeout(() => {
+        endBattle();
+      }, 1000);
+    });
   }
 }
 

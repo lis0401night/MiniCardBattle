@@ -1,3 +1,20 @@
+import { isEnglish, t } from '../i18n/index.js';
+import { getLocalizedMirrorIntro } from '../i18n/characterDialoguesLoader.js';
+import {
+  ensureStoryBundleEnLoaded,
+  ensureStoryCharEnLoaded,
+  ensureStoryNarrationsEnLoaded,
+  getLoadedStoryCharEn,
+  getLoadedStoryNarrationsEn,
+  getLocalizedFallbackStoryDialogue,
+  getLocalizedStoryDialogueEntry,
+  getLocalizedStoryEnding,
+  getLocalizedStoryNarrations,
+} from '../i18n/storyLoader.js';
+import {
+  getCharacterName,
+  resolveBattleLeaderDisplayName,
+} from '../i18n/masterAccessors.js';
 import {
   CHARACTERS,
   getSkinImage,
@@ -24,15 +41,11 @@ import { saveStoryProgress } from '../game/story.js';
 import { handleProgressionNextStep } from '../game/progression.js';
 import { performFadeTransition } from './uiMainCore.js';
 import {
-  STORY_DIALOGUES,
-  STORY_NARRATIONS,
-  STORY_ENDINGS,
   STORY_TOTAL_BATTLES,
   STORY_BGM_CHANGE_BATTLE,
   STORY_LATE_DIALOGUE_BATTLE,
   STORY_SATAN_CASTLE_BATTLE,
   STILL_EFFECT_SATAN_CASTLE,
-  getFallbackStoryDialogue,
 } from '../utils/constants/storyDialogues.js';
 
 // ==========================================
@@ -85,7 +98,11 @@ export function applyStoryEnemyConfig(enemyId) {
   if (enemyId === 'shadow') {
     GameState.enemyConfig = { ...GameState.playerConfig };
     GameState.enemyConfig.isShadow = true;
-    GameState.enemyConfig.name = `影の${GameState.playerConfig.name}`;
+    GameState.enemyConfig.name = t('modes:dialogue.shadowPrefix', {
+      name:
+        getCharacterName(GameState.playerConfig.id) ||
+        GameState.playerConfig.name,
+    });
   } else {
     const charId = enemyId || 'android';
     GameState.enemyConfig = { ...CHARACTERS[charId] };
@@ -93,7 +110,12 @@ export function applyStoryEnemyConfig(enemyId) {
   }
 }
 
-export function startNextBattleSequence() {
+/**
+ * ストーリーモードの次戦シーケンスを開始し、戦闘前ナレーション・掛け合いキューを構築する。
+ *
+ * @returns {Promise<void>}
+ */
+export async function startNextBattleSequence() {
   if (GameState.gameMode !== 'story') return;
   GameState.isSimplifiedDialogue = false;
   saveStoryProgress();
@@ -117,50 +139,42 @@ export function startNextBattleSequence() {
   GameState.appState = 'pre_dialogue';
 
   const playerId = GameState.playerConfig.id;
+  const useEn = isEnglish();
+  if (
+    useEn &&
+    (!getLoadedStoryNarrationsEn() || !getLoadedStoryCharEn(playerId))
+  ) {
+    await ensureStoryBundleEnLoaded(playerId);
+  }
+
   const isShadow = GameState.enemyConfig.isShadow;
   const enemyId = isShadow ? 'shadow' : GameState.enemyConfig.id;
   const battleCount = GameState.battleCount;
 
   // 開始ナレーションの取得（配列または文字列に対応）
-  const preNarrationRaw = STORY_NARRATIONS[battleCount]?.pre || [
-    '魔界の深部へと足を進める一行。行く手に新たなる影が立ち塞がった。',
-  ];
-  const preNarrations = Array.isArray(preNarrationRaw)
-    ? preNarrationRaw
-    : [preNarrationRaw];
+  const preNarrations = getLocalizedStoryNarrations(
+    battleCount,
+    'pre',
+    useEn
+  ) || [t('modes:dialogue.defaultStoryPreNarration')];
 
   // 戦闘前会話（両者2回ずつの掛け合い、計4行）の取得
-  let dialogLines = [];
   const isLate = battleCount >= STORY_LATE_DIALOGUE_BATTLE;
-  if (STORY_DIALOGUES[playerId] && STORY_DIALOGUES[playerId][enemyId]) {
-    const dialogueSource = isLate
-      ? STORY_DIALOGUES[playerId][enemyId].late
-      : STORY_DIALOGUES[playerId][enemyId].early;
-    // ディープコピーして元の定義への副作用を防ぐ
-    if (dialogueSource && Array.isArray(dialogueSource.pre)) {
-      dialogLines = dialogueSource.pre.map((line) => ({ ...line }));
-    } else {
-      dialogLines = getFallbackStoryDialogue(
-        playerId,
-        isShadow ? playerId : enemyId,
-        true,
-        isLate
-      );
-    }
-  } else {
-    dialogLines = getFallbackStoryDialogue(
+  let dialogLines =
+    getLocalizedStoryDialogueEntry(playerId, enemyId, isLate, 'pre', useEn) ||
+    getLocalizedFallbackStoryDialogue(
       playerId,
       isShadow ? playerId : enemyId,
       true,
-      isLate
+      isLate,
+      useEn
     );
-  }
 
-  // 影（自分自身）の場合は、敵（影）の台詞を「・・・・」に差し替え
+  // 影（自分自身）の場合は、敵（影）の台詞を「・・・・」（英語時は「...」）に差し替え
   if (isShadow) {
     dialogLines = dialogLines.map((line) => {
       if (line.speaker === 'enemy') {
-        return { speaker: 'enemy', text: '・・・・' };
+        return { speaker: 'enemy', text: useEn ? '...' : '・・・・' };
       }
       return line;
     });
@@ -175,14 +189,25 @@ export function startNextBattleSequence() {
   setupDialogueScreen();
 }
 
-export function startEndingSequence() {
+/**
+ * ストーリーモード全戦クリア後のエンディング会話シーケンスを開始する。
+ *
+ * @returns {Promise<void>}
+ */
+export async function startEndingSequence() {
+  const playerId = GameState.playerConfig?.id;
+  const useEn = isEnglish();
+  if (useEn && playerId && !getLoadedStoryCharEn(playerId)) {
+    await ensureStoryCharEnLoaded(playerId);
+  }
+
   GameState.appState = 'ending_dialogue';
   stopSound(AUDIO_INSTANCES.bgmTitle);
   stopSound(AUDIO_INSTANCES.bgmBattle);
   stopSound(AUDIO_INSTANCES.bgmLastBattle);
   stopSound(AUDIO_INSTANCES.bgmStageAndroid);
   playSound(AUDIO_INSTANCES.bgmEnding);
-  GameState.dialogueQueue = STORY_ENDINGS[GameState.playerConfig.id] || [];
+  GameState.dialogueQueue = getLocalizedStoryEnding(playerId, useEn) || [];
   GameState.currentDialogueIndex = 0;
 
   // 実績: ストーリークリア (完遂時にプレイヤーキャラクターのIDで記録)
@@ -412,7 +437,8 @@ export async function showNextDialogue(force = false) {
   if (cur.choices) {
     window.currentDialogueData.choices = cur.choices;
     window.currentDialogueData.speakerName = '';
-    window.currentDialogueData.dialogueText = cur.text || '……';
+    window.currentDialogueData.dialogueText =
+      cur.text || (isEnglish() ? '...' : '……');
     window.currentDialogueData.leftActive = false;
     window.currentDialogueData.rightActive = false;
     if (window._reactUpdateDialogueUI)
@@ -541,12 +567,14 @@ export async function showNextDialogue(force = false) {
       GameState.playerConfig,
       playerSkinId
     );
+    const resolvedPlayerName = isEnglish()
+      ? resolveBattleLeaderDisplayName(GameState.playerConfig, playerSkinId)
+      : GameState.playerConfig?.displayName ||
+        playerDisplayInfo.fullName ||
+        GameState.playerConfig?.name;
 
     window.currentDialogueData.speakerName =
-      cur.speakerName ||
-      GameState.playerConfig?.displayName ||
-      playerDisplayInfo.fullName ||
-      GameState.playerConfig?.name;
+      cur.speakerName || resolvedPlayerName;
     window.currentDialogueData.nameColor = GameState.playerConfig.color;
     window.currentDialogueData.leftActive = true;
     if (GameState.appState !== 'ending_dialogue')
@@ -560,7 +588,8 @@ export async function showNextDialogue(force = false) {
         getCardImgUrl(GameState.playerConfig);
     }
   } else if (cur.speaker === 'narrator') {
-    window.currentDialogueData.speakerName = cur.speakerName || 'ナレーター';
+    window.currentDialogueData.speakerName =
+      cur.speakerName || t('modes:dialogue.narrator');
     window.currentDialogueData.nameColor = '#94a3b8';
     window.currentDialogueData.leftActive = false;
     window.currentDialogueData.rightActive = false;
@@ -588,13 +617,17 @@ export async function showNextDialogue(force = false) {
       enemySkinId = 'school';
     }
     const enemyDisplayInfo = getLeaderDisplayNameInfo(charConfig, enemySkinId);
+    const resolvedEnemyName = charConfig?.isShadow
+      ? charConfig.name || ''
+      : isEnglish()
+        ? resolveBattleLeaderDisplayName(charConfig, enemySkinId)
+        : charConfig?.displayName ||
+          enemyDisplayInfo.fullName ||
+          charConfig?.name ||
+          '';
 
     window.currentDialogueData.speakerName =
-      cur.speakerName ||
-      charConfig?.displayName ||
-      enemyDisplayInfo.fullName ||
-      charConfig?.name ||
-      '';
+      cur.speakerName || resolvedEnemyName;
     window.currentDialogueData.nameColor = charConfig.color;
     window.currentDialogueData.boxBorderColor = charConfig.color;
 
@@ -686,9 +719,15 @@ export function executeGameOver() {
 
 /**
  * 魔王城スチル演出の動作確認用テストを開始する
+ * @param {string} [charId] - 表示するプレイヤーキャラクターID
+ * @returns {Promise<void>}
  */
-export function startSatanCastleStillTest(charId) {
+export async function startSatanCastleStillTest(charId) {
   playSound(SOUNDS.seClick);
+  const useEn = isEnglish();
+  if (useEn && !getLoadedStoryNarrationsEn()) {
+    await ensureStoryNarrationsEnLoaded();
+  }
 
   // テスト用の一時的なゲーム状態をセット（マスタ汚染防止のためコピー代入）
   if (charId && CHARACTERS[charId]) {
@@ -697,36 +736,42 @@ export function startSatanCastleStillTest(charId) {
 
   GameState.gameMode = 'still_test';
   GameState.appState = 'story_intro';
-  GameState.dialogueQueue = [
-    {
-      speaker: 'narrator',
-      text: 'そしてついに——禍々しい瘴気に包まれた「魔王城」の門前に到着した。',
-      stillEffect: STILL_EFFECT_SATAN_CASTLE,
-      stillStep: 0,
-    },
-    {
-      isStillScroll: true,
-      stillEffect: STILL_EFFECT_SATAN_CASTLE,
-    },
-    {
-      speaker: 'narrator',
-      text: '見上げるほどの巨城が、天を衝くようにそびえ立っている。',
-      stillEffect: STILL_EFFECT_SATAN_CASTLE,
-      stillStep: 1,
-    },
-    {
-      speaker: 'narrator',
-      text: '門の奥からは、かつてない強大な魔力の波動が、波のように押し寄せてくる。',
-      stillEffect: STILL_EFFECT_SATAN_CASTLE,
-      stillStep: 1,
-    },
-    {
-      speaker: 'narrator',
-      text: '世界の運命を決める突入が、今果たされる。',
-      stillEffect: STILL_EFFECT_SATAN_CASTLE,
-      stillStep: 1,
-    },
-  ];
+  const castlePostNodes = (
+    getLocalizedStoryNarrations(STORY_SATAN_CASTLE_BATTLE, 'post', useEn) || []
+  ).filter((item) => item && typeof item === 'object');
+  GameState.dialogueQueue =
+    castlePostNodes.length > 0
+      ? castlePostNodes
+      : [
+          {
+            speaker: 'narrator',
+            text: 'そしてついに——禍々しい瘴気に包まれた「魔王城」の門前に到着した。',
+            stillEffect: STILL_EFFECT_SATAN_CASTLE,
+            stillStep: 0,
+          },
+          {
+            isStillScroll: true,
+            stillEffect: STILL_EFFECT_SATAN_CASTLE,
+          },
+          {
+            speaker: 'narrator',
+            text: '見上げるほどの巨城が、天を衝くようにそびえ立っている。',
+            stillEffect: STILL_EFFECT_SATAN_CASTLE,
+            stillStep: 1,
+          },
+          {
+            speaker: 'narrator',
+            text: '門の奥からは、かつてない強大な魔力の波動が、波のように押し寄せてくる。',
+            stillEffect: STILL_EFFECT_SATAN_CASTLE,
+            stillStep: 1,
+          },
+          {
+            speaker: 'narrator',
+            text: '世界の運命を決める突入が、今果たされる。',
+            stillEffect: STILL_EFFECT_SATAN_CASTLE,
+            stillStep: 1,
+          },
+        ];
 
   GameState.currentDialogueIndex = 0;
 
@@ -754,24 +799,33 @@ function buildSimplifiedIntroQueue() {
 
   // 影（ミラーマッチ）の場合は台詞を伏せ、専用の驚愕台詞を使用
   if (enemy?.isShadow) {
+    const playerSkinId =
+      player?.currentSkin || GameState.playerSkins?.[player?.id] || 'default';
     return [
-      { speaker: 'enemy', text: '・・・・' },
+      { speaker: 'enemy', text: isEnglish() ? '...' : '・・・・' },
       {
         speaker: 'player',
-        text: player?.mirrorIntro || 'なっ、自分自身だと……！？',
+        text: getLocalizedMirrorIntro(
+          player,
+          playerSkinId,
+          isEnglish(),
+          player?.mirrorIntro || t('modes:dialogue.defaultMirrorIntro')
+        ),
       },
     ];
   }
 
-  const enemyIntro = getDialogue(enemy, player, 'intro', 'enemy') || '・・・・';
+  const silenceText = isEnglish() ? '...' : '・・・・';
+  const enemyIntro =
+    getDialogue(enemy, player, 'intro', 'enemy') || silenceText;
   // サタン戦のみ、到達を称える専用の前口上を付与
   const introText =
     enemy?.id === 'satan'
-      ? `……よくぞここまで辿り着いたな。${enemyIntro}`
+      ? t('modes:dialogue.satanArrivalPrefix', { intro: enemyIntro })
       : enemyIntro;
 
   const playerIntroText =
-    getDialogue(player, enemy, 'intro', 'player') || '・・・・';
+    getDialogue(player, enemy, 'intro', 'player') || silenceText;
 
   return [
     { speaker: 'enemy', text: introText },

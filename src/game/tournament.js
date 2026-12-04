@@ -1,3 +1,5 @@
+import { isEnglish } from '../i18n/index.js';
+import { ensureTournamentEnLoaded } from '../i18n/eventDialoguesLoader.js';
 import { loadDeck } from '../services/deck.js';
 import { setupDialogueScreen } from '../services/uiDialogue.js';
 import { performFadeTransition } from '../services/uiMainCore.js';
@@ -50,163 +52,181 @@ const TOURNAMENT_REAL_CHARACTER_COUNT = 11;
 /** トーナメントに参加するダミー（モブ）キャラクター数 */
 const TOURNAMENT_DUMMY_CHARACTER_COUNT = 4;
 
+/** トーナメント会話・遷移処理の多重起動防止フラグ */
+let isTournamentActionPending = false;
+
 /**
  * トーナメントモードの初期化処理
  * プレイヤーおよび参加NPC（実在キャラクター11体 + ダミー4体）のトーナメント表（ブラケット）を組み立て、オープニング画面へ遷移します。
+ * 英語モード時はトーナメント会話・実況チャンクを遅延ロードしてから導入会話を構築します。
+ *
+ * @returns {Promise<void>}
  */
-export function initTournamentMode() {
-  GameState.gameMode = 'tournament';
+export async function initTournamentMode() {
+  if (isTournamentActionPending) return;
+  isTournamentActionPending = true;
+  try {
+    if (isEnglish()) {
+      await ensureTournamentEnLoaded();
+    }
+    GameState.gameMode = 'tournament';
 
-  // プレイヤー情報
-  const playerChar = {
-    id: 'player',
-    isPlayer: true,
-    charId: GameState.pendingCharId,
-    skin: `${GameState.pendingCharId}_school`,
-    name: toTournamentName(
-      GameState.playerConfig.name || CHARACTERS[GameState.pendingCharId]?.name
-    ),
-  };
-
-  // プレイヤー以外のキャラクターを選ぶ（ボスやトーナメント禁止キャラクターは除外）
-  const allCharIds = Object.keys(CHARACTERS).filter(
-    (id) =>
-      !CHARACTERS[id].isDummy &&
-      id !== GameState.pendingCharId &&
-      !TOURNAMENT_RANDOM_OPPONENT_EXCLUDED_IDS.includes(id)
-  );
-
-  // シャッフル
-  allCharIds.sort(() => Math.random() - 0.5);
-  const selectedCharIds = allCharIds.slice(0, TOURNAMENT_REAL_CHARACTER_COUNT);
-
-  const realChars = selectedCharIds.map((charId) => {
-    const patterns = TOURNAMENT_DECKS[charId];
-    // deckPatternIndex は TOURNAMENT_DECKS[charId] の0始まりの配列位置を示す。
-    // 候補がないキャラクターは 0 を保存する。
-    const deckPatternIndex =
-      patterns && patterns.length > 0
-        ? Math.floor(Math.random() * patterns.length)
-        : 0;
-    return {
-      id: `npc_${charId}`,
-      isPlayer: false,
-      charId: charId,
-      skin: `${charId}_school`,
-      name: toTournamentName(CHARACTERS[charId].name),
-      isDummy: false,
-      deckPatternIndex,
+    // プレイヤー情報
+    const playerChar = {
+      id: 'player',
+      isPlayer: true,
+      charId: GameState.pendingCharId,
+      skin: `${GameState.pendingCharId}_school`,
+      name: toTournamentName(
+        GameState.playerConfig.name || CHARACTERS[GameState.pendingCharId]?.name
+      ),
     };
-  });
 
-  // ダミーを作成
-  const dummies = Array.from({ length: TOURNAMENT_DUMMY_CHARACTER_COUNT }).map(
-    (_, i) => ({
+    // プレイヤー以外のキャラクターを選ぶ（ボスやトーナメント禁止キャラクターは除外）
+    const allCharIds = Object.keys(CHARACTERS).filter(
+      (id) =>
+        !CHARACTERS[id].isDummy &&
+        id !== GameState.pendingCharId &&
+        !TOURNAMENT_RANDOM_OPPONENT_EXCLUDED_IDS.includes(id)
+    );
+
+    // シャッフル
+    allCharIds.sort(() => Math.random() - 0.5);
+    const selectedCharIds = allCharIds.slice(
+      0,
+      TOURNAMENT_REAL_CHARACTER_COUNT
+    );
+
+    const realChars = selectedCharIds.map((charId) => {
+      const patterns = TOURNAMENT_DECKS[charId];
+      // deckPatternIndex は TOURNAMENT_DECKS[charId] の0始まりの配列位置を示す。
+      // 候補がないキャラクターは 0 を保存する。
+      const deckPatternIndex =
+        patterns && patterns.length > 0
+          ? Math.floor(Math.random() * patterns.length)
+          : 0;
+      return {
+        id: `npc_${charId}`,
+        isPlayer: false,
+        charId: charId,
+        skin: `${charId}_school`,
+        name: toTournamentName(CHARACTERS[charId].name),
+        isDummy: false,
+        deckPatternIndex,
+      };
+    });
+
+    // ダミーを作成
+    const dummies = Array.from({
+      length: TOURNAMENT_DUMMY_CHARACTER_COUNT,
+    }).map((_, i) => ({
       id: `dummy_${i}`,
       isPlayer: false,
       charId: 'android', // ダミーのステータスベース
       name: `参加者${i + 1}`, // ダミー感のある名前
       isDummy: true,
       deckPatternIndex: 0,
-    })
-  );
+    }));
 
-  // 対戦カード（1回戦の8試合）を組み立てる
-  // 条件:
-  // - プレイヤーは絶対にダミーと当たらない (Player vs Real)
-  // - ダミー同士は当たらない (Real vs Dummy x 4)
-  // - プレイヤー対実在キャラクター
-  // - ダミー同士は対戦しない（実在キャラクター対ダミーを4試合）
-  // - 残りの6人の実在キャラクターが対戦する（実在キャラクター対実在キャラクターを3試合）
-  //
-  // 実在キャラクターは全部で11人。
-  // 第1試合: プレイヤー対実在キャラクター（1人消費、残り10人）
-  // 第2〜5試合: 実在キャラクター（4人消費）対ダミーキャラクター（4人消費）
-  // 第6〜8試合: 実在キャラクター（6人消費）対実在キャラクター
-  // これにより、ダミーは全員1回戦で実在キャラクターに負けるため、2回戦以降には絶対進まない。
+    // 対戦カード（1回戦の8試合）を組み立てる
+    // 条件:
+    // - プレイヤーは絶対にダミーと当たらない (Player vs Real)
+    // - ダミー同士は当たらない (Real vs Dummy x 4)
+    // - プレイヤー対実在キャラクター
+    // - ダミー同士は対戦しない（実在キャラクター対ダミーを4試合）
+    // - 残りの6人の実在キャラクターが対戦する（実在キャラクター対実在キャラクターを3試合）
+    //
+    // 実在キャラクターは全部で11人。
+    // 第1試合: プレイヤー対実在キャラクター（1人消費、残り10人）
+    // 第2〜5試合: 実在キャラクター（4人消費）対ダミーキャラクター（4人消費）
+    // 第6〜8試合: 実在キャラクター（6人消費）対実在キャラクター
+    // これにより、ダミーは全員1回戦で実在キャラクターに負けるため、2回戦以降には絶対進まない。
 
-  // 実在キャラクターをシャッフル
-  realChars.sort(() => Math.random() - 0.5);
+    // 実在キャラクターをシャッフル
+    realChars.sort(() => Math.random() - 0.5);
 
-  const bracket = []; // 1回戦の参加者16人（2人ずつペア）
+    const bracket = []; // 1回戦の参加者16人（2人ずつペア）
 
-  // 第1試合（プレイヤー対 realChars[0]）
-  bracket.push(playerChar);
-  bracket.push(realChars[0]);
+    // 第1試合（プレイヤー対 realChars[0]）
+    bracket.push(playerChar);
+    bracket.push(realChars[0]);
 
-  // 第2〜5試合（realChars[1〜4] 対 dummies[0〜3]）
-  for (let i = 0; i < TOURNAMENT_DUMMY_CHARACTER_COUNT; i++) {
-    const pair = [realChars[1 + i], dummies[i]];
-    // 左右をランダムにする
-    if (Math.random() > 0.5) pair.reverse();
-    bracket.push(...pair);
-  }
+    // 第2〜5試合（realChars[1〜4] 対 dummies[0〜3]）
+    for (let i = 0; i < TOURNAMENT_DUMMY_CHARACTER_COUNT; i++) {
+      const pair = [realChars[1 + i], dummies[i]];
+      // 左右をランダムにする
+      if (Math.random() > 0.5) pair.reverse();
+      bracket.push(...pair);
+    }
 
-  // 第6〜8試合（残りの実在キャラクター同士の対戦）
-  const remainingRealChars = realChars.slice(
-    1 + TOURNAMENT_DUMMY_CHARACTER_COUNT
-  );
-  for (let i = 0; i < remainingRealChars.length; i += 2) {
-    bracket.push(remainingRealChars[i], remainingRealChars[i + 1]);
-  }
+    // 第6〜8試合（残りの実在キャラクター同士の対戦）
+    const remainingRealChars = realChars.slice(
+      1 + TOURNAMENT_DUMMY_CHARACTER_COUNT
+    );
+    for (let i = 0; i < remainingRealChars.length; i += 2) {
+      bracket.push(remainingRealChars[i], remainingRealChars[i + 1]);
+    }
 
-  // 試合の順番(8試合)を、プレイヤーの試合以外ランダムにシャッフルするのも良いが、
-  // UIの描画上、プレイヤーがどこにいるか見つけやすいように、そのままにするかペア単位でシャッフルする。
-  const pairs = [];
-  for (let i = 0; i < 16; i += 2) {
-    pairs.push([bracket[i], bracket[i + 1]]);
-  }
+    // 試合の順番(8試合)を、プレイヤーの試合以外ランダムにシャッフルするのも良いが、
+    // UIの描画上、プレイヤーがどこにいるか見つけやすいように、そのままにするかペア単位でシャッフルする。
+    const pairs = [];
+    for (let i = 0; i < 16; i += 2) {
+      pairs.push([bracket[i], bracket[i + 1]]);
+    }
 
-  // プレイヤーのペア（pairs[0]）以外の7ペアをシャッフル
-  const otherPairs = pairs.slice(1);
-  otherPairs.sort(() => Math.random() - 0.5);
+    // プレイヤーのペア（pairs[0]）以外の7ペアをシャッフル
+    const otherPairs = pairs.slice(1);
+    otherPairs.sort(() => Math.random() - 0.5);
 
-  // プレイヤーの位置もランダムにしたい場合は pairs 全体をシャッフル
-  pairs.splice(1, 7, ...otherPairs);
-  pairs.sort(() => Math.random() - 0.5);
+    // プレイヤーの位置もランダムにしたい場合は pairs 全体をシャッフル
+    pairs.splice(1, 7, ...otherPairs);
+    pairs.sort(() => Math.random() - 0.5);
 
-  // 最終的な1回戦の並び
-  const finalBracket = pairs.flat();
+    // 最終的な1回戦の並び
+    const finalBracket = pairs.flat();
 
-  GameState.tournament = {
-    round: 1,
-    participants: finalBracket, // 16要素
-    winners: [], // 勝者のリストを保持していく
-    bracketTree: [finalBracket], // [ [16人(1回戦)], [8人(2回戦)], [4人(3回戦)], [2人(決勝)], [1人(優勝)] ]
-    playerLost: false,
-    deckEditDone: true, // デッキ編成完了フラグ（再開時にデッキ編成画面をスキップするため）
-  };
-
-  // トーナメントモードでは全キャラクターが学園スキンを使用する
-  // getDialogueが学園スキンの台詞を正しく参照できるようにGameState側にも反映する
-  if (!GameState.playerSkins) GameState.playerSkins = {};
-  // トーナメント開始前の本来のスキン設定を、対象キャラIDとセットで一時退避する
-  if (GameState.pendingCharId) {
-    GameState._prevPlayerSkinBeforeTournament = {
-      charId: GameState.pendingCharId,
-      skin: GameState.playerSkins[GameState.pendingCharId],
+    GameState.tournament = {
+      round: 1,
+      participants: finalBracket, // 16要素
+      winners: [], // 勝者のリストを保持していく
+      bracketTree: [finalBracket], // [ [16人(1回戦)], [8人(2回戦)], [4人(3回戦)], [2人(決勝)], [1人(優勝)] ]
+      playerLost: false,
+      deckEditDone: true, // デッキ編成完了フラグ（再開時にデッキ編成画面をスキップするため）
     };
-    GameState.playerSkins[GameState.pendingCharId] = 'school';
+
+    // トーナメントモードでは全キャラクターが学園スキンを使用する
+    // getDialogueが学園スキンの台詞を正しく参照できるようにGameState側にも反映する
+    if (!GameState.playerSkins) GameState.playerSkins = {};
+    // トーナメント開始前の本来のスキン設定を、対象キャラIDとセットで一時退避する
+    if (GameState.pendingCharId) {
+      GameState._prevPlayerSkinBeforeTournament = {
+        charId: GameState.pendingCharId,
+        skin: GameState.playerSkins[GameState.pendingCharId],
+      };
+      GameState.playerSkins[GameState.pendingCharId] = 'school';
+    }
+    // startGameMode で enemySkins は既にリセット済み
+
+    // 会話シーンのセットアップ
+    // プレイヤー名をトーナメント形式（学園世界観）に変換する
+    GameState.playerConfig = { ...GameState.playerConfig };
+    const playerTournamentName = toTournamentName(
+      CHARACTERS[GameState.pendingCharId]?.name
+    );
+    GameState.playerConfig.name = playerTournamentName;
+    GameState.playerConfig.displayName = playerTournamentName;
+    GameState.playerConfig.characterName = playerTournamentName;
+    GameState.playerConfig.subtitle = '';
+    GameState.appState = 'pre_dialogue';
+    GameState.enemyConfig = GameState.playerConfig;
+    GameState.dialogueQueue = TOURNAMENT_INTRO_DIALOGUE(GameState.playerConfig);
+
+    performFadeTransition(() => {
+      setupDialogueScreen();
+    });
+  } finally {
+    isTournamentActionPending = false;
   }
-  // startGameMode で enemySkins は既にリセット済み
-
-  // 会話シーンのセットアップ
-  // プレイヤー名をトーナメント形式（学園世界観）に変換する
-  GameState.playerConfig = { ...GameState.playerConfig };
-  const playerTournamentName = toTournamentName(
-    CHARACTERS[GameState.pendingCharId]?.name
-  );
-  GameState.playerConfig.name = playerTournamentName;
-  GameState.playerConfig.displayName = playerTournamentName;
-  GameState.playerConfig.characterName = playerTournamentName;
-  GameState.playerConfig.subtitle = '';
-  GameState.appState = 'pre_dialogue';
-  GameState.enemyConfig = GameState.playerConfig;
-  GameState.dialogueQueue = TOURNAMENT_INTRO_DIALOGUE(GameState.playerConfig);
-
-  performFadeTransition(() => {
-    setupDialogueScreen();
-  });
 }
 
 // ラウンドのシミュレーション（NPC戦の勝敗決定）
@@ -246,69 +266,84 @@ export function simulateTournamentRound() {
   GameState.tournament.round++;
 }
 
-export function startTournamentMatch() {
-  playSound(SOUNDS.seClick);
-  const currentParticipants =
-    GameState.tournament.bracketTree[GameState.tournament.round - 1];
-
-  // プレイヤーの次の対戦相手を探す
-  let opponent = null;
-  for (let i = 0; i < currentParticipants.length; i += 2) {
-    const p1 = currentParticipants[i];
-    const p2 = currentParticipants[i + 1];
-    if (p1.isPlayer) {
-      opponent = p2;
-      break;
-    } else if (p2.isPlayer) {
-      opponent = p1;
-      break;
+/**
+ * 現在のラウンドにおけるプレイヤーの対戦相手を解決し、試合前会話へ遷移する。
+ * 英語モード時はトーナメント会話・実況チャンクを遅延ロードしてから司会者実況を構築する。
+ *
+ * @returns {Promise<void>}
+ */
+export async function startTournamentMatch() {
+  if (isTournamentActionPending) return;
+  isTournamentActionPending = true;
+  try {
+    playSound(SOUNDS.seClick);
+    if (isEnglish()) {
+      await ensureTournamentEnLoaded();
     }
-  }
+    const currentParticipants =
+      GameState.tournament.bracketTree[GameState.tournament.round - 1];
 
-  if (!opponent) {
-    console.error('Opponent not found!');
-    return;
-  }
+    // プレイヤーの次の対戦相手を探す
+    let opponent = null;
+    for (let i = 0; i < currentParticipants.length; i += 2) {
+      const p1 = currentParticipants[i];
+      const p2 = currentParticipants[i + 1];
+      if (p1.isPlayer) {
+        opponent = p2;
+        break;
+      } else if (p2.isPlayer) {
+        opponent = p1;
+        break;
+      }
+    }
 
-  // 敵のステータスをセットアップ
-  GameState.enemyConfig = { ...CHARACTERS[opponent.charId] };
-  GameState.enemyConfig.name = opponent.name;
-  GameState.enemyConfig.displayName = opponent.name;
-  GameState.enemyConfig.characterName = opponent.name;
-  GameState.enemyConfig.subtitle = '';
-  if (opponent.isDummy) {
-    GameState.enemyConfig.isDummy = true;
-  }
+    if (!opponent) {
+      console.error('Opponent not found!');
+      return;
+    }
 
-  // プレイヤー名もトーナメント形式に変換する（戦闘画面で表示される名前）
-  GameState.playerConfig = { ...GameState.playerConfig };
-  const playerTournamentName = toTournamentName(
-    CHARACTERS[GameState.playerConfig.id]?.name
-  );
-  GameState.playerConfig.name = playerTournamentName;
-  GameState.playerConfig.displayName = playerTournamentName;
-  GameState.playerConfig.characterName = playerTournamentName;
-  GameState.playerConfig.subtitle = '';
+    // 敵のステータスをセットアップ
+    GameState.enemyConfig = { ...CHARACTERS[opponent.charId] };
+    GameState.enemyConfig.name = opponent.name;
+    GameState.enemyConfig.displayName = opponent.name;
+    GameState.enemyConfig.characterName = opponent.name;
+    GameState.enemyConfig.subtitle = '';
+    if (opponent.isDummy) {
+      GameState.enemyConfig.isDummy = true;
+    }
 
-  // 敵の学園スキンを設定（getDialogueが学園スキンの台詞を参照するために必要）
-  if (!GameState.enemySkins) GameState.enemySkins = {}; // 再開時のフォールバック
-  GameState.enemySkins[opponent.charId] = 'school';
-
-  GameState.selectedStageId = 'tournament'; // トーナメント用の背景（全国大会）
-  GameState.aiLevel = AI_LEVEL.NORMAL; // 通常シミュレーションAI思考
-  GameState.difficulty = DIFFICULTY.NORMAL;
-
-  // バトル前の会話をセットアップ
-  performFadeTransition(() => {
-    GameState.battleCount = 1;
-    GameState.appState = 'pre_battle_dialogue';
-    GameState.dialogueQueue = getTournamentPreMatchDialogue(
-      GameState.tournament.round,
-      GameState.enemyConfig,
-      GameState.playerConfig
+    // プレイヤー名もトーナメント形式に変換する（戦闘画面で表示される名前）
+    GameState.playerConfig = { ...GameState.playerConfig };
+    const playerTournamentName = toTournamentName(
+      CHARACTERS[GameState.playerConfig.id]?.name
     );
-    setupDialogueScreen();
-  });
+    GameState.playerConfig.name = playerTournamentName;
+    GameState.playerConfig.displayName = playerTournamentName;
+    GameState.playerConfig.characterName = playerTournamentName;
+    GameState.playerConfig.subtitle = '';
+
+    // 敵の学園スキンを設定（getDialogueが学園スキンの台詞を参照するために必要）
+    if (!GameState.enemySkins) GameState.enemySkins = {}; // 再開時のフォールバック
+    GameState.enemySkins[opponent.charId] = 'school';
+
+    GameState.selectedStageId = 'tournament'; // トーナメント用の背景（全国大会）
+    GameState.aiLevel = AI_LEVEL.NORMAL; // 通常シミュレーションAI思考
+    GameState.difficulty = DIFFICULTY.NORMAL;
+
+    // バトル前の会話をセットアップ
+    performFadeTransition(() => {
+      GameState.battleCount = 1;
+      GameState.appState = 'pre_battle_dialogue';
+      GameState.dialogueQueue = getTournamentPreMatchDialogue(
+        GameState.tournament.round,
+        GameState.enemyConfig,
+        GameState.playerConfig
+      );
+      setupDialogueScreen();
+    });
+  } finally {
+    isTournamentActionPending = false;
+  }
 }
 
 // トーナメント中断・再開機能
@@ -576,6 +611,9 @@ export function loadTournamentProgress() {
         GameState.playerHP = saveData.playerHP;
       }
       GameState.gameMode = 'tournament';
+      if (isEnglish()) {
+        ensureTournamentEnLoaded();
+      }
 
       // トーナメント用デッキのスナップショットをロード
       loadDeck();
@@ -637,32 +675,79 @@ export function clearTournamentSave() {
   loadDeck();
 }
 
-export function playTournamentVenueDialogue() {
-  GameState.dialogueQueue = getTournamentVenueDialogue(GameState.playerConfig);
-  GameState.appState = 'venue_dialogue';
-  performFadeTransition(() => {
-    setupDialogueScreen();
-  });
+/**
+ * 大会会場到着時の会話シーンを再生する。
+ * 英語モード時はトーナメント英語版チャンクを遅延ロードしてから会話を構築する。
+ *
+ * @returns {Promise<void>}
+ */
+export async function playTournamentVenueDialogue() {
+  if (isTournamentActionPending) return;
+  isTournamentActionPending = true;
+  try {
+    if (isEnglish()) {
+      await ensureTournamentEnLoaded();
+    }
+    GameState.dialogueQueue = getTournamentVenueDialogue(
+      GameState.playerConfig
+    );
+    GameState.appState = 'venue_dialogue';
+    performFadeTransition(() => {
+      setupDialogueScreen();
+    });
+  } finally {
+    isTournamentActionPending = false;
+  }
 }
 
-export function playTournamentPostMatchDialogue() {
-  // simulateTournamentRound() で round が既にインクリメント済みのため、
-  // 「今終わったラウンド」の台詞を取得するには round - 1 を使う
-  const finishedRound = GameState.tournament.round - 1;
-  GameState.dialogueQueue = getTournamentPostMatchDialogue(
-    finishedRound,
-    GameState.playerConfig
-  );
-  GameState.appState = 'post_tournament_match';
-  performFadeTransition(() => {
-    setupDialogueScreen();
-  });
+/**
+ * 試合勝利後のラウンド別掛け合い会話シーンを再生する。
+ * 英語モード時はトーナメント英語版チャンクを遅延ロードしてから会話を構築する。
+ *
+ * @returns {Promise<void>}
+ */
+export async function playTournamentPostMatchDialogue() {
+  if (isTournamentActionPending) return;
+  isTournamentActionPending = true;
+  try {
+    if (isEnglish()) {
+      await ensureTournamentEnLoaded();
+    }
+    // simulateTournamentRound() で round が既にインクリメント済みのため、
+    // 「今終わったラウンド」の台詞を取得するには round - 1 を使う
+    const finishedRound = GameState.tournament.round - 1;
+    GameState.dialogueQueue = getTournamentPostMatchDialogue(
+      finishedRound,
+      GameState.playerConfig
+    );
+    GameState.appState = 'post_tournament_match';
+    performFadeTransition(() => {
+      setupDialogueScreen();
+    });
+  } finally {
+    isTournamentActionPending = false;
+  }
 }
 
-export function playTournamentWinDialogue() {
-  GameState.dialogueQueue = getTournamentWinDialogue(GameState.playerConfig);
-  GameState.appState = 'tournament_win_dialogue';
-  performFadeTransition(() => {
-    setupDialogueScreen();
-  });
+/**
+ * トーナメント優勝時のエンディング会話シーンを再生する。
+ * 英語モード時はトーナメント英語版チャンクを遅延ロードしてから会話を構築する。
+ *
+ * @returns {Promise<void>}
+ */
+export async function playTournamentWinDialogue() {
+  if (isTournamentActionPending) return;
+  isTournamentActionPending = true;
+  try {
+    if (isEnglish()) {
+      await ensureTournamentEnLoaded();
+    }
+    GameState.dialogueQueue = getTournamentWinDialogue(GameState.playerConfig);
+    GameState.appState = 'tournament_win_dialogue';
+    performFadeTransition(() => {
+      setupDialogueScreen();
+    });
+  } finally {
+    isTournamentActionPending = false;
+  }
 }

@@ -15,6 +15,7 @@ import {
   equalTo,
   limitToLast,
 } from 'firebase/database';
+import { t } from '../i18n/index.js';
 import { database } from '../utils/firebase.js';
 import { getOrCreateUUID } from '../utils/gameUtils.js';
 import { showAlertModal } from './uiModals.js';
@@ -705,9 +706,7 @@ function subscribeWaitingRooms(onUpdate, { cleanupExpired = true } = {}) {
         error?.code === 'PERMISSION_DENIED' ||
         (error?.message && error.message.includes('Permission denied'))
       ) {
-        showAlertModal(
-          '【通信エラー】サーバーの接続上限（または無料枠）に達しているため、現在オンライン機能が利用できません。'
-        );
+        showAlertModal(t('modes:online.errors.permissionDenied'));
       }
     }
   );
@@ -777,9 +776,7 @@ async function reserveRoomCode(roomId) {
       console.warn(`reserveRoomCode attempt ${attempt + 1} failed:`, e);
     }
   }
-  throw new Error(
-    'ルームコードの生成・予約に失敗しました。時間をおいて再試行してください。'
-  );
+  throw new Error(t('modes:online.errors.reserveCodeFailed'));
 }
 
 /**
@@ -883,13 +880,13 @@ export async function createRoom(hostName, { isPublic = true } = {}) {
 export async function joinRoomByCode(roomCodeInput, clientName) {
   if (!database) throw new Error('Firebase not initialized');
   if (!roomCodeInput || !roomCodeInput.trim()) {
-    throw new Error('ルームIDを入力してください。');
+    throw new Error(t('modes:online.errors.roomIdEmpty'));
   }
 
   const trimmedCode = roomCodeInput.trim();
   // Firebase のノードパスに安全に使用できる英数字・ハイフン・アンダースコアのみを許可する
   if (!/^[A-Za-z0-9_-]+$/.test(trimmedCode)) {
-    throw new Error('ルームIDの形式が不正です。');
+    throw new Error(t('modes:online.errors.roomIdInvalid'));
   }
   const roomsRef = ref(database, ROOMS_REF);
 
@@ -899,10 +896,7 @@ export async function joinRoomByCode(roomCodeInput, clientName) {
       promise,
       new Promise((_, reject) =>
         setTimeout(
-          () =>
-            reject(
-              new Error('通信タイムアウト: ルーム情報の取得に失敗しました。')
-            ),
+          () => reject(new Error(t('modes:online.errors.roomFetchTimeout'))),
           ms
         )
       ),
@@ -973,9 +967,7 @@ export async function joinRoomByCode(roomCodeInput, clientName) {
   }
 
   if (!targetRoomId) {
-    throw new Error(
-      '指定されたIDのルームが見つからないか、既に対戦中・解散されています。'
-    );
+    throw new Error(t('modes:online.errors.roomNotFound'));
   }
 
   return await joinRoom(targetRoomId, clientName);
@@ -1010,9 +1002,7 @@ export async function joinRoom(roomId, clientName) {
       initialRoom.status !== 'waiting' ||
       initialRoom.client
     ) {
-      throw new Error(
-        '指定されたルームは見つからないか、既に対戦中・満員です。'
-      );
+      throw new Error(t('modes:online.errors.roomFullOrClosed'));
     }
 
     let attempts = 0;
@@ -1033,9 +1023,7 @@ export async function joinRoom(roomId, clientName) {
     });
 
     if (!result.committed || !result.snapshot?.exists()) {
-      throw new Error(
-        '指定されたルームは見つからないか、既に対戦中・満員です。'
-      );
+      throw new Error(t('modes:online.errors.roomFullOrClosed'));
     }
 
     currentBasePath = ROOMS_REF;

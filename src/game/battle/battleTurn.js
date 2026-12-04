@@ -4,6 +4,8 @@
 // ターン終了処理（手札上限チェック・封印カウントダウン・ターン交替）を管理する。
 // ==========================================
 
+import { t } from '../../i18n/index.js';
+import { resolveSkillPopupLabel } from '../../i18n/masterAccessors.js';
 import {
   renderBoard,
   renderHand,
@@ -93,7 +95,11 @@ async function resolveMoveDestination(
       `#${owner === 'blue' ? 'player' : 'enemy'}-lanes .cell[data-lane="${toLane}"] .card`
     );
     if (targetEl) {
-      createDamagePopup(targetEl, '起動', '#38bdf8');
+      createDamagePopup(
+        targetEl,
+        resolveSkillPopupLabel('startup', '起動'),
+        '#38bdf8'
+      );
     }
     board[fromLane] = null;
     return true;
@@ -111,7 +117,11 @@ async function resolveMoveDestination(
           `#${owner === 'blue' ? 'player' : 'enemy'}-lanes .cell[data-lane="${toLane}"] .card`
         );
         if (targetEl) {
-          createDamagePopup(targetEl, '合体！', '#a855f7');
+          createDamagePopup(
+            targetEl,
+            t('battle:popups.unionExclaim'),
+            '#a855f7'
+          );
         }
         playSound(SOUNDS.seSummon);
 
@@ -139,7 +149,7 @@ async function resolveMoveDestination(
       `#${owner === 'blue' ? 'player' : 'enemy'}-lanes .cell[data-lane="${toLane}"] .card`
     );
     if (targetEl) {
-      createDamagePopup(targetEl, '装備！', '#eab308');
+      createDamagePopup(targetEl, t('battle:popups.equipExclaim'), '#eab308');
     }
     playSound(SOUNDS.sePlace);
 
@@ -200,7 +210,11 @@ export async function handleMoveSkills(owner) {
           `#${owner === 'blue' ? 'player' : 'enemy'}-lanes .cell[data-lane="${i}"] .card`
         );
         if (originalEl) {
-          createDamagePopup(originalEl, '神出', '#facc15');
+          createDamagePopup(
+            originalEl,
+            resolveSkillPopupLabel('teleport', '神出'),
+            '#facc15'
+          );
           await sleep(250);
         }
         playSound(SOUNDS.sePlace);
@@ -230,7 +244,11 @@ export async function handleMoveSkills(owner) {
           `#${owner === 'blue' ? 'player' : 'enemy'}-lanes .cell[data-lane="${move.from}"] .card`
         );
         if (fromEl) {
-          createDamagePopup(fromEl, '移動', '#facc15');
+          createDamagePopup(
+            fromEl,
+            resolveSkillPopupLabel('move', '移動'),
+            '#facc15'
+          );
           await sleep(250);
         }
 
@@ -266,7 +284,7 @@ export async function handleMoveSkills(owner) {
         }
         while (!successMove) {
           if (owner === 'blue') {
-            GameState.placementMessage = `移動するレーンを選んでください`;
+            GameState.placementMessage = t('battle:prompts.moveSelectLane');
             if (updateBattleUIHook) updateBattleUIHook();
           }
 
@@ -278,7 +296,7 @@ export async function handleMoveSkills(owner) {
             possibleLanes,
             false,
             true,
-            '移動完了'
+            t('battle:hud.confirmMove')
           );
 
           if (owner === 'blue') {
@@ -308,7 +326,11 @@ export async function handleMoveSkills(owner) {
               `#${owner === 'blue' ? 'player' : 'enemy'}-lanes .cell[data-lane="${i}"] .card`
             );
             if (fromEl) {
-              createDamagePopup(fromEl, '移動', '#facc15');
+              createDamagePopup(
+                fromEl,
+                resolveSkillPopupLabel('move', '移動'),
+                '#facc15'
+              );
               await sleep(250);
             }
 
@@ -602,7 +624,7 @@ export async function endPlayerTurn() {
   // 確認モーダルを表示
   const confirmed = await new Promise((resolve) => {
     showConfirmModal(
-      'ターンを終了しますか？\nまだカードを使用できます。',
+      t('battle:confirm.endTurnCanStillPlay'),
       () => resolve(true),
       () => resolve(false)
     );
@@ -652,7 +674,7 @@ export async function endTurnLogic(o) {
           discardCount,
           'blue',
           true,
-          '手札が上限を超えています。捨てるカードを選択してください。'
+          t('battle:prompts.handLimitDiscard')
         );
         const sortedIndices = [...indices].sort((a, b) => b - a);
         const droppedCards = [];

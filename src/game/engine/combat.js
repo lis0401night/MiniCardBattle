@@ -1164,6 +1164,7 @@ function applyExtort(aC, oppSide, attackerSide, aLane, events, state) {
           type: 'skill_popup',
           side: attackerSide,
           lane: aLane,
+          skillId: 'extort',
           skillName: '簒奪',
         });
         activated = true;

@@ -1,3 +1,5 @@
+import { t } from '../i18n/index.js';
+import { getSkinName } from '../i18n/masterAccessors.js';
 import {
   ACHIEVEMENT_MASTER,
   achievementData,
@@ -119,8 +121,10 @@ export function handleClaimAchievement(id) {
       showPremiumAcquisitionModal(result.rewardValue);
     } else if (result.rewardType === 'skin') {
       if (typeof showAlertModal === 'function') {
+        const skinDisplayName =
+          getSkinName(result.rewardValue) || result.rewardName;
         showAlertModal(
-          `スキン「${result.rewardName}」を獲得しました！\nデッキ編成画面で着せ替えが可能です。`
+          t('modes:services.gallery.skinAcquired', { name: skinDisplayName })
         );
       }
     }
@@ -270,7 +274,7 @@ export function debugUnlockCards() {
     saveDeck();
     playSound(SOUNDS.seSkill);
     showAlertModal(
-      `デバッグモード：全カードを${MAX_CARD_COPIES}枚所持状態にしました！`
+      t('modes:services.gallery.debugCardsUnlocked', { max: MAX_CARD_COPIES })
     );
   }
 }
@@ -329,9 +333,7 @@ export function debugUnlockAchievements() {
     saveAchievements();
     renderAchievementsList();
     playSound(SOUNDS.seSkill);
-    showAlertModal(
-      'デバッグモード：すべての実績とキャラクターを解除しました！'
-    );
+    showAlertModal(t('modes:services.gallery.debugAchievementsUnlocked'));
   }
 }
 

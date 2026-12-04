@@ -1,3 +1,10 @@
+import { isEnglish, t } from '../i18n/index.js';
+import { getLocalizedPreBattleLine } from '../i18n/characterDialoguesLoader.js';
+import {
+  ensureDungeonIntroEnLoaded,
+  ensureDungeonMobEnLoaded,
+  ensureDungeonTalkEnLoaded,
+} from '../i18n/eventDialoguesLoader.js';
 import { loadDeck, startBattleFlow } from '../services/deck.js';
 import { setupDialogueScreen } from '../services/uiDialogue.js';
 import {
@@ -65,9 +72,24 @@ export function resolveDungeonDeck(leaderCardId, aiLevelOrDiff = 'hard') {
   return [...resolved];
 }
 
+/** 試練の宮殿の非同期遷移・会話開始時の多重起動防止フラグ */
+let isDungeonActionPending = false;
+
+/**
+ * 試練の宮殿モードを初期化し、新規開始または中断再開画面へ遷移する。
+ * 英語モード時は試練の宮殿の会話チャンクをバックグラウンドで先行ロードする。
+ *
+ * @returns {void}
+ */
 export function initBattleDungeon() {
   playSound(SOUNDS.seClick);
   GameState.gameMode = 'battle_dungeon';
+
+  if (isEnglish()) {
+    ensureDungeonIntroEnLoaded();
+    ensureDungeonMobEnLoaded();
+    ensureDungeonTalkEnLoaded();
+  }
 
   // 中断データがあるか確認
   if (localStorage.getItem('mini_card_battle_dungeon_save')) {
@@ -212,6 +234,11 @@ export function loadDungeonProgress() {
   const json = localStorage.getItem('mini_card_battle_dungeon_save');
   if (!json) return false;
 
+  if (isEnglish()) {
+    ensureDungeonMobEnLoaded();
+    ensureDungeonTalkEnLoaded();
+  }
+
   let data;
   try {
     data = JSON.parse(json);
@@ -306,35 +333,63 @@ export function clearDungeonSave() {
   localStorage.removeItem('mini_card_battle_dungeon_save');
 }
 
-export function selectRentalDeck(deckData) {
-  playSound(SOUNDS.seSelect);
-  // 初期デッキ付与（所持プール）
-  GameState.dungeonCards = [...deckData.deck];
-  // 初期デッキ選択状態（デッキ）をセット
-  GameState.playerDeckSelection = [...deckData.deck]
-    .map((id) => {
-      const template = CARD_MASTER.find((c) => c.id === id);
-      return template ? { ...template } : null;
-    })
-    .filter(Boolean);
+/**
+ * 選択されたレンタルデッキで試練の宮殿の挑戦を開始し、導入会話画面へ遷移する。
+ * 英語モード時は導入会話・モブ台詞チャンクの遅延ロード完了を待ってから会話を構築する。
+ *
+ * @param {Object} deckData - 選択されたレンタルデッキ候補オブジェクト
+ * @returns {Promise<void>}
+ */
+export async function selectRentalDeck(deckData) {
+  if (isDungeonActionPending) return;
+  isDungeonActionPending = true;
+  try {
+    playSound(SOUNDS.seSelect);
+    if (isEnglish()) {
+      ensureDungeonTalkEnLoaded();
+      await Promise.all([
+        ensureDungeonIntroEnLoaded(),
+        ensureDungeonMobEnLoaded(),
+      ]);
+    }
+    // 初期デッキ付与（所持プール）
+    GameState.dungeonCards = [...deckData.deck];
+    // 初期デッキ選択状態（デッキ）をセット
+    GameState.playerDeckSelection = [...deckData.deck]
+      .map((id) => {
+        const template = CARD_MASTER.find((c) => c.id === id);
+        return template ? { ...template } : null;
+      })
+      .filter(Boolean);
 
-  GameState.playerConfig = deckData.originalData;
+    // モブカードリーダーの場合はロード済み言語の最新台詞へ再同期したプレイヤー設定を適用
+    const rawPlayerConfig = deckData.originalData;
+    GameState.playerConfig = rawPlayerConfig?.leaderCardId
+      ? hydratePlayerConfig(
+          rawPlayerConfig.id,
+          rawPlayerConfig,
+          GameState.playerSkins
+        )
+      : rawPlayerConfig;
 
-  // 対戦相手候補を生成
-  generateNextOpponents();
+    // 対戦相手候補を生成
+    generateNextOpponents();
 
-  // 会話キューの組み立て（選んだリーダーのイラストを中央表示 → ナレーション → セリフ）
-  GameState.dialogueQueue = buildDungeonIntroDialogue(deckData);
-  GameState.currentDialogueIndex = 0;
-  GameState.appState = 'dungeon_intro_dialogue';
-  GameState.dungeonState = 'select_opponent';
+    // 会話キューの組み立て（選んだリーダーのイラストを中央表示 → ナレーション → セリフ）
+    GameState.dialogueQueue = buildDungeonIntroDialogue(deckData);
+    GameState.currentDialogueIndex = 0;
+    GameState.appState = 'dungeon_intro_dialogue';
+    GameState.dungeonState = 'select_opponent';
 
-  // 会話中にリロード・離脱してもデッキや対戦相手が失われないよう即座にセーブ
-  saveDungeonProgress();
+    // 会話中にリロード・離脱してもデッキや対戦相手が失われないよう即座にセーブ
+    saveDungeonProgress();
 
-  performFadeTransition(() => {
-    setupDialogueScreen();
-  });
+    performFadeTransition(() => {
+      setupDialogueScreen();
+    });
+  } finally {
+    isDungeonActionPending = false;
+  }
 }
 
 export function generateNextOpponents(callback) {
@@ -345,41 +400,71 @@ export function generateNextOpponents(callback) {
   if (window.renderBattleDungeonReact) window.renderBattleDungeonReact();
 }
 
-export function startDungeonBattle(enemyIndex) {
-  playSound(SOUNDS.seClick);
-  const rawEnemy = GameState.dungeonOpponents[enemyIndex];
-  if (!rawEnemy) return;
+/**
+ * 選択した対戦相手との試練の宮殿バトル前会話へ遷移する。
+ * 英語モード時はモブ敵台詞チャンクの遅延ロード完了を待ってから対戦相手を復元する。
+ *
+ * @param {number} enemyIndex - `GameState.dungeonOpponents` 内の敵インデックス
+ * @returns {Promise<void>}
+ */
+export async function startDungeonBattle(enemyIndex) {
+  if (isDungeonActionPending) return;
+  isDungeonActionPending = true;
+  try {
+    playSound(SOUNDS.seClick);
+    const rawEnemy = GameState.dungeonOpponents[enemyIndex];
+    if (!rawEnemy) return;
 
-  const enemy = hydrateDungeonOpponent(rawEnemy) || rawEnemy;
+    if (isEnglish()) {
+      await ensureDungeonMobEnLoaded();
+    }
 
-  if (!enemy.dungeonDeck || enemy.dungeonDeck.length === 0) {
-    enemy.dungeonDeck = resolveDungeonDeck(
-      enemy.leaderCardId,
-      enemy.fixedAiLevel || DEFAULT_DUNGEON_AI_LEVEL
+    const enemy = hydrateDungeonOpponent(rawEnemy) || rawEnemy;
+
+    if (!enemy.dungeonDeck || enemy.dungeonDeck.length === 0) {
+      enemy.dungeonDeck = resolveDungeonDeck(
+        enemy.leaderCardId,
+        enemy.fixedAiLevel || DEFAULT_DUNGEON_AI_LEVEL
+      );
+    }
+
+    // モブカードリーダーをプレイヤーが使用している場合も現在言語の最新台詞へ同期
+    if (GameState.playerConfig?.leaderCardId) {
+      GameState.playerConfig = hydratePlayerConfig(
+        GameState.playerConfig.id,
+        GameState.playerConfig,
+        GameState.playerSkins
+      );
+    }
+
+    // 敵の設定を反映
+    GameState.enemyConfig = enemy;
+    GameState.aiLevel = enemy.fixedAiLevel || DEFAULT_DUNGEON_AI_LEVEL;
+    GameState.difficulty = DEFAULT_DUNGEON_DIFFICULTY;
+    GameState.dungeonState = 'battle';
+    GameState.selectedStageId = 'dungeon';
+
+    // 敵のスキンを同期
+    syncEnemySkin(enemy.id, enemy.currentSkin);
+
+    // ダンジョン敵の場合は専用デッキを設定
+    if (enemy.dungeonDeck) {
+      GameState.enemyDeckConfig = enemy.dungeonDeck;
+    }
+
+    // 会話シーンのセットアップへ
+    GameState.appState = 'pre_dialogue';
+    const enemyPreBattleText = getLocalizedPreBattleLine(
+      enemy,
+      enemy.currentSkin || 'default',
+      isEnglish(),
+      enemy.preBattleLine || t('modes:dialogue.defaultPreBattle')
     );
+    GameState.dialogueQueue = [{ speaker: 'enemy', text: enemyPreBattleText }];
+    setupDialogueScreen();
+  } finally {
+    isDungeonActionPending = false;
   }
-
-  // 敵の設定を反映
-  GameState.enemyConfig = enemy;
-  GameState.aiLevel = enemy.fixedAiLevel || DEFAULT_DUNGEON_AI_LEVEL;
-  GameState.difficulty = DEFAULT_DUNGEON_DIFFICULTY;
-  GameState.dungeonState = 'battle';
-  GameState.selectedStageId = 'dungeon';
-
-  // 敵のスキンを同期
-  syncEnemySkin(enemy.id, enemy.currentSkin);
-
-  // ダンジョン敵の場合は専用デッキを設定
-  if (enemy.dungeonDeck) {
-    GameState.enemyDeckConfig = enemy.dungeonDeck;
-  }
-
-  // 会話シーンのセットアップへ
-  GameState.appState = 'pre_dialogue';
-  GameState.dialogueQueue = [
-    { speaker: 'enemy', text: enemy.preBattleLine || '我が前に立ち塞がるか。' },
-  ];
-  setupDialogueScreen();
 }
 
 export function winDungeonBattle() {
@@ -479,8 +564,12 @@ export function retireDungeon() {
     });
 
     showPointAcquisitionModal({
-      title: '試練終了',
-      message: `ダンジョンの挑戦が終了しました。\n到達階層: ${currentStreak + 1}階（クリア: ${currentStreak}階）\n試練ポイントを ${earnedPoints} Pt 獲得しました！`,
+      title: t('battle:result.dungeonEndTitle'),
+      message: t('battle:result.dungeonEndMessage', {
+        reached: currentStreak + 1,
+        cleared: currentStreak,
+        points: earnedPoints,
+      }),
       points: earnedPoints,
       totalPoints: totalPts,
       color: '#facc15',
@@ -494,27 +583,42 @@ export function retireDungeon() {
   }
 }
 
-export function startDungeonLeaderTalk() {
-  playSound(SOUNDS.seClick);
-  const floor = (GameState.dungeonWinStreak || 0) + 1;
+/**
+ * 試練の宮殿の「リーダーと話す」会話を開始する。
+ * 英語モード時はリーダー会話チャンクの遅延ロード完了を待ってから会話を構築する。
+ *
+ * @returns {Promise<void>}
+ */
+export async function startDungeonLeaderTalk() {
+  if (isDungeonActionPending) return;
+  isDungeonActionPending = true;
+  try {
+    playSound(SOUNDS.seClick);
+    if (isEnglish()) {
+      await ensureDungeonTalkEnLoaded();
+    }
+    const floor = (GameState.dungeonWinStreak || 0) + 1;
 
-  // コンテキスト情報を収集して会話生成関数に渡す
-  const context = {
-    floor,
-    hp: GameState.dungeonPlayerHP ?? 20,
-    deckSize: (GameState.dungeonCards || []).length,
-  };
+    // コンテキスト情報を収集して会話生成関数に渡す
+    const context = {
+      floor,
+      hp: GameState.dungeonPlayerHP ?? 20,
+      deckSize: (GameState.dungeonCards || []).length,
+    };
 
-  GameState.dialogueQueue = buildDungeonLeaderTalkDialogue(
-    context,
-    GameState.playerConfig
-  );
-  GameState.currentDialogueIndex = 0;
-  GameState.appState = 'dungeon_talk_dialogue';
+    GameState.dialogueQueue = buildDungeonLeaderTalkDialogue(
+      context,
+      GameState.playerConfig
+    );
+    GameState.currentDialogueIndex = 0;
+    GameState.appState = 'dungeon_talk_dialogue';
 
-  performFadeTransition(() => {
-    setupDialogueScreen();
-  });
+    performFadeTransition(() => {
+      setupDialogueScreen();
+    });
+  } finally {
+    isDungeonActionPending = false;
+  }
 }
 
 export function handleBattleDungeonProgression() {

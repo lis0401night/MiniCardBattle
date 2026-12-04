@@ -53,7 +53,7 @@ import { applySingleCombat } from './combat.js';
 export function shouldPlaceAssassinToken(action, config, skinMap) {
   if (action === 'death_target') return true;
   if (config?.leaderSkill?.action === 'death_target') return true;
-  if (config?.leaderSkill?.name === '死の標的') return true;
+  if (config?.leaderSkill?.id === 'death_target') return true;
   if (config?.id === 'knight' && config?.currentSkin === 'assassin')
     return true;
   if (skinMap?.knight === 'assassin') return true;

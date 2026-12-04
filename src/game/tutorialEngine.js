@@ -11,6 +11,8 @@
  * - 報酬なし、勝敗ダイアログなし
  */
 
+import i18n, { t } from '../i18n/index.js';
+import { getCardName } from '../i18n/masterAccessors.js';
 import { showAlertModal, showConfirmModal } from '../services/uiModals.js';
 import { GameState } from '../state/gameState.js';
 import { CARD_MASTER } from '../utils/constants/cards.js';
@@ -1355,6 +1357,48 @@ export function hideMessage() {
 }
 
 /**
+ * チュートリアルステップのテキスト系フィールドを現在言語で解決する。
+ * tutorial 名前空間（src/locales/{ja,en}/tutorial.json）に定義がある場合はそれを優先し、
+ * 未定義時はステップ定義オブジェクト上の日本語フォールバック値を返す。
+ *
+ * @param {object|null|undefined} step - チュートリアルステップ定義
+ * @param {string} field - 取得対象フィールド名（例: 'text', 'blockMessage', 'placementBlockMessage'）
+ * @param {string|null|undefined} [tutorialId=GameState.tutorial?.id] - チュートリアルID
+ * @returns {string|null} 現在言語のテキスト（未定義時は null）
+ */
+function getLocalizedTutorialStepText(
+  step,
+  field,
+  tutorialId = GameState.tutorial?.id
+) {
+  if (!step) return null;
+  if (tutorialId && step.id) {
+    const key = `tutorial:steps.${tutorialId}.${step.id}.${field}`;
+    if (i18n.exists(key)) {
+      return t(key);
+    }
+  }
+  return step[field] ?? null;
+}
+
+/**
+ * チュートリアル設定の開始・クリアメッセージを現在言語で解決する。
+ *
+ * @param {string|null|undefined} tutorialId - チュートリアルID
+ * @param {'startMessage'|'clearMessage'} field - メッセージ種別
+ * @returns {string|null} 現在言語のメッセージ（未定義時は null）
+ */
+function getLocalizedTutorialConfigMessage(tutorialId, field) {
+  if (tutorialId) {
+    const key = `tutorial:configs.${tutorialId}.${field}`;
+    if (i18n.exists(key)) {
+      return t(key);
+    }
+  }
+  return TUTORIAL_CONFIGS[tutorialId]?.[field] ?? null;
+}
+
+/**
  * チュートリアルモードかどうかを判定
  */
 export function isTutorialMode() {
@@ -1392,10 +1436,9 @@ export function filterHandCardClick(cardIndex) {
       const card = GameState.playerHand[cardIndex];
       if (card && card.id !== discardTarget && card.baseId !== discardTarget) {
         showBlockMessage(
-          '「' +
-            (CARD_MASTER.find((c) => c.id === discardTarget)?.name ||
-              discardTarget) +
-            '」を選んでね！'
+          t('tutorial:messages.selectTargetCard', {
+            cardName: getCardName(discardTarget) || discardTarget,
+          })
         );
         return true; // 間違ったカードなのでブロック
       }
@@ -1417,13 +1460,16 @@ export function filterHandCardClick(cardIndex) {
       }
       return false; // 正しいカードなので許可
     } else {
-      showBlockMessage(step.blockMessage);
+      showBlockMessage(getLocalizedTutorialStepText(step, 'blockMessage'));
       return true; // 間違ったカードなのでブロック
     }
   }
 
   // selectCard ステップおよび DiscardingMode 以外では、手札のクリックは一切禁止（選択切り替えや解除を防ぐ）
-  showBlockMessage(step.blockMessage || 'まだカードを選べないよ！');
+  showBlockMessage(
+    getLocalizedTutorialStepText(step, 'blockMessage') ||
+      t('tutorial:messages.cannotSelectCardYet')
+  );
   return true;
 }
 
@@ -1481,7 +1527,7 @@ export function filterLaneClick(lane, side) {
         : null;
 
     if (!selectedCard) {
-      showBlockMessage('今はカードを置けないよ！');
+      showBlockMessage(t('tutorial:messages.cannotPlaceNow'));
       return true;
     }
 
@@ -1492,10 +1538,8 @@ export function filterLaneClick(lane, side) {
 
     if (!isCorrectCard) {
       // 指定外のカードが選択されている場合は配置を完全にブロックし、警告を表示
-      const cardName =
-        CARD_MASTER.find((c) => c.id === step.targetCardId)?.name ||
-        step.targetCardId;
-      showBlockMessage(`「${cardName}」を選んで配置してね！`);
+      const cardName = getCardName(step.targetCardId) || step.targetCardId;
+      showBlockMessage(t('tutorial:messages.selectAndPlaceCard', { cardName }));
       return true;
     }
 
@@ -1510,13 +1554,16 @@ export function filterLaneClick(lane, side) {
     if (isAllowed) {
       return false; // 配置を許可
     } else {
-      showBlockMessage(step.blockMessage);
+      showBlockMessage(getLocalizedTutorialStepText(step, 'blockMessage'));
       return true; // 配置をブロック
     }
   }
 
   // 配置ステップ以外ではレーン操作をブロック
-  showBlockMessage(step.blockMessage || '今はカードを置けないよ！');
+  showBlockMessage(
+    getLocalizedTutorialStepText(step, 'blockMessage') ||
+      t('tutorial:messages.cannotPlaceNow')
+  );
   return true;
 }
 
@@ -1534,8 +1581,10 @@ export function notifyCardPlaced(cardId, baseId, lane) {
         GameState.tutorial.placementTargetLane = step.nextPlacementTargetLane;
       }
       if (step.nextPlacementBlockMessage !== undefined) {
-        GameState.tutorial.placementBlockMessage =
-          step.nextPlacementBlockMessage;
+        GameState.tutorial.placementBlockMessage = getLocalizedTutorialStepText(
+          step,
+          'nextPlacementBlockMessage'
+        );
       }
     }
   }
@@ -1557,7 +1606,8 @@ export function filterPlacementLaneClick(laneIndex) {
   if (targetLane !== undefined && targetLane !== null) {
     if (laneIndex !== targetLane) {
       showBlockMessage(
-        GameState.tutorial.placementBlockMessage || '指定のレーンに配置してね！'
+        GameState.tutorial.placementBlockMessage ||
+          t('tutorial:messages.placeInDesignatedLane')
       );
       return true;
     }
@@ -1569,7 +1619,8 @@ export function filterPlacementLaneClick(laneIndex) {
   if (Array.isArray(targetLanes) && targetLanes.length > 0) {
     if (!targetLanes.includes(laneIndex)) {
       showBlockMessage(
-        GameState.tutorial.placementBlockMessage || '指定のレーンに配置してね！'
+        GameState.tutorial.placementBlockMessage ||
+          t('tutorial:messages.placeInDesignatedLane')
       );
       return true;
     }
@@ -1621,7 +1672,7 @@ export function restoreTutorialPlacementTargetLane(laneIndex) {
  */
 export function filterEndTurn() {
   if (!isTutorialMode()) return false;
-  showBlockMessage('まだターンを終了しないで！');
+  showBlockMessage(t('tutorial:messages.doNotEndTurnYet'));
   return true;
 }
 
@@ -1637,7 +1688,7 @@ export function filterLeaderSkill() {
     // リーダースキルの使用を許可（ステップ進行はSP消費検知時に行う）
     return false;
   }
-  showBlockMessage('チュートリアルではリーダースキルは使えないよ。');
+  showBlockMessage(t('tutorial:messages.cannotUseLeaderSkill'));
   return true;
 }
 
@@ -1651,7 +1702,9 @@ export function filterFinishHandSelection() {
   const reqCount = GameState.tutorial.requiredDiscardCount;
   if (GameState.isDiscardingMode && reqCount) {
     if (GameState.discardSelectedIndices.length < reqCount) {
-      showBlockMessage(`カードを${reqCount}枚選んでから完了してね！`);
+      showBlockMessage(
+        t('tutorial:messages.selectCardsBeforeConfirm', { count: reqCount })
+      );
       return true;
     }
     // 通過したらクリアする
@@ -1673,12 +1726,12 @@ export function filterFinishEnemyTargetSelection() {
     if (reqCount && GameState.targetSelectedLanes.length < reqCount) {
       showBlockMessage(
         GameState.tutorial.targetLanesBlockMessage ||
-          `対象を${reqCount}つ選んでね！`
+          t('tutorial:messages.selectTargets', { count: reqCount })
       );
       return true;
     }
     if (GameState.targetSelectedLanes.length === 0) {
-      showBlockMessage('対象を選んでから完了してね！');
+      showBlockMessage(t('tutorial:messages.selectTargetBeforeConfirm'));
       return true;
     }
   }
@@ -1695,7 +1748,8 @@ export function filterDiscardSelectionSubmit(selectedCardId) {
 
   const targetId = GameState.tutorial.targetDiscardId;
   const blockMsg =
-    GameState.tutorial.discardBlockMessage || 'キャンセルはできないよ！';
+    GameState.tutorial.discardBlockMessage ||
+    t('tutorial:messages.cannotCancel');
 
   if (targetId) {
     if (!selectedCardId) {
@@ -1703,7 +1757,7 @@ export function filterDiscardSelectionSubmit(selectedCardId) {
       return true;
     }
     if (selectedCardId !== targetId) {
-      showBlockMessage(blockMsg || 'そのカードは選べないよ！');
+      showBlockMessage(blockMsg || t('tutorial:messages.cannotSelectThatCard'));
       return true;
     }
     // 正しい選択が完了したらクリアする
@@ -1719,7 +1773,7 @@ export function filterDiscardSelectionSubmit(selectedCardId) {
     step &&
     (step.type === 'useLeaderSkill' || step.type === 'placeCard')
   ) {
-    showBlockMessage('キャンセルはできないよ！');
+    showBlockMessage(t('tutorial:messages.cannotCancel'));
     return true;
   }
   return false;
@@ -1809,8 +1863,12 @@ export function startTutorial(tutorialId) {
   GameState.selectedDeckIndex = 0;
 
   // 開始メッセージを表示してからバトルを開始
-  if (config.startMessage) {
-    showAlertModal(config.startMessage, () => {
+  const startMessage = getLocalizedTutorialConfigMessage(
+    tutorialId,
+    'startMessage'
+  );
+  if (startMessage) {
+    showAlertModal(startMessage, () => {
       prepareBattle();
     });
   } else {
@@ -1869,7 +1927,7 @@ export async function runTutorialFlow() {
         }
         if (!GameState.tutorial) break;
         // メッセージを表示して、タップを待つ
-        await showMessage(step.text);
+        await showMessage(getLocalizedTutorialStepText(step, 'text') || '');
         if (!GameState.tutorial) break;
         hideMessage();
         GameState.tutorial.stepIndex++;
@@ -1913,7 +1971,10 @@ export async function runTutorialFlow() {
         // プレイヤーのレーン選択操作を待つ (盤面状態を直接監視)
         if (step.targetDiscardId !== undefined) {
           GameState.tutorial.targetDiscardId = step.targetDiscardId;
-          GameState.tutorial.discardBlockMessage = step.discardBlockMessage;
+          GameState.tutorial.discardBlockMessage = getLocalizedTutorialStepText(
+            step,
+            'discardBlockMessage'
+          );
         }
         // 攻撃フェーズ前に一時停止するフラグを設定（敵ターン後にメッセージを出すため）
         GameState.tutorial.pauseBeforeCombat = true;
@@ -1991,7 +2052,8 @@ export async function runTutorialFlow() {
           GameState.tutorial.placementTargetLane = step.targetLane;
           GameState.tutorial.initialPlacementTargetLane = step.targetLane;
           GameState.tutorial.placementBlockMessage =
-            step.placementBlockMessage || step.blockMessage;
+            getLocalizedTutorialStepText(step, 'placementBlockMessage') ||
+            getLocalizedTutorialStepText(step, 'blockMessage');
         }
         if (Array.isArray(step.targetLanes)) {
           GameState.tutorial.placementTargetLanes = [...step.targetLanes];
@@ -1999,26 +2061,32 @@ export async function runTutorialFlow() {
             ...step.targetLanes,
           ];
           GameState.tutorial.placementBlockMessage =
-            step.targetLanesBlockMessage ||
-            step.placementBlockMessage ||
-            step.blockMessage;
+            getLocalizedTutorialStepText(step, 'targetLanesBlockMessage') ||
+            getLocalizedTutorialStepText(step, 'placementBlockMessage') ||
+            getLocalizedTutorialStepText(step, 'blockMessage');
         }
         if (step.requiredEnemyTargetCount !== undefined) {
           GameState.tutorial.requiredEnemyTargetCount =
             step.requiredEnemyTargetCount;
           GameState.tutorial.targetLanesBlockMessage =
-            step.targetLanesBlockMessage;
+            getLocalizedTutorialStepText(step, 'targetLanesBlockMessage');
         }
         if (step.requiredDiscardCount !== undefined) {
           GameState.tutorial.requiredDiscardCount = step.requiredDiscardCount;
         }
         if (step.discardTargetCardId !== undefined) {
           GameState.tutorial.discardTargetCardId = step.discardTargetCardId;
-          GameState.tutorial.discardBlockMessage = step.discardBlockMessage;
+          GameState.tutorial.discardBlockMessage = getLocalizedTutorialStepText(
+            step,
+            'discardBlockMessage'
+          );
         }
         if (step.targetDiscardId !== undefined) {
           GameState.tutorial.targetDiscardId = step.targetDiscardId;
-          GameState.tutorial.discardBlockMessage = step.discardBlockMessage;
+          GameState.tutorial.discardBlockMessage = getLocalizedTutorialStepText(
+            step,
+            'discardBlockMessage'
+          );
         }
         const initialSP = GameState.playerSP;
         GameState.tutorial.waitingForInput = true;
@@ -2226,9 +2294,9 @@ export function handleTutorialEnd() {
 
   // runTutorialFlow完了後にtutorialがnullになる可能性があるため、事前にIDを保存
   const tutorialId = GameState.tutorial?.id || 'basic_rules';
-  const config = TUTORIAL_CONFIGS[tutorialId];
   const clearMessage =
-    config?.clearMessage || 'チュートリアルをクリアしました！';
+    getLocalizedTutorialConfigMessage(tutorialId, 'clearMessage') ||
+    t('tutorial:messages.defaultClear');
 
   // チュートリアルクリア状況を LocalStorage に保存
   completeTutorial(tutorialId);

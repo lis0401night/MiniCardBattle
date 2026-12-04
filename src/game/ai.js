@@ -4,7 +4,13 @@ import {
   AI_THINKING_DURATION,
   PLACE_ANIMATION_DURATION,
 } from '../utils/constants/config.js';
-import { checkIsEasyAI, shuffleArray, sleep } from '../utils/gameUtils.js';
+import {
+  checkIsEasyAI,
+  debugLog,
+  isLocalEnvironment,
+  shuffleArray,
+  sleep,
+} from '../utils/gameUtils.js';
 import {
   getEasyDecision,
   getEasyTokenLanes,
@@ -59,13 +65,15 @@ export async function executeEnemyAI() {
   try {
     await sleep(AI_THINKING_DURATION);
 
-    const dmp = (b) =>
-      b
-        .map((c) => (c ? `${c.name}(${c.currentPower ?? c.power})` : 'EMPTY'))
-        .join(' | ');
-    console.log(
-      `[AI RAW DATA] Board: [Player] ${dmp(GameState.playerBoard)} vs [AI] ${dmp(GameState.enemyBoard)}`
-    );
+    if (isLocalEnvironment()) {
+      const dmp = (b) =>
+        b
+          .map((c) => (c ? `${c.name}(${c.currentPower ?? c.power})` : 'EMPTY'))
+          .join(' | ');
+      console.log(
+        `[AI RAW DATA] Board: [Player] ${dmp(GameState.playerBoard)} vs [AI] ${dmp(GameState.enemyBoard)}`
+      );
+    }
 
     // --- リーダースキルの活用 ---
     const skill = GameState.enemyConfig.leaderSkill;
@@ -250,7 +258,7 @@ export async function executeEnemyAI() {
         await playCard('red', actualHandIndex, decision.lane);
         await sleep(PLACE_ANIMATION_DURATION);
       } else {
-        if (!decision.useSkill) console.log('[AI] Pass turn.');
+        if (!decision.useSkill) debugLog('[AI] Pass turn.');
       }
     }
   } catch (e) {

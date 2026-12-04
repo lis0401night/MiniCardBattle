@@ -5,6 +5,7 @@
 // キューイングし、順番に処理する。
 // ==========================================
 
+import { t } from '../../i18n/index.js';
 import {
   getIsHost,
   sendOnlineAction,
@@ -161,7 +162,7 @@ export async function dispatchBattleAction(action, isRemote = false) {
       await sendOnlineAction(action);
     } catch (err) {
       console.error('オンラインアクションの送信に失敗しました:', err);
-      showAlertModal('通信に失敗しました。もう一度操作してください。');
+      showAlertModal(t('battle:errors.networkRetry'));
     }
     return;
   }
@@ -322,7 +323,7 @@ export async function processActionQueue() {
   } catch (e) {
     console.error('バトルアクションの処理中にエラーが発生しました:', e);
     GameState.actionQueue = [];
-    showAlertModal('バトル処理中にエラーが発生しました。処理を中断します。');
+    showAlertModal(t('battle:errors.actionFailed'));
   } finally {
     // 勝敗確定の break や例外で抜けた場合も選択スコープを確実に終了する（スコープ未開始なら何もしない）
     endChoiceScope();

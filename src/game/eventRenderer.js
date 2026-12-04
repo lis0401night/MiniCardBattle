@@ -1,3 +1,5 @@
+import { t } from '../i18n/index.js';
+import { resolveSkillPopupLabel } from '../i18n/masterAccessors.js';
 import {
   renderBoard,
   renderHand,
@@ -36,14 +38,14 @@ import { scanMissionEvents } from './missionLogic.js';
 const SNIPE_SKILLS = ['snipe', 'snipe_void', 'spread', 'intercept'];
 const SNIPE_DELAY_SKILLS = ['snipe', 'snipe_void', 'intercept'];
 
-/** 召喚・変身演出のポップアップラベル（source → 表示文字列） */
+/** 召喚・変身演出のポップアップラベル定義（source → スキルIDおよび日本語フォールバック） */
 const SUMMON_SOURCE_POPUP_LABELS = {
-  split: '分裂',
-  awake: '覚醒',
-  awake_legendary: '覚醒(伝説)',
-  madness: '狂気',
-  trigger: '誘発',
-  reanimate: '反魂',
+  split: { id: 'split', ja: '分裂' },
+  awake: { id: 'awake', ja: '覚醒' },
+  awake_legendary: { id: 'awake_legendary', ja: '覚醒(伝説)' },
+  madness: { id: 'madness', ja: '狂気' },
+  trigger: { id: 'trigger', ja: '誘発' },
+  reanimate: { id: 'reanimate', ja: '反魂' },
 };
 
 async function triggerSnipeVfx(source, side, lane) {
@@ -157,7 +159,12 @@ export async function playEvents(events) {
           );
 
           let label = `-${ev.amount}`;
-          if (ev.source === 'explode') label = `誘爆 ${label}`;
+          if (ev.source === 'explode') {
+            label = t('battle:popups.labeledValue', {
+              label: resolveSkillPopupLabel('explode', '誘爆'),
+              value: label,
+            });
+          }
 
           createDamagePopup(cEl, label, '#ef4444');
         }
@@ -177,7 +184,7 @@ export async function playEvents(events) {
         await triggerSnipeVfx(ev.source, ev.side, ev.lane);
 
         if (cEl) {
-          createDamagePopup(cEl, '無効', '#94a3b8');
+          createDamagePopup(cEl, t('battle:popups.immune'), '#94a3b8');
         }
         if (!SNIPE_SKILLS.includes(ev.source)) {
           playSound(SOUNDS.seSkill);
@@ -190,7 +197,11 @@ export async function playEvents(events) {
           `#${sidePrefix}-lanes .cell[data-lane="${ev.lane}"] .card`
         );
         if (cEl) {
-          createDamagePopup(cEl, '頑丈', '#64748b');
+          createDamagePopup(
+            cEl,
+            resolveSkillPopupLabel('sturdy', '頑丈'),
+            '#64748b'
+          );
         }
         playSound(SOUNDS.seSkill);
         await sleep(200);
@@ -205,7 +216,11 @@ export async function playEvents(events) {
         await triggerSnipeVfx(ev.source, ev.side, ev.lane);
 
         if (cEl) {
-          createDamagePopup(cEl, '回避', '#38bdf8');
+          createDamagePopup(
+            cEl,
+            resolveSkillPopupLabel('dodge', '回避'),
+            '#38bdf8'
+          );
         }
         if (!SNIPE_SKILLS.includes(ev.source)) {
           playSound(SOUNDS.seSkill);
@@ -218,7 +233,11 @@ export async function playEvents(events) {
           `#${sidePrefix}-lanes .cell[data-lane="${ev.lane}"] .card`
         );
         if (cEl) {
-          createDamagePopup(cEl, '連撃', '#64748b');
+          createDamagePopup(
+            cEl,
+            resolveSkillPopupLabel('double_strike', '連撃'),
+            '#64748b'
+          );
         }
         playSound(SOUNDS.seSkill);
         await sleep(200);
@@ -260,7 +279,12 @@ export async function playEvents(events) {
                 const reverseEl = document.querySelector(
                   `#${sideKey}-lanes .cell[data-lane="${laneIdx}"] .card`
                 );
-                if (reverseEl) createDamagePopup(reverseEl, '反転', '#a8a29e');
+                if (reverseEl)
+                  createDamagePopup(
+                    reverseEl,
+                    resolveSkillPopupLabel('reverse', '反転'),
+                    '#a8a29e'
+                  );
               }
             });
           });
@@ -275,10 +299,27 @@ export async function playEvents(events) {
           const color = isBuff ? '#4ade80' : '#ef4444';
 
           let label = `${prefix}${ev.amount}`;
-          if (ev.source === 'growth') label = `成長 ${label}`;
-          else if (ev.source === 'corrosion') label = `腐食 ${label}`;
-          else if (ev.source === 'soul_bind') label = `魂縛 ${label}`;
-          else if (ev.source === 'retaliate') label = `報復 ${label}`;
+          if (ev.source === 'growth') {
+            label = t('battle:popups.labeledValue', {
+              label: resolveSkillPopupLabel('growth', '成長'),
+              value: label,
+            });
+          } else if (ev.source === 'corrosion') {
+            label = t('battle:popups.labeledValue', {
+              label: resolveSkillPopupLabel('corrosion', '腐食'),
+              value: label,
+            });
+          } else if (ev.source === 'soul_bind') {
+            label = t('battle:popups.labeledValue', {
+              label: resolveSkillPopupLabel('soul_bind', '魂縛'),
+              value: label,
+            });
+          } else if (ev.source === 'retaliate') {
+            label = t('battle:popups.labeledValue', {
+              label: resolveSkillPopupLabel('retaliate', '報復'),
+              value: label,
+            });
+          }
 
           createDamagePopup(cEl, label, color);
         }
@@ -321,7 +362,7 @@ export async function playEvents(events) {
         if (cEl) {
           triggerShakeAnimation(cEl);
 
-          createDamagePopup(cEl, '破壊', '#991b1b');
+          createDamagePopup(cEl, t('battle:popups.destroy'), '#991b1b');
         }
         updateCardPowerOnly(ev.lane, sidePrefix);
         if (!isNextDamage) {
@@ -386,7 +427,12 @@ export async function playEvents(events) {
             const cEl = document.querySelector(
               `#${sidePrefix}-lanes .cell[data-lane="${ev.lane}"] .card`
             );
-            if (cEl) createDamagePopup(cEl, '吸収', '#4ade80');
+            if (cEl)
+              createDamagePopup(
+                cEl,
+                resolveSkillPopupLabel('absorb', '吸収'),
+                '#4ade80'
+              );
           }
         }
 
@@ -409,7 +455,12 @@ export async function playEvents(events) {
                 const miasmaEl = document.querySelector(
                   `#${sideKey}-lanes .cell[data-lane="${laneIdx}"] .card`
                 );
-                if (miasmaEl) createDamagePopup(miasmaEl, '瘴気', '#a8a29e');
+                if (miasmaEl)
+                  createDamagePopup(
+                    miasmaEl,
+                    resolveSkillPopupLabel('miasma', '瘴気'),
+                    '#a8a29e'
+                  );
               }
             });
           });
@@ -446,7 +497,12 @@ export async function playEvents(events) {
             const cEl = document.querySelector(
               `#${sidePrefix}-lanes .cell[data-lane="${ev.lane}"] .card`
             );
-            if (cEl) createDamagePopup(cEl, '吸収', '#4ade80');
+            if (cEl)
+              createDamagePopup(
+                cEl,
+                resolveSkillPopupLabel('absorb', '吸収'),
+                '#4ade80'
+              );
           }
         }
         updateHPBar();
@@ -482,17 +538,18 @@ export async function playEvents(events) {
           `#${sidePrefix}-lanes .cell[data-lane="${ev.lane}"] .card`
         );
         if (cEl) {
-          const skillLabelMap = {
-            deadly: '必殺付与',
-            pierce: '貫通付与',
-            absorb: '吸収付与',
-            sturdy: '頑丈付与',
-          };
-          createDamagePopup(
-            cEl,
-            skillLabelMap[ev.skillId] || 'スキル付与',
-            '#fbbf24'
-          );
+          const grantedSkillIds = new Set([
+            'deadly',
+            'pierce',
+            'absorb',
+            'sturdy',
+          ]);
+          const popupText = grantedSkillIds.has(ev.skillId)
+            ? t('battle:popups.grantSkillFormat', {
+                skill: resolveSkillPopupLabel(ev.skillId),
+              })
+            : t('battle:popups.skillGranted');
+          createDamagePopup(cEl, popupText, '#fbbf24');
         }
         playSound(SOUNDS.seSkill);
         await sleep(300);
@@ -605,9 +662,13 @@ export async function playEvents(events) {
             `#${sidePrefix}-lanes .cell[data-lane="${ev.lane}"] .card`
           );
           if (cEl) {
-            const popupLabel = SUMMON_SOURCE_POPUP_LABELS[ev.source];
-            if (popupLabel) {
-              createDamagePopup(cEl, popupLabel, '#facc15');
+            const popupDef = SUMMON_SOURCE_POPUP_LABELS[ev.source];
+            if (popupDef) {
+              createDamagePopup(
+                cEl,
+                resolveSkillPopupLabel(popupDef.id, popupDef.ja),
+                '#facc15'
+              );
             }
           }
         }, 50);
@@ -727,7 +788,11 @@ export async function playEvents(events) {
             `#${sidePrefix}-lanes .cell[data-lane="${ev.lane}"] .card`
           );
           if (cEl) {
-            createDamagePopup(cEl, '沈黙', '#cbd5e1');
+            createDamagePopup(
+              cEl,
+              resolveSkillPopupLabel('oblivion', '沈黙'),
+              '#cbd5e1'
+            );
           }
           playSound(SOUNDS.seSkill);
           await sleep(200);
@@ -748,7 +813,11 @@ export async function playEvents(events) {
             `#${sidePrefix}-lanes .cell[data-lane="${ev.lane}"] .card`
           );
           if (cEl) {
-            createDamagePopup(cEl, '忘却', '#cbd5e1');
+            createDamagePopup(
+              cEl,
+              resolveSkillPopupLabel('silence', '忘却'),
+              '#cbd5e1'
+            );
           }
           playSound(SOUNDS.seSkill);
           await sleep(200);
@@ -777,8 +846,13 @@ export async function playEvents(events) {
           `#${sidePrefix}-lanes .cell[data-lane="${ev.lane}"] .card`
         );
 
-        let skillNameText = ev.skillId === 'invincible' ? '無敵' : 'スキル付与';
-        if (ev.source === 'stealth') skillNameText = '潜伏';
+        let skillNameText =
+          ev.skillId === 'invincible'
+            ? resolveSkillPopupLabel('invincible', '無敵')
+            : t('battle:popups.skillGranted');
+        if (ev.source === 'stealth') {
+          skillNameText = resolveSkillPopupLabel('stealth', '潜伏');
+        }
         if (cEl) createDamagePopup(cEl, skillNameText, '#facc15');
 
         if (ev.source === 'stealth' && window.triggerVfx) {
@@ -820,7 +894,11 @@ export async function playEvents(events) {
           `#${sidePrefix}-lanes .cell[data-lane="${ev.lane}"] .card`
         );
         if (cEl) {
-          createDamagePopup(cEl, '解放', '#38bdf8');
+          createDamagePopup(
+            cEl,
+            resolveSkillPopupLabel('unleash', '解放'),
+            '#38bdf8'
+          );
           playSound(SOUNDS.seSkill);
         }
         await sleep(200);
@@ -831,7 +909,11 @@ export async function playEvents(events) {
           `#${sidePrefix}-lanes .cell[data-lane="${ev.lane}"] .card`
         );
         if (cEl) {
-          createDamagePopup(cEl, '無敵', '#cbd5e1');
+          createDamagePopup(
+            cEl,
+            resolveSkillPopupLabel('invincible', '無敵'),
+            '#cbd5e1'
+          );
           playSound(SOUNDS.seSkill);
         }
         await sleep(300);
@@ -842,24 +924,29 @@ export async function playEvents(events) {
           `#${sidePrefix}-lanes .cell[data-lane="${ev.lane}"] .card`
         );
         if (cEl) {
-          createDamagePopup(cEl, '反射', '#a78bfa'); // purple
+          createDamagePopup(
+            cEl,
+            resolveSkillPopupLabel('reflect', '反射'),
+            '#a78bfa'
+          ); // purple
           playSound(SOUNDS.seSkill);
         }
         await sleep(300);
         break;
       }
       case 'valkyria_guard_block': {
+        const guardLabel = resolveSkillPopupLabel('valkyria_guard', '加護');
         if (ev.lane !== undefined && ev.lane !== null) {
           const cEl = document.querySelector(
             `#${sidePrefix}-lanes .cell[data-lane="${ev.lane}"] .card`
           );
           if (cEl) {
-            createDamagePopup(cEl, '加護', VALKYRIA_GUARD_POPUP_COLOR);
+            createDamagePopup(cEl, guardLabel, VALKYRIA_GUARD_POPUP_COLOR);
           }
         } else {
           const hpFill = document.getElementById(`${sidePrefix}-hp-fill`);
           if (hpFill) {
-            createDamagePopup(hpFill, '加護', VALKYRIA_GUARD_POPUP_COLOR);
+            createDamagePopup(hpFill, guardLabel, VALKYRIA_GUARD_POPUP_COLOR);
           }
         }
         playSound(SOUNDS.seSkill);
@@ -873,9 +960,16 @@ export async function playEvents(events) {
           `#${atkPfx}-lanes .cell[data-lane="${ev.lane}"]`
         );
         if (cEl) {
-          createDamagePopup(cEl, ev.skillName, ev.color || '#facc15');
-          // 簒奪 (extort) の場合は専用のVFXを発火させる
-          if (ev.skillName === '簒奪' && window.triggerVfx) {
+          const localizedPopupLabel = resolveSkillPopupLabel(
+            ev.skillId,
+            ev.skillName
+          );
+          createDamagePopup(cEl, localizedPopupLabel, ev.color || '#facc15');
+          // 簒奪 (extort) の場合は専用のVFXを発火させる（言語非依存の skillId を優先判定）
+          if (
+            (ev.skillId === 'extort' || ev.skillName === '簒奪') &&
+            window.triggerVfx
+          ) {
             await window.triggerVfx('anm_skill_extort', ev.side, ev.lane);
           } else {
             playSound(SOUNDS.seSkill);

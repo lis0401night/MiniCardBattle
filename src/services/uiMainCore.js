@@ -1,3 +1,9 @@
+import { isEnglish, t } from '../i18n/index.js';
+import {
+  getCharacterName,
+  getLocalizedLeaderDisplayNameInfo,
+  resolveBattleLeaderDisplayName,
+} from '../i18n/masterAccessors.js';
 import {
   initFortuneEventMode,
   initHighDifficultyEventMode,
@@ -13,7 +19,6 @@ import {
   applySkinToConfig,
 } from '../utils/constants/characters.js';
 import {
-  DEFAULT_PLAYER_NAME,
   GAME_KEY_PREFIX,
   RELOAD_CACHE_CLEAR_TIMEOUT_MS,
   APP_STATE_SELECT_ENEMY_DECK,
@@ -299,40 +304,34 @@ export function updateVolume(val) {
  */
 export function resetGameData() {
   playSound(SOUNDS.seClick);
-  showConfirmModal(
-    '本当に全てのデータを削除しますか？\nデッキと所持カードが初期化されます。(この操作は取り消せません)',
-    () => {
-      // 1個目のOK押下直後の誤タップ（連打）を防ぐため微小ウェイトを挟んで2個目の最終警告ダイアログを表示する
-      setTimeout(() => {
-        showConfirmModal(
-          '【最終確認】\n所持カード・デッキ・解放キャラ・スキン・実績・各種ポイントなど、すべてのセーブデータが完全に消去されます。\n事前に「データ連携」でバックアップを保存していない場合、元に戻すことはできません。\n\n本当にデータを削除してよろしいですか？',
-          () => {
-            const keys = Object.keys(localStorage);
-            keys.forEach((key) => {
-              if (key.startsWith(GAME_KEY_PREFIX)) {
-                localStorage.removeItem(key);
-              }
-            });
-            // 新規作成された実績データも初期化対象に含まれる
-            playSound(SOUNDS.seDestroy);
-            showAlertModal(
-              'データをリセットしました。タイトルに戻ります。',
-              () => {
-                location.reload();
-              }
-            );
-          },
-          null,
-          false,
-          {
-            title: '⚠️ 最終警告',
-            confirmLabel: '削除する',
-            isDanger: true,
-          }
-        );
-      }, 60);
-    }
-  );
+  showConfirmModal(t('modes:services.data.resetConfirm1'), () => {
+    // 1個目のOK押下直後の誤タップ（連打）を防ぐため微小ウェイトを挟んで2個目の最終警告ダイアログを表示する
+    setTimeout(() => {
+      showConfirmModal(
+        t('modes:services.data.resetConfirm2'),
+        () => {
+          const keys = Object.keys(localStorage);
+          keys.forEach((key) => {
+            if (key.startsWith(GAME_KEY_PREFIX)) {
+              localStorage.removeItem(key);
+            }
+          });
+          // 新規作成された実績データも初期化対象に含まれる
+          playSound(SOUNDS.seDestroy);
+          showAlertModal(t('modes:services.data.resetDone'), () => {
+            location.reload();
+          });
+        },
+        null,
+        false,
+        {
+          title: t('modes:services.data.resetFinalTitle'),
+          confirmLabel: t('modes:services.data.resetConfirmButton'),
+          isDanger: true,
+        }
+      );
+    }, 60);
+  });
 }
 
 export function showSyncDataModal() {
@@ -459,7 +458,7 @@ export function importDataFromXML() {
 
           if (!key || !key.startsWith(GAME_KEY_PREFIX)) {
             throw new Error(
-              `無効なバックアップエントリが含まれています。key: ${key}`
+              t('modes:services.data.invalidBackupEntry', { key })
             );
           }
           importedData.push([key, unescapeHtml(rawVal)]);
@@ -476,129 +475,124 @@ export function importDataFromXML() {
             'No valid entries found in XML.',
             {}
           );
-          showAlertModal('有効なバックアップデータが見つかりませんでした。');
+          showAlertModal(t('modes:services.data.noValidBackup'));
           return;
         }
 
-        showConfirmModal(
-          'データを上書きしてよろしいですか？\n取り込んだデータで現在の進行状況が上書きされ、自動的にリロードされます。',
-          () => {
+        showConfirmModal(t('modes:services.data.importConfirm'), () => {
+          try {
+            sendDebugLog(
+              'import_confirm_ok',
+              'User confirmed overwrite. Staging previous data...',
+              {}
+            );
+
+            // 全エントリを先に検証・ステージングし、適用失敗時は旧データを復元する
+            const previousData = Object.keys(localStorage)
+              .filter((key) => key.startsWith(GAME_KEY_PREFIX))
+              .map((key) => [key, localStorage.getItem(key)]);
+
+            sendDebugLog(
+              'import_staging',
+              'Staged previous data, starting write...',
+              {
+                previousCount: previousData.length,
+                previousKeys: previousData.map(([k]) => k),
+              }
+            );
+
             try {
-              sendDebugLog(
-                'import_confirm_ok',
-                'User confirmed overwrite. Staging previous data...',
-                {}
+              // 古いデータを削除
+              previousData.forEach(([key]) => {
+                localStorage.removeItem(key);
+              });
+
+              // 新しいデータを書き込み
+              importedData.forEach(([key, val]) => {
+                localStorage.setItem(key, val);
+              });
+
+              // iOS / Safari PWA のSQLiteデータベースへ強制コミット・フラッシュを促すためのダミーI/O
+              localStorage.setItem(
+                'mini_card_battle_last_write_t',
+                String(Date.now())
               );
-
-              // 全エントリを先に検証・ステージングし、適用失敗時は旧データを復元する
-              const previousData = Object.keys(localStorage)
-                .filter((key) => key.startsWith(GAME_KEY_PREFIX))
-                .map((key) => [key, localStorage.getItem(key)]);
+              localStorage.getItem('mini_card_battle_last_write_t');
+              localStorage.removeItem('mini_card_battle_last_write_t');
 
               sendDebugLog(
-                'import_staging',
-                'Staged previous data, starting write...',
+                'import_write_success',
+                'All imported entries written to localStorage successfully.',
                 {
-                  previousCount: previousData.length,
-                  previousKeys: previousData.map(([k]) => k),
+                  writtenCount: importedData.length,
+                  verification: importedData.map(([k]) => {
+                    const saved = localStorage.getItem(k);
+                    return {
+                      key: k,
+                      savedLength: saved ? saved.length : 0,
+                      savedSnippet: saved ? saved.substring(0, 50) : null,
+                    };
+                  }),
                 }
               );
-
-              try {
-                // 古いデータを削除
-                previousData.forEach(([key]) => {
-                  localStorage.removeItem(key);
-                });
-
-                // 新しいデータを書き込み
-                importedData.forEach(([key, val]) => {
-                  localStorage.setItem(key, val);
-                });
-
-                // iOS / Safari PWA のSQLiteデータベースへ強制コミット・フラッシュを促すためのダミーI/O
-                localStorage.setItem(
-                  'mini_card_battle_last_write_t',
-                  String(Date.now())
-                );
-                localStorage.getItem('mini_card_battle_last_write_t');
-                localStorage.removeItem('mini_card_battle_last_write_t');
-
-                sendDebugLog(
-                  'import_write_success',
-                  'All imported entries written to localStorage successfully.',
-                  {
-                    writtenCount: importedData.length,
-                    verification: importedData.map(([k]) => {
-                      const saved = localStorage.getItem(k);
-                      return {
-                        key: k,
-                        savedLength: saved ? saved.length : 0,
-                        savedSnippet: saved ? saved.substring(0, 50) : null,
-                      };
-                    }),
-                  }
-                );
-              } catch (err) {
-                sendDebugLog(
-                  'import_write_error',
-                  'Failed writing to localStorage. Rolling back...',
-                  {
-                    error: err.toString(),
-                    stack: err.stack,
-                  }
-                );
-
-                // ロールバック
-                Object.keys(localStorage)
-                  .filter((key) => key.startsWith(GAME_KEY_PREFIX))
-                  .forEach((key) => localStorage.removeItem(key));
-                previousData.forEach(([key, val]) =>
-                  localStorage.setItem(key, val)
-                );
-                throw err;
-              }
-
-              sendDebugLog(
-                'import_success_noreload',
-                'State reloaded without page refresh.',
-                {}
-              );
-
-              // ユーザーに書き込み中であることを伝え、待機中のタスクキルを防止する
-              if (typeof showAlertModal === 'function') {
-                showAlertModal(
-                  'バックアップデータを書き込み中ファイルに同期しています...\n完了メッセージが出るまでアプリを閉じずにお待ちください。'
-                );
-              }
-
-              // iOS / Safari PWA のI/Oスレッドにディスクへの書き出し（フラッシュ）を物理的に完了させるため、
-              // 1200ms（1.2秒）の十分な非同期ウェイトを挟んでからアプリを再起動する。
-              setTimeout(() => {
-                if (typeof showAlertModal === 'function') {
-                  showAlertModal(
-                    'バックアップデータの取り込みが完了しました！\nアプリを再起動します。'
-                  );
-                }
-                setTimeout(() => {
-                  location.reload();
-                }, 800);
-              }, 1200);
             } catch (err) {
-              console.error('Import error:', err);
               sendDebugLog(
-                'import_callback_error',
-                'Error in confirm callback.',
+                'import_write_error',
+                'Failed writing to localStorage. Rolling back...',
                 {
                   error: err.toString(),
                   stack: err.stack,
                 }
               );
-              showAlertModal(
-                `インポートに失敗しました。\nエラー: ${err.message || err}`
+
+              // ロールバック
+              Object.keys(localStorage)
+                .filter((key) => key.startsWith(GAME_KEY_PREFIX))
+                .forEach((key) => localStorage.removeItem(key));
+              previousData.forEach(([key, val]) =>
+                localStorage.setItem(key, val)
               );
+              throw err;
             }
+
+            sendDebugLog(
+              'import_success_noreload',
+              'State reloaded without page refresh.',
+              {}
+            );
+
+            // ユーザーに書き込み中であることを伝え、待機中のタスクキルを防止する
+            if (typeof showAlertModal === 'function') {
+              showAlertModal(t('modes:services.data.importWriting'));
+            }
+
+            // iOS / Safari PWA のI/Oスレッドにディスクへの書き出し（フラッシュ）を物理的に完了させるため、
+            // 1200ms（1.2秒）の十分な非同期ウェイトを挟んでからアプリを再起動する。
+            setTimeout(() => {
+              if (typeof showAlertModal === 'function') {
+                showAlertModal(t('modes:services.data.importDone'));
+              }
+              setTimeout(() => {
+                location.reload();
+              }, 800);
+            }, 1200);
+          } catch (err) {
+            console.error('Import error:', err);
+            sendDebugLog(
+              'import_callback_error',
+              'Error in confirm callback.',
+              {
+                error: err.toString(),
+                stack: err.stack,
+              }
+            );
+            showAlertModal(
+              t('modes:services.data.importFailed', {
+                message: err.message || err,
+              })
+            );
           }
-        );
+        });
       } catch (err) {
         console.error('Import error:', err);
         sendDebugLog(
@@ -610,14 +604,16 @@ export function importDataFromXML() {
           }
         );
         showAlertModal(
-          `ファイルのパースに失敗しました。エラー: ${err.message || err}`
+          t('modes:services.data.parseFailed', {
+            message: err.message || err,
+          })
         );
       } finally {
         if (document.body.contains(input)) document.body.removeChild(input);
       }
     };
     reader.onerror = () => {
-      showAlertModal('ファイルの読み込みに失敗しました。');
+      showAlertModal(t('modes:services.data.fileReadFailed'));
       if (document.body.contains(input)) document.body.removeChild(input);
     };
     reader.readAsText(file);
@@ -1364,7 +1360,7 @@ export async function startAttackBattle(enemyPlayerData) {
     navigateToDeckList('select_deck');
   } catch (err) {
     console.error('Failed to start attack battle:', err);
-    showAlertModal('対戦データの読み込みに失敗しました。');
+    showAlertModal(t('modes:services.uiMain.battleLoadFailed'));
   }
 }
 
@@ -1536,7 +1532,7 @@ export function confirmCharSelect() {
       loadDeck();
       switchScreen('screen-deck-edit');
     } else {
-      showAlertModal('デッキは最大10個までです。');
+      showAlertModal(t('modes:services.uiMain.deckLimitReached'));
     }
     return;
   }
@@ -1792,7 +1788,7 @@ export function confirmStageSelect(stageId) {
 
   if (GameState.gameMode === 'defense_register') {
     // 防衛登録：プロフィール設定で保存されたプレイヤー名を使って登録
-    const profileName = GameState.playerName || DEFAULT_PLAYER_NAME;
+    const profileName = resolvePlayerName(GameState.playerName);
     if (window.submitDefenseDeckWrapper) {
       window.submitDefenseDeckWrapper(profileName);
     } else if (typeof window.submitDefenseDeck === 'function') {
@@ -1854,6 +1850,7 @@ export function confirmStageSelect(stageId) {
       applySkinToConfig(GameState.enemyConfig, GameState.enemySkins, {
         allowPlayerStorageFallback: false,
       });
+      const silenceText = isEnglish() ? '...' : '・・・・';
       GameState.dialogueQueue = [
         {
           speaker: 'enemy',
@@ -1863,7 +1860,7 @@ export function confirmStageSelect(stageId) {
               GameState.playerConfig,
               'intro',
               'enemy'
-            ) || '・・・・',
+            ) || silenceText,
         },
         {
           speaker: 'player',
@@ -1873,7 +1870,7 @@ export function confirmStageSelect(stageId) {
               GameState.enemyConfig,
               'intro',
               'player'
-            ) || '・・・・',
+            ) || silenceText,
         },
       ];
       setupDialogueScreen();
@@ -1892,7 +1889,10 @@ export function showExchangeScreen() {
 }
 
 /**
- * 敵のデッキプレビューを表示
+ * 指定された難易度またはイベント種別に応じて、敵のデッキプレビューモーダルを表示する。
+ *
+ * @param {number|string} level - 難易度番号（1: 初級, 2: 中級, 3: 上級）またはイベント種別（'high' | 'fortune'）
+ * @returns {void}
  */
 export function openEnemyDeckPreview(level) {
   if (
@@ -1900,7 +1900,8 @@ export function openEnemyDeckPreview(level) {
     GameState.enemyConfig &&
     GameState.enemyConfig.dungeonDeck
   ) {
-    const titleText = `${GameState.enemyConfig.name} [上級]`;
+    const enemyName = resolveBattleLeaderDisplayName(GameState.enemyConfig);
+    const titleText = `${enemyName} [${t('modes:services.uiMain.diffHard')}]`;
     if (window.showEnemyDeckModal) {
       window.showEnemyDeckModal(
         GameState.enemyConfig.dungeonDeck,
@@ -1918,14 +1919,18 @@ export function openEnemyDeckPreview(level) {
     const deckIds = ENEMY_DECKS[highDeckKey];
     if (!deckIds || deckIds.length === 0) {
       if (window.showAlertModalHook)
-        window.showAlertModalHook(
-          'このキャラクターのデッキデータが見つかりません。'
-        );
+        window.showAlertModalHook(t('modes:services.uiMain.enemyDeckNotFound'));
       return;
     }
     const charConfig = CHARACTERS[enemyCharId];
-    const eventName = charConfig?.event_high?.name || enemyCharId;
-    const titleText = `${eventName} [超級]`;
+    const eventName = isEnglish()
+      ? enemyCharId === 'satan'
+        ? t('modes:highDifficulty.satanHighName')
+        : getLocalizedLeaderDisplayNameInfo(charConfig, 'high').fullName ||
+          charConfig?.event_high?.name ||
+          enemyCharId
+      : charConfig?.event_high?.name || enemyCharId;
+    const titleText = `${eventName} [${t('modes:services.uiMain.diffHigh')}]`;
     // 高難易度専用リーダースキルをモーダルに渡す
     const leaderSkill = resolveLeaderSkill({
       charId: enemyCharId,
@@ -1946,14 +1951,14 @@ export function openEnemyDeckPreview(level) {
     const deckIds = ENEMY_DECKS[fortuneDeckKey];
     if (!deckIds || deckIds.length === 0) {
       if (window.showAlertModalHook)
-        window.showAlertModalHook(
-          'このキャラクターのデッキデータが見つかりません。'
-        );
+        window.showAlertModalHook(t('modes:services.uiMain.enemyDeckNotFound'));
       return;
     }
     const charConfig = CHARACTERS[enemyCharId];
-    const eventName = charConfig?.event_fortune?.name || enemyCharId;
-    const titleText = `${eventName} [特級]`;
+    const eventName = isEnglish()
+      ? getCharacterName(enemyCharId) || enemyCharId
+      : charConfig?.event_fortune?.name || enemyCharId;
+    const titleText = `${eventName} [${t('modes:services.uiMain.diffFortune')}]`;
 
     // 運命の邂逅のリーダースキル（スキル変更およびSP補正適用済み）をモーダルに渡す
     const leaderSkill = resolveLeaderSkill({
@@ -1971,9 +1976,7 @@ export function openEnemyDeckPreview(level) {
 
   if (!GameState.enemyConfig || !ENEMY_DECKS[GameState.enemyConfig.id]) {
     if (window.showAlertModalHook)
-      window.showAlertModalHook(
-        'このキャラクターのデッキデータが見つかりません。'
-      );
+      window.showAlertModalHook(t('modes:services.uiMain.enemyDeckNotFound'));
     return;
   }
 
@@ -1983,11 +1986,18 @@ export function openEnemyDeckPreview(level) {
 
   if (!deckIds || deckIds.length === 0) {
     if (window.showAlertModalHook)
-      window.showAlertModalHook('この難易度のデッキデータが空です。');
+      window.showAlertModalHook(t('modes:services.uiMain.enemyDeckEmpty'));
     return;
   }
 
-  const titleText = `${GameState.enemyConfig.name} [${level === 1 ? '初級' : level === 2 ? '中級' : '上級'}]`;
+  const enemyName = resolveBattleLeaderDisplayName(GameState.enemyConfig);
+  const diffLabel =
+    level === 1
+      ? t('modes:services.uiMain.diffEasy')
+      : level === 2
+        ? t('modes:services.uiMain.diffNormal')
+        : t('modes:services.uiMain.diffHard');
+  const titleText = `${enemyName} [${diffLabel}]`;
   if (window.showEnemyDeckModal) {
     window.showEnemyDeckModal(
       deckIds,

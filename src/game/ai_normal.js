@@ -4,6 +4,7 @@ import { CARD_MASTER } from '../utils/constants/cards.js';
 import { ACTIVE_SKILLS } from '../utils/constants/skills.js';
 import {
   checkIsEasyAI,
+  debugLog,
   getAdventRequirement,
   getCardCurrentPower,
   getCurrentRNG,
@@ -11,6 +12,7 @@ import {
   getSkillValue,
   grantCardSkill,
   hasSkill,
+  isLocalEnvironment,
   isProtectedZeroPowerCard,
   matchesAssembleTarget,
   matchesCallTarget,
@@ -6108,112 +6110,115 @@ export function getBestSimulatedMove() {
   const finalDecision =
     finalGroup[Math.floor(Math.random() * finalGroup.length)];
 
-  const cardName =
-    finalDecision.index !== -1 ? hand[finalDecision.index].name : 'PASS';
+  // ローカル開発・検証環境のみ、AIの決定内容・スコア・シミュレーション前後盤面をコンソール出力する
+  if (isLocalEnvironment()) {
+    const cardName =
+      finalDecision.index !== -1 ? hand[finalDecision.index].name : 'PASS';
 
-  let resInfo = '';
-  if (
-    finalDecision.useSkill &&
-    (skill.action === 'devilhunter_resurrect' ||
-      skill.action === 'overdrive') &&
-    finalDecision.leaderSkillTargetIdx !== undefined
-  ) {
-    const resCard = finalDecision.leaderSkillTargetUid
-      ? discard.find(
-          (c) =>
-            c &&
-            (c.baseId === finalDecision.leaderSkillTargetUid ||
-              c.id === finalDecision.leaderSkillTargetUid)
+    let resInfo = '';
+    if (
+      finalDecision.useSkill &&
+      (skill.action === 'devilhunter_resurrect' ||
+        skill.action === 'overdrive') &&
+      finalDecision.leaderSkillTargetIdx !== undefined
+    ) {
+      const resCard = finalDecision.leaderSkillTargetUid
+        ? discard.find(
+            (c) =>
+              c &&
+              (c.baseId === finalDecision.leaderSkillTargetUid ||
+                c.id === finalDecision.leaderSkillTargetUid)
+          )
+        : discard[finalDecision.leaderSkillTargetIdx];
+      if (resCard) resInfo = ` (Resurrect: ${resCard.name})`;
+    } else if (
+      finalDecision.useSkill &&
+      skill.action === 'daemon_call' &&
+      finalDecision.leaderSkillTargetIdx !== undefined
+    ) {
+      const deckList = GameState.enemyDeck || [];
+      const dcCard = finalDecision.leaderSkillTargetUid
+        ? deckList.find(
+            (c) =>
+              c &&
+              (c.uid === finalDecision.leaderSkillTargetUid ||
+                c.id === finalDecision.leaderSkillTargetUid)
+          )
+        : deckList[finalDecision.leaderSkillTargetIdx];
+      if (dcCard) resInfo = ` (DaemonCall: ${dcCard.name})`;
+    }
+
+    console.log(
+      `[AI Decision] ${cardName} -> Lane: ${finalDecision.lane}${resInfo} (LeaderSkill: ${finalDecision.useSkill ? 'YES' : 'NO'})`
+    );
+    console.log(
+      `[AI Reasoning] Score: ${finalDecision.score.toFixed(3)}, Candidates: ${bestGroup.length}`
+    );
+
+    // 詳細な盤面ログ出力（シミュレーション前の状態のみ）
+    const dumpB = (b) =>
+      b
+        .map((c) =>
+          c
+            ? `${c.name}(${c.currentPower !== undefined ? c.currentPower : c.power})`
+            : 'EMPTY'
         )
-      : discard[finalDecision.leaderSkillTargetIdx];
-    if (resCard) resInfo = ` (Resurrect: ${resCard.name})`;
-  } else if (
-    finalDecision.useSkill &&
-    skill.action === 'daemon_call' &&
-    finalDecision.leaderSkillTargetIdx !== undefined
-  ) {
-    const deckList = GameState.enemyDeck || [];
-    const dcCard = finalDecision.leaderSkillTargetUid
-      ? deckList.find(
-          (c) =>
-            c &&
-            (c.uid === finalDecision.leaderSkillTargetUid ||
-              c.id === finalDecision.leaderSkillTargetUid)
-        )
-      : deckList[finalDecision.leaderSkillTargetIdx];
-    if (dcCard) resInfo = ` (DaemonCall: ${dcCard.name})`;
-  }
+        .join(' | ');
+    console.log(
+      `[AI DEBUG] Before: [Player] ${dumpB(opBoard)} vs [AI] ${dumpB(myBoard)}`
+    );
 
-  console.log(
-    `[AI Decision] ${cardName} -> Lane: ${finalDecision.lane}${resInfo} (LeaderSkill: ${finalDecision.useSkill ? 'YES' : 'NO'})`
-  );
-  console.log(
-    `[AI Reasoning] Score: ${finalDecision.score.toFixed(3)}, Candidates: ${bestGroup.length}`
-  );
-
-  // 詳細な盤面ログ出力（シミュレーション前の状態のみ）
-  const dumpB = (b) =>
-    b
-      .map((c) =>
-        c
-          ? `${c.name}(${c.currentPower !== undefined ? c.currentPower : c.power})`
-          : 'EMPTY'
-      )
-      .join(' | ');
-  console.log(
-    `[AI DEBUG] Before: [Player] ${dumpB(opBoard)} vs [AI] ${dumpB(myBoard)}`
-  );
-
-  // 最初のプレイアクションを含む完全なアクションキューを再構築
-  const fullActionQueue = [];
-  if (finalDecision.index !== -1) {
-    const firstChoice = finalDecision.choiceIndexQueue
-      ? finalDecision.choiceIndexQueue[0]
-      : undefined;
-    const secondChoice =
-      finalDecision.choiceIndexQueue &&
-      finalDecision.choiceIndexQueue.length > 1
-        ? finalDecision.choiceIndexQueue[1]
+    // 最初のプレイアクションを含む完全なアクションキューを再構築
+    const fullActionQueue = [];
+    if (finalDecision.index !== -1) {
+      const firstChoice = finalDecision.choiceIndexQueue
+        ? finalDecision.choiceIndexQueue[0]
         : undefined;
-    fullActionQueue.push({
-      type: 'play',
-      targetIdx: finalDecision.index,
-      laneIdx: finalDecision.lane,
-      choices: firstChoice,
-      choices2: secondChoice,
-      cardTokenLanes: finalDecision.cardTokenLanes,
-    });
-  } else {
-    fullActionQueue.push({ type: 'pass' });
-  }
+      const secondChoice =
+        finalDecision.choiceIndexQueue &&
+        finalDecision.choiceIndexQueue.length > 1
+          ? finalDecision.choiceIndexQueue[1]
+          : undefined;
+      fullActionQueue.push({
+        type: 'play',
+        targetIdx: finalDecision.index,
+        laneIdx: finalDecision.lane,
+        choices: firstChoice,
+        choices2: secondChoice,
+        cardTokenLanes: finalDecision.cardTokenLanes,
+      });
+    } else {
+      fullActionQueue.push({ type: 'pass' });
+    }
 
-  if (finalDecision.actionQueue && Array.isArray(finalDecision.actionQueue)) {
-    fullActionQueue.push(...finalDecision.actionQueue);
-  }
+    if (finalDecision.actionQueue && Array.isArray(finalDecision.actionQueue)) {
+      fullActionQueue.push(...finalDecision.actionQueue);
+    }
 
-  // シミュレーション実行後の予想盤面（After）を再計算してデバッグログに常に出力
-  const afterSim = processActionSequence(
-    fullActionQueue,
-    finalDecision.useSkill,
-    skill?.action,
-    finalDecision.tokenLanes,
-    'before',
-    finalDecision.leaderSkillTargetIdx,
-    finalDecision.leaderSkillTargetUid,
-    null,
-    null,
-    null,
-    finalDecision.leaderCardSkillActions || null
-  );
-  if (afterSim) {
-    console.log(
-      `[AI DEBUG] After:  [Player] ${dumpB(afterSim.playerBoard)} (HP:${afterSim.playerHP}) vs [AI] ${dumpB(afterSim.enemyBoard)} (HP:${afterSim.enemyHP})`
+    // シミュレーション実行後の予想盤面（After）を再計算してデバッグログに出力
+    const afterSim = processActionSequence(
+      fullActionQueue,
+      finalDecision.useSkill,
+      skill?.action,
+      finalDecision.tokenLanes,
+      'before',
+      finalDecision.leaderSkillTargetIdx,
+      finalDecision.leaderSkillTargetUid,
+      null,
+      null,
+      null,
+      finalDecision.leaderCardSkillActions || null
     );
-  }
-  if (finalDecision.actionQueue) {
-    console.log(
-      `[AI DEBUG] ActionQueue: ${JSON.stringify(finalDecision.actionQueue)}`
-    );
+    if (afterSim) {
+      console.log(
+        `[AI DEBUG] After:  [Player] ${dumpB(afterSim.playerBoard)} (HP:${afterSim.playerHP}) vs [AI] ${dumpB(afterSim.enemyBoard)} (HP:${afterSim.enemyHP})`
+      );
+    }
+    if (finalDecision.actionQueue) {
+      console.log(
+        `[AI DEBUG] ActionQueue: ${JSON.stringify(finalDecision.actionQueue)}`
+      );
+    }
   }
 
   // 【重要システム処理】通常プレイの意思決定決定時において、
@@ -11146,31 +11151,31 @@ export function evaluateAdhocTokenLanes(
   }
 
   if (bestLane === -1) {
-    console.log(
-      `[AI CALL] Cancelled placement (Score: ${maxScore.toFixed(1)})`
-    );
+    debugLog(`[AI CALL] Cancelled placement (Score: ${maxScore.toFixed(1)})`);
     return null;
   }
 
   // 以前の evaluateAdhocTokenLanes に合わせて、最善レーンの配列形式で統一
-  const dumpB = (b) =>
-    b
-      .map((c) =>
-        c
-          ? `${c.name}(${c.currentPower !== undefined ? c.currentPower : c.power})`
-          : 'EMPTY'
-      )
-      .join(' | ');
-  console.log(
-    `[AI CALL] ${tokenCard ? tokenCard.name : 'unknown'} -> Lane: ${bestLane} (Score: ${maxScore.toFixed(1)})`
-  );
-  console.log(
-    `[AI CALL] Before: [Player] ${dumpB(GameState.playerBoard)} vs [AI] ${dumpB(GameState.enemyBoard)}`
-  );
-  if (bestSimState) {
+  if (isLocalEnvironment()) {
+    const dumpB = (b) =>
+      b
+        .map((c) =>
+          c
+            ? `${c.name}(${c.currentPower !== undefined ? c.currentPower : c.power})`
+            : 'EMPTY'
+        )
+        .join(' | ');
     console.log(
-      `[AI CALL] After:  [Player] ${dumpB(bestSimState.playerBoard)} (HP:${bestSimState.playerHP}) vs [AI] ${dumpB(bestSimState.enemyBoard)} (HP:${bestSimState.enemyHP})`
+      `[AI CALL] ${tokenCard ? tokenCard.name : 'unknown'} -> Lane: ${bestLane} (Score: ${maxScore.toFixed(1)})`
     );
+    console.log(
+      `[AI CALL] Before: [Player] ${dumpB(GameState.playerBoard)} vs [AI] ${dumpB(GameState.enemyBoard)}`
+    );
+    if (bestSimState) {
+      console.log(
+        `[AI CALL] After:  [Player] ${dumpB(bestSimState.playerBoard)} (HP:${bestSimState.playerHP}) vs [AI] ${dumpB(bestSimState.enemyBoard)} (HP:${bestSimState.enemyHP})`
+      );
+    }
   }
 
   return [bestLane];

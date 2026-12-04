@@ -1,3 +1,6 @@
+import { t } from '../i18n/index.js';
+import { getStatusName } from '../i18n/masterAccessors.js';
+import { getSkillDesc, getStatusDesc } from '../i18n/skillDescResolver.js';
 import { SKILLS } from '../utils/constants/skills.js';
 import { STATUSES } from '../utils/constants/statuses.js';
 import {
@@ -78,20 +81,19 @@ export function updateCardDetail(c) {
     textColor = '#facc15';
   } else if (!c) {
     if (GameState.isDiscardingMode) {
-      if (GameState.isDiscardingExact) {
-        html = `<div class="skill-info" style="color:#facc15; font-weight:bold;">捨てるカードを${GameState.discardMaxCount}枚選んでください</div>`;
-      } else {
-        html = `<div class="skill-info" style="color:#facc15; font-weight:bold;">捨てるカードを${GameState.discardMaxCount}枚まで選んでください</div>`;
-      }
+      const discardKey = GameState.isDiscardingExact
+        ? 'ui:battleGuide.discardExact'
+        : 'ui:battleGuide.discardUpTo';
+      html = `<div class="skill-info" style="color:#facc15; font-weight:bold;">${t(discardKey, { count: GameState.discardMaxCount })}</div>`;
       textColor = '#facc15';
     } else if (GameState.isPlacementMode) {
-      html = `<div class="skill-info" style="color:#facc15; font-weight:bold;">${GameState.placementMessage || '配置する場所を選んでください'}</div>`;
+      html = `<div class="skill-info" style="color:#facc15; font-weight:bold;">${GameState.placementMessage || t('ui:battleGuide.defaultPlacement')}</div>`;
       textColor = '#facc15';
     } else if (GameState.isEnemyTargetMode) {
-      html = `<div class="skill-info" style="color:#facc15; font-weight:bold;">相手のカードを${GameState.targetMaxCount}枚選んでください</div>`;
+      html = `<div class="skill-info" style="color:#facc15; font-weight:bold;">${t('ui:battleGuide.selectEnemy', { count: GameState.targetMaxCount })}</div>`;
       textColor = '#facc15';
     } else if (GameState.isAlliedTargetMode) {
-      html = `<div class="skill-info" style="color:#facc15; font-weight:bold;">自分のカードを${GameState.targetMaxCount}枚選んでください</div>`;
+      html = `<div class="skill-info" style="color:#facc15; font-weight:bold;">${t('ui:battleGuide.selectAlly', { count: GameState.targetMaxCount })}</div>`;
       textColor = '#facc15';
     } else if (GameState.isInvokeSelectMode) {
       const selectedHandPower = (GameState.discardSelectedIndices || []).reduce(
@@ -105,7 +107,7 @@ export function updateCardDetail(c) {
         0
       );
       const totalSelectedPower = selectedHandPower + selectedBoardPower;
-      html = `<div class="skill-info" style="color:#facc15; font-weight:bold;">招来: 捨てる手札・場のカードを選んでください（合計パワー: ${totalSelectedPower}）</div>`;
+      html = `<div class="skill-info" style="color:#facc15; font-weight:bold;">${t('ui:battleGuide.invokeSelect', { power: totalSelectedPower })}</div>`;
       textColor = '#facc15';
     }
   } else {
@@ -192,13 +194,12 @@ export function updateCardDetail(c) {
               : sk.value !== undefined && sk.value !== null
                 ? sk.value
                 : '';
-          const skillEffect =
-            typeof def.desc === 'function' ? def.desc(sk.value) : def.desc;
+          const skillEffect = getStatusDesc(def.id, sk.value);
           const badgeClass = def.badgeClass || '';
 
           html += `<div class="skill-header">
                             <div class="card-skill-tag ${badgeClass}">
-                                ${iconPrefix}${def.name}${valStr}
+                                ${iconPrefix}${getStatusName(def.id)}${valStr}
                             </div>
                         </div>
                         <div class="skill-desc">${skillEffect}</div>`;
@@ -214,9 +215,7 @@ export function updateCardDetail(c) {
           const iconPrefix = skillIcon ? renderSkillIconHtml(skillIcon) : '';
 
           // 合体(union)など、第2引数にスキルオブジェクト自体（targetId/summonId等）を必要とするdescに対応
-          const skillEffect = resolveDesc(
-            typeof s.desc === 'function' ? s.desc(sk.value, sk) : s.desc
-          );
+          const skillEffect = resolveDesc(getSkillDesc(sk.id, sk.value, sk));
           const countSuffix = sk.count > 1 ? ` * ${sk.count}` : '';
 
           const isAccordionSkill =
@@ -241,11 +240,7 @@ export function updateCardDetail(c) {
                 const choIconHtml = choInfo.icon
                   ? renderSkillIconHtml(choInfo.icon)
                   : '';
-                const cDesc = resolveDesc(
-                  typeof cs.desc === 'function'
-                    ? cs.desc(cho.value, cho)
-                    : cs.desc
-                );
+                const cDesc = resolveDesc(getSkillDesc(cho.id, cho.value, cho));
                 subDetailsHtml += `
                                         <div style="margin-left: 10px; border-left: 2px solid #475569; padding-left: 10px; margin-top: 8px; margin-bottom: 8px;">
                                             <div class="card-skill-tag" style="font-size: 0.75rem; padding: 1px 6px;">${choIconHtml}${choInfo.fullName}</div>
@@ -258,7 +253,7 @@ export function updateCardDetail(c) {
             html += `
                             <details class="choice-accordion" style="margin-bottom: 4px; width: 100%;">
                                 <summary style="list-style: none; cursor: pointer; outline: none; width: 100%;">
-                                    <div class="card-skill-tag" style="display: flex; align-items: center; justify-content: center; gap: 10px; width: 110px; position: relative; margin: 0 auto;">
+                                    <div class="card-skill-tag" style="display: flex; align-items: center; justify-content: center; gap: 10px; min-width: 110px; width: fit-content; padding: 2px 24px 2px 12px; position: relative; margin: 0 auto;">
                                         <span>${iconPrefix}${skillName}${val}${countSuffix}</span>
                                         <span class="accordion-icon" style="font-size: 0.7rem; position: absolute; right: 8px;">▼</span>
                                     </div>
@@ -280,7 +275,7 @@ export function updateCardDetail(c) {
         }
       });
     } else {
-      html += `<div class="skill-desc">能力なし</div>`;
+      html += `<div class="skill-desc">${t('ui:cardDetail.noSkills')}</div>`;
     }
     html += '</div>';
   }
@@ -340,7 +335,7 @@ export function showDeckRefreshEffect(owner) {
   if (!battleScreen) return;
   const effectEl = document.createElement('div');
   effectEl.className = 'deck-refresh-effect';
-  effectEl.innerText = '山札補充';
+  effectEl.innerText = t('battle:hud.deckRefresh');
   if (owner === 'blue') effectEl.style.top = '65%';
   else effectEl.style.top = '35%';
   battleScreen.appendChild(effectEl);
@@ -441,7 +436,7 @@ export function showSpeechBubble(target, damageAmount = null) {
 
   // シャドウ（ドッペルゲンガー）は無言
   if (target === 'red' && GameState.enemyConfig.isShadow) {
-    msg = '・・・・';
+    msg = t('battle:hud.speechShadow');
   }
 
   const bubble = document.getElementById(
@@ -488,7 +483,7 @@ export function showSpeechBubble(target, damageAmount = null) {
 export function showSkillConfirm() {
   const s = GameState.playerConfig.leaderSkill;
   if (!s) {
-    showAlertModal('リーダースキルはありません');
+    showAlertModal(t('ui:leaderSkillModal.noSkill'));
     return;
   }
   playSound(SOUNDS.seClick);
@@ -498,14 +493,16 @@ export function showSkillConfirm() {
   let canExecute = false;
 
   if (!s.cost) {
-    statusText = 'パッシブスキル（常に発動）';
+    statusText = t('ui:leaderSkillModal.passiveActive');
     color = '#4ade80';
     canExecute = false;
   } else if (GameState.playerSP >= s.cost) {
     const isDaemonCallBlocked =
       (s.action === 'daemon_call' &&
         ((GameState.playerDeck || []).length === 0 ||
-          (GameState.playerSealedLanes || [0, 0, 0]).every((t) => t > 0))) ||
+          (GameState.playerSealedLanes || [0, 0, 0]).every(
+            (turns) => turns > 0
+          ))) ||
       (s.action === 'demonic_call' &&
         ![
           ...(GameState.playerDeck || []),
@@ -519,23 +516,25 @@ export function showSkillConfirm() {
       !GameState.isPlacementMode &&
       !isDaemonCallBlocked
     ) {
-      statusText = '発動可能です！';
+      statusText = t('ui:leaderSkillModal.ready');
       color = '#4ade80';
       canExecute = true;
     } else if (isDaemonCallBlocked) {
       statusText =
         (GameState.playerDeck || []).length === 0
-          ? '現在発動できません（山札がありません）'
-          : '現在発動できません（召喚可能なレーンがありません）';
+          ? t('ui:leaderSkillModal.blockedNoDeck')
+          : t('ui:leaderSkillModal.blockedNoLane');
       color = '#facc15';
       canExecute = false;
     } else {
-      statusText = '現在発動できません（自分のターン待機中のみ）';
+      statusText = t('ui:leaderSkillModal.notReadyWait');
       color = '#facc15';
       canExecute = false;
     }
   } else {
-    statusText = `発動まであと ${s.cost - GameState.playerSP} SP`;
+    statusText = t('ui:leaderSkillModal.spRemaining', {
+      remaining: s.cost - GameState.playerSP,
+    });
     color = '#f87171';
     canExecute = false;
   }
@@ -567,15 +566,15 @@ export function showEnemySkillConfirm() {
   let color = '';
 
   if (!s.cost) {
-    statusText = 'パッシブスキル（常に発動）';
+    statusText = t('ui:leaderSkillModal.passiveActive');
     color = '#4ade80';
   } else {
     const r = Math.max(0, s.cost - GameState.enemySP);
     if (r === 0) {
-      statusText = '発動可能状態です！注意！';
+      statusText = t('ui:leaderSkillModal.enemyReadyWarning');
       color = '#ef4444';
     } else {
-      statusText = `発動まであと ${r} SP`;
+      statusText = t('ui:leaderSkillModal.spRemaining', { remaining: r });
       color = '#f87171';
     }
   }

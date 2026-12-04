@@ -2,6 +2,19 @@
  * @fileoverview バトルの勝敗判定や終了処理、それに伴う報酬付与・ダイアログ設定などを担当するモジュール。
  */
 
+import { isEnglish, t } from '../../i18n/index.js';
+import {
+  ensureStoryBundleEnLoaded,
+  getLocalizedFallbackStoryDialogue,
+  getLocalizedPlayerTalks,
+  getLocalizedStoryDialogueEntry,
+  getLocalizedStoryNarrations,
+} from '../../i18n/storyLoader.js';
+import {
+  ensureDungeonMobEnLoaded,
+  ensureTournamentEnLoaded,
+} from '../../i18n/eventDialoguesLoader.js';
+import { resolveBattleLeaderDisplayName } from '../../i18n/masterAccessors.js';
 import { GameState } from '../../state/gameState.js';
 import {
   closeSkillConfirm,
@@ -47,12 +60,8 @@ import { cleanupTutorial, handleTutorialEnd } from '../tutorialEngine.js';
 import { cleanupOnlineTimer } from './onlineTimer.js';
 import { cleanupOnlineDisconnectManager } from './onlineDisconnectManager.js';
 import {
-  PLAYER_TALKS,
   STORY_BGM_CHANGE_BATTLE,
-  STORY_DIALOGUES,
   STORY_LATE_DIALOGUE_BATTLE,
-  STORY_NARRATIONS,
-  getFallbackStoryDialogue,
 } from '../../utils/constants/storyDialogues.js';
 import { getTournamentPostBattleAnnounce } from '../../utils/constants/eventTournamentDialogues.js';
 import { saveTournamentProgress } from '../tournament.js';
@@ -202,32 +211,38 @@ function buildResultDialogueQueue() {
     const isShadow = GameState.enemyConfig.isShadow;
     const enemyId = isShadow ? 'shadow' : GameState.enemyConfig.id;
     const battleCount = GameState.battleCount;
+    const useEn = isEnglish();
 
-    let postDialogs = [];
     const isLate = battleCount >= STORY_LATE_DIALOGUE_BATTLE;
-    const dialogueSource =
-      STORY_DIALOGUES[playerId]?.[enemyId]?.[isLate ? 'late' : 'early'];
-    if (dialogueSource?.post && Array.isArray(dialogueSource.post)) {
-      postDialogs = dialogueSource.post.map((line) => ({ ...line }));
-    } else {
-      postDialogs = getFallbackStoryDialogue(
+    const postDialogs =
+      getLocalizedStoryDialogueEntry(
+        playerId,
+        enemyId,
+        isLate,
+        'post',
+        useEn
+      ) ||
+      getLocalizedFallbackStoryDialogue(
         playerId,
         isShadow ? playerId : enemyId,
         false,
-        isLate
+        isLate,
+        useEn
       );
-    }
 
-    const playerTalk = PLAYER_TALKS[playerId]?.[battleCount] || [
-      '周囲の安全を確保しました。',
-      '前進を継続しましょう。',
+    const playerTalk = getLocalizedPlayerTalks(
+      playerId,
+      battleCount,
+      useEn
+    ) || [
+      t('modes:dialogue.defaultPlayerTalk1'),
+      t('modes:dialogue.defaultPlayerTalk2'),
     ];
-    const postNarrationRaw = STORY_NARRATIONS[battleCount]?.post || [
-      '強敵を打ち倒した一行は、さらなる深部を目指し歩みを進めるのだった。',
-    ];
-    const postNarrations = Array.isArray(postNarrationRaw)
-      ? postNarrationRaw
-      : [postNarrationRaw];
+    const postNarrations = getLocalizedStoryNarrations(
+      battleCount,
+      'post',
+      useEn
+    ) || [t('modes:dialogue.defaultStoryPostNarration')];
 
     let queue = [...postDialogs];
 
@@ -297,7 +312,9 @@ function buildResultDialogueQueue() {
       },
     ];
   } else {
-    GameState.dialogueQueue = [{ speaker: 'narrator', text: '引き分けです。' }];
+    GameState.dialogueQueue = [
+      { speaker: 'narrator', text: t('battle:result.draw') },
+    ];
   }
 
   if (GameState.gameMode === 'tournament' && GameState.tournament) {
@@ -462,7 +479,7 @@ function resolveDefenseResult() {
 
     playSound(SOUNDS.seSkill);
     showAlertModal(
-      `防衛戦に勝利しました！\n防衛ポイントを ${winPoints} Pt 獲得しました！`,
+      t('battle:result.defenseWinMessage', { points: winPoints }),
       () => {
         cleanupBattleState();
         setupDialogueScreen();
@@ -616,14 +633,20 @@ function resolveFortuneRewards() {
       if (item.type === 'handicap') {
         breakdownText += `\n  ${item.name}: +${item.points}pt`;
       } else if (item.type === 'grade') {
-        breakdownText += `\n  達成レベル ${item.label}: +${item.points}pt`;
+        breakdownText += t('battle:result.fortuneGradeBreakdown', {
+          label: item.label,
+          points: item.points,
+        });
       }
     });
 
     playSound(SOUNDS.seSkill);
     showPointAcquisitionModal({
-      title: '特級目標達成',
-      message: `特級目標ポイントを ${result.totalEarned} Pt 獲得しました！${breakdownText}`,
+      title: t('battle:result.fortuneAchievementTitle'),
+      message: t('battle:result.fortuneAchievementMessage', {
+        points: result.totalEarned,
+        breakdown: breakdownText,
+      }),
       points: result.totalEarned,
       totalPoints: finalTotalPts,
       color: '#f97316',
@@ -699,10 +722,12 @@ export function resolveHighDifficultyRewards() {
 
   playSound(SOUNDS.seSkill);
   showPointAcquisitionModal({
-    title: isFirstClear ? '高難易度 初回クリア！' : '高難易度 クリア！',
+    title: isFirstClear
+      ? t('battle:result.highDiffFirstClearTitle')
+      : t('battle:result.highDiffClearTitle'),
     message: isFirstClear
-      ? `初回クリアボーナスとして高難易度ポイントを ${earnedPts} Pt 獲得しました！`
-      : `高難易度ポイントを ${earnedPts} Pt 獲得しました！`,
+      ? t('battle:result.highDiffFirstClearMessage', { points: earnedPts })
+      : t('battle:result.highDiffClearMessage', { points: earnedPts }),
     points: earnedPts,
     totalPoints: totalPts,
     color: '#ef4444',
@@ -914,7 +939,9 @@ export function endBattle() {
 
         const enemyUuid = qInfo.opponentUuid || '';
         const enemyName =
-          qInfo.opponentName || GameState.enemyConfig?.name || '対戦相手';
+          qInfo.opponentName ||
+          resolveBattleLeaderDisplayName(GameState.enemyConfig) ||
+          t('battle:result.opponentFallback');
         const enemyRating = qInfo.opponentRating || 0;
         const enemyDeckObjects =
           Array.isArray(GameState.battleStartEnemyDeckObjects) &&
@@ -977,7 +1004,17 @@ export function endBattle() {
     recordDailyMissionWin(GameState.gameMode);
   }
 
-  setTimeout(() => {
+  if (isEnglish()) {
+    if (GameState.gameMode === 'story') {
+      ensureStoryBundleEnLoaded(GameState.playerConfig?.id);
+    } else if (GameState.gameMode === 'tournament') {
+      ensureTournamentEnLoaded();
+    } else if (GameState.gameMode === 'battle_dungeon') {
+      ensureDungeonMobEnLoaded();
+    }
+  }
+
+  setTimeout(async () => {
     playPostBattleBGM();
     GameState.appState = 'post_dialogue';
 
@@ -985,6 +1022,16 @@ export function endBattle() {
       cleanupBattleState();
       handleTutorialEnd();
       return;
+    }
+
+    if (isEnglish()) {
+      if (GameState.gameMode === 'story') {
+        await ensureStoryBundleEnLoaded(GameState.playerConfig?.id);
+      } else if (GameState.gameMode === 'tournament') {
+        await ensureTournamentEnLoaded();
+      } else if (GameState.gameMode === 'battle_dungeon') {
+        await ensureDungeonMobEnLoaded();
+      }
     }
 
     buildResultDialogueQueue();
@@ -1175,7 +1222,7 @@ export function cleanupBattleState() {
 export function returnToTitle() {
   // チュートリアルモードの場合はチュートリアル選択画面に戻る
   if (GameState.gameMode === 'tutorial') {
-    showConfirmModal('チュートリアルを中断しますか？', () => {
+    showConfirmModal(t('battle:confirm.abortTutorial'), () => {
       stopAllBGM();
       cleanupTutorial();
       cleanupBattleState();
@@ -1187,7 +1234,7 @@ export function returnToTitle() {
     });
     return;
   }
-  showConfirmModal('バトルを諦めますか？', () => {
+  showConfirmModal(t('battle:confirm.surrenderBattle'), () => {
     dispatchBattleAction({ type: 'retire', owner: 'blue' });
   });
 }

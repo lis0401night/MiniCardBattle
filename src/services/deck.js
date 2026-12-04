@@ -1,5 +1,7 @@
 import { prepareBattle } from '../game/battle/index.js';
 import { resolveDungeonDeck } from '../game/battleDungeon.js';
+import { t } from '../i18n/index.js';
+import { getLocalizedDefaultLeaderDeckName } from '../i18n/masterAccessors.js';
 import { GameState, saveUserProfile } from '../state/gameState.js';
 import { resolveValidIconId } from '../utils/constants/avatars.js';
 import { hydratePlayerConfig } from '../utils/constants/battleDungeon.js';
@@ -395,10 +397,9 @@ export function createDefaultLeaderDecks() {
   leaderIds.forEach((id, idx) => {
     const char = CHARACTERS[id];
     if (char && initialDecks.length < MAX_DECK_SLOTS) {
-      const shortName = char.name.split(' ').pop();
       initialDecks.push({
         id: `deck_${Date.now()}_${idx}`,
-        name: `${shortName}デッキ`.substring(0, 12),
+        name: getLocalizedDefaultLeaderDeckName(id),
         leaderId: id,
         playmatId: null,
         playerSkins: {},
@@ -1299,7 +1300,9 @@ export function createNewDeck(leaderId) {
 
   const newDeck = {
     id: `deck_${Date.now()}_${GameState.decks.length}`,
-    name: `デッキ${GameState.decks.length + 1}`,
+    name: t('screens:deckList.defaultDeckName', {
+      num: GameState.decks.length + 1,
+    }),
     leaderId: leaderId || 'knight',
     playmatId: null,
     playerSkins: {},
@@ -1517,7 +1520,7 @@ export function removeCardFromDeck(cardId) {
 
 export function clearDeck() {
   playSound(SOUNDS.seClick);
-  showConfirmModal('デッキのカードをすべて削除しますか？', () => {
+  showConfirmModal(t('modes:services.deck.clearConfirm'), () => {
     GameState.playerDeckSelection = [];
     renderDeckEdit();
   });
@@ -1525,7 +1528,7 @@ export function clearDeck() {
 
 export function resetDeck() {
   playSound(SOUNDS.seClick);
-  showConfirmModal('デッキを初期状態に戻しますか？', () => {
+  showConfirmModal(t('modes:services.deck.resetConfirm'), () => {
     GameState.playerDeckSelection = getInitialDeck();
     renderDeckEdit();
   });
@@ -1534,7 +1537,7 @@ export function resetDeck() {
 export function finishDeckEdit() {
   if (GameState.playerDeckSelection.length !== DECK_SIZE) {
     playSound(SOUNDS.seClick);
-    showAlertModal(`デッキを${DECK_SIZE}枚にしてください！`);
+    showAlertModal(t('modes:services.deck.invalidSize', { size: DECK_SIZE }));
     return;
   }
   playSound(SOUNDS.seClick);
@@ -1609,7 +1612,7 @@ export async function submitDefenseDeck(providedName = null) {
     });
 
     if (result && result.success) {
-      showAlertModal('防衛デッキの登録が完了しました！', () => {
+      showAlertModal(t('modes:services.deck.defenseRegistered'), () => {
         showDefenseMenu();
       });
     } else {
@@ -1618,8 +1621,7 @@ export async function submitDefenseDeck(providedName = null) {
   } catch (err) {
     console.error('Registration error:', err);
     showAlertModal(
-      '登録に失敗しました。サーバーの設定や接続を確認してください。\n' +
-        err.message
+      t('modes:services.deck.defenseRegisterFailed', { message: err.message })
     );
   }
 }

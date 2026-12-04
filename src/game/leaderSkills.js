@@ -1,3 +1,9 @@
+import { t } from '../i18n/index.js';
+import {
+  getCardName,
+  getLeaderSkillName,
+  resolveSkillPopupLabel,
+} from '../i18n/masterAccessors.js';
 import {
   renderBoard,
   renderHand,
@@ -154,8 +160,8 @@ export async function activateLeaderSkill(
       if (isBlue && window.showAlertModalHook) {
         window.showAlertModalHook(
           (targetDeck || []).length === 0
-            ? '山札にカードがないため発動できません。'
-            : '現在山札に召喚可能なカードがないため発動できません。'
+            ? t('battle:errors.leaderNoDeck')
+            : t('battle:errors.leaderNoSummonableDeck')
         );
       }
       GameState.isProcessing = prevProc;
@@ -175,9 +181,7 @@ export async function activateLeaderSkill(
     ].some((c) => c && !c.isToken && !c.id?.startsWith('token_'));
     if (!hasAnyNonToken) {
       if (isBlue && window.showAlertModalHook) {
-        window.showAlertModalHook(
-          'デッキに戻せるカードがないため発動できません。'
-        );
+        window.showAlertModalHook(t('battle:errors.leaderNoReturnCards'));
       }
       GameState.isProcessing = prevProc;
       return;
@@ -432,8 +436,8 @@ export async function executeLeaderSkillAction(
         validCards,
         999,
         owner,
-        '召喚するカードを選択',
-        'デッキからカードを1枚選び、自分のレーンに召喚します。',
+        t('battle:prompts.leaderSummonDeckTitle'),
+        t('battle:prompts.leaderSummonDeckDesc'),
         true,
         1,
         'daemon_call'
@@ -484,7 +488,12 @@ export async function executeLeaderSkillAction(
       let successCall = false;
       let targetLane = -1;
       while (!successCall) {
-        GameState.placementMessage = `${config?.leaderSkill?.name || '次元斬'}: 「${restoredCard.name}」を召喚するレーンを選んでください`;
+        GameState.placementMessage = t('battle:prompts.summonLaneWithSkill', {
+          skill:
+            getLeaderSkillName(config?.leaderSkill) ||
+            getLeaderSkillName('daemon_call'),
+          cardName: getCardName(restoredCard),
+        });
         let selectedLanes = null;
         try {
           selectedLanes = await waitPlayerLaneSelection(
@@ -495,7 +504,7 @@ export async function executeLeaderSkillAction(
             initialRestrictLanes,
             true,
             true,
-            '召喚完了'
+            t('battle:hud.confirmSummon')
           );
         } finally {
           GameState.placementMessage = null;
@@ -634,8 +643,8 @@ export async function executeLeaderSkillAction(
           validCards,
           999,
           owner,
-          '召喚するカードを選択',
-          'デッキからカードを1枚選び、自分のレーンに召喚します。',
+          t('battle:prompts.leaderSummonDeckTitle'),
+          t('battle:prompts.leaderSummonDeckDesc'),
           false,
           1,
           'demonic_call'
@@ -687,7 +696,12 @@ export async function executeLeaderSkillAction(
         let targetLane = -1;
         let canceledToReselectCard = false;
         while (targetLane === -1 && !canceledToReselectCard) {
-          GameState.placementMessage = `${config?.leaderSkill?.name || '万魔の招来'}: 「${restoredCard.name}」を召喚するレーンを選んでください`;
+          GameState.placementMessage = t('battle:prompts.summonLaneWithSkill', {
+            skill:
+              getLeaderSkillName(config?.leaderSkill) ||
+              getLeaderSkillName('demonic_call'),
+            cardName: getCardName(restoredCard),
+          });
           let selectedLanes = null;
           try {
             selectedLanes = await waitPlayerLaneSelection(
@@ -698,7 +712,7 @@ export async function executeLeaderSkillAction(
               initialRestrictLanes,
               true,
               true,
-              '召喚完了'
+              t('battle:hud.confirmSummon')
             );
           } finally {
             GameState.placementMessage = null;
@@ -807,7 +821,7 @@ export async function executeLeaderSkillAction(
         tokenLanes,
         false, // checkConstraints（配置スキルのため制約チェックなし）
         true, // canCancel
-        '配置完了' // buttonText
+        t('battle:hud.confirmPlace') // buttonText
       );
       if (!selectedLanes || selectedLanes.length === 0) return; // キャンセルされた場合
       const l = selectedLanes[0];
@@ -835,7 +849,7 @@ export async function executeLeaderSkillAction(
         tokenLanes,
         true,
         true,
-        '召喚完了'
+        t('battle:hud.confirmSummon')
       );
       if (!selectedLanes || selectedLanes.length === 0) return;
       const l = selectedLanes[0];
@@ -957,7 +971,7 @@ export async function executeLeaderSkillAction(
         2,
         owner,
         true,
-        '封印する相手のレーンを2つまで選んでください',
+        t('battle:prompts.leaderSealLanes'),
         true
       );
       if (selectedEnemyLanes === null) return;
@@ -973,7 +987,7 @@ export async function executeLeaderSkillAction(
           null, // tokenLanes
           false, // checkConstraints（配置なので制約なし）
           true, // canCancel
-          '配置完了' // buttonText
+          t('battle:hud.confirmPlace') // buttonText
         );
         if (selectedAlliedLanes === null) return;
         if (selectedAlliedLanes.length === 0) {
@@ -996,7 +1010,7 @@ export async function executeLeaderSkillAction(
         2,
         owner,
         true,
-        '相手のレーンを2つまで選んでください',
+        t('battle:prompts.leaderSelectEnemyLanesTwo'),
         true
       );
       if (selectedLanes.length === 0) return;
@@ -1025,7 +1039,7 @@ export async function executeLeaderSkillAction(
       tokenLanes,
       false, // checkConstraints（配置なので制約なし）
       true, // canCancel
-      '配置完了' // buttonText
+      t('battle:hud.confirmPlace') // buttonText
     );
     if (!selectedLanes) return;
     const validSelectedLanes = [];
@@ -1048,8 +1062,8 @@ export async function executeLeaderSkillAction(
       if (hasEnemyCard) {
         const message =
           action === 'tomb_guard' || action === 'death_judgment'
-            ? 'ダメージを与える相手のカードを1枚選んでください'
-            : '破壊する相手のカードを1枚選んでください';
+            ? t('battle:prompts.leaderDamageEnemyCardOne')
+            : t('battle:prompts.leaderDestroyEnemyCardOne');
         const selectedLanes = await waitPlayerEnemyLaneSelection(
           1,
           owner,
@@ -1084,7 +1098,7 @@ export async function executeLeaderSkillAction(
           1,
           owner,
           true,
-          '破壊する相手のカードを1枚選んでください'
+          t('battle:prompts.leaderDestroyEnemyCardOne')
         );
         if (selectedLanes.length === 0) return;
         enemyTargetLane = selectedLanes[0];
@@ -1161,8 +1175,8 @@ export async function executeLeaderSkillAction(
           validCards,
           999,
           owner,
-          `${srcLabel}からカードを選択`,
-          'カードを1枚自分のレーンに出します。'
+          t('battle:prompts.leaderSelectFromZoneTitle', { zone: srcLabel }),
+          t('battle:prompts.leaderPlaceCardDesc')
         );
       }
       if (!selectedCard) return;
@@ -1318,13 +1332,23 @@ export async function executeLeaderSkillAction(
     };
 
     // パート1: 自分の墓地から（forcedTargetUidで直接選択）
-    await performResurrect(myDiscard, '自分の墓地', false, forcedTargetUid);
+    await performResurrect(
+      myDiscard,
+      t('battle:modals.myGraveyard'),
+      false,
+      forcedTargetUid
+    );
     // パート2: 相手の墓地から（aiDecisionの相手墓地ターゲットUIDで直接選択）
     const oppForcedUid =
       owner === 'red' && GameState.aiDecision
         ? GameState.aiDecision.leaderSkillOppTargetUid
         : null;
-    await performResurrect(oppDiscard, '相手の墓地', true, oppForcedUid);
+    await performResurrect(
+      oppDiscard,
+      t('battle:modals.opponentGraveyard'),
+      true,
+      oppForcedUid
+    );
     // overdrive は手動でイベント処理済みのため、Engine呼び出しをスキップする
   } else if (action === 'devilhunter_resurrect') {
     const graveEvents = createGraveKeeperEvents(GameState);
@@ -1361,8 +1385,8 @@ export async function executeLeaderSkillAction(
           validCards,
           maxPow,
           owner,
-          '復活: 配置するカードを選択',
-          '自分の墓地からカードを1枚配置します。'
+          t('battle:prompts.resurrectModalTitle'),
+          t('battle:prompts.leaderResurrectDesc')
         );
       }
       if (!selectedCard) return;
@@ -1559,7 +1583,7 @@ export async function executeLeaderSkillAction(
         2,
         owner,
         false,
-        '捨てるカードを最大2枚選んでください'
+        t('battle:prompts.leaderDiscardUpToTwo')
       );
 
       if (window.triggerVfx) {
@@ -1647,7 +1671,7 @@ export async function executeLeaderSkillAction(
         myCount,
         owner,
         true,
-        `手札を${myCount}枚選択して捨ててください`
+        t('battle:prompts.discardExact', { count: myCount })
       );
 
       if (window.triggerVfx) {
@@ -1701,7 +1725,11 @@ export async function executeLeaderSkillAction(
       // 戦乙女の加護: 対象側に加護が有効な場合はダメージを0（無効化）にする
       if (isValkyriaGuardActive(GameState, opId)) {
         if (hpFill) {
-          createDamagePopup(hpFill, '加護', VALKYRIA_GUARD_POPUP_COLOR);
+          createDamagePopup(
+            hpFill,
+            resolveSkillPopupLabel('valkyria_guard', '加護'),
+            VALKYRIA_GUARD_POPUP_COLOR
+          );
         }
         playSound(SOUNDS.seSkill);
       } else {
@@ -1818,7 +1846,7 @@ export async function executeLeaderSkillAction(
             1,
             owner,
             true,
-            '相手のカードを1枚選んでください',
+            t('battle:prompts.selectEnemyCardOne'),
             false
           )
             .then((lanes) => {
@@ -2515,7 +2543,7 @@ export async function executeLeaderSkillAction(
         c &&
         c.id &&
         c.id.startsWith('tk_') &&
-        (c.baseId === 'token_ignis' || c.name === 'イグニス')
+        (c.baseId === 'token_ignis' || c.id === 'token_ignis')
       ) {
         c.imgUrl = skinImg || c.imgUrl;
       }

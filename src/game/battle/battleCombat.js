@@ -4,6 +4,12 @@
  * バトル中の主要なアクションと戦闘ロジックを管理するモジュール。
  */
 
+import { t } from '../../i18n/index.js';
+import {
+  getCardName,
+  getSkillName,
+  resolveSkillPopupLabel,
+} from '../../i18n/masterAccessors.js';
 import { GameState } from '../../state/gameState.js';
 import { CARD_MASTER } from '../../utils/constants/cards.js';
 import { ACTIVE_SKILLS } from '../../utils/constants/skills.js';
@@ -15,6 +21,7 @@ import {
 import {
   checkIsFortuneMode,
   checkIsOnlineMode,
+  debugLog,
   getFortuneEnemyCharId,
 } from '../../utils/gameUtils.js';
 import {
@@ -65,7 +72,10 @@ import {
   waitPlayerHandSelection,
   waitPlayerLaneSelection,
 } from './battleSelection.js';
-import { findMatchingFortuneBanRule } from '../../utils/constants/fortuneHandicaps.js';
+import {
+  findMatchingFortuneBanRule,
+  getFortuneBanTargetLabel,
+} from '../../utils/constants/fortuneHandicaps.js';
 import { evaluateBestTriggerMove } from '../ai.js';
 import { waitAIThinkingDelay } from './thinkingState.js';
 
@@ -410,7 +420,10 @@ async function triggerDiscardSkill(owner, card, skillId, skillLabel) {
   }
 
   while (!successCall) {
-    GameState.placementMessage = `${skillLabel}: 「${card.name}」を召喚するレーンを選んでください`;
+    GameState.placementMessage = t('battle:prompts.summonLaneWithSkill', {
+      skill: skillLabel,
+      cardName: getCardName(card),
+    });
     // AI（通常・ソロ対戦）の場合は「号令(call)」と同様に、現在の最新盤面を踏まえたリアルタイムシミュレーション
     // （evaluateBestLanesForToken）によって最善レーンを決定させるため、tokenLanes に null を渡す。
     // プレイヤーの場合は合法レーンのみをハイライト・選択制限するため validLanes を渡す。
@@ -429,7 +442,7 @@ async function triggerDiscardSkill(owner, card, skillId, skillLabel) {
       targetTokenLanes,
       true, // checkConstraints (召喚ルール制約チェック有効)
       true, // canCancel (キャンセル可能)
-      '召喚完了', // buttonText
+      t('battle:hud.confirmSummon'), // buttonText
       true // _skipImmediateDiscard
     );
     GameState.placementMessage = null;
@@ -474,7 +487,7 @@ async function triggerDiscardSkill(owner, card, skillId, skillLabel) {
  * @returns {Promise<boolean>} 召喚に成功した場合は true、キャンセルまたは召喚不可の場合は false
  */
 export async function triggerMadnessSkill(owner, card) {
-  return triggerDiscardSkill(owner, card, 'madness', '狂気');
+  return triggerDiscardSkill(owner, card, 'madness', getSkillName('madness'));
 }
 
 /**
@@ -488,7 +501,12 @@ export async function triggerMadnessSkill(owner, card) {
  * @returns {Promise<boolean>} 召喚に成功した場合は true、キャンセルまたは召喚不可の場合は false
  */
 export async function triggerReanimateSkill(owner, card) {
-  return triggerDiscardSkill(owner, card, 'reanimate', '反魂');
+  return triggerDiscardSkill(
+    owner,
+    card,
+    'reanimate',
+    getSkillName('reanimate')
+  );
 }
 
 /**
@@ -568,7 +586,7 @@ export async function checkAndTriggerCounter(
     await waitAIThinkingDelay(300);
   } else {
     // 【プレイヤーの場合（オンライン/PVPのターンプレイヤー含む）】
-    const promptMsg = '誘発: 召喚するカードを1枚選んでください';
+    const promptMsg = t('battle:prompts.triggerSelectCard');
 
     while (true) {
       const arr = await waitPlayerHandSelection(
@@ -587,7 +605,7 @@ export async function checkAndTriggerCounter(
 
       if (!pickedCard || !hasSkill(pickedCard, 'trigger')) {
         if (typeof window.showAlertModal === 'function') {
-          window.showAlertModal('「誘発」スキルを持つカードのみ召喚できます。');
+          window.showAlertModal(t('battle:prompts.triggerOnlyAlert'));
         }
         await sleep(500);
         continue;
@@ -596,13 +614,16 @@ export async function checkAndTriggerCounter(
       const validLanes = getValidSummonLanes(triggerOwner, pickedCard);
       if (validLanes.length === 0) {
         if (typeof window.showAlertModal === 'function') {
-          window.showAlertModal('このカードを召喚できるレーンがありません。');
+          window.showAlertModal(t('battle:prompts.noSummonLaneAlert'));
         }
         await sleep(500);
         continue;
       }
 
-      GameState.placementMessage = `誘発: 「${pickedCard.name}」を召喚するレーンを選んでください`;
+      GameState.placementMessage = t('battle:prompts.summonLaneWithSkill', {
+        skill: getSkillName('trigger'),
+        cardName: getCardName(pickedCard),
+      });
       const selectedLanes = await waitPlayerLaneSelection(
         1,
         triggerOwner,
@@ -611,7 +632,7 @@ export async function checkAndTriggerCounter(
         validLanes, // tokenLanes
         true, // checkConstraints
         true, // canCancel
-        'キャンセル', // buttonText
+        t('battle:hud.cancel'), // buttonText
         true // _skipImmediateDiscard
       );
       GameState.placementMessage = null;
@@ -1012,7 +1033,8 @@ export async function triggerSplitSkill(owner, lane, card) {
   const cEl = document.querySelector(
     `#${owner === 'blue' ? 'player' : 'enemy'}-lanes .cell[data-lane="${lane}"] .card`
   );
-  if (cEl) createDamagePopup(cEl, '分裂', '#facc15');
+  if (cEl)
+    createDamagePopup(cEl, resolveSkillPopupLabel('split', '分裂'), '#facc15');
   await sleep(PLACE_ANIMATION_DURATION);
 }
 
@@ -1035,7 +1057,12 @@ export function triggerRetaliateSkill(owner) {
           const revEl = document.querySelector(
             `#${sideKey}-lanes .cell[data-lane="${idx}"] .card`
           );
-          if (revEl) createDamagePopup(revEl, '反転', '#a8a29e');
+          if (revEl)
+            createDamagePopup(
+              revEl,
+              resolveSkillPopupLabel('reverse', '反転'),
+              '#a8a29e'
+            );
         }
       });
     });
@@ -1054,7 +1081,14 @@ export function triggerRetaliateSkill(owner) {
       if (allyEl) {
         const prefix = buffVal > 0 ? '+' : '';
         const color = buffVal > 0 ? '#f87171' : '#ef4444';
-        createDamagePopup(allyEl, `報復 ${prefix}${buffVal}`, color);
+        createDamagePopup(
+          allyEl,
+          t('battle:popups.labeledValue', {
+            label: resolveSkillPopupLabel('retaliate', '報復'),
+            value: `${prefix}${buffVal}`,
+          }),
+          color
+        );
       }
     }
   }
@@ -1151,7 +1185,7 @@ export async function triggerExplodeSkill(owner, lane, card) {
   const val = getSkillValue(card, 'explode') || 3;
   const adj = lane === 1 ? [0, 2] : [1];
 
-  console.log(`Exploding at ${lane} with value ${val}`);
+  debugLog(`Exploding at ${lane} with value ${val}`);
 
   if (window.triggerVfx) {
     await window.triggerVfx('anm_skill_explode', owner, lane);
@@ -1192,7 +1226,14 @@ export async function triggerExplodeSkill(owner, lane, card) {
           void cEl.offsetWidth; // リフローを発生させてアニメーションを再トリガー
           cEl.classList.add('anim-shake');
         });
-        createDamagePopup(cEl, `誘爆 -${val}`, '#ef4444');
+        createDamagePopup(
+          cEl,
+          t('battle:popups.labeledValue', {
+            label: resolveSkillPopupLabel('explode', '誘爆'),
+            value: `-${val}`,
+          }),
+          '#ef4444'
+        );
       }
     });
 
@@ -1202,7 +1243,7 @@ export async function triggerExplodeSkill(owner, lane, card) {
         `#${side}-lanes .cell[data-lane="${j}"] .card`
       );
       if (cEl) {
-        createDamagePopup(cEl, '無効', '#94a3b8');
+        createDamagePopup(cEl, t('battle:popups.immune'), '#94a3b8');
       }
     });
 
@@ -1261,7 +1302,11 @@ export function drawCard(owner) {
       // 戦乙女の加護（アンジェのリーダースキル）が有効な場合は山札補充ペナルティダメージも0（無効化）にする
       if (isValkyriaGuardActive(GameState, owner)) {
         if (hpFill) {
-          createDamagePopup(hpFill, '加護', VALKYRIA_GUARD_POPUP_COLOR);
+          createDamagePopup(
+            hpFill,
+            resolveSkillPopupLabel('valkyria_guard', '加護'),
+            VALKYRIA_GUARD_POPUP_COLOR
+          );
         }
         playSound(SOUNDS.seSkill);
       } else {
@@ -1333,7 +1378,9 @@ export async function playCard(o, hI, l, depth = 0, isAbilitySummon = false) {
     if (matchedBanRule) {
       if (window.showAlertModalHook) {
         window.showAlertModalHook(
-          `特級目標により「${matchedBanRule.name.replace(/使用禁止/g, '')}」カードは使用できません。`
+          t('battle:constraints.fortuneBanned', {
+            target: getFortuneBanTargetLabel(matchedBanRule),
+          })
         );
       }
       return false;
@@ -1394,7 +1441,11 @@ export async function playCard(o, hI, l, depth = 0, isAbilitySummon = false) {
         `#${o === 'blue' ? 'player' : 'enemy'}-lanes .cell[data-lane="${l}"] .card`
       );
       if (targetEl) {
-        createDamagePopup(targetEl, '起動', '#38bdf8');
+        createDamagePopup(
+          targetEl,
+          resolveSkillPopupLabel('startup', '起動'),
+          '#38bdf8'
+        );
       }
 
       playSound(SOUNDS.sePlace);

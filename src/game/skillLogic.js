@@ -1,3 +1,10 @@
+import { isEnglish, t } from '../i18n/index.js';
+import {
+  getCardName,
+  getKeywordLabel,
+  getSkillName,
+  resolveSkillPopupLabel,
+} from '../i18n/masterAccessors.js';
 import { getIsHost } from '../services/multiplayer.js';
 import {
   playSummonAnimation,
@@ -34,9 +41,11 @@ import {
   grantCardSkill,
   grantCardStatus,
   getSeededRandom,
+  getSkillTargetKind,
   getSkillTargetLabel,
   getSkillValue,
   hasSkill,
+  isLocalEnvironment,
   playSound,
   registerSkillResolvingSpawn,
   releaseSkillResolvingSpawns,
@@ -146,7 +155,11 @@ export async function handleStartupDispelled(
     `#${owner === 'blue' ? 'player' : 'enemy'}-lanes .cell[data-lane="${targetLane}"] .card`
   );
   if (targetEl) {
-    createDamagePopup(targetEl, '起動', '#facc15');
+    createDamagePopup(
+      targetEl,
+      resolveSkillPopupLabel('startup', '起動'),
+      '#facc15'
+    );
     playSound(SOUNDS.seSkill);
   }
 }
@@ -396,7 +409,11 @@ async function applyLeaderDamageWithGuard(
 
   if (isValkyriaGuardActive(GameState, targetSide)) {
     if (targetHpEl)
-      createDamagePopup(targetHpEl, '加護', VALKYRIA_GUARD_POPUP_COLOR);
+      createDamagePopup(
+        targetHpEl,
+        resolveSkillPopupLabel('valkyria_guard', '加護'),
+        VALKYRIA_GUARD_POPUP_COLOR
+      );
     playSound(SOUNDS.seSkill);
     // 加護によりダメージが無効化されたため、簒奪（extort）は発動しない
     updateHPBar();
@@ -482,7 +499,9 @@ async function executeGroupDestruction(targets) {
         const isGuard = isValkyriaGuardActive(GameState, t.side);
         createDamagePopup(
           tgtEl,
-          isGuard ? '加護' : '無効',
+          isGuard
+            ? resolveSkillPopupLabel('valkyria_guard', '加護')
+            : t('battle:popups.immune'),
           isGuard ? VALKYRIA_GUARD_POPUP_COLOR : '#94a3b8'
         );
       }
@@ -491,7 +510,7 @@ async function executeGroupDestruction(targets) {
       t.card.animClass = 'anim-shake';
 
       if (tgtEl) {
-        createDamagePopup(tgtEl, '破壊', '#ef4444');
+        createDamagePopup(tgtEl, t('battle:popups.destroy'), '#ef4444');
       }
       if (t.card.voiceCategory && !playedVoices.has(t.card.voiceCategory)) {
         playCardVoice(t.card, 'death');
@@ -704,7 +723,11 @@ export async function resolveActiveSkillEffect(
       invoke: '招来',
       protection: '保護',
     };
-    let popupLabel = labels[skillId] || SKILLS[skillId]?.name || 'スキル';
+    const basePopupLabel = resolveSkillPopupLabel(
+      skillId,
+      labels[skillId] || SKILLS[skillId]?.name || ''
+    );
+    let popupLabel = basePopupLabel;
     const TARGET_RULE_SKILLS = [
       'summon',
       'call',
@@ -717,7 +740,10 @@ export async function resolveActiveSkillEffect(
     if (TARGET_RULE_SKILLS.includes(skillId)) {
       const targetLabel = getSkillTargetLabel(currentSkill);
       if (targetLabel) {
-        popupLabel = `${labels[skillId] || skillId}(${targetLabel})`;
+        popupLabel = t('battle:popups.callWithTarget', {
+          skill: basePopupLabel,
+          target: targetLabel,
+        });
       }
     }
     if (!EXCLUDE_POPUP_SKILLS.includes(skillId)) {
@@ -853,21 +879,34 @@ export async function resolveActiveSkillEffect(
         while (!success) {
           const targetSkillNames =
             Array.isArray(targetSkills) && targetSkills.length > 0
-              ? targetSkills.map((sId) => SKILLS?.[sId]?.name || sId).join('、')
+              ? targetSkills
+                  .map((sId) => getSkillName(sId) || SKILLS?.[sId]?.name || sId)
+                  .join(isEnglish() ? ', ' : '、')
               : null;
+          const localizedKeyword = targetKeyword
+            ? getKeywordLabel(targetKeyword)
+            : null;
           const promptMsg = targetSkillNames
-            ? `召喚: 「${targetSkillNames}」能力を持つカードを1枚まで選んでください`
+            ? t('battle:prompts.summonSelectBySkills', {
+                skills: targetSkillNames,
+              })
             : Array.isArray(targetIds) && targetIds.length > 0
-              ? '召喚: 召喚するカードを1枚まで選んでください'
-              : targetKeyword
-                ? `召喚: 「${targetKeyword}」カードを1枚まで選んでください`
+              ? t('battle:prompts.summonSelectAny')
+              : localizedKeyword
+                ? t('battle:prompts.summonSelectByKeyword', {
+                    keyword: localizedKeyword,
+                  })
                 : isTargetToken
                   ? reqPower !== undefined && reqPower !== null
-                    ? `召喚: パワー${reqPower}以下のトークンカードを1枚まで選んでください`
-                    : '召喚: トークンカードを1枚まで選んでください'
+                    ? t('battle:prompts.summonSelectTokenMaxPower', {
+                        power: reqPower,
+                      })
+                    : t('battle:prompts.summonSelectToken')
                   : reqPower !== undefined && reqPower !== null
-                    ? `パワー${reqPower}以下のカードを1枚まで選んでください`
-                    : '召喚: 召喚するカードを1枚まで選んでください';
+                    ? t('battle:prompts.summonSelectMaxPower', {
+                        power: reqPower,
+                      })
+                    : t('battle:prompts.summonSelectAny');
           const arr = await waitPlayerHandSelection(1, o, false, promptMsg);
           if (!arr || arr.length === 0) {
             break; // キャンセル
@@ -884,29 +923,40 @@ export async function resolveActiveSkillEffect(
                   (pickedCard.baseId &&
                     presentBoardIds.includes(pickedCard.baseId)));
               const alertMsg = isAlreadyOnBoard
-                ? '既に自分の場に存在するカードは召喚できません。'
+                ? t('battle:prompts.summonAlertAlreadyOnBoard')
                 : isSelf
-                  ? '自身と同じカードのみ召喚できます。'
+                  ? t('battle:prompts.summonAlertSelfOnly')
                   : isTargetToken
                     ? reqPower !== undefined && reqPower !== null
-                      ? `パワー${reqPower}以下のトークンカードのみ召喚できます。`
-                      : 'トークンカードのみ召喚できます。'
+                      ? t('battle:prompts.summonAlertTokenMaxPower', {
+                          power: reqPower,
+                        })
+                      : t('battle:prompts.summonAlertTokenOnly')
                     : targetSkillNames
-                      ? `「${targetSkillNames}」能力を持つカードのみ召喚できます。`
+                      ? t('battle:prompts.summonAlertSkillsOnly', {
+                          skills: targetSkillNames,
+                        })
                       : Array.isArray(targetIds) && targetIds.length > 0
-                        ? '指定されたカードのみ召喚できます。'
-                        : targetKeyword
-                          ? `「${targetKeyword}」カードのみ召喚できます。`
+                        ? t('battle:prompts.summonAlertSpecifiedOnly')
+                        : localizedKeyword
+                          ? t('battle:prompts.summonAlertKeywordOnly', {
+                              keyword: localizedKeyword,
+                            })
                           : reqPower !== undefined && reqPower !== null
-                            ? `パワー${reqPower}以下のカードのみ召喚できます。`
-                            : '召喚の対象外のカードです。';
+                            ? t('battle:prompts.summonAlertMaxPowerOnly', {
+                                power: reqPower,
+                              })
+                            : t('battle:prompts.summonAlertInvalid');
               window.showAlertModal(alertMsg);
             }
             await sleep(500);
             continue;
           }
 
-          GameState.placementMessage = `召喚: 「${pickedCard.name}」を召喚するレーンを選んでください`;
+          GameState.placementMessage = t('battle:prompts.summonLaneWithSkill', {
+            skill: getSkillName('summon'),
+            cardName: getCardName(pickedCard),
+          });
           const lanes = await waitPlayerLaneSelection(
             1,
             o,
@@ -915,7 +965,7 @@ export async function resolveActiveSkillEffect(
             null, // 全レーン候補
             true, // checkConstraints（制約チェック有効）
             true, // canCancel（キャンセル可能）
-            'キャンセル'
+            t('battle:hud.cancel')
           );
           GameState.placementMessage = null;
 
@@ -1032,7 +1082,7 @@ export async function resolveActiveSkillEffect(
             1,
             o,
             false,
-            '召喚するカードを1枚まで選んでください'
+            t('battle:prompts.forgeSelectCard')
           );
           if (!arr || arr.length === 0) break;
 
@@ -1043,8 +1093,8 @@ export async function resolveActiveSkillEffect(
             if (typeof window.showAlertModal === 'function') {
               window.showAlertModal(
                 hasSkill(pickedCard, 'equip')
-                  ? '装備できるレーンがありません。'
-                  : '「武装」を持つカードのレーンにのみ召喚できます。'
+                  ? t('battle:prompts.forgeNoEquipLaneAlert')
+                  : t('battle:prompts.forgeArmSelfOnlyAlert')
               );
             }
             await sleep(500);
@@ -1062,7 +1112,7 @@ export async function resolveActiveSkillEffect(
             restrictLanes,
             true,
             true,
-            'キャンセル'
+            t('battle:hud.cancel')
           );
 
           if (lanes && lanes.length > 0) {
@@ -1377,7 +1427,10 @@ export async function resolveActiveSkillEffect(
       let successSummon = false;
       let targetLane = -1;
       while (!successSummon) {
-        GameState.placementMessage = `招来: 「${pickedHandCard.name}」を召喚するレーンを選んでください`;
+        GameState.placementMessage = t('battle:prompts.summonLaneWithSkill', {
+          skill: getSkillName('invoke'),
+          cardName: getCardName(pickedHandCard),
+        });
         let selectedLanes = null;
         try {
           selectedLanes = await waitPlayerLaneSelection(
@@ -1388,7 +1441,7 @@ export async function resolveActiveSkillEffect(
             legalLanes,
             true,
             true,
-            '召喚を完了',
+            t('battle:hud.confirmSummonFull'),
             true
           );
         } finally {
@@ -1456,7 +1509,10 @@ export async function resolveActiveSkillEffect(
         let successSummon = false;
         let targetLane = -1;
         while (!successSummon) {
-          GameState.placementMessage = `招来: 「${restoredCard.name}」を召喚するレーンを選んでください`;
+          GameState.placementMessage = t('battle:prompts.summonLaneWithSkill', {
+            skill: getSkillName('invoke'),
+            cardName: getCardName(restoredCard),
+          });
           let selectedLanes = null;
           try {
             selectedLanes = await waitPlayerLaneSelection(
@@ -1467,7 +1523,7 @@ export async function resolveActiveSkillEffect(
               legalLanes,
               true,
               true,
-              '召喚を完了',
+              t('battle:hud.confirmSummonFull'),
               true
             );
           } finally {
@@ -1534,7 +1590,11 @@ export async function resolveActiveSkillEffect(
     // 演出
     playSkillSound(skillId);
     if (cEl) {
-      createDamagePopup(cEl, '変身', '#facc15');
+      createDamagePopup(
+        cEl,
+        resolveSkillPopupLabel('metamorph', '変身'),
+        '#facc15'
+      );
       const cardEl = cEl.querySelector('.card');
       if (cardEl) cardEl.classList.add('anim-shake');
       await sleep(300);
@@ -1669,12 +1729,14 @@ export async function resolveActiveSkillEffect(
         }
 
         if (foundBranch) {
-          console.log(
-            `[AI Decision Branch Switch] Switched to branch key: ${branchKey}`
-          );
-          console.log(
-            `[AI Decision Branch Switch] foundBranch details: ${JSON.stringify(foundBranch)}`
-          );
+          if (isLocalEnvironment()) {
+            console.log(
+              `[AI Decision Branch Switch] Switched to branch key: ${branchKey}`
+            );
+            console.log(
+              `[AI Decision Branch Switch] foundBranch details: ${JSON.stringify(foundBranch)}`
+            );
+          }
           GameState.aiDecision.actionQueue = JSON.parse(
             JSON.stringify(foundBranch.actionQueue)
           );
@@ -1712,7 +1774,7 @@ export async function resolveActiveSkillEffect(
     const h = o === 'blue' ? GameState.playerHand : GameState.enemyHand;
     const count = skillValue || 1;
     playSkillSound(skillId);
-    createDamagePopup(cEl, '入替', '#facc15');
+    createDamagePopup(cEl, resolveSkillPopupLabel('draw', '入替'), '#facc15');
     const selectedIndices = await waitPlayerHandSelection(count, o);
     if (o === 'red' && selectedIndices && selectedIndices.length > 0) {
       // AIの思考時間を演出
@@ -1732,7 +1794,11 @@ export async function resolveActiveSkillEffect(
     await sleep(500);
   } else if (skillId === 'shuffle') {
     playSkillSound(skillId);
-    createDamagePopup(cEl, '攪乱', '#facc15');
+    createDamagePopup(
+      cEl,
+      resolveSkillPopupLabel('shuffle', '攪乱'),
+      '#facc15'
+    );
 
     // オンライン対戦時、乱数シードの消費順序をホスト・ゲスト間で一致させるため、ホスト側の盤面から処理する順序に固定
     let processOrder = ['blue', 'red'];
@@ -1866,7 +1932,7 @@ export async function resolveActiveSkillEffect(
         summonPredefinedLanes,
         false, // ルール：スキルによる「使役/奇襲」は「配置(Place)」扱いのため、制約チェックは無視する
         true, // canCancel: 動的シミュレーションでパスが最善の場合は空配列を許容
-        '配置完了',
+        t('battle:hud.confirmPlace'),
         false,
         pendingSkills
       );
@@ -2056,9 +2122,7 @@ export async function resolveActiveSkillEffect(
       GameState.gameMode === 'tutorial' &&
       GameState.tutorial?.id === 'leader_cthulhu'
     ) {
-      await showMessage(
-        '「分身」スキルが発動したよ！\n分身には強化されたパワーが引き継がれる！\n左のレーンに分身を配置してね！'
-      );
+      await showMessage(t('tutorial:messages.cloneSkillGuide'));
       hideMessage();
     }
 
@@ -2077,7 +2141,7 @@ export async function resolveActiveSkillEffect(
       restrictLanes,
       false,
       true,
-      '配置完了',
+      t('battle:hud.confirmPlace'),
       false,
       pendingSkills
     );
@@ -2173,7 +2237,7 @@ export async function resolveActiveSkillEffect(
   } else if (skillId === 'fate') {
     const roll = Math.floor(getSeededRandom() * 6) + 1;
     playSound(SOUNDS.seSkill);
-    createDamagePopup(cEl, '運命', '#facc15');
+    createDamagePopup(cEl, resolveSkillPopupLabel('fate', '運命'), '#facc15');
     await sleep(500);
 
     if (roll <= 5) {
@@ -2248,7 +2312,11 @@ export async function resolveActiveSkillEffect(
         `#${targetSidePrefix}-lanes .cell[data-lane="${l}"] .card`
       );
       if (targetEl) {
-        createDamagePopup(targetEl, '忘却', '#cbd5e1');
+        createDamagePopup(
+          targetEl,
+          resolveSkillPopupLabel('silence', '忘却'),
+          '#cbd5e1'
+        );
       }
 
       playSound(SOUNDS.seSkill);
@@ -2263,7 +2331,7 @@ export async function resolveActiveSkillEffect(
       await sleep(400);
     }
   } else if (skillId === 'toxic') {
-    createDamagePopup(cEl, '有毒', '#22c55e');
+    createDamagePopup(cEl, resolveSkillPopupLabel('toxic', '有毒'), '#22c55e');
     const eB = o === 'blue' ? GameState.enemyBoard : GameState.playerBoard;
     if (eB[l]) {
       const toxVal = skillValue || 1;
@@ -2293,7 +2361,11 @@ export async function resolveActiveSkillEffect(
       await sleep(500);
     }
   } else if (skillId === 'petrify') {
-    createDamagePopup(cEl, '石化', '#64748b');
+    createDamagePopup(
+      cEl,
+      resolveSkillPopupLabel('petrify', '石化'),
+      '#64748b'
+    );
     const eB = o === 'blue' ? GameState.enemyBoard : GameState.playerBoard;
     const oppOwner = o === 'blue' ? 'red' : 'blue';
     const tgtSide = o === 'blue' ? 'enemy' : 'player';
@@ -2426,7 +2498,11 @@ export async function resolveActiveSkillEffect(
 
     const dmg = skillValue || 3;
     if (cEl) {
-      createDamagePopup(cEl, '代償', '#ef4444');
+      createDamagePopup(
+        cEl,
+        resolveSkillPopupLabel('sacrifice', '代償'),
+        '#ef4444'
+      );
       await sleep(200);
     }
 
@@ -2435,7 +2511,11 @@ export async function resolveActiveSkillEffect(
       if (isValkyriaGuardActive(GameState, o)) {
         playSound(SOUNDS.seSkill);
         if (hpFill) {
-          createDamagePopup(hpFill, '加護', VALKYRIA_GUARD_POPUP_COLOR);
+          createDamagePopup(
+            hpFill,
+            resolveSkillPopupLabel('valkyria_guard', '加護'),
+            VALKYRIA_GUARD_POPUP_COLOR
+          );
         }
       } else {
         // 実際のHP減少
@@ -2603,7 +2683,7 @@ export async function resolveActiveSkillEffect(
 
     await executeGroupDestruction(targets);
   } else if (skillId === 'bind') {
-    createDamagePopup(cEl, '拘束', '#facc15');
+    createDamagePopup(cEl, resolveSkillPopupLabel('bind', '拘束'), '#facc15');
     const eB = o === 'blue' ? GameState.enemyBoard : GameState.playerBoard;
     if (eB[l]) {
       // 【仕様】カードの値どおりのターン数でスタンを付与する（旧仕様の +1 補正は撤廃）。
@@ -2652,7 +2732,11 @@ export async function resolveActiveSkillEffect(
 
       if (tEl) {
         tEl.classList.add('anim-shake');
-        createDamagePopup(tEl, '封印', '#94a3b8');
+        createDamagePopup(
+          tEl,
+          resolveSkillPopupLabel('seal', '封印'),
+          '#94a3b8'
+        );
       }
       if (window.updateBattleUIHook) window.updateBattleUIHook();
       await sleep(500);
@@ -2661,7 +2745,7 @@ export async function resolveActiveSkillEffect(
       await sleep(500);
     }
   } else if (skillId === 'freeze') {
-    createDamagePopup(cEl, '凍結', '#93c5fd');
+    createDamagePopup(cEl, resolveSkillPopupLabel('freeze', '凍結'), '#93c5fd');
     const eB = o === 'blue' ? GameState.enemyBoard : GameState.playerBoard;
     let targets = [];
     for (let idx of [l - 1, l, l + 1]) {
@@ -2711,7 +2795,10 @@ export async function resolveActiveSkillEffect(
     }
   } else if (skillId === 'heal' || skillId === 'heal_void') {
     if (cEl) {
-      const healText = skillId === 'heal_void' ? '回復(虚)' : '回復';
+      const healText =
+        skillId === 'heal_void'
+          ? resolveSkillPopupLabel('heal_void', '回復(虚)')
+          : resolveSkillPopupLabel('heal', '回復');
       createDamagePopup(cEl, healText, '#4ade80');
       await sleep(200);
     }
@@ -2734,7 +2821,7 @@ export async function resolveActiveSkillEffect(
     }
   } else if (skillId === 'loss') {
     playSound(SOUNDS.seSkill);
-    createDamagePopup(cEl, '喪失', '#8b5cf6');
+    createDamagePopup(cEl, resolveSkillPopupLabel('loss', '喪失'), '#8b5cf6');
     const d = o === 'blue' ? GameState.playerDeck : GameState.enemyDeck;
     const count = skillValue || 1;
     const removedCards = [];
@@ -2750,7 +2837,7 @@ export async function resolveActiveSkillEffect(
     await sleep(500);
   } else if (skillId === 'burial') {
     playSound(SOUNDS.seSkill);
-    createDamagePopup(cEl, '埋葬', '#8b5cf6');
+    createDamagePopup(cEl, resolveSkillPopupLabel('burial', '埋葬'), '#8b5cf6');
     const targetSide = o === 'blue' ? 'red' : 'blue';
     const d =
       targetSide === 'blue' ? GameState.playerDeck : GameState.enemyDeck;
@@ -2768,7 +2855,11 @@ export async function resolveActiveSkillEffect(
     await sleep(500);
   } else if (skillId === 'recurse') {
     playSound(SOUNDS.seSkill);
-    createDamagePopup(cEl, '再帰', '#10b981');
+    createDamagePopup(
+      cEl,
+      resolveSkillPopupLabel('recurse', '再帰'),
+      '#10b981'
+    );
     const graveEvents = createGraveKeeperEvents(GameState);
     if (graveEvents.length > 0) {
       await playEvents(graveEvents);
@@ -2780,8 +2871,8 @@ export async function resolveActiveSkillEffect(
       GameState.enemyDiscard,
       maxChoices,
       o,
-      'デッキに戻すカードを選択',
-      `お互いの墓地から合計${maxChoices}枚まで選びます。`
+      t('battle:prompts.recurseModalTitle'),
+      t('battle:prompts.recurseModalDesc', { count: maxChoices })
     );
 
     if (selectedCards && selectedCards.length > 0) {
@@ -2823,7 +2914,7 @@ export async function resolveActiveSkillEffect(
         1,
         o,
         false,
-        '手札のカードを1枚選んでください'
+        t('battle:prompts.selectHandOne')
       );
     } else {
       let bestIdx = -1;
@@ -2850,7 +2941,12 @@ export async function resolveActiveSkillEffect(
       card.power = (card.power || 0) + (skillValue || 1);
       card.basePower = (card.basePower || 0) + (skillValue || 1);
       card.currentPower = (card.currentPower || 0) + (skillValue || 1);
-      if (cEl) createDamagePopup(cEl, '祝福', '#facc15');
+      if (cEl)
+        createDamagePopup(
+          cEl,
+          resolveSkillPopupLabel('bless', '祝福'),
+          '#facc15'
+        );
       playSound(SOUNDS.seSkill);
       renderHand();
       await sleep(300);
@@ -2950,23 +3046,32 @@ export async function resolveActiveSkillEffect(
         // AIの思考時間を演出
         await waitAIThinkingDelay();
       } else {
+        const localizedKeyword = targetKeyword
+          ? getKeywordLabel(targetKeyword)
+          : null;
         const promptDesc =
           Array.isArray(targetIds) && targetIds.length > 0
             ? isExcludeBoard
-              ? '自分の墓地から自分の場にいない対象のカードを1枚配置します。'
-              : '自分の墓地から対象のカードを1枚配置します。'
-            : targetKeyword
+              ? t('battle:prompts.resurrectDescTargetExcludeBoard')
+              : t('battle:prompts.resurrectDescTarget')
+            : localizedKeyword
               ? isExcludeBoard
-                ? `自分の墓地から自分の場にいない「${targetKeyword}」カードを1枚配置します。`
-                : `自分の墓地から「${targetKeyword}」カードを1枚配置します。`
+                ? t('battle:prompts.resurrectDescKeywordExcludeBoard', {
+                    keyword: localizedKeyword,
+                  })
+                : t('battle:prompts.resurrectDescKeyword', {
+                    keyword: localizedKeyword,
+                  })
               : isExcludeBoard
-                ? `自分の墓地から自分の場にいないパワー${maxPow}以下のカードを1枚配置します。`
-                : `自分の墓地からパワー${maxPow}以下のカードを1枚配置します。`;
+                ? t('battle:prompts.resurrectDescPowerExcludeBoard', {
+                    power: maxPow,
+                  })
+                : t('battle:prompts.resurrectDescPower', { power: maxPow });
         selectedCard = await waitPlayerDiscardSelection(
           validCards,
           maxPow,
           o,
-          '復活: 配置するカードを選択',
+          t('battle:prompts.resurrectModalTitle'),
           promptDesc
         );
       }
@@ -3163,8 +3268,8 @@ export async function resolveActiveSkillEffect(
           validCards,
           maxPow,
           o,
-          '傀儡: 配置するカードを選択',
-          `相手の墓地からパワー${maxPow}以下のカードを1枚配置します。`
+          t('battle:prompts.puppetModalTitle'),
+          t('battle:prompts.puppetModalDesc', { power: maxPow })
         );
       }
 
@@ -3326,7 +3431,7 @@ export async function resolveActiveSkillEffect(
       maxDiscardCount,
       o,
       false,
-      `捨てるカードを${maxDiscardCount}枚まで選んでください`
+      t('battle:prompts.discardUpTo', { count: maxDiscardCount })
     );
     if (o === 'red' && discardIndices && discardIndices.length > 0) {
       // AIの思考時間を演出
@@ -3348,8 +3453,8 @@ export async function resolveActiveSkillEffect(
           validCards,
           999,
           o,
-          '回収するカードを選択',
-          `墓地からカードを${actualMaxChoices}枚選び、手札に加えます。`,
+          t('battle:prompts.salvageModalTitle'),
+          t('battle:prompts.salvageModalDesc', { count: actualMaxChoices }),
           false,
           actualMaxChoices
         );
@@ -3414,18 +3519,19 @@ export async function resolveActiveSkillEffect(
     }
 
     if (validCards.length > 0) {
+      const targetKind = getSkillTargetKind(currentSkill);
       const targetLabel = getSkillTargetLabel(currentSkill);
       const keywordDesc =
-        targetLabel === '特殊'
-          ? 'デッキから指定されたカードを1枚選び、手札に加えます。'
+        targetKind === 'multi'
+          ? t('battle:prompts.exploreDescSpecified')
           : targetLabel
-            ? `デッキから「${targetLabel}」カードを1枚選び、手札に加えます。`
-            : 'デッキからカードを1枚選び、手札に加えます。';
+            ? t('battle:prompts.exploreDescTarget', { target: targetLabel })
+            : t('battle:prompts.exploreDescAny');
       const selectedCard = await waitPlayerDiscardSelection(
         validCards,
         999,
         o,
-        '探索するカードを選択',
+        t('battle:prompts.exploreModalTitle'),
         keywordDesc,
         true,
         1,
@@ -3477,7 +3583,7 @@ export async function resolveActiveSkillEffect(
             1,
             o,
             true,
-            '捨てるカードを1枚選んでください'
+            t('battle:prompts.discardOne')
           );
           if (o === 'red' && discardIndices && discardIndices.length > 0) {
             // AIの思考時間を演出
@@ -3517,18 +3623,21 @@ export async function resolveActiveSkillEffect(
     );
 
     if (validCards.length > 0) {
+      const targetKind = getSkillTargetKind(currentSkill);
       const targetLabel = getSkillTargetLabel(currentSkill);
       const keywordDesc =
-        targetLabel === '自身'
-          ? 'デッキから自身と同じカードを1枚選び、自分のレーンに召喚します。'
-          : targetLabel?.includes('特殊') ||
+        targetKind === 'self'
+          ? t('battle:prompts.assembleDescSelf')
+          : targetKind === 'multi' ||
               Boolean(currentSkill?.targetIds?.length || currentSkill?.targetId)
-            ? 'デッキから指定されたカードを1枚選び、自分のレーンに召喚します。'
+            ? t('battle:prompts.assembleDescSpecified')
             : targetLabel
-              ? `デッキから「${targetLabel}」カードを1枚選び、自分のレーンに召喚します。`
+              ? t('battle:prompts.assembleDescTarget', { target: targetLabel })
               : skillValue !== undefined && skillValue !== null
-                ? `デッキからパワー${skillValue}以下のカードを1枚選び、自分のレーンに召喚します。`
-                : 'デッキからカードを1枚選び、自分のレーンに召喚します。';
+                ? t('battle:prompts.assembleDescMaxPower', {
+                    power: skillValue,
+                  })
+                : t('battle:prompts.assembleDescAny');
 
       // AIのアクションキューから assemble を消費（クリーンアップ）し、最新状況から直前シミュレーションで最善カードを決定
       let selectedCard = null;
@@ -3562,7 +3671,7 @@ export async function resolveActiveSkillEffect(
           validCards,
           999,
           o,
-          '召集するカードを選択',
+          t('battle:prompts.assembleModalTitle'),
           keywordDesc,
           true,
           1,
@@ -3603,7 +3712,13 @@ export async function resolveActiveSkillEffect(
           let successCall = false;
           let targetLane = -1;
           while (!successCall) {
-            GameState.placementMessage = `召集: 「${restoredCard.name}」を召喚するレーンを選んでください`;
+            GameState.placementMessage = t(
+              'battle:prompts.summonLaneWithSkill',
+              {
+                skill: getSkillName('assemble'),
+                cardName: getCardName(restoredCard),
+              }
+            );
             let selectedLanes = null;
             try {
               selectedLanes = await waitPlayerLaneSelection(
@@ -3614,7 +3729,7 @@ export async function resolveActiveSkillEffect(
                 null, // 全レーン候補
                 true, // checkConstraints（召喚ルール制約チェック有効）
                 true, // canCancel（キャンセル可能）
-                '召喚完了'
+                t('battle:hud.confirmSummon')
               );
             } finally {
               GameState.placementMessage = null;
@@ -3675,7 +3790,12 @@ export async function resolveActiveSkillEffect(
   } else if (skillId === 'reinforce') {
     const count = skillValue || 1;
     playSkillSound('summon'); // 汎用の音
-    if (cEl) createDamagePopup(cEl, '増援', '#facc15');
+    if (cEl)
+      createDamagePopup(
+        cEl,
+        resolveSkillPopupLabel('reinforce', '増援'),
+        '#facc15'
+      );
 
     const h = o === 'blue' ? GameState.playerHand : GameState.enemyHand;
 
@@ -3815,7 +3935,13 @@ export async function resolveActiveSkillEffect(
     // 1. まず「号令」ポップアップを出す（成功時は黄色、不発時は灰色）
     if (cEl) {
       const popupColor = isSuccess ? '#facc15' : '#94a3b8';
-      const popupLabel = targetLabel ? `号令(${targetLabel})` : '号令';
+      const callBase = resolveSkillPopupLabel('call', '号令');
+      const popupLabel = targetLabel
+        ? t('battle:popups.callWithTarget', {
+            skill: callBase,
+            target: targetLabel,
+          })
+        : callBase;
       createDamagePopup(cEl, popupLabel, popupColor);
     }
 
@@ -3831,7 +3957,7 @@ export async function resolveActiveSkillEffect(
     if (hasTopCard) {
       if (cEl) {
         const nameColor = isSuccess ? '#fbbf24' : '#94a3b8';
-        createDamagePopup(cEl, topCard.name, nameColor);
+        createDamagePopup(cEl, getCardName(topCard), nameColor);
       }
 
       if (isSuccess) {
@@ -3854,7 +3980,10 @@ export async function resolveActiveSkillEffect(
           }
         }
         while (!successCall) {
-          GameState.placementMessage = `号令: 「${topCard.name}」を召喚するレーンを選んでください`;
+          GameState.placementMessage = t('battle:prompts.summonLaneWithSkill', {
+            skill: getSkillName('call'),
+            cardName: getCardName(topCard),
+          });
           const selectedLanes = await waitPlayerLaneSelection(
             1,
             o,
@@ -3863,7 +3992,7 @@ export async function resolveActiveSkillEffect(
             null,
             true,
             true,
-            '召喚完了'
+            t('battle:hud.confirmSummon')
           );
           GameState.placementMessage = null;
 
@@ -4066,7 +4195,7 @@ export async function resolveActiveSkillEffect(
           1,
           o,
           true, // canCancel = true
-          '相手のカードを1枚選んでください',
+          t('battle:prompts.selectEnemyCardOne'),
           false,
           maxPower, // 支配できるパワー上限をフィルターとして適用
           validOppLanes // 【追加】選択可能なレーンを制限するための配列
@@ -4083,7 +4212,12 @@ export async function resolveActiveSkillEffect(
 
         // 【最終安全ガード】移動先（自分側の正面レーン）が封印されている場合は支配不可（不発）にする
         if ((mySealedLanes[targetLane] || 0) > 0) {
-          if (cEl) createDamagePopup(cEl, `封印により支配不可`, '#ef4444');
+          if (cEl)
+            createDamagePopup(
+              cEl,
+              t('battle:popups.sealedCannotDominate'),
+              '#ef4444'
+            );
           await sleep(300);
           return;
         }
@@ -4162,7 +4296,11 @@ export async function resolveActiveSkillEffect(
               `#${o === 'blue' ? 'player' : 'enemy'}-lanes .cell[data-lane="${targetLane}"] .card`
             );
             if (targetEl) {
-              createDamagePopup(targetEl, '合体！', '#a855f7');
+              createDamagePopup(
+                targetEl,
+                t('battle:popups.unionExclaim'),
+                '#a855f7'
+              );
             }
             playSound(SOUNDS.seSummon);
 
@@ -4321,7 +4459,9 @@ export async function resolveActiveSkillEffect(
               if (tgtEl)
                 createDamagePopup(
                   tgtEl,
-                  isGuard ? '加護' : '無効',
+                  isGuard
+                    ? resolveSkillPopupLabel('valkyria_guard', '加護')
+                    : t('battle:popups.immune'),
                   isGuard ? VALKYRIA_GUARD_POPUP_COLOR : '#94a3b8'
                 );
               playSound(SOUNDS.seSkill);
@@ -4340,7 +4480,7 @@ export async function resolveActiveSkillEffect(
                 tgtEl.classList.remove('anim-shake');
                 void tgtEl.offsetWidth; // リフローを発生させてアニメーションを再トリガー
                 tgtEl.classList.add('anim-shake');
-                createDamagePopup(tgtEl, '破壊', '#991b1b');
+                createDamagePopup(tgtEl, t('battle:popups.destroy'), '#991b1b');
               }
               if (targetCard.voiceCategory) {
                 playCardVoice(targetCard, 'death');
@@ -4442,7 +4582,9 @@ export async function resolveActiveSkillEffect(
               if (tgtEl)
                 createDamagePopup(
                   tgtEl,
-                  isGuard ? '加護' : '無効',
+                  isGuard
+                    ? resolveSkillPopupLabel('valkyria_guard', '加護')
+                    : t('battle:popups.immune'),
                   isGuard ? VALKYRIA_GUARD_POPUP_COLOR : '#94a3b8'
                 );
               playSound(SOUNDS.seSkill);
@@ -4461,7 +4603,7 @@ export async function resolveActiveSkillEffect(
                 tgtEl.classList.remove('anim-shake');
                 void tgtEl.offsetWidth; // リフローを発生させてアニメーションを再トリガー
                 tgtEl.classList.add('anim-shake');
-                createDamagePopup(tgtEl, '破壊', '#991b1b');
+                createDamagePopup(tgtEl, t('battle:popups.destroy'), '#991b1b');
               }
               if (targetCard.voiceCategory) {
                 playCardVoice(targetCard, 'death');
@@ -4485,7 +4627,7 @@ export async function resolveActiveSkillEffect(
     const myBoard = isBlue ? GameState.playerBoard : GameState.enemyBoard;
     const targetSkill = currentSkill?.targetSkill || null;
     const grantPopupLabel = targetSkill
-      ? SKILLS[targetSkill]?.name || targetSkill
+      ? resolveSkillPopupLabel(targetSkill, SKILLS[targetSkill]?.name || '')
       : '';
 
     // 自陣の配置済みレーンを収集（自身含む）
@@ -4495,7 +4637,7 @@ export async function resolveActiveSkillEffect(
 
     if (!targetSkill || occupiedLanes.length === 0) {
       // 対象となる味方カードが存在しないため不発
-      if (cEl) createDamagePopup(cEl, '対象なし', '#94a3b8');
+      if (cEl) createDamagePopup(cEl, t('battle:popups.noTarget'), '#94a3b8');
       await sleep(300);
     } else {
       let selectedLanes = [];
@@ -4574,7 +4716,12 @@ export async function resolveActiveSkillEffect(
             const revEl = document.querySelector(
               `#${sideKey}-lanes .cell[data-lane="${laneIdx}"] .card`
             );
-            if (revEl) createDamagePopup(revEl, '反転', '#a8a29e');
+            if (revEl)
+              createDamagePopup(
+                revEl,
+                resolveSkillPopupLabel('reverse', '反転'),
+                '#a8a29e'
+              );
           }
         });
       });
@@ -4610,7 +4757,12 @@ export async function resolveActiveSkillEffect(
             const revEl = document.querySelector(
               `#${sideKey}-lanes .cell[data-lane="${laneIdx}"] .card`
             );
-            if (revEl) createDamagePopup(revEl, '反転', '#a8a29e');
+            if (revEl)
+              createDamagePopup(
+                revEl,
+                resolveSkillPopupLabel('reverse', '反転'),
+                '#a8a29e'
+              );
           }
         });
       });
@@ -4692,7 +4844,7 @@ export async function resolveActiveSkillEffect(
 
     if (occupiedLanes.length === 0) {
       // 対象となる味方カードが存在しないため不発
-      if (cEl) createDamagePopup(cEl, '対象なし', '#94a3b8');
+      if (cEl) createDamagePopup(cEl, t('battle:popups.noTarget'), '#94a3b8');
       await sleep(300);
     } else {
       let selectedLanes = [];
@@ -4739,7 +4891,11 @@ export async function resolveActiveSkillEffect(
             `#${sidePrefix}-lanes .cell[data-lane="${targetLane}"] .card`
           );
           if (tEl) {
-            createDamagePopup(tEl, '加護', VALKYRIA_GUARD_POPUP_COLOR);
+            createDamagePopup(
+              tEl,
+              resolveSkillPopupLabel('valkyria_guard', '加護'),
+              VALKYRIA_GUARD_POPUP_COLOR
+            );
           }
 
           renderBoard();
@@ -4790,7 +4946,11 @@ export async function resolveActiveSkillEffect(
 
     playSound(SOUNDS.seSkill);
     if (cEl) {
-      createDamagePopup(cEl, '解放', '#38bdf8');
+      createDamagePopup(
+        cEl,
+        resolveSkillPopupLabel('unleash', '解放'),
+        '#38bdf8'
+      );
     }
 
     renderBoard();
@@ -4864,7 +5024,7 @@ export async function triggerStartTurnPassive(owner, lane) {
           `#${side}-lanes .cell[data-lane="${lane}"] .card`
         );
         if (cEl) {
-          createDamagePopup(cEl, '無敵終了', '#94a3b8');
+          createDamagePopup(cEl, t('battle:popups.invincibleEnded'), '#94a3b8');
           await sleep(150);
         }
       }
@@ -4927,6 +5087,7 @@ export async function triggerStartTurnPassive(owner, lane) {
           type: 'skill_popup',
           side: owner,
           lane: lane,
+          skillId: 'intercept',
           skillName: '迎撃',
         });
 
@@ -4973,6 +5134,7 @@ export async function triggerStartTurnPassive(owner, lane) {
         type: 'skill_popup',
         side: owner,
         lane: lane,
+        skillId: 'contract',
         skillName: '契約',
       });
       // 戦乙女の加護判定: 加護が有効なら damage_player ではなく valkyria_guard_block イベントを生成
@@ -5000,7 +5162,11 @@ export async function triggerStartTurnPassive(owner, lane) {
         `#${side}-lanes .cell[data-lane="${lane}"]`
       );
       if (cEl) {
-        createDamagePopup(cEl, '輪廻', '#facc15');
+        createDamagePopup(
+          cEl,
+          resolveSkillPopupLabel('samsara', '輪廻'),
+          '#facc15'
+        );
       }
       playSkillSound('samsara');
 
@@ -5160,7 +5326,12 @@ async function triggerExtortInAction(c, o) {
         const cEl = document.querySelector(
           `#${side}-lanes .cell[data-lane="${lane}"] .card`
         );
-        if (cEl) createDamagePopup(cEl, '簒奪', '#facc15');
+        if (cEl)
+          createDamagePopup(
+            cEl,
+            resolveSkillPopupLabel('extort', '簒奪'),
+            '#facc15'
+          );
       }
       playSound(SOUNDS.seSkill);
       renderHand();

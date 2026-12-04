@@ -1,5 +1,6 @@
 import { GameState } from '../state/gameState.js';
 import {
+  debugLog,
   getCardCurrentPower,
   getSeededRandom,
   hasSkill,
@@ -105,7 +106,7 @@ export function getEasyDecision() {
   // 1. 速攻のリーサル (相手のHPを0にできるなら、それを選択)
   const lethalMoves = allCandidates.filter((c) => c.playerHP <= 0);
   if (lethalMoves.length > 0) {
-    console.log('Easy AI: Lethal detected!');
+    debugLog('Easy AI: Lethal detected!');
     return lethalMoves[Math.floor(getSeededRandom() * lethalMoves.length)];
   }
 
@@ -119,7 +120,7 @@ export function getEasyDecision() {
   if (passMove && passMove.enemyHP <= 0) {
     const survivalMoves = safeCandidates.filter((c) => c.enemyHP > 0);
     if (survivalMoves.length > 0) {
-      console.log('Easy AI: Survival move prioritized!');
+      debugLog('Easy AI: Survival move prioritized!');
       return survivalMoves[
         Math.floor(getSeededRandom() * survivalMoves.length)
       ];

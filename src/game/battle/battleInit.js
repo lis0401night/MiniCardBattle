@@ -2,6 +2,7 @@
  * バトル初期化モジュール
  * バトルの準備、ステートの初期化、プリセット適用、ターンの開始決定などを担当する。
  */
+import { t } from '../../i18n/index.js';
 import { generateDeck } from '../../services/deck.js';
 import {
   cachedRoomData,
@@ -1067,12 +1068,9 @@ export function initBattleState() {
     };
   } catch (e) {
     console.error('Critical error in initBattleState:', e);
-    showAlertModal(
-      'バトルの初期化中にエラーが発生しました。タイトルに戻ります。',
-      () => {
-        location.reload();
-      }
-    );
+    showAlertModal(t('battle:errors.initFailed'), () => {
+      location.reload();
+    });
   }
 }
 
@@ -1339,12 +1337,18 @@ export async function startMulliganPhase() {
   GameState.placementMessage = null;
   if (updateBattleUIHook) updateBattleUIHook();
 
-  const orderPrefix = GameState.firstPlayer === 'blue' ? '先攻：' : '後攻：';
+  const turnOrderLabel =
+    GameState.firstPlayer === 'blue'
+      ? t('common:terms.firstTurn')
+      : t('common:terms.secondTurn');
   let playerPromise = waitPlayerHandSelection(
     INITIAL_DRAW_COUNT,
     'blue',
     false,
-    `${orderPrefix}引き直すカードを${INITIAL_DRAW_COUNT}枚まで選んでください`
+    t('battle:hud.mulliganPrompt', {
+      turnOrder: turnOrderLabel,
+      count: INITIAL_DRAW_COUNT,
+    })
   );
   let enemyPromise;
 

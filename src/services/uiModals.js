@@ -1,3 +1,4 @@
+import { t } from '../i18n/index.js';
 import { stopAllBGM } from '../utils/gameUtils.js';
 import { COMMON_POINTS_KEY } from '../utils/constants/config.js';
 
@@ -25,6 +26,7 @@ export function setShowConfirmModalHook(h) {
  * @param {string} [options.title] - カスタム見出し文字列（省略時は「確認」または「お知らせ」）
  * @param {string} [options.confirmLabel] - 確定ボタンのラベル文字列（省略時は「OK」または「閉じる」）
  * @param {boolean} [options.isDanger=false] - 破壊的・危険操作向けの赤色警告スタイルを適用するか
+ * @param {boolean} [options.isUpdateNotice=false] - アップデート・バージョン更新通知であるか（デバッグスナップショット送信用）
  * @returns {void}
  */
 export function showConfirmModal(
@@ -35,13 +37,14 @@ export function showConfirmModal(
   options = {}
 ) {
   // 【デバッグ用】更新またはアップデート関連の確認の際、現在の localStorage データを全送信する
-  if (
-    message &&
-    (message.includes('更新') ||
-      message.includes('アップデート') ||
-      message.includes('バージョン') ||
-      message.includes('新'))
-  ) {
+  const isUpdateRelated =
+    Boolean(options?.isUpdateNotice) ||
+    (typeof message === 'string' &&
+      (message.includes('更新') ||
+        message.includes('アップデート') ||
+        message.includes('バージョン') ||
+        message.includes('新')));
+  if (isUpdateRelated) {
     try {
       const backup = {};
       for (let i = 0; i < localStorage.length; i++) {
@@ -168,13 +171,13 @@ export function showCommonPointsAcquisitionModal(points, options = {}) {
       : parseInt(localStorage.getItem(COMMON_POINTS_KEY), 10) || 0;
 
   showPointAcquisitionModal({
-    title: options.title || '共通ポイント獲得！',
+    title: options.title || t('modes:services.modals.commonPointsTitle'),
     message:
       options.message ||
-      `共通ポイントを ${points} Pt 獲得しました！\n共通交換所で様々なアイテムと交換できます。`,
+      t('modes:services.modals.commonPointsMessage', { points }),
     points: points,
     totalPoints: curPoints,
-    totalLabel: '現在の所持',
+    totalLabel: t('modes:services.modals.currentOwnedLabel'),
     iconEmoji: '💎',
     color: '#38bdf8',
     darkColor: '#0284c7',
@@ -202,11 +205,14 @@ export function showBattlePassSyncModal(
 ) {
   if (syncedPoints > 0) {
     showPointAcquisitionModal({
-      title: 'バトルパス レート同期！',
-      message: `【${passName}】を進行中に設定しました。\nクイックマッチレートから ${syncedPoints} Pt が同期されました！`,
+      title: t('modes:services.modals.bpSyncTitle'),
+      message: t('modes:services.modals.bpSyncMessage', {
+        passName,
+        points: syncedPoints,
+      }),
       points: syncedPoints,
       totalPoints: currentPassPoints,
-      totalLabel: `${passName} 現在のポイント`,
+      totalLabel: t('modes:services.modals.bpCurrentPointsLabel', { passName }),
       iconEmoji: '🎟️',
       color: '#f59e0b',
       darkColor: '#d97706',
@@ -214,7 +220,7 @@ export function showBattlePassSyncModal(
     });
   } else {
     showAlertModal(
-      `【${passName}】を進行中に設定しました！\n今後のクイックマッチ勝利ポイントがこのバトルパスに同期・加算されます。`,
+      t('modes:services.modals.bpSetActiveMessage', { passName }),
       onClose
     );
   }
