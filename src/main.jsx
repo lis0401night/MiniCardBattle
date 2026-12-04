@@ -49,11 +49,17 @@ if ('serviceWorker' in navigator) {
     // 開発サーバー（Vite dev）では SW の Cache-First が /src/*.js の古い版を返し
     // モジュール更新不整合を引き起こすため登録せず、既存の登録済み SW も解除する
     if (import.meta.env.DEV) {
+      const appScope = new URL(
+        import.meta.env.BASE_URL || './',
+        window.location.href
+      ).href;
       navigator.serviceWorker
         .getRegistrations()
         .then((registrations) => {
           registrations.forEach((reg) => {
-            reg.unregister().catch(() => {});
+            if (reg.scope === appScope) {
+              reg.unregister().catch(() => {});
+            }
           });
         })
         .catch(() => {});

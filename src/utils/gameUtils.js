@@ -2453,9 +2453,10 @@ window.syncCardStatuses = syncCardStatuses;
  * @returns {Promise<void>}
  */
 export async function clearCachesAndServiceWorkers() {
+  // base: './' のサブディレクトリ配置でも同一オリジン上の別アプリ SW を巻き込まないよう window.location.href 基準で解決する
   const appScope = new URL(
-    import.meta.env.BASE_URL || '/',
-    window.location.origin
+    import.meta.env?.BASE_URL || './',
+    window.location.href
   ).href;
 
   // iOS Safariの getRegistrations ハングバグを完全に回避するため、
@@ -2465,12 +2466,19 @@ export async function clearCachesAndServiceWorkers() {
   const cleanPromise = (async () => {
     const tasks = [];
     try {
-      // 1. ready から直接解除 (最速・高信頼)
+      // 1. ready から直接解除 (最速・高信頼、ただし当該アプリスコープ配下に限定)
       if ('serviceWorker' in navigator && navigator.serviceWorker.ready) {
         tasks.push(
           navigator.serviceWorker.ready
             .then((reg) => {
-              if (reg && reg.unregister) return reg.unregister();
+              if (
+                reg &&
+                reg.scope &&
+                reg.scope.startsWith(appScope) &&
+                reg.unregister
+              ) {
+                return reg.unregister();
+              }
             })
             .catch(() => {})
         );
