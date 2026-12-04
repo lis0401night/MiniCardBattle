@@ -339,8 +339,8 @@ export function getLocalizedFallbackStoryDialogue(
     return getFallbackStoryDialogue(playerId, enemyId, isPre, isLate);
   }
 
-  const pName = getCharacterName(playerId) || playerId || 'Aegis';
-  const eName = getCharacterName(enemyId) || enemyId || 'Aegis';
+  const pName = getCharacterName(playerId, false, 'en') || playerId || 'Aegis';
+  const eName = getCharacterName(enemyId, false, 'en') || enemyId || 'Aegis';
 
   let honorific = 'you';
   if (playerId === 'android') honorific = 'Master';

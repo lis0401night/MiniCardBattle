@@ -250,20 +250,31 @@ export function isEnglish() {
   return getCurrentLanguage() === 'en';
 }
 
+/** 言語切替の非同期競合（古い切替要求による後勝ち上書き）を防ぐ単調増加要求ID */
+let languageChangeRequestId = 0;
+
 /**
  * 表示言語を変更し、localStorage への永続化・DOM 属性同期・リスナー通知を行う。
  * 英語へ切り替えた場合は遅延ロード対象の英語バトル掛け合い辞書も確実にプリロードする。
+ * 後続の言語切替要求が発生した場合は、待機中の古い要求を無効化して状態の巻き戻りを防ぐ。
  * 既存のゲームセーブデータには一切干渉しない。
  *
  * @param {'ja'|'en'} nextLang - 切り替え先の言語コード
  * @returns {Promise<'ja'|'en'>} 確定した言語コード
  */
 export async function changeLanguage(nextLang) {
+  const requestId = ++languageChangeRequestId;
   const normalized = normalizeLanguageCode(nextLang) || DEFAULT_LANGUAGE;
   if (normalized === 'en') {
     await ensureCharacterDialoguesEnLoaded();
   }
+  if (requestId !== languageChangeRequestId) {
+    return getCurrentLanguage();
+  }
   await i18n.changeLanguage(normalized);
+  if (requestId !== languageChangeRequestId) {
+    return getCurrentLanguage();
+  }
   syncDocumentLangAttribute(normalized);
 
   try {

@@ -228,12 +228,14 @@ for (const stId of Object.keys(STATUSES)) {
   }
 }
 // 英語単数・複数形の確認
-assert.ok(
-  getStatusDesc('stun', 1).includes('1 turn'),
+assert.match(
+  getStatusDesc('stun', 1),
+  /\b1 turn\b/,
   `stun(1) が単数形ではありません: ${getStatusDesc('stun', 1)}`
 );
-assert.ok(
-  getStatusDesc('stun', 2).includes('2 turns'),
+assert.match(
+  getStatusDesc('stun', 2),
+  /\b2 turns\b/,
   `stun(2) が複数形ではありません: ${getStatusDesc('stun', 2)}`
 );
 
@@ -308,13 +310,33 @@ for (const id of PLACE_SKILL_IDS) {
   );
 }
 
+/**
+ * リーダースキル英語説明から封印状態の括弧注釈（cannot Summon, Place, or Shift there）を除き、
+ * 召喚・配置の動詞を検査するための効果本体テキストを抽出する。
+ *
+ * @param {string} desc - リーダースキル英語説明文
+ * @returns {string} 封印注釈を除外した効果本体テキスト
+ */
+function extractLeaderSkillEffectBody(desc) {
+  return String(desc || '').replace(
+    /\(cannot Summon, Place, or Shift there\)/gi,
+    ''
+  );
+}
+
 const SUMMON_LS_IDS = ['daemon_call', 'demonic_call'];
 for (const id of SUMMON_LS_IDS) {
   const text = getLeaderSkillDesc(id);
+  const effectBody = extractLeaderSkillEffectBody(text);
   assert.match(
-    text,
-    /summon/i,
-    `召喚系リーダースキル "${id}" に Summon が含まれていません: ${text}`
+    effectBody,
+    /\bsummon(s|ed|ing)?\b/i,
+    `召喚系リーダースキル "${id}" の効果本体に Summon が含まれていません: ${text}`
+  );
+  assert.doesNotMatch(
+    effectBody,
+    /\bplace(s|d|ing)?\b/i,
+    `召喚系リーダースキル "${id}" の効果本体に Place が混入しています: ${text}`
   );
 }
 
@@ -335,10 +357,16 @@ const PLACE_LS_IDS = [
 ];
 for (const id of PLACE_LS_IDS) {
   const text = getLeaderSkillDesc(id);
+  const effectBody = extractLeaderSkillEffectBody(text);
   assert.match(
-    text,
-    /place/i,
-    `配置系リーダースキル "${id}" に Place が含まれていません: ${text}`
+    effectBody,
+    /\bplace(s|d|ing)?\b/i,
+    `配置系リーダースキル "${id}" の効果本体に Place が含まれていません: ${text}`
+  );
+  assert.doesNotMatch(
+    effectBody,
+    /\bsummon(s|ed|ing)?\b/i,
+    `配置系リーダースキル "${id}" の効果本体に Summon が混入しています: ${text}`
   );
 }
 

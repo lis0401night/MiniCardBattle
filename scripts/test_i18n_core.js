@@ -156,7 +156,10 @@ const { EVENT_DIALOGUES } =
   await import('../src/utils/constants/eventDialogues.js');
 const { GLOSSARY_DATA } = await import('../src/utils/constants/glossary.js');
 const {
+  PLAYER_TALKS,
   STILL_EFFECT_SATAN_CASTLE,
+  STORY_DIALOGUES,
+  STORY_ENDINGS,
   STORY_INTROS,
   STORY_NARRATIONS,
   STORY_ROMANTIC_TALKS,
@@ -390,15 +393,61 @@ if (savedLangBackup !== null) {
 // 6. Phase 2-B-2 バトル・チュートリアル関連アクセサおよび辞書の網羅検証（現在 lang === 'en'）
 const JP_CHAR_RE = /[\u3040-\u309F\u30A0-\u30FF\u4E00-\u9FFF]/;
 
+/**
+ * 値が空白のみでない文字列であり、日本語文字を含まない英語テキストであることを検証する。
+ *
+ * @param {unknown} value - 検査対象の値
+ * @param {string} label - エラー表示用ラベル
+ * @returns {void}
+ */
+function assertNonEmptyEnglish(value, label) {
+  assert.equal(
+    typeof value,
+    'string',
+    `${label} should be a string (got ${typeof value})`
+  );
+  assert.ok(
+    value.trim().length > 0,
+    `${label} should not be empty or whitespace`
+  );
+  assert.equal(
+    JP_CHAR_RE.test(value),
+    false,
+    `${label} should not contain Japanese: ${value}`
+  );
+}
+
+/**
+ * ストーリー配列の正本と英語オーバーレイ結果を位置対応で検証する。
+ * 正本にテキストが存在するノード位置では英語側も非空の英語文字列であることを要求し、
+ * 演出専用ノード（正本に text がない要素）にはテキストを要求しない。
+ *
+ * @param {Array<string|object>} jaList - 日本語正本ノード配列
+ * @param {Array<string|object>} enList - 英語オーバーレイ後ノード配列
+ * @param {string} label - エラー表示用ラベル
+ * @returns {void}
+ */
+function assertLocalizedStoryList(jaList, enList, label) {
+  assert.equal(
+    enList.length,
+    jaList.length,
+    `${label} length should match master`
+  );
+  for (let i = 0; i < jaList.length; i++) {
+    const jaItem = jaList[i];
+    const enItem = enList[i];
+    const jaText = typeof jaItem === 'string' ? jaItem : jaItem?.text;
+    const enText = typeof enItem === 'string' ? enItem : enItem?.text;
+    if (typeof jaText === 'string' && jaText.trim().length > 0) {
+      assertNonEmptyEnglish(enText, `${label}[${i}]`);
+    }
+  }
+}
+
 // 6-1. バトルボーナス全 9 件の英語化検証
 for (const mission of CHALLENGE_MISSIONS) {
   const enMissionName = getBattleMissionName(mission);
-  assert.ok(enMissionName, `Mission ${mission.id} EN name should exist`);
-  assert.equal(
-    JP_CHAR_RE.test(enMissionName),
-    false,
-    `Mission ${mission.id} EN name should not contain Japanese: ${enMissionName}`
-  );
+  assertNonEmptyEnglish(enMissionName, `Mission ${mission.id} EN name`);
 }
 assert.equal(getBattleMissionName('play_golem'), 'Summon "Marble Golem"');
 
@@ -418,7 +467,7 @@ assert.equal(resolveSkillPopupLabel(null, '迎撃'), 'Intercept');
 assert.equal(resolveSkillPopupLabel(null, '契約'), 'Pact');
 assert.equal(resolveSkillPopupLabel(null, '簒奪'), 'Extort');
 
-// 6-3. バトルHUDリーダー名解決（通常・別名義・トーナメント・カスタムプレイヤー名保護）
+// 6-3. バトルHUDリーダー名解決（通常・別名義・第2引数省略時currentSkin参照・トーナメント・カスタムプレイヤー名保護）
 assert.equal(
   resolveBattleLeaderDisplayName({ ...CHARACTERS.android }, 'default'),
   'Aegis, Tactical Maiden'
@@ -426,6 +475,23 @@ assert.equal(
 assert.equal(
   resolveBattleLeaderDisplayName({ ...CHARACTERS.knight }, 'assassin'),
   'Leda, Guild Assassin'
+);
+assert.equal(
+  resolveBattleLeaderDisplayName({
+    ...CHARACTERS.knight,
+    currentSkin: 'assassin',
+  }),
+  'Leda, Guild Assassin'
+);
+assert.equal(
+  resolveBattleLeaderDisplayName(
+    {
+      ...CHARACTERS.knight,
+      currentSkin: 'assassin',
+    },
+    'default'
+  ),
+  'Celestia, Holy Knight'
 );
 assert.equal(
   resolveBattleLeaderDisplayName({
@@ -450,6 +516,24 @@ assert.equal(
     displayName: 'OnlinePlayer99',
   }),
   'OnlinePlayer99'
+);
+// 末尾「？」を含むカスタムプレイヤー名が大会名と誤認されず保持されること
+assert.equal(
+  resolveBattleLeaderDisplayName({
+    ...CHARACTERS.android,
+    displayName: 'テスト？',
+  }),
+  'テスト？'
+);
+assert.equal(
+  getLocalizedLeaderDisplayNameInfo(
+    {
+      ...CHARACTERS.android,
+      displayName: 'テスト？',
+    },
+    'default'
+  ).fullName,
+  'Aegis, Tactical Maiden'
 );
 
 // 6-4. 特級目標の禁止スキル対象ラベル英語化検証
@@ -551,7 +635,10 @@ for (const pack of PACK_MASTER) {
 }
 
 assert.equal(getBattlePassName('battle_pass_vol1'), 'Battle Pass S1');
-assert.equal(JP_CHAR_RE.test(getBattlePassDesc('battle_pass_vol1')), false);
+assertNonEmptyEnglish(
+  getBattlePassDesc('battle_pass_vol1'),
+  'BattlePass vol1 EN desc'
+);
 assert.equal(getSkinName('knight_assassin'), 'Guild Assassin');
 assert.equal(
   getLocalizedLeaderDisplayNameInfo(CHARACTERS.automata).name,
@@ -896,6 +983,13 @@ for (let i = 0; i < GLOSSARY_DATA.length; i++) {
 assert.equal(verifiedGlossaryTermCount, 52);
 
 // 11. Phase 4-3 メインストーリー（キャラ単位遅延ロード・演出メタデータ保持・フォールバック）検証
+// 英語オーバーレイ実行前に日本語正本を独立したスナップショットとして退避（正本非汚染検証用）
+const jaStorySnapshots = {
+  androidIntro0: String(STORY_INTROS.android[0].text),
+  narration1Pre0: String(STORY_NARRATIONS[1].pre[0]),
+  androidRomantic0: String(STORY_ROMANTIC_TALKS.android[0].text),
+};
+
 assert.equal(
   getLoadedStoryNarrationsEn(),
   null,
@@ -920,20 +1014,28 @@ assert.equal(
 
 // 11-1. 魔王城スチル演出メタデータ（stillEffect / stillStep / isStillScroll）の非破壊オーバーレイ検証
 const castlePostEn = getLocalizedStoryNarrations(6, 'post', true);
-assert.equal(castlePostEn.length, STORY_NARRATIONS[6].post.length);
+assertLocalizedStoryList(
+  STORY_NARRATIONS[6].post,
+  castlePostEn,
+  'STORY_NARRATIONS[6].post EN'
+);
 assert.equal(castlePostEn[2].stillEffect, STILL_EFFECT_SATAN_CASTLE);
 assert.equal(castlePostEn[2].stillStep, 0);
-assert.equal(JP_CHAR_RE.test(castlePostEn[2].text), false);
+assertNonEmptyEnglish(castlePostEn[2].text, 'castlePostEn[2].text');
 assert.equal(castlePostEn[3].isStillScroll, true);
 assert.equal(castlePostEn[3].stillEffect, STILL_EFFECT_SATAN_CASTLE);
 assert.equal(castlePostEn[4].stillStep, 1);
-assert.equal(JP_CHAR_RE.test(castlePostEn[4].text), false);
+assertNonEmptyEnglish(castlePostEn[4].text, 'castlePostEn[4].text');
 
 // 11-2. blackScreen / charData: { id: 'shadow' } メタデータ保持検証
 const androidIntroEn = getLocalizedStoryIntro('android', true);
-assert.equal(androidIntroEn.length, STORY_INTROS.android.length);
+assertLocalizedStoryList(
+  STORY_INTROS.android,
+  androidIntroEn,
+  'STORY_INTROS.android EN'
+);
 assert.equal(androidIntroEn[0].blackScreen, true);
-assert.equal(JP_CHAR_RE.test(androidIntroEn[0].text), false);
+assertNonEmptyEnglish(androidIntroEn[0].text, 'androidIntroEn[0].text');
 const androidShadowPostEn = getLocalizedStoryDialogueEntry(
   'android',
   'shadow',
@@ -945,23 +1047,31 @@ assert.ok(
   androidShadowPostEn.some((line) => line.charData?.id === 'shadow'),
   'Shadow charData metadata must be preserved after EN overlay'
 );
-assert.ok(
-  androidShadowPostEn.every((line) => !JP_CHAR_RE.test(line.text)),
-  'Shadow post EN dialogue should not contain Japanese'
+assertLocalizedStoryList(
+  STORY_DIALOGUES.android.shadow.early.post,
+  androidShadowPostEn,
+  'STORY_DIALOGUES.android.shadow.early.post EN'
 );
+const androidTalk1Ja = Array.isArray(PLAYER_TALKS.android[1])
+  ? PLAYER_TALKS.android[1]
+  : [PLAYER_TALKS.android[1]];
 const androidTalk1En = getLocalizedPlayerTalks('android', 1, true);
-assert.ok(
-  androidTalk1En.length > 0 && !JP_CHAR_RE.test(androidTalk1En.join(' '))
+assertLocalizedStoryList(
+  androidTalk1Ja,
+  androidTalk1En,
+  'PLAYER_TALKS.android[1] EN'
 );
 const androidEndingEn = getLocalizedStoryEnding('android', true);
-assert.ok(
-  androidEndingEn.length > 0 &&
-    androidEndingEn.every((l) => !JP_CHAR_RE.test(l.text))
+assertLocalizedStoryList(
+  STORY_ENDINGS.android,
+  androidEndingEn,
+  'STORY_ENDINGS.android EN'
 );
 const androidRomanticEn = getLocalizedStoryRomanticTalk('android', true);
-assert.ok(
-  androidRomanticEn.length > 0 &&
-    androidRomanticEn.every((l) => !JP_CHAR_RE.test(l.text))
+assertLocalizedStoryList(
+  STORY_ROMANTIC_TALKS.android,
+  androidRomanticEn,
+  'STORY_ROMANTIC_TALKS.android EN'
 );
 
 // 11-3. 汎用フォールバック会話（英語・日本語）検証
@@ -973,7 +1083,9 @@ const fallbackEnPre = getLocalizedFallbackStoryDialogue(
   true
 );
 assert.equal(fallbackEnPre.length, 4);
-assert.ok(fallbackEnPre.every((l) => l.text && !JP_CHAR_RE.test(l.text)));
+fallbackEnPre.forEach((l, idx) =>
+  assertNonEmptyEnglish(l.text, `fallbackEnPre[${idx}]`)
+);
 const fallbackEnPost = getLocalizedFallbackStoryDialogue(
   'android',
   'satan',
@@ -982,40 +1094,46 @@ const fallbackEnPost = getLocalizedFallbackStoryDialogue(
   true
 );
 assert.equal(fallbackEnPost.length, 2);
-assert.ok(fallbackEnPost.every((l) => l.text && !JP_CHAR_RE.test(l.text)));
+fallbackEnPost.forEach((l, idx) =>
+  assertNonEmptyEnglish(l.text, `fallbackEnPost[${idx}]`)
+);
 
-// 11-4. 全10キャラ分の遅延ロード＆日本語ゼロ検証
+// 11-4. 全10キャラ分の遅延ロード＆非空英語テキスト検証
 for (const storyCharId of STORY_CHAR_IDS) {
   const loaded = await ensureStoryCharEnLoaded(storyCharId);
   assert.ok(loaded, `EN story for ${storyCharId} should load`);
   const introEn = getLocalizedStoryIntro(storyCharId, true);
-  assert.equal(introEn.length, STORY_INTROS[storyCharId].length);
-  assert.ok(
-    introEn.every((l) => !JP_CHAR_RE.test(typeof l === 'string' ? l : l.text)),
-    `${storyCharId} EN intro should not contain Japanese`
+  assertLocalizedStoryList(
+    STORY_INTROS[storyCharId],
+    introEn,
+    `STORY_INTROS.${storyCharId} EN`
   );
   const romanticEn = getLocalizedStoryRomanticTalk(storyCharId, true);
-  assert.equal(romanticEn.length, STORY_ROMANTIC_TALKS[storyCharId].length);
-  assert.ok(
-    romanticEn.every(
-      (l) => !JP_CHAR_RE.test(typeof l === 'string' ? l : l.text)
-    ),
-    `${storyCharId} EN romanticTalk should not contain Japanese`
+  assertLocalizedStoryList(
+    STORY_ROMANTIC_TALKS[storyCharId],
+    romanticEn,
+    `STORY_ROMANTIC_TALKS.${storyCharId} EN`
   );
 }
 
-// 11-5. 日本語指定時は常に正本と一致すること（正本非汚染検証）
+// 11-5. 日本語指定時は英語オーバーレイ前の正本スナップショットと一致すること（正本非汚染検証）
+assert.equal(STORY_INTROS.android[0].text, jaStorySnapshots.androidIntro0);
 assert.equal(
   getLocalizedStoryIntro('android', false)[0].text,
-  STORY_INTROS.android[0].text
+  jaStorySnapshots.androidIntro0
 );
+assert.equal(STORY_NARRATIONS[1].pre[0], jaStorySnapshots.narration1Pre0);
 assert.equal(
   getLocalizedStoryNarrations(1, 'pre', false)[0],
-  STORY_NARRATIONS[1].pre[0]
+  jaStorySnapshots.narration1Pre0
+);
+assert.equal(
+  STORY_ROMANTIC_TALKS.android[0].text,
+  jaStorySnapshots.androidRomantic0
 );
 assert.equal(
   getLocalizedStoryRomanticTalk('android', false)[0].text,
-  STORY_ROMANTIC_TALKS.android[0].text
+  jaStorySnapshots.androidRomantic0
 );
 
 // 12. Phase 4-4 イベント・ダンジョン・トーナメント遅延ロード＆日英クロスプレイ整合性検証（現在 lang === 'en'）
@@ -1337,5 +1455,45 @@ assert.deepEqual(
   ),
   enElementalIds
 );
+
+// グローバル言語が ja の状態で useEn=true を明示指定してもキャラクター名が英語で解決されること
+assert.equal(getCurrentLanguage(), 'ja');
+assert.equal(
+  getCharacterName('android', false, 'en'),
+  'Aegis, Tactical Maiden'
+);
+assert.equal(getCharacterName('android', true, 'en'), 'Aegis');
+assert.equal(getCharacterName('android', false, 'ja'), '機動戦姫 アイギス');
+const fallbackEnWhileJa = getLocalizedFallbackStoryDialogue(
+  'android',
+  'dragon',
+  true,
+  false,
+  true
+);
+assert.equal(fallbackEnWhileJa.length, 4);
+fallbackEnWhileJa.forEach((l, idx) =>
+  assertNonEmptyEnglish(l.text, `fallbackEnWhileJa[${idx}]`)
+);
+assert.ok(
+  fallbackEnWhileJa.some((l) => l.text.includes('Aegis, Tactical Maiden')),
+  'EN fallback dialogue under JA global lang must include EN player name'
+);
+assert.ok(
+  fallbackEnWhileJa.some((l) =>
+    l.text.includes('Ignis, Blazing Dragon Princess')
+  ),
+  'EN fallback dialogue under JA global lang must include EN enemy name'
+);
+
+// 連続・競合する言語切替要求で古い切替が最新指定を上書きしないこと
+const raceNotified = [];
+const unsubRace = subscribeLanguageChange((lang) => raceNotified.push(lang));
+await Promise.all([changeLanguage('en'), changeLanguage('ja')]);
+unsubRace();
+assert.equal(getCurrentLanguage(), 'ja');
+assert.equal(globalThis.document.documentElement.lang, 'ja');
+assert.equal(localStorage.getItem(LANGUAGE_STORAGE_KEY), 'ja');
+assert.equal(raceNotified[raceNotified.length - 1], 'ja');
 
 console.log('ALL I18N CORE & ACCESSOR TESTS PASSED');

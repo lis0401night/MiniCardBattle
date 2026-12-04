@@ -12,6 +12,7 @@ import { CARD_MASTER } from '../utils/constants/cards.js';
 import {
   CHARACTERS,
   getLeaderDisplayNameInfo,
+  toTournamentName,
 } from '../utils/constants/characters.js';
 import { DEFAULT_PLAYER_NAME } from '../utils/constants/config.js';
 import { normalizeCardKeywordId } from '../utils/constants/keywords.js';
@@ -183,16 +184,18 @@ export function getLeaderSkillName(leaderSkillOrId) {
 }
 
 /**
- * キャラクターIDから現在言語のキャラクター名を取得する。
+ * キャラクターIDから指定言語（省略時は現在言語）のキャラクター名を取得する。
  *
  * @param {string|null|undefined} charId - キャラクターID（例: 'android', 'dragon'）
  * @param {boolean} [shortOnly=false] - 名前のみ（二つ名なし）を取得する場合は true
- * @returns {string} 現在言語のキャラクター名
+ * @param {'ja'|'en'} [lang] - 対象言語（省略時は現在の言語設定を使用）
+ * @returns {string} 対象言語のキャラクター名
  */
-export function getCharacterName(charId, shortOnly = false) {
+export function getCharacterName(charId, shortOnly = false, lang) {
   if (!charId) return '';
   const fallbackName = CHARACTERS[charId]?.name || String(charId);
-  if (!isEnglish()) return fallbackName;
+  const useEn = lang ? lang === 'en' : isEnglish();
+  if (!useEn) return fallbackName;
 
   const field = shortOnly ? 'shortName' : 'name';
   const key = `characters:${charId}.${field}`;
@@ -365,6 +368,29 @@ export function getRarityLabel(rarity) {
 }
 
 /**
+ * リーダー/対戦者オブジェクトが夢幻の闘技祭（トーナメント）の特殊名義かどうかを正本基準で判定する。
+ * 末尾の「？」だけで判定するとオンライン/防衛戦のカスタム名（例:「テスト？」）を誤認するため、
+ * 明示的な isDummy フラグ、または正本マスタ名から toTournamentName で生成した大会名との完全一致のみで判定する。
+ *
+ * @param {object|null|undefined} charObj - キャラクター設定または対戦者オブジェクト
+ * @param {string|null|undefined} masterId - 正規化済みマスタキャラクターID
+ * @returns {boolean} トーナメント特殊名義であれば true
+ */
+function isTournamentLeaderConfig(charObj, masterId) {
+  if (!charObj) return false;
+  if (charObj.isDummy) return true;
+  const masterCharName = masterId ? CHARACTERS[masterId]?.name : null;
+  if (!masterCharName) return false;
+  const expectedTournamentName = toTournamentName(masterCharName);
+  if (typeof charObj.displayName === 'string' && charObj.displayName) {
+    return charObj.displayName === expectedTournamentName;
+  }
+  return (
+    typeof charObj.name === 'string' && charObj.name === expectedTournamentName
+  );
+}
+
+/**
  * キャラクターおよび適用中スキンに応じた現在言語の表示名情報（subtitle / name / fullName）を取得する。
  * 日本語モード時は既存の正本関数 getLeaderDisplayNameInfo をそのまま返し完全互換を維持する。
  * 英語モード時は確定済み characters.json / skins.json（別名義スキン Leda / Astrea 含む）および
@@ -382,12 +408,8 @@ export function getLocalizedLeaderDisplayNameInfo(charObj, skinId = 'default') {
 
   const masterId = charObj.charId || charObj.leaderCardId || charObj.id || null;
 
-  // 1. トーナメント特殊名義（「アイギス？」等）の英語化
-  const isTournamentObj =
-    Boolean(charObj.isDummy) ||
-    (typeof charObj.displayName === 'string' &&
-      charObj.displayName.endsWith('？')) ||
-    (typeof charObj.name === 'string' && charObj.name.endsWith('？'));
+  // 1. トーナメント特殊名義（「アイギス？」等）の英語化（正本 toTournamentName との完全一致で判定）
+  const isTournamentObj = isTournamentLeaderConfig(charObj, masterId);
   if (isTournamentObj) {
     if (masterId && CHARACTERS[masterId]) {
       const enShort = `${getCharacterName(masterId, true)}?`;
@@ -568,10 +590,10 @@ export function resolveSkillPopupLabel(skillOrStatusId, fallbackJaName = '') {
  * キャラクター名・スキン適用名・別名義・トーナメント名・モブカードリーダー名を適切に英語化する。
  *
  * @param {object|null|undefined} config - GameState.playerConfig または enemyConfig
- * @param {string} [skinId='default'] - 適用中スキンID
+ * @param {string} [skinId] - 適用中スキンID（省略時は config.currentSkin、未設定なら 'default' を参照）
  * @returns {string} バトルHUD表示用リーダー名
  */
-export function resolveBattleLeaderDisplayName(config, skinId = 'default') {
+export function resolveBattleLeaderDisplayName(config, skinId) {
   if (!config) return '';
   const rawName = config.displayName || config.name || '';
   if (!isEnglish()) {
@@ -587,12 +609,18 @@ export function resolveBattleLeaderDisplayName(config, skinId = 'default') {
   }
 
   const effectiveSkin = skinId || config.currentSkin || 'default';
-  const jaInfo = getLeaderDisplayNameInfo(config, effectiveSkin);
   const masterId = config.charId || config.leaderCardId || config.id || null;
-  const masterCharName = masterId ? CHARACTERS[masterId]?.name : null;
+  const masterCharObj = masterId ? CHARACTERS[masterId] : null;
+  // 既定名比較は正本キャラクター定義ベースで取得し、カスタム displayName が誤って既定名扱いされるのを防ぐ
+  const jaInfo = getLeaderDisplayNameInfo(
+    masterCharObj || config,
+    effectiveSkin
+  );
+  const masterCharName = masterCharObj?.name || null;
   const masterCardName = masterId
     ? CARD_MASTER_BY_ID.get(masterId)?.name
     : null;
+  const isTournamentName = isTournamentLeaderConfig(config, masterId);
 
   // オンライン/防衛戦などのユーザー指定プレイヤー名（キャラ既定名・スキン名・トーナメント名以外）はそのまま保持
   const isCustomUserName =
@@ -600,7 +628,7 @@ export function resolveBattleLeaderDisplayName(config, skinId = 'default') {
     config.displayName !== jaInfo.fullName &&
     config.displayName !== masterCharName &&
     config.displayName !== masterCardName &&
-    !config.displayName.endsWith('？');
+    !isTournamentName;
   if (isCustomUserName) {
     return config.displayName;
   }

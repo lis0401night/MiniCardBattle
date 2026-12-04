@@ -132,15 +132,39 @@ function extractPlaceholders(text) {
 }
 
 /**
- * JSON ファイルを読み込む。
+ * 値が配列でないプレーンオブジェクトかどうかを判定する。
+ *
+ * @param {unknown} value - 検査対象の値
+ * @returns {boolean} プレーンオブジェクトであれば true
+ */
+function isPlainObject(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+/**
+ * JSON ファイルを読み込み、ルートがプレーンオブジェクトであることを検証する。
+ * パース失敗やルート型不正（null・配列・プリミティブ値等）はエラーとして記録する。
  *
  * @param {string} lang - 言語ディレクトリ（'ja' | 'en'）
  * @param {string} file - ファイル名
- * @returns {object} パース済み JSON オブジェクト
+ * @returns {object} パース済み JSON オブジェクト（不正時は空オブジェクト）
  */
 function readLocaleJson(lang, file) {
   const p = path.join(LOCALES_DIR, lang, file);
-  return JSON.parse(fs.readFileSync(p, 'utf8'));
+  let parsed;
+  try {
+    parsed = JSON.parse(fs.readFileSync(p, 'utf8'));
+  } catch (err) {
+    errors.push(`[${lang}/${file}] JSON パース失敗: ${err.message}`);
+    return {};
+  }
+  if (!isPlainObject(parsed)) {
+    errors.push(
+      `[${lang}/${file}] 辞書のルートはオブジェクトである必要があります`
+    );
+    return {};
+  }
+  return parsed;
 }
 
 // 1. ja / en 共通名前空間のキー & プレースホルダー整合性検証
@@ -167,13 +191,35 @@ for (const file of jaFiles) {
   }
 
   for (const [k, jaVal] of jaFlat) {
-    const enEntries = enFlat.has(k)
-      ? [[k, enFlat.get(k)]]
-      : enByBaseKey.get(k) || [];
+    // ベースキー完全一致と複数形バリアントの両方を重複除去してすべて比較対象に含める
+    const enEntryMap = new Map();
+    if (enFlat.has(k)) {
+      enEntryMap.set(k, enFlat.get(k));
+    }
+    for (const [enK, enV] of enByBaseKey.get(k) || []) {
+      enEntryMap.set(enK, enV);
+    }
+    const enEntries = [...enEntryMap.entries()];
     if (enEntries.length === 0) {
       errors.push(`[${file}] en 側にキーが欠落しています: ${k}`);
       continue;
     }
+
+    // 英語の複数形サフィックスで定義したキーでは _one と _other の両方を必須とする
+    const pluralVariants = enEntries
+      .map(([enK]) => enK)
+      .filter((enK) => enK !== k && PLURAL_SUFFIX_RE.test(enK));
+    if (pluralVariants.length > 0) {
+      const missingPlurals = [];
+      if (!enEntryMap.has(`${k}_one`)) missingPlurals.push(`${k}_one`);
+      if (!enEntryMap.has(`${k}_other`)) missingPlurals.push(`${k}_other`);
+      if (missingPlurals.length > 0) {
+        errors.push(
+          `[${file}] 英語の複数形定義が片側欠落しています (${k}): 不足=${missingPlurals.join(', ')}`
+        );
+      }
+    }
+
     const jaPh = extractPlaceholders(jaVal);
     for (const [enK, enVal] of enEntries) {
       const enPh = extractPlaceholders(enVal);
@@ -727,7 +773,19 @@ for (const charId of storyCharIds) {
     errors.push(`[story] 英語ストーリー辞書が不足しています: ${charId}.json`);
     continue;
   }
-  const enStory = JSON.parse(fs.readFileSync(enStoryPath, 'utf8'));
+  let enStory;
+  try {
+    enStory = JSON.parse(fs.readFileSync(enStoryPath, 'utf8'));
+  } catch (err) {
+    errors.push(`[story/${charId}.json] JSON パース失敗: ${err.message}`);
+    continue;
+  }
+  if (!isPlainObject(enStory)) {
+    errors.push(
+      `[story/${charId}.json] 辞書のルートはオブジェクトである必要があります`
+    );
+    continue;
+  }
   for (const k of Object.keys(enStory)) {
     if (!allowedStoryTopKeys.has(k)) {
       errors.push(`[story/${charId}.json] 余剰トップキーがあります: ${k}`);
@@ -986,13 +1044,35 @@ function validateEventNodeTextMap(jaModeObj, enObj, label) {
 }
 
 // 7. Phase 4-4 イベント・ダンジョン・トーナメント（全18独立チャンク）の厳密検証
+/**
+ * Phase 4-4 英語イベント辞書 JSON を読み込み、ルートがプレーンオブジェクトであることを検証する。
+ * ファイル欠落・JSON パース失敗・ルート型不正（null/配列等）はすべて errors へ記録して null を返す。
+ *
+ * @param {string} chunkFile - チャンクファイル名（拡張子なし）
+ * @returns {object|null} パース済みの英語イベント辞書オブジェクト（異常時は null）
+ */
 const readEventEnJson = (chunkFile) => {
   const fullPath = path.join(LOCALES_DIR, 'en', 'events', `${chunkFile}.json`);
   if (!fs.existsSync(fullPath)) {
     errors.push(`[events] チャンクファイルが不足しています: ${chunkFile}.json`);
     return null;
   }
-  return JSON.parse(fs.readFileSync(fullPath, 'utf8'));
+  let parsed;
+  try {
+    parsed = JSON.parse(fs.readFileSync(fullPath, 'utf8'));
+  } catch (err) {
+    errors.push(
+      `[events] イベント辞書の JSON パースに失敗しました (${chunkFile}.json): ${err.message}`
+    );
+    return null;
+  }
+  if (!isPlainObject(parsed)) {
+    errors.push(
+      `[events] イベント辞書のルートはオブジェクトである必要があります: ${chunkFile}.json`
+    );
+    return null;
+  }
+  return parsed;
 };
 
 let totalEventPhase44Chunks = 0;
