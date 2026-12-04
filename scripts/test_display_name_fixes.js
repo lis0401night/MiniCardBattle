@@ -159,6 +159,21 @@ test('applySkinToConfig: 学園スキン適用時にトーナメント名（「�
   assert.strictEqual(enemyConfig.subtitle, '');
 });
 
+test('getLeaderDisplayNameInfo / applySkinToConfig: 末尾「？」のみのカスタム名を大会名と誤認しないこと', () => {
+  const customNamedPlayer = {
+    ...CHARACTERS.android,
+    displayName: 'テスト？',
+  };
+  const info = getLeaderDisplayNameInfo(customNamedPlayer, 'summer');
+  assert.strictEqual(info.subtitle, '水陸両用装備');
+  assert.strictEqual(info.name, 'アイギス');
+  assert.strictEqual(info.fullName, '水陸両用装備 アイギス');
+
+  applySkinToConfig(customNamedPlayer, { android: 'summer' });
+  assert.strictEqual(customNamedPlayer.displayName, '水陸両用装備 アイギス');
+  assert.strictEqual(customNamedPlayer.subtitle, '水陸両用装備');
+});
+
 // 8. マスタ定数 CHARACTERS の非汚染・敵側へのプレイヤー保存スキン漏洩防止テスト
 test('applySkinToConfig: 別スキン適用後もマスタ CHARACTERS.knight の台詞・スキン状態が汚染されないこと', () => {
   const originalDialogue = CHARACTERS.knight.dialogue;

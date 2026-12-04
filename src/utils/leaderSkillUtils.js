@@ -161,6 +161,8 @@ export function resolveLeaderSkill(options = {}) {
           desc: `(SP:4) 自分のレーンに「${card.name}(P:${card.power})」を1体召喚する。`,
           cost: 4,
           action: 'dungeon_summon_leader',
+          leaderCardId: card.id,
+          leaderCardPower: card.power,
         };
       }
     }

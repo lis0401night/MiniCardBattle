@@ -1,3 +1,4 @@
+import { isDefaultPlayerName } from '../i18n/masterAccessors.js';
 import { CHARACTERS } from '../utils/constants/characters.js';
 import {
   DECK_SIZE,
@@ -52,8 +53,9 @@ const loadUserProfile = () => {
 
 export const GameState = {
   userProfile: loadUserProfile(),
-  playerConfig: CHARACTERS.android,
-  enemyConfig: CHARACTERS.dragon,
+  // マスタ定数 CHARACTERS の破壊的汚染を防ぐためコピーオブジェクトで初期化する
+  playerConfig: { ...CHARACTERS.android },
+  enemyConfig: { ...CHARACTERS.dragon },
   isInitializing: false,
   playerSkins: {},
   unlockedSkins: safeParseArray(UNLOCKED_SKINS_KEY),
@@ -244,7 +246,7 @@ export function saveUserProfile(profile) {
 export function isProfileDefault() {
   const profile = GameState.userProfile;
   return (
-    (!profile.name || profile.name === DEFAULT_PLAYER_NAME) &&
+    isDefaultPlayerName(profile.name) &&
     (!profile.icon || profile.icon === DEFAULT_PLAYER_ICON)
   );
 }

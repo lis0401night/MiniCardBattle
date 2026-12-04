@@ -1,4 +1,20 @@
 import { OWNERSHIP_FILTERS } from '../hooks/useCardFilterSort.js';
+import { isEnglish, t } from '../i18n/index.js';
+import {
+  getLoadedCharacterDialoguesEn,
+  resolveEnCharacterSkinDialogueDef,
+} from '../i18n/characterDialoguesLoader.js';
+import { getLoadedDungeonMobEn } from '../i18n/eventDialoguesLoader.js';
+import {
+  formatPlayerDisplayName,
+  getCardName,
+  getKeywordLabel,
+  getSkillBadgeName,
+  getSkillName,
+  getStatusBadgeName,
+  getStatusName,
+} from '../i18n/masterAccessors.js';
+import { getStatusDesc } from '../i18n/skillDescResolver.js';
 import { GameState } from '../state/gameState.js';
 import { CARD_MASTER, PREMIUM_CARD_IDS } from './constants/cards.js';
 import { CHARACTERS, getSkinImage } from './constants/characters.js';
@@ -19,6 +35,10 @@ import {
   SHINE_TICKETS_KEY,
   UNLOCKED_SHINE_CARDS_KEY,
 } from './constants/config.js';
+import {
+  isCanonicalCardKeywordId,
+  normalizeCardKeywordId,
+} from './constants/keywords.js';
 import {
   ACTIVE_SKILLS,
   BOARD_NEVER_SHOW_SKILL_IDS,
@@ -371,6 +391,12 @@ export function getDialogue(
   };
 
   const speakerSkinDef = resolveSkinDef(speakerConfig, skinId);
+  const dialoguesEn = isEnglish() ? getLoadedCharacterDialoguesEn() : null;
+  const enCharEntry =
+    dialoguesEn && speakerConfig.id ? dialoguesEn[speakerConfig.id] : null;
+  const enSkinDef = enCharEntry
+    ? resolveEnCharacterSkinDialogueDef(enCharEntry, speakerConfig.id, skinId)
+    : null;
 
   // 同キャラ・同スキン（ミラーマッチ）時のイントロ処理
   if (
@@ -380,12 +406,29 @@ export function getDialogue(
     skinId === targetSkinId
   ) {
     // スキンに固有の mirrorIntro があれば最優先
+    if (enSkinDef?.mirrorIntro) {
+      return enSkinDef.mirrorIntro;
+    }
     if (speakerSkinDef?.mirrorIntro) {
       return speakerSkinDef.mirrorIntro;
+    }
+    if (enCharEntry?.mirrorIntro) {
+      return enCharEntry.mirrorIntro;
     }
     if (speakerConfig.mirrorIntro) {
       return speakerConfig.mirrorIntro;
     }
+  }
+
+  if (enSkinDef?.dialogue) {
+    const enSkinText = resolveDialogueText(
+      enSkinDef.dialogue[type],
+      type,
+      targetConfig,
+      contextValue,
+      targetSkinId
+    );
+    if (enSkinText !== null) return enSkinText;
   }
 
   if (speakerSkinDef && speakerSkinDef.dialogue) {
@@ -398,6 +441,49 @@ export function getDialogue(
       targetSkinId
     );
     if (skinText !== null) return skinText;
+  }
+
+  if (enCharEntry?.dialogue) {
+    const enText = resolveDialogueText(
+      enCharEntry.dialogue[type],
+      type,
+      targetConfig,
+      contextValue,
+      targetSkinId
+    );
+    if (enText !== null) return enText;
+  }
+
+  // 英語モード時：試練の宮殿のモブ敵／カードリーダーの台詞をロード済み英語辞書から動的解決する
+  if (isEnglish() && !enCharEntry) {
+    const isMobSpeaker =
+      Boolean(speakerConfig.leaderCardId) ||
+      (Boolean(speakerConfig.isDungeonEnemy) && !CHARACTERS[speakerConfig.id]);
+    const enMobTable = isMobSpeaker ? getLoadedDungeonMobEn() : null;
+    if (enMobTable) {
+      let rawMobId = String(
+        speakerConfig.leaderCardId || speakerConfig.id || ''
+      ).replace(/^dungeon_/, '');
+      if (rawMobId.includes('_') && !rawMobId.startsWith('token_')) {
+        rawMobId = rawMobId.split('_')[0];
+      }
+      const cardData = CARD_MASTER.find((c) => c.id === rawMobId);
+      const enMobEntry =
+        enMobTable[rawMobId] ||
+        (cardData?.voiceCategory ? enMobTable[cardData.voiceCategory] : null) ||
+        enMobTable.default ||
+        null;
+      if (enMobEntry?.dialogue) {
+        const enMobText = resolveDialogueText(
+          enMobEntry.dialogue[type],
+          type,
+          targetConfig,
+          contextValue,
+          targetSkinId
+        );
+        if (enMobText !== null) return enMobText;
+      }
+    }
   }
 
   if (!speakerConfig.dialogue) return '...';
@@ -1787,23 +1873,63 @@ export function getOrCreateUUID() {
  * @param {Object|string} sk - スキルオブジェクト（{ id, targetIds, targetId, targetKeyword, ... }）またはスキルID文字列
  * @returns {string|null} カッコ内に表示する対象ラベル文字列（'特殊' または対象の名前）。ターゲット指定がない場合は null
  */
+/**
+ * ターゲット指定スキルの対象種別を言語非依存の種別文字列として返す。
+ * UIのテキスト分岐等で日本語表示ラベル（'特殊' / '自身' 等）に依存しない判定を行うために使用する。
+ *
+ * @param {Object|string|null|undefined} sk - スキルオブジェクトまたはスキルID文字列
+ * @returns {'self'|'token'|'multi'|'single'|'none'} 対象種別
+ */
+export function getSkillTargetKind(sk) {
+  if (!sk || typeof sk !== 'object') return 'none';
+  if (sk.self || sk.targetSelf) return 'self';
+  if (sk.targetToken || sk.targetType === 'token') return 'token';
+
+  const rawIds = Array.isArray(sk.targetIds)
+    ? sk.targetIds.filter(Boolean)
+    : sk.targetId
+      ? [sk.targetId]
+      : [];
+  const targetIds = [...new Set(rawIds)];
+
+  const hasKeyword =
+    typeof sk.targetKeyword === 'string' && sk.targetKeyword.trim() !== '';
+
+  const rawSkillIds = Array.isArray(sk.targetSkills)
+    ? sk.targetSkills.filter(Boolean)
+    : typeof sk.targetSkills === 'string' && sk.targetSkills.trim() !== ''
+      ? [sk.targetSkills.trim()]
+      : sk.targetSkill
+        ? [sk.targetSkill]
+        : [];
+  const targetSkills = [...new Set(rawSkillIds)];
+
+  const totalTargets =
+    targetIds.length + (hasKeyword ? 1 : 0) + targetSkills.length;
+  if (totalTargets > 1) return 'multi';
+  if (totalTargets === 1) return 'single';
+  return 'none';
+}
+
 export function getSkillTargetLabel(sk) {
   if (!sk || typeof sk !== 'object') return null;
 
   // 0. self プロパティ（自分自身を対象とする指定）
   if (sk.self || sk.targetSelf) {
+    const selfLabel = t('ui:targetLabels.self');
     if (sk.excludeBoard) {
-      return '唯一/自身';
+      return t('ui:targetLabels.uniqueFormat', { label: selfLabel });
     }
-    return '自身';
+    return selfLabel;
   }
 
   // 0.5. targetToken プロパティ（トークンを対象とする指定）
   if (sk.targetToken || sk.targetType === 'token') {
+    const tokenLabel = t('ui:targetLabels.token');
     if (sk.excludeBoard) {
-      return '唯一/トークン';
+      return t('ui:targetLabels.uniqueFormat', { label: tokenLabel });
     }
-    return 'トークン';
+    return tokenLabel;
   }
 
   // 1. targetIds（配列）または targetId（単一ID）を配列に正規化
@@ -1838,28 +1964,26 @@ export function getSkillTargetLabel(sk) {
   let baseLabel = null;
   // 複数のtargetがある場合は「特殊」を返す
   if (totalTargets > 1) {
-    baseLabel = '特殊';
+    baseLabel = t('ui:targetLabels.special');
   } else if (targetKeyword) {
-    // 1つのtargetとしてキーワードがある場合はそのキーワードを返す
-    baseLabel = targetKeyword;
+    // 1つのtargetとしてキーワードがある場合は現在言語のキーワード名を返す
+    baseLabel = getKeywordLabel(targetKeyword);
   } else if (targetIds.length === 1) {
-    // 1つのtargetとしてカードIDがある場合はカード名（見つからなければID）を返す
+    // 1つのtargetとしてカードIDがある場合は現在言語のカード名（見つからなければID）を返す
     const cardId = targetIds[0];
-    const card = CARD_MASTER?.find((c) => c.id === cardId);
-    baseLabel = card ? card.name : cardId;
+    baseLabel = getCardName(cardId) || cardId;
   } else if (targetSkills.length === 1) {
-    // 1つのtargetとしてスキルIDがある場合はスキル名（見つからなければID）を返す
+    // 1つのtargetとしてスキルIDがある場合は現在言語のスキル名（見つからなければID）を返す
     const sId = targetSkills[0];
-    const skDef = SKILLS?.[sId];
-    baseLabel = skDef ? skDef.name : sId;
+    baseLabel = getSkillName(sId) || sId;
   }
 
   // 5. excludeBoard（自陣盤面存在カード除外）プロパティがある場合
   if (sk.excludeBoard) {
     if (baseLabel) {
-      return `唯一/${baseLabel}`;
+      return t('ui:targetLabels.uniqueFormat', { label: baseLabel });
     }
-    return '唯一';
+    return t('ui:targetLabels.unique');
   }
 
   return baseLabel;
@@ -1897,9 +2021,11 @@ export function isSkillMergeExcluded(sk) {
 /**
  * スキルオブジェクトから表示用の名前、値、アイコン、結合名を解決する共通ヘルパー関数
  * @param {object|string} sk - スキル定義オブジェクトまたはスキルID文字列
+ * @param {object} [options={}] - 表示オプション
+ * @param {boolean} [options.compact=false] - カード上バッジ向け短縮名（例: 英語の 2x Strike 等）を優先するか
  * @returns {{ id: string, name: string, value: string|number, icon: string, fullName: string, targetId: string|null, targetIds: Array|null, targetKeyword: string|null, targetSkill: string|null, self: boolean }}
  */
-export function getSkillBadgeInfo(sk) {
+export function getSkillBadgeInfo(sk, { compact = false } = {}) {
   if (!sk) {
     return {
       id: '',
@@ -1939,17 +2065,18 @@ export function getSkillBadgeInfo(sk) {
     };
   }
 
-  let displayName = s.name;
+  const localizedSkillName = compact ? getSkillBadgeName(id) : getSkillName(id);
+  let displayName = localizedSkillName;
   let displayVal = val;
 
   // 召喚(summon)、号令(call)、探索(explore)、復活(resurrect)、召集(assemble)、付与(grant)のターゲット別共通表示処理
   if (TARGET_RULE_SKILLS.includes(id)) {
     const targetLabel = getSkillTargetLabel(sk);
     if (targetLabel) {
-      displayName = `${s.name}(${targetLabel})`;
+      displayName = `${localizedSkillName}(${targetLabel})`;
       displayVal = '';
     } else {
-      displayName = s.name;
+      displayName = localizedSkillName;
       displayVal = val;
     }
   }
@@ -1979,10 +2106,11 @@ function createStatusBadgeHtml(statusId, value = 1) {
   const def = STATUSES[statusId];
   if (!def) return '';
   const iconStr = def.icon ? renderSkillIconHtml(def.icon) : '';
+  const statusName = getStatusBadgeName(statusId);
   if (statusId === 'valkyria_guard') {
-    return `<div class="card-skill ${def.badgeClass}">${iconStr}${def.name}</div>`;
+    return `<div class="card-skill ${def.badgeClass}">${iconStr}${statusName}</div>`;
   }
-  return `<div class="card-skill ${def.badgeClass}">${iconStr}${def.name}${value}</div>`;
+  return `<div class="card-skill ${def.badgeClass}">${iconStr}${statusName}${value}</div>`;
 }
 
 /**
@@ -2060,11 +2188,11 @@ export function getCardActiveStatuses(
           if (shouldShow) {
             statuses.push({
               id,
-              name: def.name,
+              name: getStatusName(id),
               icon: def.icon,
               value: val,
               badgeClass: def.badgeClass || '',
-              desc: typeof def.desc === 'function' ? def.desc(val) : def.desc,
+              desc: getStatusDesc(id, val),
               isStatus: true,
             });
             renderedStatuses.add(id);
@@ -2080,14 +2208,14 @@ export function getCardActiveStatuses(
     const val = card.valkyriaGuardTurns || 1;
     statuses.unshift({
       id: 'valkyria_guard',
-      name: def.name,
+      name: getStatusName('valkyria_guard'),
       icon: def.icon,
       value: val,
       badgeClass: def.badgeClass || '',
-      desc:
-        typeof def.desc === 'function'
-          ? def.desc(card.valkyriaGuardTurns || undefined)
-          : def.desc,
+      desc: getStatusDesc(
+        'valkyria_guard',
+        card.valkyriaGuardTurns || undefined
+      ),
       isStatus: true,
     });
     renderedStatuses.add('valkyria_guard');
@@ -2105,12 +2233,11 @@ export function getCardActiveStatuses(
     const def = STATUSES['invincible'];
     statuses.push({
       id: 'invincible',
-      name: def.name,
+      name: getStatusName('invincible'),
       icon: def.icon,
       value: invincibleTurns,
       badgeClass: def.badgeClass || '',
-      desc:
-        typeof def.desc === 'function' ? def.desc(invincibleTurns) : def.desc,
+      desc: getStatusDesc('invincible', invincibleTurns),
       isStatus: true,
     });
     renderedStatuses.add('invincible');
@@ -2127,11 +2254,11 @@ export function getCardActiveStatuses(
     const def = STATUSES['stun'];
     statuses.push({
       id: 'stun',
-      name: def.name,
+      name: getStatusName('stun'),
       icon: def.icon,
       value: stunTurns,
       badgeClass: def.badgeClass || '',
-      desc: typeof def.desc === 'function' ? def.desc(stunTurns) : def.desc,
+      desc: getStatusDesc('stun', stunTurns),
       isStatus: true,
     });
     renderedStatuses.add('stun');
@@ -2149,11 +2276,11 @@ export function getCardActiveStatuses(
     const def = STATUSES['corrosion'];
     statuses.push({
       id: 'corrosion',
-      name: def.name,
+      name: getStatusName('corrosion'),
       icon: def.icon,
       value: corrosion,
       badgeClass: def.badgeClass || '',
-      desc: typeof def.desc === 'function' ? def.desc(corrosion) : def.desc,
+      desc: getStatusDesc('corrosion', corrosion),
       isStatus: true,
     });
     renderedStatuses.add('corrosion');
@@ -2171,12 +2298,11 @@ export function getCardActiveStatuses(
     const def = STATUSES['cant_attack'];
     statuses.push({
       id: 'cant_attack',
-      name: def.name,
+      name: getStatusName('cant_attack'),
       icon: def.icon,
       value: cantAttackTurns,
       badgeClass: def.badgeClass || '',
-      desc:
-        typeof def.desc === 'function' ? def.desc(cantAttackTurns) : def.desc,
+      desc: getStatusDesc('cant_attack', cantAttackTurns),
       isStatus: true,
     });
     renderedStatuses.add('cant_attack');
@@ -2240,9 +2366,9 @@ export function renderSkillTag(
         continue;
       }
 
-      // 通常スキルの判定
+      // 通常スキルの判定（id === 'none' の通常攻撃扱いのみ除外）
       const s = SKILLS[id];
-      if (s && id !== 'none' && s.name !== '通常') {
+      if (s && id !== 'none') {
         const isResolved = card.skillTriggered || Boolean(sk && sk.triggered);
         const showBadge =
           !isBoard ||
@@ -2250,7 +2376,7 @@ export function renderSkillTag(
             (!isResolved || !ACTIVE_SKILLS.includes(id)));
 
         if (showBadge) {
-          const info = getSkillBadgeInfo(sk);
+          const info = getSkillBadgeInfo(sk, { compact: true });
           const isExcludedFromMerge = isSkillMergeExcluded(info);
           const existing = isExcludedFromMerge
             ? null
@@ -2604,21 +2730,24 @@ export function selectDefenseTargets(otherPlayers, myTotalPoints) {
 }
 
 /**
- * プレイヤー名を解決する共通ユーティリティ（トリム・フォールバック対応）
+ * プレイヤー名を解決する共通ユーティリティ（トリム・現在言語の既定名フォールバック対応）
+ * 未設定または既定名（'プレイヤー' / 'Player'）の場合は現在言語に応じた既定名を返し、
+ * ユーザーが設定したカスタム名はそのまま維持する。
+ *
  * @param {string} [providedName] - 優先的に使用するプレイヤー名（手動入力など）
  * @returns {string} 解決されたプレイヤー名
  */
 export function resolvePlayerName(providedName = null) {
   const fromProvided = providedName?.trim();
-  if (fromProvided) return fromProvided;
+  if (fromProvided) return formatPlayerDisplayName(fromProvided);
 
   const fromProfile = GameState.userProfile?.name?.trim();
-  if (fromProfile) return fromProfile;
+  if (fromProfile) return formatPlayerDisplayName(fromProfile);
 
   const fromStorage = localStorage.getItem(PROFILE_NAME_KEY)?.trim();
-  if (fromStorage) return fromStorage;
+  if (fromStorage) return formatPlayerDisplayName(fromStorage);
 
-  return DEFAULT_PLAYER_NAME;
+  return formatPlayerDisplayName(DEFAULT_PLAYER_NAME);
 }
 
 /**
@@ -3033,6 +3162,56 @@ export function triggerShakeAnimation(element) {
 }
 
 /**
+ * 現在の実行環境がローカル開発・検証環境（Vite開発サーバー、localhost / 127.0.0.1 / ローカルIP / file:、
+ * または Node.js テスト実行環境）であるかを判定する。
+ * 本番サーバー（公開ドメイン）では false を返し、AI思考ログ等のデバッグ出力を抑止するために使用する。
+ *
+ * @returns {boolean} ローカル開発・検証環境の場合は true、本番公開環境の場合は false
+ */
+export function isLocalEnvironment() {
+  try {
+    if (import.meta.env?.DEV) return true;
+  } catch {
+    // import.meta.env 非対応環境では後続の判定へフォールバック
+  }
+
+  if (typeof window === 'undefined' || !window.location) {
+    return true;
+  }
+
+  try {
+    const { protocol, hostname } = window.location;
+    if (protocol === 'file:') return true;
+    if (
+      hostname === 'localhost' ||
+      hostname === '127.0.0.1' ||
+      hostname === '::1' ||
+      hostname === '[::1]' ||
+      hostname.startsWith('192.168.')
+    ) {
+      return true;
+    }
+  } catch {
+    // window.location 参照例外時は本番扱いで安全側に倒す
+  }
+
+  return false;
+}
+
+/**
+ * ローカル開発・検証環境でのみコンソールログを出力するデバッグ用ラッパー。
+ * 本番環境では一切出力を行わない。
+ *
+ * @param {...unknown} args - `console.log` に渡す引数
+ * @returns {void}
+ */
+export function debugLog(...args) {
+  if (isLocalEnvironment()) {
+    console.log(...args);
+  }
+}
+
+/**
  * サーバー由来の画像URLや各種画像パスについて、ローカル開発環境（localhost / 127.0.0.1）では
  * 自動的にローカルのアセットパス（/assets/...）に補正・解決して返却するユーティリティ関数。
  *
@@ -3223,11 +3402,14 @@ export function matchesCardIds(card, targetIds) {
 }
 
 /**
- * カードが指定のキーワード（カード名部分一致）に一致するか判定する。
+ * カードが指定のキーワードに一致するか言語非依存で判定する。
+ * 正本キーワード（'mercenary' / 'elemental' および日英エイリアス）については、
+ * カードインスタンスまたは CARD_MASTER の `keywords` タグ配列を正本として判定し、
+ * 表示言語による判定ズレ・オンライン対戦時の同期崩壊を防止する。
  * 「万相（all_forms）」スキルを持つカードは、targetKeywordが指定されている場合、常に一致（true）とみなされる。
  *
  * @param {object|null|undefined} card - 判定対象のカードオブジェクト
- * @param {string} targetKeyword - 対象キーワード
+ * @param {string} targetKeyword - 対象キーワード（内部IDまたは日英エイリアス）
  * @returns {boolean} キーワードに一致する場合は true
  */
 export function matchesCardKeyword(card, targetKeyword) {
@@ -3236,6 +3418,32 @@ export function matchesCardKeyword(card, targetKeyword) {
   }
   // 万相（all_forms）スキル所持カードは指定キーワードに対して常に一致として扱う
   if (hasSkill(card, 'all_forms')) return true;
+
+  const normalizedKeywordId = normalizeCardKeywordId(targetKeyword);
+  if (!normalizedKeywordId) return false;
+
+  // 1. カードインスタンス自身が言語非依存の keywords タグ配列を保持している場合
+  if (Array.isArray(card.keywords)) {
+    return card.keywords.some(
+      (kw) => normalizeCardKeywordId(kw) === normalizedKeywordId
+    );
+  }
+
+  // 2. 正本キーワード（mercenary / elemental 等）の場合、CARD_MASTER 上の定義を言語非依存で照合する
+  if (isCanonicalCardKeywordId(normalizedKeywordId)) {
+    const lookupId = card.baseId || card.id;
+    const master = lookupId ? CARD_MASTER.find((m) => m.id === lookupId) : null;
+    if (master) {
+      return (
+        Array.isArray(master.keywords) &&
+        master.keywords.some(
+          (kw) => normalizeCardKeywordId(kw) === normalizedKeywordId
+        )
+      );
+    }
+  }
+
+  // 3. マスタ未登録のモックカード・カスタムキーワード向け後方互換フォールバック
   return (
     typeof card.name === 'string' && card.name.includes(targetKeyword.trim())
   );

@@ -1,3 +1,5 @@
+import { isEnglish, t } from '../../i18n/index.js';
+import { getLoadedTournamentEn } from '../../i18n/eventDialoguesLoader.js';
 import { getDialogue } from '../gameUtils.js';
 
 // トーナメント参加校名（ブラケット画面・司会者台詞で共有）
@@ -400,7 +402,54 @@ export const TOURNAMENT_CHARACTER_DIALOGUES = {
   },
 };
 
+/**
+ * 夢幻の闘技祭におけるキャラクターID対応の現在言語の学校名を取得する。
+ *
+ * @param {string|null|undefined} charId - キャラクターID
+ * @returns {string} 学校名
+ */
+function getLocalizedTournamentSchoolName(charId) {
+  if (isEnglish()) {
+    if (charId) {
+      return t(`modes:tournament.schools.${charId}`, {
+        defaultValue: t('modes:tournament.otherSchool'),
+      });
+    }
+    return t('modes:tournament.otherSchool');
+  }
+  return SCHOOL_NAMES[charId] || '不明高校';
+}
+
+/**
+ * 簡易テンプレート変数を差し替えるヘルパー。
+ *
+ * @param {string} template - テンプレート文字列
+ * @param {Record<string, string|number>} vars - 置換マップ
+ * @returns {string} 置換済み文字列
+ */
+function formatTournamentLine(template, vars) {
+  return String(template || '').replace(/\{\{(\w+)\}\}/g, (_, k) =>
+    vars[k] !== undefined ? String(vars[k]) : ''
+  );
+}
+
 export const TOURNAMENT_INTRO_DIALOGUE = (playerConfig) => {
+  const en = isEnglish() ? getLoadedTournamentEn() : null;
+  if (en?.narrations) {
+    const introTexts = en.characterDialogues?.[playerConfig.id]?.intro ||
+      en.narrations.introFallback || ['...', "Let's take on the tournament."];
+    return [
+      { speaker: 'narrator', text: en.narrations.introNarrations[0] },
+      { speaker: 'narrator', text: en.narrations.introNarrations[1] },
+      ...introTexts.map((text) => ({
+        speaker: 'player',
+        charData: playerConfig,
+        text,
+      })),
+      { speaker: 'narrator', text: en.narrations.introNarrations[2] },
+    ];
+  }
+
   const introTexts = TOURNAMENT_CHARACTER_DIALOGUES[playerConfig.id]?.intro || [
     '……。',
     'さあ、大会に挑もう。',
@@ -427,6 +476,23 @@ export const TOURNAMENT_INTRO_DIALOGUE = (playerConfig) => {
 };
 
 export function getTournamentVenueDialogue(playerConfig) {
+  const en = isEnglish() ? getLoadedTournamentEn() : null;
+  if (en?.narrations) {
+    const venueTexts = en.characterDialogues?.[playerConfig.id]?.venue ||
+      en.narrations.venueFallback || [
+        "We've arrived at the venue.",
+        "Let's do our best.",
+      ];
+    return [
+      { speaker: 'narrator', text: en.narrations.venueNarration },
+      ...venueTexts.map((text) => ({
+        speaker: 'player',
+        charData: playerConfig,
+        text,
+      })),
+    ];
+  }
+
   const venueTexts = TOURNAMENT_CHARACTER_DIALOGUES[playerConfig.id]?.venue || [
     '会場に着いたぞ。',
     '頑張ろう。',
@@ -445,6 +511,24 @@ export function getTournamentVenueDialogue(playerConfig) {
 }
 
 export function getTournamentPostMatchDialogue(round, playerConfig) {
+  const en = isEnglish() ? getLoadedTournamentEn() : null;
+  if (en?.characterDialogues) {
+    const charDialogues = en.characterDialogues[playerConfig.id]?.postMatch;
+    let postMatchTexts = en.narrations?.postMatchFallback || ['We won!'];
+    if (charDialogues) {
+      if (charDialogues[String(round)]) {
+        postMatchTexts = charDialogues[String(round)];
+      } else if (charDialogues.default) {
+        postMatchTexts = charDialogues.default;
+      }
+    }
+    return postMatchTexts.map((text) => ({
+      speaker: 'player',
+      charData: playerConfig,
+      text,
+    }));
+  }
+
   const charDialogues =
     TOURNAMENT_CHARACTER_DIALOGUES[playerConfig.id]?.postMatch;
   let postMatchTexts = ['勝ちましたね！'];
@@ -469,6 +553,7 @@ export function getTournamentPostMatchDialogue(round, playerConfig) {
  * @param {boolean} playerWon - プレイヤーが勝利したかどうか
  * @param {Object} playerConfig - プレイヤーのconfig
  * @param {Object} enemyConfig - 敵のconfig
+ * @returns {Array<{speaker: string, speakerName: string, text: string}>} 実況コメントノード配列
  */
 export function getTournamentPostBattleAnnounce(
   round,
@@ -476,9 +561,22 @@ export function getTournamentPostBattleAnnounce(
   playerConfig,
   enemyConfig
 ) {
-  const winnerSchool = playerWon
-    ? SCHOOL_NAMES[playerConfig.id] || '不明高校'
-    : SCHOOL_NAMES[enemyConfig.id] || '不明高校';
+  const winnerCharId = playerWon ? playerConfig?.id : enemyConfig?.id;
+  const winnerSchool = getLocalizedTournamentSchoolName(winnerCharId);
+  const en = isEnglish() ? getLoadedTournamentEn() : null;
+  if (en?.narrations) {
+    const announcerName = en.narrations.announcerName || 'Tournament Announcer';
+    const pair = en.narrations.postBattleAnnounce?.[String(round)] ||
+      en.narrations.postBattleAnnounce?.default || [
+        'Match over!',
+        '{{winnerSchool}} put on a splendid fight!',
+      ];
+    return pair.map((tpl) => ({
+      speaker: 'narrator',
+      speakerName: announcerName,
+      text: formatTournamentLine(tpl, { winnerSchool }),
+    }));
+  }
 
   let line1 = '';
   let line2 = '';
@@ -508,6 +606,31 @@ export function getTournamentPostBattleAnnounce(
 }
 
 export function getTournamentWinDialogue(playerConfig) {
+  const en = isEnglish() ? getLoadedTournamentEn() : null;
+  if (en?.narrations) {
+    const winTexts = en.characterDialogues?.[playerConfig.id]?.win ||
+      en.narrations.winFallback || [
+        'We did it—we are the champions!',
+        'Thank you for cheering us on!',
+      ];
+    return [
+      {
+        speaker: 'narrator',
+        speakerName: en.narrations.announcerName || 'Tournament Announcer',
+        text: en.narrations.winAnnouncer,
+      },
+      {
+        speaker: 'narrator',
+        text: en.narrations.winNarration,
+      },
+      ...winTexts.map((text) => ({
+        speaker: 'player',
+        charData: playerConfig,
+        text,
+      })),
+    ];
+  }
+
   const winTexts = TOURNAMENT_CHARACTER_DIALOGUES[playerConfig.id]?.win || [
     'やりました、優勝です！',
     '応援ありがとうございました！',
@@ -535,6 +658,43 @@ export function getTournamentPreMatchDialogue(
   enemyConfig,
   playerConfig
 ) {
+  const en = isEnglish() ? getLoadedTournamentEn() : null;
+  if (en?.narrations) {
+    const announcerName = en.narrations.announcerName || 'Tournament Announcer';
+    const roundTpl =
+      en.narrations.rounds?.[String(round)] ||
+      en.narrations.rounds?.default ||
+      'Round {{round}}';
+    const roundText = formatTournamentLine(roundTpl, { round });
+    const playerSchool = getLocalizedTournamentSchoolName(playerConfig?.id);
+    const enemySchool = getLocalizedTournamentSchoolName(enemyConfig?.id);
+    const lines =
+      en.narrations.preMatchAnnounce?.[String(round)] ||
+      en.narrations.preMatchAnnounce?.default ||
+      [];
+    const introEnemy =
+      getDialogue(enemyConfig, playerConfig, 'intro', 'enemy') ||
+      en.narrations.preMatchFallbackEnemy ||
+      'En garde!';
+    const introPlayer =
+      getDialogue(playerConfig, enemyConfig, 'intro', 'player') ||
+      en.narrations.preMatchFallbackPlayer ||
+      "I won't lose!";
+    return [
+      ...lines.map((tpl) => ({
+        speaker: 'narrator',
+        speakerName: announcerName,
+        text: formatTournamentLine(tpl, {
+          roundText,
+          playerSchool,
+          enemySchool,
+        }),
+      })),
+      { speaker: 'enemy', charData: enemyConfig, text: introEnemy },
+      { speaker: 'player', charData: playerConfig, text: introPlayer },
+    ];
+  }
+
   let roundText = '';
   switch (round) {
     case 1:

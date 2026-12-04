@@ -358,10 +358,12 @@
         newsItems.unshift({
           id: newId,
           title: '新しいお知らせ',
+          title_en: '',
           date: today,
           startDate: '',
           endDate: '',
           content: '<p><br></p>',
+          content_en: '',
           color1: '#333333',
           color2: '#111111',
           icon: '📢',
@@ -460,13 +462,18 @@
           
           <div class="form-row">
             <div class="form-group" style="flex: 2;">
-              <label>タイトル</label>
+              <label>タイトル（日本語）</label>
               <input type="text" value="${escapeAttr(item.title)}" oninput="updateField(${itemId}, 'title', this.value)">
             </div>
             <div class="form-group" style="flex: 1;">
               <label>表示用日付 (バナー左上に表示)</label>
               <input type="text" value="${escapeAttr(item.date)}" oninput="updateField(${itemId}, 'date', this.value)">
             </div>
+          </div>
+
+          <div class="form-group">
+            <label>タイトル（英語 / 任意） <span class="hint-text">※未入力時は英語モードでも日本語タイトルを表示</span></label>
+            <input type="text" value="${escapeAttr(item.title_en || '')}" placeholder="English title (optional)" oninput="updateField(${itemId}, 'title_en', this.value)">
           </div>
 
           <div class="form-row">
@@ -496,8 +503,13 @@
           </div>
           
           <div class="form-group">
-            <label>本文</label>
+            <label>本文（日本語）</label>
             <div id="editor-${itemId}" style="height: 150px;"></div>
+          </div>
+
+          <div class="form-group">
+            <label>本文（英語 / 任意） <span class="hint-text">※未入力時は英語モードでも日本語本文を表示</span></label>
+            <div id="editor-en-${itemId}" style="height: 150px;"></div>
           </div>
           
           <div class="form-group">
@@ -522,40 +534,69 @@
         `;
           container.appendChild(div);
 
-          // Quillリッチテキストエディタを初期化する
+          const quillModules = {
+            toolbar: [
+              ['bold', 'italic', 'underline', 'strike'], // スタイルボタン
+              [{ color: [] }, { background: [] }], // ドロップダウンカラーピッカー
+              [{ list: 'ordered' }, { list: 'bullet' }],
+              [{ size: ['small', false, 'large', 'huge'] }], // 文字サイズ変更
+              [{ header: [1, 2, 3, 4, 5, 6, false] }],
+              ['link'], // リンク挿入ボタン
+              ['clean'], // スタイルクリア
+            ],
+          };
+
+          // 日本語用 Quill リッチテキストエディタを初期化する
           const quill = new Quill(`#editor-${itemId}`, {
             theme: 'snow',
-            modules: {
-              toolbar: [
-                ['bold', 'italic', 'underline', 'strike'], // スタイルボタン
-                [{ color: [] }, { background: [] }], // ドロップダウンカラーピッカー
-                [{ list: 'ordered' }, { list: 'bullet' }],
-                [{ size: ['small', false, 'large', 'huge'] }], // 文字サイズ変更
-                [{ header: [1, 2, 3, 4, 5, 6, false] }],
-                ['link'], // リンク挿入ボタン
-                ['clean'], // スタイルクリア
-              ],
-            },
+            modules: quillModules,
+          });
+
+          // 英語用 Quill リッチテキストエディタを初期化する
+          const quillEn = new Quill(`#editor-en-${itemId}`, {
+            theme: 'snow',
+            modules: quillModules,
           });
 
           // 初期コンテンツを設定する（DOMPurifyでサニタイズしてからQuillへ注入）
-          if (item.content) {
+          if (item.content || item.content_en) {
             if (!window.DOMPurify) {
               alert(
                 'サニタイズ機能（DOMPurify）を読み込めないため、コンテンツの編集を開始できません。'
               );
               return;
             }
-            const cleanContent = DOMPurify.sanitize(
-              item.content,
-              NEWS_HTML_OPTIONS
-            );
-            quill.clipboard.dangerouslyPasteHTML(cleanContent, 'silent');
+            if (item.content) {
+              const cleanContent = DOMPurify.sanitize(
+                item.content,
+                NEWS_HTML_OPTIONS
+              );
+              quill.clipboard.dangerouslyPasteHTML(cleanContent, 'silent');
+            }
+            if (item.content_en) {
+              const cleanContentEn = DOMPurify.sanitize(
+                item.content_en,
+                NEWS_HTML_OPTIONS
+              );
+              quillEn.clipboard.dangerouslyPasteHTML(cleanContentEn, 'silent');
+            }
           }
 
-          // 本文のテキスト変更イベントを監視し、データを自動更新する
+          // 日本語本文のテキスト変更イベントを監視し、データを自動更新する
           quill.on('text-change', function () {
             updateField(itemId, 'content', quill.root.innerHTML);
+          });
+
+          // 英語本文のテキスト変更イベントを監視（空エディタ時は空文字を保存して日本語フォールバックを維持）
+          quillEn.on('text-change', function () {
+            const plainText = quillEn.getText().trim();
+            const rawHtml = quillEn.root.innerHTML;
+            const hasImage = /<img\b/i.test(rawHtml);
+            updateField(
+              itemId,
+              'content_en',
+              plainText || hasImage ? rawHtml : ''
+            );
           });
         });
       }

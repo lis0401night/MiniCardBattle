@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react';
+import { useI18n } from '../i18n/index.js';
+import { getCardName } from '../i18n/masterAccessors.js';
 import {
   GRID_DENSITY_COLS,
   GRID_DENSITY_GAPS,
@@ -40,6 +42,7 @@ export function useCardFilterSort({
   densityStorageKey = 'mini_card_battle_grid_density_cardlist',
   defaultOwnership = 'include_unowned',
 }) {
+  const { lang } = useI18n();
   // グリッド密度 (0, 1, 2 のインデックス数値で管理)
   const [gridDensity, setGridDensity] = useState(() => {
     const saved = parseInt(localStorage.getItem(densityStorageKey), 10);
@@ -185,11 +188,12 @@ export function useCardFilterSort({
       )
         return false;
 
-      if (
-        filters.name &&
-        !c.name.toLowerCase().includes(filters.name.toLowerCase())
-      ) {
-        return false;
+      if (filters.name) {
+        const query = filters.name.toLowerCase();
+        const localizedName = getCardName(c, lang).toLowerCase();
+        if (!localizedName.includes(query)) {
+          return false;
+        }
       }
 
       if (filters.rarity?.length > 0 && !filters.rarity.includes(c.rarity)) {
@@ -221,7 +225,7 @@ export function useCardFilterSort({
 
       return true;
     });
-  }, [masterCards, inventory, filters, defaultOwnership]);
+  }, [masterCards, inventory, filters, defaultOwnership, lang]);
 
   // CARD_MASTERのID→定義順インデックス。ソートの安定化用
   const cardOrderMap = useMemo(() => {

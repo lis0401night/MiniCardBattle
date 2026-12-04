@@ -4517,3 +4517,240 @@ body.vfx-shake {
   display: inline-block;
   line-height: 1;
 }
+
+/* ==========================================
+ * 多言語化（i18n）共通スタイル
+ * ========================================== */
+html[lang='en'] body {
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+
+/* 英語表示時のカード上スキルバッジ最適化（最小手札5個ピッタリ＋盤面/一覧の視認性向上＋右下パワー数値回避） */
+html[lang='en'] .card-skill-container {
+  bottom: 4px;
+  left: 3px;
+  gap: 2px;
+  width: calc(100% - 6px);
+  max-width: calc(100% - 6px);
+  align-items: flex-start;
+  pointer-events: none;
+}
+
+html[lang='en'] .card-skill {
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 0.57rem;
+  line-height: 1.15;
+  padding: 1px 2px;
+  letter-spacing: -0.025em;
+}
+
+html[lang='en'] .card-skill .skill-emoji-icon--trailing {
+  margin-right: 1px;
+}
+
+/* 最下段バッジは右下のパワー数値と重ならないよう右端に最小限の安全余白を確保 */
+html[lang='en'] .card-skill:last-child {
+  max-width: calc(100% - 13px);
+}
+
+html[lang='en'] .cell .card-skill-container {
+  bottom: 4px;
+  left: 3px;
+  gap: 2px;
+  width: calc(100% - 6px);
+  max-width: calc(100% - 6px);
+  align-items: flex-start;
+}
+
+html[lang='en'] .cell .card-skill {
+  font-size: clamp(0.58rem, 2.15vw, 0.7rem);
+  line-height: 1.15;
+  padding: 1px 3px;
+  letter-spacing: -0.02em;
+}
+
+html[lang='en'] .cell .card-skill:last-child {
+  max-width: calc(100% - 15px);
+}
+
+html[lang='en'] .card.hand-card .card-skill {
+  font-size: clamp(0.57rem, 2.25vw, 0.68rem);
+  line-height: 1.15;
+  padding: 1px 2px;
+  border-radius: 3px;
+  letter-spacing: -0.025em;
+}
+
+html[lang='en'] .card.hand-card .card-skill:last-child {
+  max-width: calc(100% - 13px);
+}
+
+html[lang='en'] .card-list-grid-3col .card-skill-container {
+  bottom: 5px;
+  left: 4px;
+  gap: 3px;
+  width: calc(100% - 8px);
+  max-width: calc(100% - 8px);
+  align-items: flex-start;
+}
+
+html[lang='en'] .card-list-grid-3col .card-skill {
+  font-size: clamp(0.65rem, 2.3vw, 0.7rem);
+  line-height: 1.2;
+  padding: 2px 4px;
+  border-radius: 4px;
+  letter-spacing: -0.015em;
+}
+
+html[lang='en'] .card-list-grid-3col .card-skill:last-child {
+  max-width: calc(100% - 14px);
+}
+
+@media (max-height: 600px) {
+  html[lang='en'] .card-skill {
+    font-size: 0.5rem;
+    padding: 0px 2px;
+  }
+
+  html[lang='en'] .cell .card-skill {
+    font-size: 0.56rem;
+    padding: 1px 3px;
+  }
+}
+
+/* 英語表示時のバトル画面リーダー名（長い英語フルネームが右上のボーナス/リタイアボタンと重ならないよう調整） */
+html[lang='en'] .status-name {
+  font-size: clamp(0.92rem, 3.2vw, 1.12rem);
+  box-sizing: border-box;
+  text-overflow: ellipsis;
+}
+
+html[lang='en'] #enemy-name {
+  padding-right: 112px;
+}
+
+/* タイトル画面右上の言語切替トグル（ぼかし禁止：純粋な透過色のみ使用） */
+.title-lang-toggle {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 30;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(250, 204, 21, 0.55);
+  background: rgba(15, 23, 42, 0.85);
+  color: #94a3b8;
+  font-family: 'Outfit', 'Noto Sans JP', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.6);
+  transition:
+    transform 0.15s ease,
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.title-lang-toggle:hover {
+  border-color: #facc15;
+  background: rgba(30, 41, 59, 0.95);
+}
+
+.title-lang-toggle:active {
+  transform: scale(0.95);
+}
+
+.title-lang-toggle:focus-visible {
+  outline: 2px solid #facc15;
+  outline-offset: 2px;
+}
+
+.title-lang-toggle .is-active {
+  color: #facc15;
+}
+
+.title-lang-sep {
+  color: #475569;
+}
+
+/* オプション画面の言語選択ボタン群 */
+.option-lang-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.option-lang-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 0;
+  padding: 10px 12px;
+  font-size: 0.9rem;
+  background: #334155;
+  border: 2px solid #475569;
+  color: #cbd5e1;
+}
+
+.option-lang-btn.is-selected {
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  border-color: #facc15;
+  color: #ffffff;
+  box-shadow: 0 0 12px rgba(250, 204, 21, 0.35);
+}
+
+.flag-icon {
+  display: inline-block;
+  flex-shrink: 0;
+  border-radius: 3px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+
+/* 先攻・後攻演出カード（英語モード時の 1ST / 2ND 銘板オーバーレイ） */
+.turn-order-card-en-banner {
+  position: absolute;
+  left: 50%;
+  bottom: 9px;
+  transform: translateX(-50%);
+  width: 84%;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  border: 2px solid #d4af37;
+  font-family: 'Outfit', sans-serif;
+  font-size: 1.55rem;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  pointer-events: none;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.85);
+}
+
+.turn-order-card-en-banner--first {
+  background: linear-gradient(180deg, #0f2942 0%, #091829 100%);
+  color: #e0f2fe;
+  text-shadow:
+    0 0 10px rgba(56, 189, 248, 0.9),
+    0 2px 2px #000000;
+}
+
+.turn-order-card-en-banner--second {
+  background: linear-gradient(180deg, #3b0f18 0%, #1c070c 100%);
+  color: #fee2e2;
+  text-shadow:
+    0 0 10px rgba(239, 68, 68, 0.9),
+    0 2px 2px #000000;
+}

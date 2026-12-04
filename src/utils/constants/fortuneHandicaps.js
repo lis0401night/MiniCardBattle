@@ -1,3 +1,8 @@
+import { isEnglish } from '../../i18n/index.js';
+import { getSkillName } from '../../i18n/masterAccessors.js';
+import { normalizeCardKeywordId } from './keywords.js';
+import { SKILLS } from './skills.js';
+
 // 特級目標のタイプ定義
 export const HANDICAP_TYPES = {
   BAN_SKILL: 'ban_skill', // 特定スキルの使用禁止
@@ -248,7 +253,8 @@ export function matchesFortuneSkillBanCondition(skillEntry, banCondition) {
 
   if (
     banCondition.targetKeyword !== undefined &&
-    sk.targetKeyword !== banCondition.targetKeyword
+    normalizeCardKeywordId(sk.targetKeyword) !==
+      normalizeCardKeywordId(banCondition.targetKeyword)
   ) {
     return false;
   }
@@ -304,6 +310,46 @@ export function isCardMatchedByFortuneBanRule(card, rule) {
  * @param {Record<string, boolean>|null|undefined} fortuneHandicaps - 有効化されている特級目標フラグマップ
  * @returns {object|null} 該当した禁止ルール定義（いずれにも該当しない場合は null）
  */
+/**
+ * 特級目標の使用禁止ルールから禁止対象スキル名の表示ラベルを生成する。
+ * ルール名文字列からの日本語置換（`replace(/使用禁止/g, '')` 等）に依存せず、
+ * 構造化された `skillIds` 配列とスキルマスタから対象ラベルを解決する。
+ *
+ * @param {object|null|undefined} rule - 特級目標の禁止ルール定義オブジェクト
+ * @returns {string} 禁止対象スキルを示す表示用文字列
+ */
+export function getFortuneBanTargetLabel(rule) {
+  if (!rule) return '';
+  if (Array.isArray(rule.skillIds) && rule.skillIds.length > 0) {
+    const useEn = isEnglish();
+    const parts = rule.skillIds
+      .map((cond) => {
+        if (typeof cond === 'string') {
+          const name = getSkillName(cond) || SKILLS[cond]?.name || cond;
+          return useEn ? `"${name}"` : `「${name}」`;
+        }
+        if (cond && typeof cond === 'object' && cond.id) {
+          const baseName =
+            getSkillName(cond.id) || SKILLS[cond.id]?.name || cond.id;
+          if (cond.targetSkill) {
+            const subName =
+              getSkillName(cond.targetSkill) ||
+              SKILLS[cond.targetSkill]?.name ||
+              cond.targetSkill;
+            return useEn
+              ? `"${baseName} (${subName})"`
+              : `「${baseName}(${subName})」`;
+          }
+          return useEn ? `"${baseName}"` : `「${baseName}」`;
+        }
+        return '';
+      })
+      .filter(Boolean);
+    return useEn ? parts.join(' / ') : parts.join('');
+  }
+  return typeof rule.name === 'string' ? rule.name : '';
+}
+
 export function findMatchingFortuneBanRule(
   card,
   enemyCharId,

@@ -11,13 +11,15 @@ header('Content-Type: application/json; charset=utf-8');
 
 $file = __DIR__ . '/news.json';
 
-// デフォルトのダミーニュース
+// デフォルトのダミーニュース（日英二言語対応、既存クライアント互換のため title/content も保持）
 $defaultNews = [
     [
         'id' => 1,
         'title' => 'Ver 1.1.0 アップデート！新カード追加',
+        'title_en' => 'Ver 1.1.0 Update! New Cards Added',
         'date' => date('Y/m/d'),
         'content' => '新しいカードパックが追加されました！強力なカードを手に入れてデッキを強化しましょう。',
+        'content_en' => 'A new card pack has been added! Collect powerful cards and strengthen your deck.',
         'color1' => '#3b82f6',
         'color2' => '#1d4ed8',
         'icon' => '✨',
@@ -28,8 +30,10 @@ $defaultNews = [
     [
         'id' => 2,
         'title' => '週末限定イベント「夢幻の闘技祭」開催中！',
+        'title_en' => 'Weekend Event: "Grand Tournament" Now Live!',
         'date' => date('Y/m/d'),
         'content' => '週末限定の特別なイベントが開催中です。限定報酬をゲットしよう！',
+        'content_en' => 'A special weekend event is now underway. Compete and claim exclusive rewards!',
         'color1' => '#ef4444',
         'color2' => '#b91c1c',
         'icon' => '🔥',
@@ -40,8 +44,10 @@ $defaultNews = [
     [
         'id' => 3,
         'title' => '初心者応援キャンペーン実施中！',
+        'title_en' => 'New Player Campaign Underway!',
         'date' => date('Y/m/d'),
         'content' => '初心者向けの豪華ログインボーナスや、特別なボーナスが追加されました。',
+        'content_en' => 'Special bonuses and rewards for new players are now available.',
         'color1' => '#10b981',
         'color2' => '#047857',
         'icon' => '🎁',
@@ -54,14 +60,11 @@ $defaultNews = [
 if (file_exists($file)) {
     $content = file_get_contents($file);
     $data = json_decode($content, true);
-    if ($data) {
-        // isActiveがtrueのものだけ返す（管理画面用ではなく、ユーザー表示用のため）
-        // 管理画面からは ?all=1 等でアクセスさせる手もあるが、まずは全て返してフロントでフィルタしてもOK。
-        // ここでは全件返します。
-        echo json_encode(['success' => true, 'news' => $data]);
+    if (is_array($data) && count($data) > 0) {
+        echo json_encode(['success' => true, 'news' => $data], JSON_UNESCAPED_UNICODE);
         exit;
     }
 }
 
 // ファイルがない場合はデフォルトニュースを返す
-echo json_encode(['success' => true, 'news' => $defaultNews]);
+echo json_encode(['success' => true, 'news' => $defaultNews], JSON_UNESCAPED_UNICODE);

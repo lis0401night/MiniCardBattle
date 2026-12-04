@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mini-card-battle-v0.6.4';
+const CACHE_NAME = 'mini-card-battle-v0.7.0';
 
 // プリキャッシュする基本リソース
 const PRECACHE_ASSETS = [
@@ -34,12 +34,15 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
 
-  // POST/PUT/DELETEなどの非GETリクエストや、サーバー上のPHP API、別ドメインへの通信（Firebase等）、バージョンチェック用JSON、およびサービスワーカー自身はキャッシュ対象外
+  // POST/PUT/DELETEなどの非GETリクエストや、サーバー上のPHP API、別ドメインへの通信（Firebase等）、バージョンチェック用JSON、サービスワーカー自身、および開発用モジュールパス（/src/, /@, /node_modules/）はキャッシュ対象外
   if (
     event.request.method !== 'GET' ||
     url.pathname.endsWith('.php') ||
     url.pathname.includes('version.json') ||
     url.pathname.includes('service-worker.js') ||
+    url.pathname.startsWith('/src/') ||
+    url.pathname.startsWith('/@') ||
+    url.pathname.startsWith('/node_modules/') ||
     !url.origin.startsWith(self.location.origin)
   ) {
     return;

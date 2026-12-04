@@ -515,10 +515,10 @@ export const hydrateDungeonOpponent = (opp) => {
         customLeaderSkill: opp.leaderSkill,
       }),
       preBattleLine:
-        opp.preBattleLine ||
         dialogueData?.preBattleLine ||
+        opp.preBattleLine ||
         '悪いが、ここを通すわけにはいかないんでね。',
-      dialogue: opp.dialogue || dialogueData?.dialogue || {},
+      dialogue: dialogueData?.dialogue || opp.dialogue || {},
     };
   }
 
@@ -616,8 +616,8 @@ export const hydratePlayerConfig = (charId, savedConfig, playerSkins) => {
         cardMaster: cardMaster,
         customLeaderSkill: savedConfig?.leaderSkill,
       }),
-      // モブカードリーダー用の対戦中セリフを解決
-      dialogue: savedConfig?.dialogue || dialogueData?.dialogue || {},
+      // モブカードリーダー用の対戦中セリフを現在言語の最新定義で解決
+      dialogue: dialogueData?.dialogue || savedConfig?.dialogue || {},
     };
   }
 
@@ -633,5 +633,5 @@ export const hydratePlayerConfig = (charId, savedConfig, playerSkins) => {
     };
   }
 
-  return CHARACTERS.android;
+  return { ...CHARACTERS.android };
 };

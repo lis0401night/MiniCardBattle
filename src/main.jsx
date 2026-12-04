@@ -16,8 +16,10 @@ if (
 
 import React from 'react';
 import ReactDOM from 'react-dom/client';
+import { I18nextProvider } from 'react-i18next';
 import App from './App.jsx';
 import ErrorBoundary from './components/ErrorBoundary.jsx';
+import i18n from './i18n/index.js';
 import './styles/style.css';
 import { installGlobalErrorReporter } from './utils/errorReporter.js';
 
@@ -30,9 +32,11 @@ if (container) {
   const root = ReactDOM.createRoot(container);
   root.render(
     <React.StrictMode>
-      <ErrorBoundary>
-        <App />
-      </ErrorBoundary>
+      <I18nextProvider i18n={i18n}>
+        <ErrorBoundary>
+          <App />
+        </ErrorBoundary>
+      </I18nextProvider>
     </React.StrictMode>
   );
 } else {
@@ -42,6 +46,20 @@ if (container) {
 // Service Worker の登録とストレージの永続化
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
+    // 開発サーバー（Vite dev）では SW の Cache-First が /src/*.js の古い版を返し
+    // モジュール更新不整合を引き起こすため登録せず、既存の登録済み SW も解除する
+    if (import.meta.env.DEV) {
+      navigator.serviceWorker
+        .getRegistrations()
+        .then((registrations) => {
+          registrations.forEach((reg) => {
+            reg.unregister().catch(() => {});
+          });
+        })
+        .catch(() => {});
+      return;
+    }
+
     navigator.serviceWorker
       .register(`${import.meta.env.BASE_URL}service-worker.js`)
       .then((registration) => {

@@ -17,6 +17,12 @@
  *   {floor}    - 現在の階層番号
  *   {deckSize} - 所持カード枚数
  */
+import { isEnglish } from '../../i18n/index.js';
+import { getLoadedDungeonTalkEn } from '../../i18n/eventDialoguesLoader.js';
+import {
+  getCardName,
+  resolveBattleLeaderDisplayName,
+} from '../../i18n/masterAccessors.js';
 import { CARD_MASTER } from './cards.js';
 import {
   CHARACTERS,
@@ -1317,18 +1323,23 @@ function replaceTemplateVars(text, context) {
  * @returns {Array<{speaker: string, speakerName: string, text: string, leftImage: string, centerMode: boolean}>} ダイアログノード配列
  */
 export function buildDungeonLeaderTalkDialogue(context, playerConfig) {
+  const useEn = isEnglish();
+  const enTalk = useEn ? getLoadedDungeonTalkEn() : null;
+
   if (!playerConfig) {
     return [
       {
         speaker: 'player',
-        speakerName: 'リーダー',
-        text: `（${context.floor}階）さあ、次の戦いへ向かおう！`,
+        speakerName: useEn ? 'Leader' : 'リーダー',
+        text: useEn
+          ? `(Floor ${context.floor}) Let's head into the next battle!`
+          : `（${context.floor}階）さあ、次の戦いへ向かおう！`,
         centerMode: true,
       },
     ];
   }
 
-  let leaderName = playerConfig.name || 'リーダー';
+  let leaderName = playerConfig.name || (useEn ? 'Leader' : 'リーダー');
   let leaderImage = playerConfig.image || playerConfig.icon;
 
   // コンテキスト判定
@@ -1344,19 +1355,29 @@ export function buildDungeonLeaderTalkDialogue(context, playerConfig) {
     getStoredPlayerSkinId(charId);
 
   // キャラクターリーダーでスキンが適用されている場合は表示名および画像をスキン情報で補正（カードリーダーの場合は変更しない）
-  if (skinId && CHARACTERS[charId]) {
+  if (CHARACTERS[charId]) {
     const charObj = CHARACTERS[charId];
-    const displayInfo = getLeaderDisplayNameInfo(charObj, skinId);
-    if (displayInfo?.fullName) {
-      leaderName = displayInfo.fullName;
+    if (useEn) {
+      leaderName =
+        resolveBattleLeaderDisplayName(charObj, skinId || 'default') ||
+        leaderName;
+    } else if (skinId) {
+      const displayInfo = getLeaderDisplayNameInfo(charObj, skinId);
+      if (displayInfo?.fullName) {
+        leaderName = displayInfo.fullName;
+      }
     }
-    const skinImg =
-      typeof getSkinImage === 'function'
-        ? getSkinImage(charObj, skinId, 'image')
-        : null;
-    if (skinImg) {
-      leaderImage = skinImg;
+    if (skinId) {
+      const skinImg =
+        typeof getSkinImage === 'function'
+          ? getSkinImage(charObj, skinId, 'image')
+          : null;
+      if (skinImg) {
+        leaderImage = skinImg;
+      }
     }
+  } else if (useEn && playerConfig.leaderCardId) {
+    leaderName = getCardName(playerConfig.leaderCardId) || leaderName;
   }
 
   const skinKey = skinId ? `${charId}_${skinId}` : null;
@@ -1366,10 +1387,11 @@ export function buildDungeonLeaderTalkDialogue(context, playerConfig) {
   const isCharacterLeader =
     !!effectiveKey && !!DUNGEON_CHARACTER_TALK_LINES.normal[effectiveKey];
   const lines = isCharacterLeader
-    ? resolveCharacterLines(effectiveKey, contextKey)
+    ? resolveCharacterLines(effectiveKey, contextKey, enTalk?.characterLines)
     : resolveCardLeaderLines(
         resolveVoiceCategoryFromConfig(playerConfig),
-        contextKey
+        contextKey,
+        enTalk?.cardLeaderLines
       );
 
   return lines.map((text) => ({
@@ -1422,10 +1444,13 @@ function resolveTalkLines(table, key, contextKey, options) {
  * @param {string} contextKey - コンテキストキー
  * @returns {string[]} 台詞行の配列
  */
-function resolveCharacterLines(charId, contextKey) {
-  return resolveTalkLines(DUNGEON_CHARACTER_TALK_LINES, charId, contextKey, {
+function resolveCharacterLines(charId, contextKey, enTable = null) {
+  const table = enTable || DUNGEON_CHARACTER_TALK_LINES;
+  return resolveTalkLines(table, charId, contextKey, {
     useDefaultFallback: false,
-    finalFallback: '調子は万全だ。いつでも行けるぞ！',
+    finalFallback: enTable
+      ? "I'm in top shape. Ready whenever you are!"
+      : '調子は万全だ。いつでも行けるぞ！',
   });
 }
 
@@ -1433,18 +1458,15 @@ function resolveCharacterLines(charId, contextKey) {
  * カードリーダーの台詞を解決する
  * @param {string} voiceCategory - ボイスカテゴリ
  * @param {string} contextKey - コンテキストキー
+ * @param {Object|null} [enTable=null] - 英語版カードリーダー会話テーブル
  * @returns {string[]} 台詞行の配列
  */
-function resolveCardLeaderLines(voiceCategory, contextKey) {
-  return resolveTalkLines(
-    DUNGEON_CARD_LEADER_TALK_LINES,
-    voiceCategory,
-    contextKey,
-    {
-      useDefaultFallback: true,
-      finalFallback: '……次の戦いへ……。',
-    }
-  );
+function resolveCardLeaderLines(voiceCategory, contextKey, enTable = null) {
+  const table = enTable || DUNGEON_CARD_LEADER_TALK_LINES;
+  return resolveTalkLines(table, voiceCategory, contextKey, {
+    useDefaultFallback: true,
+    finalFallback: enTable ? '...To the next battle...' : '……次の戦いへ……。',
+  });
 }
 
 /**

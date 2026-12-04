@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { t } from '../i18n/index.js';
 import { saveDeck } from '../services/deck.js';
 import {
   showCardAcquisitionModal,
@@ -340,18 +341,18 @@ export function useExchangeScreen({
     }
 
     if (isAlreadyUnlocked) {
-      showAlertModal('既に最大数持っているか、アンロック済みのアイテムです。');
+      showAlertModal(t('exchange:alerts.alreadyMaxedOrUnlocked'));
       return;
     }
 
     if (!Number.isFinite(item.cost) || item.cost < 0) {
-      showAlertModal('交換情報が不正です。');
+      showAlertModal(t('exchange:alerts.invalidExchangeInfo'));
       return;
     }
 
     const totalCost = item.cost * safeCount;
     if (points.current < totalCost) {
-      showAlertModal('ポイントが不足しています。');
+      showAlertModal(t('exchange:alerts.insufficientPoints'));
       return;
     }
 
@@ -369,9 +370,7 @@ export function useExchangeScreen({
       );
 
       if (!saveSuccess) {
-        showAlertModal(
-          'ポイントの同期に失敗しました。通信環境を確認して再度お試しください。'
-        );
+        showAlertModal(t('exchange:alerts.syncFailed'));
         return;
       }
 
@@ -453,9 +452,7 @@ export function useExchangeScreen({
       setPointsUpdated((prev) => !prev);
     } catch (e) {
       console.error('交換処理中に例外が発生しました:', e);
-      showAlertModal(
-        '交換処理中にエラーが発生しました。通信環境を確認して再度お試しください。'
-      );
+      showAlertModal(t('exchange:alerts.exchangeError'));
     } finally {
       isExchangingRef.current = false;
     }

@@ -5,6 +5,12 @@
  * パターンA: 通常キャラクターリーダー（isCharacterLeader）→ キャラクター固有セリフ
  * パターンB: カードリーダー（isCardLeader）→ ボイスカテゴリ別セリフ
  */
+import { isEnglish } from '../../i18n/index.js';
+import { getLoadedDungeonIntroEn } from '../../i18n/eventDialoguesLoader.js';
+import {
+  getCardName,
+  resolveBattleLeaderDisplayName,
+} from '../../i18n/masterAccessors.js';
 import { CARD_MASTER } from './cards.js';
 import {
   CHARACTERS,
@@ -19,7 +25,7 @@ import { GameState } from '../../state/gameState.js';
 // ============================================================
 
 /** パターンA・B共通：フランチェスカのビーチ到着ナレーション */
-const COMMON_NARRATION_OPENING = [
+export const COMMON_NARRATION_OPENING = [
   {
     speaker: 'narrator',
     text: '眩い陽光が降り注ぐ、南方の楽園——フランチェスカのビーチ。\n潮風が心地よく頬を撫で、波の音が穏やかに耳を満たす。',
@@ -40,7 +46,7 @@ const COMMON_NARRATION_OPENING = [
  * パターンA用：キャラクターID → 導入セリフ配列のマッピング
  * 各キャラクターの性格・口調・一人称に完全準拠した台詞を定義
  */
-const DUNGEON_INTRO_CHARACTER_LINES = {
+export const DUNGEON_INTRO_CHARACTER_LINES = {
   // 機動戦姫 アイギス — 機械的・です/ます調・一人称「私」
   android: [
     'マスター、闘技場のスキャンを完了しました。\n敵性反応多数。腕試しに最適な環境と判断します。',
@@ -109,7 +115,7 @@ const DUNGEON_INTRO_CHARACTER_LINES = {
 };
 
 /** パターンA用：締めのナレーション */
-const CHARACTER_LEADER_CLOSING = {
+export const CHARACTER_LEADER_CLOSING = {
   speaker: 'narrator',
   text: '陽炎が揺れる闘技場へと足を踏み入れる。\n——その先に待つ挑戦者たちは、どのような実力の持ち主だろうか。',
   blackScreen: false,
@@ -120,7 +126,7 @@ const CHARACTER_LEADER_CLOSING = {
 // ============================================================
 
 /** パターンB用：アイギスたちとはぐれたナレーション（共通ナレーションの後に挿入） */
-const CARD_LEADER_STRAY_NARRATION = {
+export const CARD_LEADER_STRAY_NARRATION = {
   speaker: 'narrator',
   text: 'しかし、人混みの中でいつの間にかアイギスたちとはぐれてしまった。\n一人きりで途方に暮れていると——不意に、声をかけてくる者がいた。',
   blackScreen: false,
@@ -130,7 +136,7 @@ const CARD_LEADER_STRAY_NARRATION = {
  * パターンB用：ボイスカテゴリ → 導入セリフ配列のマッピング
  * 各ボイスカテゴリの既存台詞（preBattleLine, intro等）の口調・性格に完全準拠
  */
-const DUNGEON_INTRO_CARD_LEADER_LINES = {
+export const DUNGEON_INTRO_CARD_LEADER_LINES = {
   // --- モンスター・動物系 ---
   // default — 片言・カタカナ混じり・威圧的
   default: [
@@ -293,7 +299,7 @@ const DUNGEON_INTRO_CARD_LEADER_LINES = {
 };
 
 /** パターンB用：締めのナレーション */
-const CARD_LEADER_CLOSING = {
+export const CARD_LEADER_CLOSING = {
   speaker: 'narrator',
   text: '思いがけない出会いに背中を押され、闘技場へと向かう。\nアイギスたちとの再会は——きっと、この戦いの先にある。',
   blackScreen: false,
@@ -316,7 +322,22 @@ const CARD_LEADER_CLOSING = {
  * @returns {Array} ダイアログノード配列
  */
 export function buildDungeonIntroDialogue(deckData) {
-  let leaderName = deckData.name || deckData.originalData?.name || 'リーダー';
+  const useEn = isEnglish();
+  const enData = useEn ? getLoadedDungeonIntroEn() : null;
+  const openingNarrations =
+    enData &&
+    Array.isArray(enData.commonOpening) &&
+    enData.commonOpening.length === COMMON_NARRATION_OPENING.length
+      ? COMMON_NARRATION_OPENING.map((n, i) => ({
+          ...n,
+          text: enData.commonOpening[i],
+        }))
+      : COMMON_NARRATION_OPENING;
+
+  let leaderName =
+    deckData.name ||
+    deckData.originalData?.name ||
+    (useEn ? 'Leader' : 'リーダー');
   let leaderImage =
     deckData.image ||
     deckData.originalData?.image ||
@@ -337,24 +358,35 @@ export function buildDungeonIntroDialogue(deckData) {
       getStoredPlayerSkinId(charId);
 
     const skinKey = skinId ? `${charId}_${skinId}` : null;
+    const charLinesTable =
+      enData?.characterLines || DUNGEON_INTRO_CHARACTER_LINES;
     const lines =
-      (skinKey && DUNGEON_INTRO_CHARACTER_LINES[skinKey]) ||
-      DUNGEON_INTRO_CHARACTER_LINES[charId] ||
+      (skinKey && charLinesTable[skinKey]) ||
+      charLinesTable[charId] ||
+      charLinesTable.android ||
       DUNGEON_INTRO_CHARACTER_LINES.android;
 
     // スキンが適用されている場合はリーダー名および画像をスキン情報で補正
-    if (skinId && CHARACTERS[charId]) {
+    if (CHARACTERS[charId]) {
       const charObj = CHARACTERS[charId];
-      const displayInfo = getLeaderDisplayNameInfo(charObj, skinId);
-      if (displayInfo?.fullName) {
-        leaderName = displayInfo.fullName;
+      if (useEn) {
+        leaderName =
+          resolveBattleLeaderDisplayName(charObj, skinId || 'default') ||
+          leaderName;
+      } else if (skinId) {
+        const displayInfo = getLeaderDisplayNameInfo(charObj, skinId);
+        if (displayInfo?.fullName) {
+          leaderName = displayInfo.fullName;
+        }
       }
-      const skinImg =
-        typeof getSkinImage === 'function'
-          ? getSkinImage(charObj, skinId, 'image')
-          : null;
-      if (skinImg) {
-        leaderImage = skinImg;
+      if (skinId) {
+        const skinImg =
+          typeof getSkinImage === 'function'
+            ? getSkinImage(charObj, skinId, 'image')
+            : null;
+        if (skinImg) {
+          leaderImage = skinImg;
+        }
       }
     }
 
@@ -367,18 +399,25 @@ export function buildDungeonIntroDialogue(deckData) {
       centerMode: true,
     }));
 
-    return [
-      ...COMMON_NARRATION_OPENING,
-      ...characterNodes,
-      CHARACTER_LEADER_CLOSING,
-    ];
+    const closingNode = enData?.characterClosing
+      ? { ...CHARACTER_LEADER_CLOSING, text: enData.characterClosing }
+      : CHARACTER_LEADER_CLOSING;
+
+    return [...openingNarrations, ...characterNodes, closingNode];
   } else {
     // ============================================================
     // パターンB：カードリーダー（ボイスカテゴリ別）
     // ============================================================
+    const leaderCardId = deckData.originalData?.leaderCardId;
+    if (useEn && leaderCardId) {
+      leaderName = getCardName(leaderCardId) || leaderName;
+    }
     const voiceCategory = resolveVoiceCategory(deckData);
+    const cardLinesTable =
+      enData?.cardLeaderLines || DUNGEON_INTRO_CARD_LEADER_LINES;
     const lines =
-      DUNGEON_INTRO_CARD_LEADER_LINES[voiceCategory] ||
+      cardLinesTable[voiceCategory] ||
+      cardLinesTable.default ||
       DUNGEON_INTRO_CARD_LEADER_LINES.default;
 
     // カードリーダー台詞ノードを組み立て
@@ -390,12 +429,14 @@ export function buildDungeonIntroDialogue(deckData) {
       centerMode: true,
     }));
 
-    return [
-      ...COMMON_NARRATION_OPENING,
-      CARD_LEADER_STRAY_NARRATION,
-      ...leaderNodes,
-      CARD_LEADER_CLOSING,
-    ];
+    const strayNode = enData?.cardLeaderStray
+      ? { ...CARD_LEADER_STRAY_NARRATION, text: enData.cardLeaderStray }
+      : CARD_LEADER_STRAY_NARRATION;
+    const closingNode = enData?.cardLeaderClosing
+      ? { ...CARD_LEADER_CLOSING, text: enData.cardLeaderClosing }
+      : CARD_LEADER_CLOSING;
+
+    return [...openingNarrations, strayNode, ...leaderNodes, closingNode];
   }
 }
 

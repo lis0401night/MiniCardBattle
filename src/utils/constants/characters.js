@@ -1976,6 +1976,33 @@ export function toTournamentName(fullName) {
 }
 
 /**
+ * 対戦者・キャラクター設定オブジェクトが夢幻の闘技祭（トーナメント）特殊名義かどうかを正本基準で判定する。
+ * 末尾の「？」のみで判定するとオンライン/防衛戦のカスタム名（例:「テスト？」）を誤認するため、
+ * 明示的な isDummy フラグ、正本マスタ名由来の toTournamentName 完全一致、または既定の「プレイヤー？」のみで判定する。
+ *
+ * @param {Object|null|undefined} charObj - キャラクター設定オブジェクト
+ * @returns {boolean} トーナメント特殊名義であれば true
+ */
+function isTournamentCharacterConfig(charObj) {
+  if (!charObj) return false;
+  if (charObj.isDummy) return true;
+  const masterId = charObj.charId || charObj.leaderCardId || charObj.id || null;
+  const masterCharName = masterId ? CHARACTERS[masterId]?.name : null;
+  const expectedTourName = masterCharName
+    ? toTournamentName(masterCharName)
+    : null;
+  const targetName =
+    (typeof charObj.displayName === 'string' && charObj.displayName) ||
+    (typeof charObj.name === 'string' && charObj.name) ||
+    '';
+  if (!targetName) return false;
+  if (expectedTourName && targetName === expectedTourName) {
+    return true;
+  }
+  return targetName === 'プレイヤー？';
+}
+
+/**
  * リーダーキャラクターまたは対戦者オブジェクトから、表示用の二つ名（肩書）・名前・フルネームを取得する。
  * スキン設定（skinId）が存在する場合はスキンマスタから適切な二つ名・名前を解決する。
  * 試練の宮殿の動的ID（dungeon_boss_*）や、夢幻の闘技祭（「アイギス？」等の学園名義）にも完全対応する。
@@ -1990,11 +2017,7 @@ export function getLeaderDisplayNameInfo(charObj, skinId = 'default') {
   }
 
   // 0. 夢幻の闘技祭（トーナメント）用の特殊表示名（「アイギス？」「マキナ？」「参加者1」等）の保護
-  const isTournamentObj =
-    Boolean(charObj.isDummy) ||
-    (typeof charObj.displayName === 'string' &&
-      charObj.displayName.endsWith('？')) ||
-    (typeof charObj.name === 'string' && charObj.name.endsWith('？'));
+  const isTournamentObj = isTournamentCharacterConfig(charObj);
 
   if (isTournamentObj) {
     const tourName =
@@ -2175,11 +2198,7 @@ export function applySkinToConfig(config, skinMapOrSkinId, options = {}) {
     charObj.icon;
 
   // 夢幻の闘技祭等のトーナメント特殊名義（「アイギス？」「マキナ？」「参加者1」等）が設定されている場合は名前を保護
-  const isTournamentConfig =
-    Boolean(config.isDummy) ||
-    (typeof config.displayName === 'string' &&
-      config.displayName.endsWith('？')) ||
-    (typeof config.name === 'string' && config.name.endsWith('？'));
+  const isTournamentConfig = isTournamentCharacterConfig(config);
 
   if (isTournamentConfig) {
     const tourName = config.displayName || config.name;

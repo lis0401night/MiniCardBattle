@@ -2,6 +2,8 @@
  * Mini Card Battle - Battle Dungeon Characters
  * ダンジョンモードの敵リーダーとしての会話テキストを管理します。
  */
+import { isEnglish } from '../../i18n/index.js';
+import { getLoadedDungeonMobEn } from '../../i18n/eventDialoguesLoader.js';
 import { CHARACTERS } from './characters.js';
 import { CARD_MASTER } from './cards.js';
 import { DAMAGE_TYPE } from './config.js';
@@ -460,8 +462,12 @@ export function checkIsGenericMob(opp, isBoss) {
 }
 
 export function getDungeonCharacterDialogue(id, opp) {
+  const enMobTable = isEnglish() ? getLoadedDungeonMobEn() : null;
+  const pickMobEntry = (key) =>
+    enMobTable?.[key] || DUNGEON_CHARACTER_DIALOGUE[key] || null;
+
   if (typeof id !== 'string' || !id) {
-    return DUNGEON_CHARACTER_DIALOGUE.default;
+    return pickMobEntry('default') || DUNGEON_CHARACTER_DIALOGUE.default;
   }
 
   let charId = id;
@@ -491,15 +497,15 @@ export function getDungeonCharacterDialogue(id, opp) {
 
   // 直接のID一致をチェック（golem, vampire, dragon等）
   if (DUNGEON_CHARACTER_DIALOGUE[rawId]) {
-    return DUNGEON_CHARACTER_DIALOGUE[rawId];
+    return pickMobEntry(rawId);
   }
 
   // cards.js の CARD_MASTER から直接ボイスカテゴリを取得
   const cardData = CARD_MASTER.find((c) => c.id === rawId);
   const voiceCategoryId = cardData ? cardData.voiceCategory : null;
   if (voiceCategoryId && DUNGEON_CHARACTER_DIALOGUE[voiceCategoryId]) {
-    return DUNGEON_CHARACTER_DIALOGUE[voiceCategoryId];
+    return pickMobEntry(voiceCategoryId);
   }
 
-  return DUNGEON_CHARACTER_DIALOGUE.default;
+  return pickMobEntry('default') || DUNGEON_CHARACTER_DIALOGUE.default;
 }
