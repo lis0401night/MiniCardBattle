@@ -286,9 +286,18 @@ export async function setupEventConfrontation() {
   isEventTransitionPending = true;
   try {
     GameState.appState = 'pre_dialogue';
+    GameState.isSimplifiedDialogue = false;
     const modeKey = GameState.gameMode;
     if (isEnglish() && modeKey) {
       await ensureEventDialogueEnLoaded(modeKey);
+      // 英語チャンク読込中にスキップ操作または別モード遷移が行われた場合は通常対峙会話で上書きしない
+      if (
+        GameState.gameMode !== modeKey ||
+        GameState.appState !== 'pre_dialogue' ||
+        GameState.isSimplifiedDialogue
+      ) {
+        return;
+      }
     }
 
     const charId = GameState.playerConfig.id;

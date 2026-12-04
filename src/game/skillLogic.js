@@ -487,16 +487,16 @@ async function executeGroupDestruction(targets) {
 
   let anyValidTarget = false;
   let playedVoices = new Set();
-  for (let t of targets) {
-    const sidePrefix = t.side === 'blue' ? 'player' : 'enemy';
+  for (let target of targets) {
+    const sidePrefix = target.side === 'blue' ? 'player' : 'enemy';
     const tgtEl = document.querySelector(
-      `#${sidePrefix}-lanes .cell[data-lane="${t.lane}"] .card`
+      `#${sidePrefix}-lanes .cell[data-lane="${target.lane}"] .card`
     );
 
-    if (!canCardBeDestroyed(GameState, t.card, t.side)) {
+    if (!canCardBeDestroyed(GameState, target.card, target.side)) {
       // 「無効」または「戦乙女の加護」を持つカードは破壊されない
       if (tgtEl) {
-        const isGuard = isValkyriaGuardActive(GameState, t.side);
+        const isGuard = isValkyriaGuardActive(GameState, target.side);
         createDamagePopup(
           tgtEl,
           isGuard
@@ -507,14 +507,17 @@ async function executeGroupDestruction(targets) {
       }
     } else {
       // React State経由で揺れアニメーションクラスを付与
-      t.card.animClass = 'anim-shake';
+      target.card.animClass = 'anim-shake';
 
       if (tgtEl) {
         createDamagePopup(tgtEl, t('battle:popups.destroy'), '#ef4444');
       }
-      if (t.card.voiceCategory && !playedVoices.has(t.card.voiceCategory)) {
-        playCardVoice(t.card, 'death');
-        playedVoices.add(t.card.voiceCategory);
+      if (
+        target.card.voiceCategory &&
+        !playedVoices.has(target.card.voiceCategory)
+      ) {
+        playCardVoice(target.card, 'death');
+        playedVoices.add(target.card.voiceCategory);
       }
       anyValidTarget = true;
     }
@@ -529,13 +532,14 @@ async function executeGroupDestruction(targets) {
   await sleep(400); // 破壊または無効演出待ち
 
   const destroyedSides = [];
-  for (let t of targets) {
-    if (canCardBeDestroyed(GameState, t.card, t.side)) {
-      delete t.card.animClass;
+  for (let target of targets) {
+    if (canCardBeDestroyed(GameState, target.card, target.side)) {
+      delete target.card.animClass;
       const eB =
-        t.side === 'blue' ? GameState.playerBoard : GameState.enemyBoard;
-      if (!(await discardCard(t.side, t.card, t.lane, true))) eB[t.lane] = null;
-      destroyedSides.push(t.side);
+        target.side === 'blue' ? GameState.playerBoard : GameState.enemyBoard;
+      if (!(await discardCard(target.side, target.card, target.lane, true)))
+        eB[target.lane] = null;
+      destroyedSides.push(target.side);
     }
   }
   // 破壊された陣営の生存カードに対する「報復」スキルの誘発（全カード除去後に実施）

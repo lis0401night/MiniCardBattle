@@ -68,6 +68,15 @@ const STILL_SCROLL_DURATION = 8000;
  */
 let hasDialogueProgressed = false;
 
+/** 次戦会話シーケンス（startNextBattleSequence）の非同期競合を防ぐ単調増加要求ID */
+let nextBattleSequenceRequestId = 0;
+
+/** エンディングシーケンス（startEndingSequence）の多重起動防止フラグ */
+let isEndingSequencePending = false;
+
+/** 魔王城スチルテスト（startSatanCastleStillTest）の多重起動防止フラグ */
+let isStillTestPending = false;
+
 export function handleDialogueChoice(choiceIndex) {
   playSound(SOUNDS.seClick);
   const cur = GameState.dialogueQueue[GameState.currentDialogueIndex];
@@ -112,18 +121,21 @@ export function applyStoryEnemyConfig(enemyId) {
 
 /**
  * ストーリーモードの次戦シーケンスを開始し、戦闘前ナレーション・掛け合いキューを構築する。
+ * 英語ストーリー読込待機中にスキップ操作や別画面遷移が発生した場合は、会話を上書きせず中断する。
  *
  * @returns {Promise<void>}
  */
 export async function startNextBattleSequence() {
   if (GameState.gameMode !== 'story') return;
+  const requestId = ++nextBattleSequenceRequestId;
   GameState.isSimplifiedDialogue = false;
   saveStoryProgress();
   if (GameState.battleCount > STORY_TOTAL_BATTLES) {
     startEndingSequence();
     return;
   }
-  const nextEnemyId = GameState.storyQueue[GameState.battleCount - 1];
+  const expectedBattleCount = GameState.battleCount;
+  const nextEnemyId = GameState.storyQueue[expectedBattleCount - 1];
   applyStoryEnemyConfig(nextEnemyId);
 
   if (GameState.gameMode === 'story') {
@@ -145,6 +157,16 @@ export async function startNextBattleSequence() {
     (!getLoadedStoryNarrationsEn() || !getLoadedStoryCharEn(playerId))
   ) {
     await ensureStoryBundleEnLoaded(playerId);
+    // 読込待機中にスキップ操作・後続遷移・別モード離脱が発生した場合は会話を再設定しない
+    if (
+      requestId !== nextBattleSequenceRequestId ||
+      GameState.gameMode !== 'story' ||
+      GameState.appState !== 'pre_dialogue' ||
+      GameState.isSimplifiedDialogue ||
+      GameState.battleCount !== expectedBattleCount
+    ) {
+      return;
+    }
   }
 
   const isShadow = GameState.enemyConfig.isShadow;
@@ -191,45 +213,61 @@ export async function startNextBattleSequence() {
 
 /**
  * ストーリーモード全戦クリア後のエンディング会話シーケンスを開始する。
+ * 英語エンディング読込前の多重起動を防止し、クリア回数（storyClears）の二重計上を防ぐ。
  *
  * @returns {Promise<void>}
  */
 export async function startEndingSequence() {
-  const playerId = GameState.playerConfig?.id;
-  const useEn = isEnglish();
-  if (useEn && playerId && !getLoadedStoryCharEn(playerId)) {
-    await ensureStoryCharEnLoaded(playerId);
+  if (isEndingSequencePending || GameState.appState === 'ending_dialogue') {
+    return;
   }
-
+  isEndingSequencePending = true;
+  const previousAppState = GameState.appState;
   GameState.appState = 'ending_dialogue';
-  stopSound(AUDIO_INSTANCES.bgmTitle);
-  stopSound(AUDIO_INSTANCES.bgmBattle);
-  stopSound(AUDIO_INSTANCES.bgmLastBattle);
-  stopSound(AUDIO_INSTANCES.bgmStageAndroid);
-  playSound(AUDIO_INSTANCES.bgmEnding);
-  GameState.dialogueQueue = getLocalizedStoryEnding(playerId, useEn) || [];
-  GameState.currentDialogueIndex = 0;
+  try {
+    const playerId = GameState.playerConfig?.id;
+    const useEn = isEnglish();
+    if (useEn && playerId && !getLoadedStoryCharEn(playerId)) {
+      try {
+        await ensureStoryCharEnLoaded(playerId);
+      } catch (error) {
+        GameState.appState = previousAppState;
+        console.error('エンディングデータの読込に失敗しました', error);
+        return;
+      }
+    }
 
-  // 実績: ストーリークリア (完遂時にプレイヤーキャラクターのIDで記録)
-  if (
-    typeof incrementStat === 'function' &&
-    GameState.playerConfig &&
-    GameState.playerConfig.id
-  ) {
-    incrementStat('storyClears', GameState.playerConfig.id);
+    stopSound(AUDIO_INSTANCES.bgmTitle);
+    stopSound(AUDIO_INSTANCES.bgmBattle);
+    stopSound(AUDIO_INSTANCES.bgmLastBattle);
+    stopSound(AUDIO_INSTANCES.bgmStageAndroid);
+    playSound(AUDIO_INSTANCES.bgmEnding);
+    GameState.dialogueQueue = getLocalizedStoryEnding(playerId, useEn) || [];
+    GameState.currentDialogueIndex = 0;
+
+    // 実績: ストーリークリア (完遂時にプレイヤーキャラクターのIDで記録)
+    if (
+      typeof incrementStat === 'function' &&
+      GameState.playerConfig &&
+      GameState.playerConfig.id
+    ) {
+      incrementStat('storyClears', GameState.playerConfig.id);
+    }
+
+    window.currentDialogueData = window.currentDialogueData || {};
+    window.currentDialogueData.centerMode = true;
+    window.currentDialogueData.leftImage = getSkinImage(
+      GameState.playerConfig,
+      GameState.playerSkins[GameState.playerConfig.id],
+      'image'
+    );
+    window.currentDialogueData.rightDisplay = 'none';
+
+    switchScreen('screen-dialogue');
+    showNextDialogue(true);
+  } finally {
+    isEndingSequencePending = false;
   }
-
-  window.currentDialogueData = window.currentDialogueData || {};
-  window.currentDialogueData.centerMode = true;
-  window.currentDialogueData.leftImage = getSkinImage(
-    GameState.playerConfig,
-    GameState.playerSkins[GameState.playerConfig.id],
-    'image'
-  );
-  window.currentDialogueData.rightDisplay = 'none';
-
-  switchScreen('screen-dialogue');
-  showNextDialogue(true);
 }
 
 /**
@@ -723,68 +761,75 @@ export function executeGameOver() {
  * @returns {Promise<void>}
  */
 export async function startSatanCastleStillTest(charId) {
-  playSound(SOUNDS.seClick);
-  const useEn = isEnglish();
-  if (useEn && !getLoadedStoryNarrationsEn()) {
-    await ensureStoryNarrationsEnLoaded();
+  if (isStillTestPending) return;
+  isStillTestPending = true;
+  try {
+    playSound(SOUNDS.seClick);
+    const useEn = isEnglish();
+    if (useEn && !getLoadedStoryNarrationsEn()) {
+      await ensureStoryNarrationsEnLoaded();
+    }
+
+    // テスト用の一時的なゲーム状態をセット（マスタ汚染防止のためコピー代入）
+    if (charId && CHARACTERS[charId]) {
+      GameState.playerConfig = { ...CHARACTERS[charId] };
+    }
+
+    GameState.gameMode = 'still_test';
+    GameState.appState = 'story_intro';
+    const castlePostNodes = (
+      getLocalizedStoryNarrations(STORY_SATAN_CASTLE_BATTLE, 'post', useEn) ||
+      []
+    ).filter((item) => item && typeof item === 'object');
+    GameState.dialogueQueue =
+      castlePostNodes.length > 0
+        ? castlePostNodes
+        : [
+            {
+              speaker: 'narrator',
+              text: 'そしてついに——禍々しい瘴気に包まれた「魔王城」の門前に到着した。',
+              stillEffect: STILL_EFFECT_SATAN_CASTLE,
+              stillStep: 0,
+            },
+            {
+              isStillScroll: true,
+              stillEffect: STILL_EFFECT_SATAN_CASTLE,
+            },
+            {
+              speaker: 'narrator',
+              text: '見上げるほどの巨城が、天を衝くようにそびえ立っている。',
+              stillEffect: STILL_EFFECT_SATAN_CASTLE,
+              stillStep: 1,
+            },
+            {
+              speaker: 'narrator',
+              text: '門の奥からは、かつてない強大な魔力の波動が、波のように押し寄せてくる。',
+              stillEffect: STILL_EFFECT_SATAN_CASTLE,
+              stillStep: 1,
+            },
+            {
+              speaker: 'narrator',
+              text: '世界の運命を決める突入が、今果たされる。',
+              stillEffect: STILL_EFFECT_SATAN_CASTLE,
+              stillStep: 1,
+            },
+          ];
+
+    GameState.currentDialogueIndex = 0;
+
+    window.currentDialogueData = window.currentDialogueData || {};
+    window.currentDialogueData.centerMode = true;
+    window.currentDialogueData.leftImage = null;
+    window.currentDialogueData.rightImage = null;
+    window.currentDialogueData.rightDisplay = 'none';
+    window.currentDialogueData.leftActive = false;
+    window.currentDialogueData.rightActive = false;
+
+    switchScreen('screen-dialogue');
+    showNextDialogue(true);
+  } finally {
+    isStillTestPending = false;
   }
-
-  // テスト用の一時的なゲーム状態をセット（マスタ汚染防止のためコピー代入）
-  if (charId && CHARACTERS[charId]) {
-    GameState.playerConfig = { ...CHARACTERS[charId] };
-  }
-
-  GameState.gameMode = 'still_test';
-  GameState.appState = 'story_intro';
-  const castlePostNodes = (
-    getLocalizedStoryNarrations(STORY_SATAN_CASTLE_BATTLE, 'post', useEn) || []
-  ).filter((item) => item && typeof item === 'object');
-  GameState.dialogueQueue =
-    castlePostNodes.length > 0
-      ? castlePostNodes
-      : [
-          {
-            speaker: 'narrator',
-            text: 'そしてついに——禍々しい瘴気に包まれた「魔王城」の門前に到着した。',
-            stillEffect: STILL_EFFECT_SATAN_CASTLE,
-            stillStep: 0,
-          },
-          {
-            isStillScroll: true,
-            stillEffect: STILL_EFFECT_SATAN_CASTLE,
-          },
-          {
-            speaker: 'narrator',
-            text: '見上げるほどの巨城が、天を衝くようにそびえ立っている。',
-            stillEffect: STILL_EFFECT_SATAN_CASTLE,
-            stillStep: 1,
-          },
-          {
-            speaker: 'narrator',
-            text: '門の奥からは、かつてない強大な魔力の波動が、波のように押し寄せてくる。',
-            stillEffect: STILL_EFFECT_SATAN_CASTLE,
-            stillStep: 1,
-          },
-          {
-            speaker: 'narrator',
-            text: '世界の運命を決める突入が、今果たされる。',
-            stillEffect: STILL_EFFECT_SATAN_CASTLE,
-            stillStep: 1,
-          },
-        ];
-
-  GameState.currentDialogueIndex = 0;
-
-  window.currentDialogueData = window.currentDialogueData || {};
-  window.currentDialogueData.centerMode = true;
-  window.currentDialogueData.leftImage = null;
-  window.currentDialogueData.rightImage = null;
-  window.currentDialogueData.rightDisplay = 'none';
-  window.currentDialogueData.leftActive = false;
-  window.currentDialogueData.rightActive = false;
-
-  switchScreen('screen-dialogue');
-  showNextDialogue(true);
 }
 
 /**
