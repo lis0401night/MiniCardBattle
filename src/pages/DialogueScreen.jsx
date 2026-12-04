@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useI18n } from '../i18n/index.js';
 
 import { showNextDialogue, skipStoryDialogue } from '../services/uiDialogue.js';
 import { GameState } from '../state/gameState.js';
@@ -13,6 +14,7 @@ import { checkIsFortuneMode, checkIsHighDiffMode } from '../utils/gameUtils.js';
  * @returns {JSX.Element} 会話画面コンポーネント
  */
 export default function DialogueScreen() {
+  const { t } = useI18n();
   const [dialogueData, setDialogueData] = useState(
     () => window.currentDialogueData || {}
   );
@@ -152,7 +154,7 @@ export default function DialogueScreen() {
       {showSkipButton && (
         <button
           type="button"
-          aria-label="会話をスキップ"
+          aria-label={t('battle:hud.skipDialogueAria')}
           id="dialogue-skip-button"
           onClick={(e) => {
             e.stopPropagation();
@@ -222,7 +224,7 @@ export default function DialogueScreen() {
         >
           <img
             src={backviewSrc}
-            alt="プレイヤーの後ろ姿"
+            alt={t('modes:dialogue.playerBackviewAlt')}
             onError={handleBackviewError}
             style={{
               height: '100%',

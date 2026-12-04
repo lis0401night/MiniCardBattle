@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import MenuImageButton from '../components/common/MenuImageButton.jsx';
 import ScreenLayout from '../components/common/ScreenLayout.jsx';
+import { useI18n } from '../i18n/index.js';
 import { checkHasPublicWaitingRooms } from '../services/multiplayer.js';
 import {
   goToModeSelect,
@@ -16,6 +17,7 @@ import { UI_IMAGES } from '../utils/constants/uiImages.js';
  * @returns {import('react').ReactElement} オンラインメニュー画面
  */
 export default function OnlineMenuScreen() {
+  const { t } = useI18n();
   const [hasWaitingPublicRooms, setHasWaitingPublicRooms] = useState(false);
 
   useEffect(() => {
@@ -92,7 +94,7 @@ export default function OnlineMenuScreen() {
   return (
     <ScreenLayout
       id="screen-online-menu"
-      title="オンライン"
+      title={t('screens:menu.online')}
       titleColor="#38bdf8"
       titleGlow={true}
       backgroundImage="background_online.webp"
@@ -103,14 +105,14 @@ export default function OnlineMenuScreen() {
       <div className="menu-btn-grid">
         {/* クイックマッチボタン */}
         <MenuImageButton
-          label="クイックマッチ"
+          label={t('screens:menu.quickMatch')}
           image={UI_IMAGES.ONLINE_QUICK_MATCH}
           onClick={handleQuickMatchClick}
         />
 
         {/* ルームマッチボタン（従来のオンラインメニューへの遷移） */}
         <MenuImageButton
-          label="ルームマッチ"
+          label={t('screens:menu.roomMatch')}
           image={UI_IMAGES.ONLINE_ROOM_MATCH}
           onClick={handleRoomMatchClick}
           notificationBadge={hasWaitingPublicRooms}
@@ -118,7 +120,7 @@ export default function OnlineMenuScreen() {
 
         {/* バトルパスボタン */}
         <MenuImageButton
-          label="バトルパス"
+          label={t('screens:menu.battlePass')}
           image={UI_IMAGES.ONLINE_BATTLE_PASS}
           onClick={handleBattlePassClick}
         />

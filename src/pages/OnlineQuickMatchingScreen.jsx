@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import MenuButton from '../components/common/MenuButton.jsx';
 import ScreenLayout from '../components/common/ScreenLayout.jsx';
 import { prepareBattle } from '../game/battle/index.js';
+import { t as i18nT, useI18n } from '../i18n/index.js';
+import { formatPlayerDisplayName } from '../i18n/masterAccessors.js';
 import {
   cancelQuickMatch,
   getIsHost,
@@ -47,8 +49,11 @@ const MATCHING_TIMEOUT_MS = 60000;
  * @returns {import('react').ReactElement} クイックマッチ待機画面
  */
 export default function OnlineQuickMatchingScreen() {
+  const { t } = useI18n();
   const [isMatchFound, setIsMatchFound] = useState(false);
-  const [matchTitle, setMatchTitle] = useState('対戦相手が見つかりました！');
+  const [matchTitle, setMatchTitle] = useState(() =>
+    i18nT('modes:online.matching.matchFound')
+  );
   const [countdown, setCountdown] = useState(60);
   const isMountedRef = useRef(true);
   const countdownIntervalRef = useRef(null);
@@ -66,7 +71,7 @@ export default function OnlineQuickMatchingScreen() {
   const handleMatchSuccess = (roomData) => {
     if (!isMountedRef.current || hasMatchedRef.current) return;
     hasMatchedRef.current = true;
-    setMatchTitle('対戦相手が見つかりました！');
+    setMatchTitle(i18nT('modes:online.matching.matchFound'));
     setIsMatchFound(true);
 
     if (countdownIntervalRef.current) {
@@ -88,7 +93,7 @@ export default function OnlineQuickMatchingScreen() {
 
       if (!meData?.leaderConfig || !opData?.leaderConfig) {
         console.error('クイックマッチデータが不完全です:', roomData);
-        showAlertModal('マッチングデータの同期に失敗しました。', () => {
+        showAlertModal(i18nT('modes:online.matching.syncFailed'), () => {
           showOnlineQuickMatch?.();
         });
         return;
@@ -108,10 +113,14 @@ export default function OnlineQuickMatchingScreen() {
         matchId,
         isPvP: true,
         myUuid,
-        myName: meData.name || resolvePlayerName(),
+        myName: meData.name
+          ? formatPlayerDisplayName(meData.name)
+          : resolvePlayerName(),
         myRating: meData.leaderConfig?.rating ?? getQuickRating(),
         opponentUuid: opData.id || '',
-        opponentName: opData.name || '対戦相手',
+        opponentName: opData.name
+          ? formatPlayerDisplayName(opData.name)
+          : i18nT('modes:online.matching.opponentFallback'),
         opponentRating: opData.leaderConfig?.rating ?? 0,
       };
 
@@ -210,7 +219,7 @@ export default function OnlineQuickMatchingScreen() {
         }
         if (typeof stopAllBGM === 'function') stopAllBGM();
         await safeLeaveRoom('ルーム解散時の退室処理に失敗しました:');
-        showAlertModal('対戦相手との接続が切断されました。', () => {
+        showAlertModal(i18nT('modes:online.matching.disconnected'), () => {
           showOnlineQuickMatch?.();
         });
       };
@@ -224,7 +233,7 @@ export default function OnlineQuickMatchingScreen() {
       prepareBattle();
     } catch (err) {
       console.error('クイックマッチ対戦開始エラー:', err);
-      showAlertModal('対戦開始処理中にエラーが発生しました。', () => {
+      showAlertModal(i18nT('modes:online.matching.startError'), () => {
         showOnlineQuickMatch?.();
       });
     }
@@ -238,7 +247,7 @@ export default function OnlineQuickMatchingScreen() {
   const handleTimeoutTransitionToCpu = async () => {
     if (!isMountedRef.current || hasMatchedRef.current) return;
     hasMatchedRef.current = true;
-    setMatchTitle('対戦相手が見つかりました！');
+    setMatchTitle(i18nT('modes:online.matching.matchFound'));
     setIsMatchFound(true);
 
     if (countdownIntervalRef.current) {
@@ -378,7 +387,7 @@ export default function OnlineQuickMatchingScreen() {
       }, 1000);
     } catch (err) {
       console.error('クイックマッチCPU戦移行エラー:', err);
-      showAlertModal('対戦の準備中にエラーが発生しました。', () => {
+      showAlertModal(i18nT('modes:online.matching.prepError'), () => {
         showOnlineQuickMatch?.();
       });
     }
@@ -465,9 +474,12 @@ export default function OnlineQuickMatchingScreen() {
       console.error('startQuickMatch error:', err);
       stopSessionHeartbeat();
       if (isMountedRef.current) {
-        showAlertModal('マッチングサーバーへの接続に失敗しました。', () => {
-          showOnlineQuickMatch?.();
-        });
+        showAlertModal(
+          i18nT('modes:online.matching.serverConnectFailed'),
+          () => {
+            showOnlineQuickMatch?.();
+          }
+        );
       }
     });
   }, []);
@@ -566,7 +578,7 @@ export default function OnlineQuickMatchingScreen() {
   return (
     <ScreenLayout
       id="screen-online-quick-matching"
-      title="クイックマッチ"
+      title={t('modes:online.quickMatch.title')}
       titleColor="#38bdf8"
       titleGlow={true}
       backgroundImage="background_online.webp"
@@ -598,7 +610,7 @@ export default function OnlineQuickMatchingScreen() {
                   margin: '0 0 8px 0',
                 }}
               >
-                対戦相手を待っています
+                {t('modes:online.matching.waitingOpponent')}
               </h3>
               <p
                 style={{
@@ -608,12 +620,12 @@ export default function OnlineQuickMatchingScreen() {
                   margin: 0,
                 }}
               >
-                {countdown}秒
+                {t('modes:online.matching.seconds', { count: countdown })}
               </p>
             </div>
             <div style={{ marginTop: '20px' }}>
               <MenuButton
-                label="キャンセル"
+                label={t('common:actions.cancel')}
                 variant="yellow"
                 onClick={handleCancel}
                 style={{ minWidth: '160px' }}

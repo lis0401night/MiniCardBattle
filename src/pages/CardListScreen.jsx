@@ -8,6 +8,8 @@ import CardFilterModal from '../components/common/CardFilterModal.jsx';
 import CardSortModal from '../components/common/CardSortModal.jsx';
 import { useCardFilterSort } from '../hooks/useCardFilterSort.js';
 import { useEasterEgg } from '../hooks/useEasterEgg.js';
+import { useI18n } from '../i18n/index.js';
+import { getCardName } from '../i18n/masterAccessors.js';
 import { loadDeck, saveDeck } from '../services/deck.js';
 import {
   openCardPreview,
@@ -39,6 +41,7 @@ const DEFAULT_OWNERSHIP = 'include_unowned';
  * useCardFilterSort/CardFilterModal/CardSortModalによりフィルター・ソート処理を共通化。
  */
 export default function CardListScreen() {
+  const { t } = useI18n();
   const [masterCards, setMasterCards] = useState([]);
   const [ownedKindCount, setOwnedKindCount] = useState(0);
   const [inventory, setInventory] = useState({});
@@ -116,13 +119,14 @@ export default function CardListScreen() {
     return cardWidthPx > 0 ? cardWidthPx * 1.5 : 140;
   }, [containerWidth, gridCols, gridGap]);
 
-  // @tanstack/react-virtual による行単位仮想化（事前計算により動的計測負荷を排除）
+  // @tanstack/react-virtual による行単位仮想化（事前計算により動的計測負荷を排除・React 19 互換のため useFlushSync 無効化）
   const rowVirtualizer = useVirtualizer({
     count: cardRows.length,
     getScrollElement: () => listContainerRef.current,
     estimateSize: () => estimatedRowHeight,
     gap: gridGap,
     overscan: 6,
+    useFlushSync: false,
   });
 
   // 初回マウント時および幅・列数・ギャップ変更時に仮想スクロールキャッシュを即時再計算（初回のGAP狂いを防止）
@@ -133,35 +137,32 @@ export default function CardListScreen() {
   // タイトルを10回クリックでデバッグ全解放モードを起動するイースターエッグ
   const handleTitleClick = useEasterEgg(() => {
     if (showConfirmModal) {
-      showConfirmModal(
-        'デバッグモードを起動して全カード・全スキンを解放しますか？',
-        () => {
-          if (CARD_MASTER && GameState.playerInventory) {
-            CARD_MASTER.forEach((card) => {
-              if (!card.isToken) {
-                GameState.playerInventory[card.id] = MAX_CARD_COPIES;
-              }
-            });
-          }
-
-          if (GameState.unlockedPremiumCards) {
-            PREMIUM_CARD_IDS.forEach((id) => {
-              if (!GameState.unlockedPremiumCards.includes(id)) {
-                GameState.unlockedPremiumCards.push(id);
-              }
-            });
-          }
-
-          if (typeof saveDeck === 'function') saveDeck();
-          if (typeof playSound === 'function' && SOUNDS)
-            playSound(SOUNDS.seSkill);
-          if (typeof showAlertModal === 'function')
-            showAlertModal(
-              `デバッグモード：全カードを${MAX_CARD_COPIES}枚所持状態にしました！`
-            );
-          updateList();
+      showConfirmModal(t('screens:cardList.debugConfirm'), () => {
+        if (CARD_MASTER && GameState.playerInventory) {
+          CARD_MASTER.forEach((card) => {
+            if (!card.isToken) {
+              GameState.playerInventory[card.id] = MAX_CARD_COPIES;
+            }
+          });
         }
-      );
+
+        if (GameState.unlockedPremiumCards) {
+          PREMIUM_CARD_IDS.forEach((id) => {
+            if (!GameState.unlockedPremiumCards.includes(id)) {
+              GameState.unlockedPremiumCards.push(id);
+            }
+          });
+        }
+
+        if (typeof saveDeck === 'function') saveDeck();
+        if (typeof playSound === 'function' && SOUNDS)
+          playSound(SOUNDS.seSkill);
+        if (typeof showAlertModal === 'function')
+          showAlertModal(
+            t('screens:cardList.debugSuccess', { max: MAX_CARD_COPIES })
+          );
+        updateList();
+      });
     }
   });
 
@@ -226,7 +227,7 @@ export default function CardListScreen() {
   return (
     <CompactScreenLayout
       id="screen-card-list"
-      title="カード一覧"
+      title={t('screens:cardList.title')}
       titleColor="#facc15"
       backgroundImage="background_gallery.webp"
       onTitleClick={handleTitleClick}
@@ -253,11 +254,14 @@ export default function CardListScreen() {
             textAlign: 'center',
           }}
         >
-          カード種類: {ownedKindCount} / {masterCards.length}
+          {t('screens:cardList.kindCount', {
+            owned: ownedKindCount,
+            total: masterCards.length,
+          })}
         </div>
         <button
           className="btn"
-          title="カード表示サイズを変更"
+          title={t('screens:cardList.toggleGridTitle')}
           onClick={cycleGridDensity}
           style={{
             position: 'absolute',
@@ -339,8 +343,6 @@ export default function CardListScreen() {
             return (
               <div
                 key={virtualRow.key}
-                data-index={virtualRow.index}
-                ref={rowVirtualizer.measureElement}
                 className="card-list-grid-3col"
                 style={{
                   position: 'absolute',
@@ -385,7 +387,7 @@ export default function CardListScreen() {
                           <img
                             className="card-bg"
                             src={imgUrl}
-                            alt={template.name}
+                            alt={getCardName(template)}
                             loading="lazy"
                             decoding="async"
                             style={{
@@ -457,7 +459,7 @@ export default function CardListScreen() {
               fontSize: '0.95rem',
             }}
           >
-            条件に一致するカードが見つかりませんでした。
+            {t('ui:filter.noMatch')}
           </div>
         )}
       </div>

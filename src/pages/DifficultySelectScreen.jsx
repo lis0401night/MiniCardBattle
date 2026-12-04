@@ -1,5 +1,6 @@
 import { useEffect, useReducer } from 'react';
 import BackButton from '../components/BackButton.jsx';
+import { useI18n } from '../i18n/index.js';
 import { GameState } from '../state/gameState.js';
 import {
   DIFFICULTY,
@@ -66,6 +67,7 @@ function CompleteBadge() {
  * @return {JSX.Element} 難易度選択画面UI
  */
 export default function DifficultySelectScreen() {
+  const { t } = useI18n();
   const [, forceUpdate] = useReducer((x) => x + 1, 0);
 
   const isFreeMode =
@@ -222,7 +224,7 @@ export default function DifficultySelectScreen() {
               : {}),
         }}
       >
-        難易度
+        {t('screens:difficultySelect.title')}
       </h2>
       <div
         style={{
@@ -246,12 +248,12 @@ export default function DifficultySelectScreen() {
             {hasFortuneHandicaps &&
               [
                 {
-                  label: '特級目標',
+                  label: t('screens:difficultySelect.masterTrials'),
                   variant: 'red',
                   screen: 'screen-fortune-handicap',
                 },
                 {
-                  label: '達成状況',
+                  label: t('screens:difficultySelect.achievementStatus'),
                   variant: 'yellow',
                   screen: 'screen-fortune-achievement',
                 },
@@ -279,7 +281,11 @@ export default function DifficultySelectScreen() {
               ))}
             <div className="difficulty-button-row" style={{ margin: 0 }}>
               <MenuButton
-                label={isFortuneMode ? '特級' : '超級'}
+                label={
+                  isFortuneMode
+                    ? t('screens:difficultySelect.master')
+                    : t('screens:difficultySelect.extreme')
+                }
                 variant={isFortuneMode ? 'orange' : 'purple'}
                 onClick={() => handleSelect(DIFFICULTY.HARD)}
               >
@@ -289,7 +295,7 @@ export default function DifficultySelectScreen() {
                 className="btn-check-deck"
                 style={{ display: 'flex' }}
                 onClick={handleOpenSpecialDeckPreview}
-                title="デッキ確認"
+                title={t('screens:difficultySelect.checkDeckTitle')}
               >
                 🔍
               </button>
@@ -299,7 +305,7 @@ export default function DifficultySelectScreen() {
           <>
             <div className="difficulty-button-row">
               <MenuButton
-                label="初級"
+                label={t('screens:difficultySelect.easy')}
                 variant="emerald"
                 onClick={() => handleSelect(DIFFICULTY.EASY)}
               >
@@ -310,7 +316,7 @@ export default function DifficultySelectScreen() {
                   className="btn-check-deck"
                   style={{ display: 'flex' }}
                   onClick={handleOpenEasyDeckPreview}
-                  title="デッキ確認"
+                  title={t('screens:difficultySelect.checkDeckTitle')}
                 >
                   🔍
                 </button>
@@ -318,7 +324,7 @@ export default function DifficultySelectScreen() {
             </div>
             <div className="difficulty-button-row">
               <MenuButton
-                label="中級"
+                label={t('screens:difficultySelect.normal')}
                 variant="yellow"
                 onClick={() => handleSelect(DIFFICULTY.NORMAL)}
               >
@@ -329,7 +335,7 @@ export default function DifficultySelectScreen() {
                   className="btn-check-deck"
                   style={{ display: 'flex' }}
                   onClick={handleOpenNormalDeckPreview}
-                  title="デッキ確認"
+                  title={t('screens:difficultySelect.checkDeckTitle')}
                 >
                   🔍
                 </button>
@@ -337,7 +343,7 @@ export default function DifficultySelectScreen() {
             </div>
             <div className="difficulty-button-row">
               <MenuButton
-                label="上級"
+                label={t('screens:difficultySelect.hard')}
                 variant="red"
                 onClick={() => handleSelect(DIFFICULTY.HARD)}
               >
@@ -348,7 +354,7 @@ export default function DifficultySelectScreen() {
                   className="btn-check-deck"
                   style={{ display: 'flex' }}
                   onClick={handleOpenHardDeckPreview}
-                  title="デッキ確認"
+                  title={t('screens:difficultySelect.checkDeckTitle')}
                 >
                   🔍
                 </button>

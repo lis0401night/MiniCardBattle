@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
 
 import BackButton from '../components/BackButton.jsx';
+import { useI18n } from '../i18n/index.js';
+import { getLocalizedLeaderDisplayNameInfo } from '../i18n/masterAccessors.js';
 import { GameState } from '../state/gameState.js';
 import { goBackFromSelect, showCharDetail } from '../services/uiMainCore.js';
 import { achievementData } from '../utils/constants/achievements.js';
 import {
   CHARACTERS,
-  getLeaderDisplayNameInfo,
   getSkinImage,
   BOSS_CHARACTER_IDS,
   canShowUnlockableCharacter,
@@ -56,53 +57,46 @@ const getFilteredCharacters = () => {
   });
 };
 
+/**
+ * キャラクター選択画面（プレイヤー / 対戦相手 / 防衛キャラ）コンポーネント。
+ *
+ * @returns {import('react').ReactElement} キャラクター選択画面
+ */
 export default function CharacterSelectScreen() {
+  const { t } = useI18n();
   const [characters, setCharacters] = useState(getFilteredCharacters);
+  const [renderVersion, setRenderVersion] = useState(0);
 
-  const [title, setTitle] = useState(() => {
+  /**
+   * 現在の画面状態（appState / gameMode）に応じたタイトル翻訳キーを解決する。
+   *
+   * @returns {string} タイトル文字列
+   */
+  const resolveTitle = () => {
     if (GameState.appState === 'select_enemy') {
-      return '対戦相手';
+      return t('screens:characterSelect.enemyTitle');
     } else if (GameState.gameMode === 'defense_register') {
-      return '防衛キャラクター選択';
+      return t('screens:characterSelect.defenseRegisterTitle');
     } else if (
       GameState.appState === 'select_player' &&
       GameState.gameMode === 'defense_attack'
     ) {
-      return '自分のキャラクター選択';
-    } else {
-      return 'キャラクター選択';
+      return t('screens:characterSelect.defenseAttackTitle');
     }
-  });
-
-  const [renderVersion, setRenderVersion] = useState(0);
+    return t('screens:characterSelect.defaultTitle');
+  };
 
   useEffect(() => {
-    const updateTitle = () => {
-      if (GameState.appState === 'select_enemy') {
-        setTitle('対戦相手');
-      } else if (GameState.gameMode === 'defense_register') {
-        setTitle('防衛キャラクター選択');
-      } else if (
-        GameState.appState === 'select_player' &&
-        GameState.gameMode === 'defense_attack'
-      ) {
-        setTitle('自分のキャラクター選択');
-      } else {
-        setTitle('キャラクター選択');
-      }
-    };
     // 画面切り替え時に再評価させるためのフックを追加
     const originalInit = window.initSelectScreenReact;
     const originalForceUpdate = window.forceUpdateSelectScreen;
 
     window.initSelectScreenReact = () => {
-      updateTitle();
       // 画面切り替え時にサタン・ゼノン・ヴィオラの表示状態を再評価する
       setCharacters(getFilteredCharacters());
       setRenderVersion((v) => v + 1);
     };
     window.forceUpdateSelectScreen = () => {
-      updateTitle();
       // 【CodeRabbit指摘反映】ボス解放直後などの強制更新時にも、表示キャラクター一覧とタイトルを最新に再評価する
       setCharacters(getFilteredCharacters());
       setRenderVersion((v) => v + 1);
@@ -113,6 +107,8 @@ export default function CharacterSelectScreen() {
       window.forceUpdateSelectScreen = originalForceUpdate;
     };
   }, []);
+
+  const title = resolveTitle();
 
   const handleSelect = (char) => {
     if (showCharDetail) {
@@ -164,7 +160,7 @@ export default function CharacterSelectScreen() {
             const bgImage = getSkinImage
               ? getSkinImage(char, skinIdToUse, 'image', true)
               : char.image;
-            const displayTitle = getLeaderDisplayNameInfo(
+            const displayTitle = getLocalizedLeaderDisplayNameInfo(
               char,
               skinIdToUse
             ).fullName;

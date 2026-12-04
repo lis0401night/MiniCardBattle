@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import BackButton from '../components/BackButton.jsx';
+import { useI18n } from '../i18n/index.js';
+import { getCharacterName } from '../i18n/masterAccessors.js';
 import { clearStoryProgress, resumeStoryProgress } from '../game/story';
 import { goBackFromSelect } from '../services/uiMainCore';
 import { showConfirmModal } from '../services/uiModals.js';
@@ -23,7 +25,14 @@ const getRarityColor = (rarity) => {
   }
 };
 
+/**
+ * ストーリーモード中断データ再開画面コンポーネント。
+ * 中断中の進行状況・リーダー表示および再開/リタイア操作を提供する。
+ *
+ * @returns {JSX.Element} ストーリー再開画面
+ */
 export default function StoryResumeScreen() {
+  const { t } = useI18n();
   const [pConf, setPConf] = useState(null);
   const [battleCount, setBattleCount] = useState(1);
 
@@ -60,15 +69,16 @@ export default function StoryResumeScreen() {
   };
 
   const handleRetire = () => {
-    showConfirmModal?.(
-      '中断データを消去して、最初からやり直します。よろしいですか？',
-      () => {
-        playSound?.(SOUNDS?.seClick);
-        clearStoryProgress();
-        goBackFromSelect(); // Returns to solo menu, or previous context
-      }
-    );
+    showConfirmModal?.(t('modes:storyResume.retireConfirm'), () => {
+      playSound?.(SOUNDS?.seClick);
+      clearStoryProgress();
+      goBackFromSelect(); // Returns to solo menu, or previous context
+    });
   };
+
+  const leaderDisplayName = pConf
+    ? getCharacterName(pConf.id) || pConf.name
+    : '';
 
   return (
     <div
@@ -93,7 +103,7 @@ export default function StoryResumeScreen() {
           flexShrink: 0,
         }}
       >
-        ストーリー 再開
+        {t('modes:storyResume.title')}
       </h2>
 
       <div
@@ -119,9 +129,9 @@ export default function StoryResumeScreen() {
             }}
           >
             <div style={{ fontSize: '1.2rem', marginBottom: '10px' }}>
-              進行状況:{' '}
+              {t('modes:commonMenu.progress')}{' '}
               <span style={{ color: '#facc15', fontWeight: 'bold' }}>
-                第 {battleCount} 戦
+                {t('modes:storyResume.battleCount', { count: battleCount })}
               </span>
             </div>
 
@@ -142,7 +152,7 @@ export default function StoryResumeScreen() {
                     fontWeight: 'bold',
                   }}
                 >
-                  現在のリーダー
+                  {t('modes:commonMenu.currentLeader')}
                 </div>
                 <div
                   className={pConf.rarity === 4 ? 'rarity-4-border' : ''}
@@ -162,7 +172,7 @@ export default function StoryResumeScreen() {
                     <img
                       src={pConf.icon || pConf.image}
                       className="banner-icon"
-                      alt={pConf.name}
+                      alt={leaderDisplayName}
                     />
                     <img
                       src={getIconFramePath(pConf.id)}
@@ -179,7 +189,7 @@ export default function StoryResumeScreen() {
                         fontSize: '1.1rem',
                       }}
                     >
-                      {pConf.name}
+                      {leaderDisplayName}
                     </div>
                   </div>
                 </div>
@@ -204,14 +214,14 @@ export default function StoryResumeScreen() {
               }}
               onClick={handleResume}
             >
-              再開する
+              {t('modes:commonMenu.resume')}
             </button>
             <button
               className="btn"
               style={{ width: '220px', background: '#334155', color: '#fff' }}
               onClick={handleRetire}
             >
-              リタイア
+              {t('modes:commonMenu.retire')}
             </button>
           </div>
         </div>

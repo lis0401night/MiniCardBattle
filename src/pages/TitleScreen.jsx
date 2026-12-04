@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 
 import TitleParticles from '../components/common/TitleParticles.jsx';
+import { useI18n } from '../i18n/index.js';
+import { getCardFlavor, getCardName } from '../i18n/masterAccessors.js';
 import { goToModeSelect } from '../services/uiMainCore.js';
 import { CARD_MASTER } from '../utils/constants/cards.js';
 import { appendVersionQuery } from '../utils/constants/config.js';
@@ -22,6 +24,7 @@ import { showAlertModal, showConfirmModal } from '../services/uiModals.js';
 const CARD_ROTATION_INTERVAL_MS = 20000; // カード切り替え間隔（ミリ秒）
 
 export default function TitleScreen() {
+  const { t, lang, changeLanguage } = useI18n();
   const [isStarting, setIsStarting] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [progress, setProgress] = useState(0);
@@ -126,7 +129,7 @@ export default function TitleScreen() {
       const rejoinInfo = await checkCanRejoinActiveBattle();
       if (rejoinInfo) {
         showConfirmModal(
-          '進行中のオンライン対戦が見つかりました。\n対戦に復帰しますか？',
+          t('modes:online.rejoin.confirmPrompt'),
           async () => {
             // 確認モーダル表示中にも盤面進行やタイムアウト決着が起き得るため、押下時点で最新ルーム情報を再取得する
             const latestRejoinInfo = await checkCanRejoinActiveBattle();
@@ -137,12 +140,9 @@ export default function TitleScreen() {
                 )
               : false;
             if (!success) {
-              showAlertModal(
-                '対戦がすでに終了しているか、通信状態により復帰できませんでした。',
-                () => {
-                  proceedToModeSelect();
-                }
-              );
+              showAlertModal(t('modes:online.rejoin.failedAlert'), () => {
+                proceedToModeSelect();
+              });
             }
           },
           () => {
@@ -162,8 +162,36 @@ export default function TitleScreen() {
     }
   };
 
+  /**
+   * タイトル画面右上のトグルボタンから表示言語を日英で切り替えます。
+   * タイトル全体のタップ開始ハンドラ（handleStart）へイベントが伝播しないよう抑止します。
+   *
+   * @param {React.MouseEvent<HTMLButtonElement>} e - クリックイベント
+   * @returns {void}
+   */
+  const handleToggleLanguage = (e) => {
+    e.stopPropagation();
+    const nextLang = lang === 'en' ? 'ja' : 'en';
+    changeLanguage(nextLang);
+  };
+
   return (
     <div id="screen-title" className="screen active" onClick={handleStart}>
+      <button
+        type="button"
+        className="title-lang-toggle"
+        aria-label={t('language.ariaToggle')}
+        onClick={handleToggleLanguage}
+      >
+        <span aria-hidden="true">🌐</span>
+        <span className={lang === 'ja' ? 'is-active' : ''}>
+          {t('language.shortJa')}
+        </span>
+        <span className="title-lang-sep">/</span>
+        <span className={lang === 'en' ? 'is-active' : ''}>
+          {t('language.shortEn')}
+        </span>
+      </button>
       {!imgError && (
         <img
           src={
@@ -238,7 +266,7 @@ export default function TitleScreen() {
             >
               <img
                 src={getCardImgUrl({ ...currentCard, isPremium: false })}
-                alt={currentCard.name}
+                alt={getCardName(currentCard)}
                 style={{
                   width: '240px',
                   height: '336px',
@@ -257,7 +285,7 @@ export default function TitleScreen() {
                   textShadow: '0 2px 4px rgba(0,0,0,0.8)',
                 }}
               >
-                {currentCard.name}
+                {getCardName(currentCard)}
               </div>
               <div
                 style={{
@@ -271,12 +299,12 @@ export default function TitleScreen() {
                   textShadow: '0 1px 2px rgba(0,0,0,0.8)',
                 }}
               >
-                {currentCard.flavor}
+                {getCardFlavor(currentCard)}
               </div>
             </div>
           )}
 
-          <div>Now Loading... {progress}%</div>
+          <div>{t('title.nowLoading', { progress })}</div>
           <div
             style={{
               width: '200px',

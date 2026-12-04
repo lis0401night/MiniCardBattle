@@ -1,4 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useI18n } from '../i18n/index.js';
+import { getCardName } from '../i18n/masterAccessors.js';
 import {
   confirmOverwrittenLane,
   dispatchBattleAction,
@@ -66,6 +68,7 @@ import { checkIsOpponentThinking } from '../game/battle/thinkingState.js';
  * @returns {JSX.Element} バトル画面要素
  */
 export default function BattleScreen() {
+  const { t } = useI18n();
   const [_renderVersion, setRenderVersion] = useState(0);
   const [cardDetailHtml, setCardDetailHtml] = useState('');
   const [cardDetailColor, setCardDetailColor] = useState('#94a3b8');
@@ -310,7 +313,7 @@ export default function BattleScreen() {
       if (hasSkill && hasSkill(newCard, 'advent')) {
         playSound(SOUNDS.seDamage);
         showConfirmModal(
-          `「${newCard.name}」は降臨を持つため、カード・リーダーの能力以外では召喚できません。`,
+          t('battle:constraints.advent', { cardName: getCardName(newCard) }),
           () => {},
           null,
           true
@@ -325,7 +328,7 @@ export default function BattleScreen() {
       ) {
         playSound(SOUNDS.seDamage);
         showConfirmModal(
-          '1ターン目は中央のレーンにしか召喚できません',
+          t('battle:constraints.turn1Center'),
           () => {},
           null,
           true
@@ -336,7 +339,7 @@ export default function BattleScreen() {
       if (hasSkill && hasSkill(newCard, 'legendary') && lane !== 1) {
         playSound(SOUNDS.seDamage);
         showConfirmModal(
-          `「${newCard.name}」は伝説を持つため、中央のレーンにしか召喚できません。`,
+          t('battle:constraints.legendary', { cardName: getCardName(newCard) }),
           () => {},
           null,
           true
@@ -351,7 +354,7 @@ export default function BattleScreen() {
       ) {
         playSound(SOUNDS.seDamage);
         showConfirmModal(
-          `「${newCard.name}」は生贄を持つため、既にカードがあるレーンにしか召喚できません。`,
+          t('battle:constraints.takeover', { cardName: getCardName(newCard) }),
           () => {},
           null,
           true
@@ -366,7 +369,7 @@ export default function BattleScreen() {
       ) {
         playSound(SOUNDS.seDamage);
         showConfirmModal(
-          `「${newCard.name}」は挑戦を持つため、相手のカードの正面のレーンにしか召喚できません。`,
+          t('battle:constraints.challenge', { cardName: getCardName(newCard) }),
           () => {},
           null,
           true
@@ -382,7 +385,7 @@ export default function BattleScreen() {
         ) {
           playSound(SOUNDS.seDamage);
           showConfirmModal(
-            `「${newCard.name}」は頂点を持つため、自分の場に伝説カードが置かれているレーンにしか召喚できません。`,
+            t('battle:constraints.apex', { cardName: getCardName(newCard) }),
             () => {},
             null,
             true
@@ -548,7 +551,7 @@ export default function BattleScreen() {
         >
           <button
             className="btn-circle btn-battle-missions"
-            aria-label="バトルボーナスを確認"
+            aria-label={t('battle:hud.checkBattleBonusAria')}
             onClick={(e) => {
               e.stopPropagation();
               playSound(SOUNDS.seClick);
@@ -613,7 +616,7 @@ export default function BattleScreen() {
                     : GameState.lastBattleResult === 'draw'
                       ? 'DRAW'
                       : isOpponentThinking
-                        ? '思考中・・・'
+                        ? t('battle:hud.thinking')
                         : GameState.currentTurn === 'player'
                           ? 'YOUR TURN'
                           : GameState.currentTurn === 'enemy'
@@ -640,7 +643,7 @@ export default function BattleScreen() {
               showEnemySkillConfirm();
             }}
           >
-            敵スキル
+            {t('battle:hud.enemySkill')}
           </button>
         )}
       </div>
@@ -686,9 +689,29 @@ export default function BattleScreen() {
             __html:
               cardDetailHtml ||
               (GameState.isDiscardingMode
-                ? `<div class="skill-info" style="color:#facc15; font-weight:bold;">${GameState.battlePhase === BATTLE_PHASE.MULLIGAN ? `${GameState.firstPlayer === 'blue' ? '先攻' : '後攻'}：引き直すカードを` : '捨てるカードを'}${GameState.discardMaxCount}枚${GameState.isDiscardingExact ? '' : 'まで'}選んでください</div>`
+                ? `<div class="skill-info" style="color:#facc15; font-weight:bold;">${
+                    GameState.battlePhase === BATTLE_PHASE.MULLIGAN
+                      ? t(
+                          GameState.isDiscardingExact
+                            ? 'ui:battleGuide.mulliganExact'
+                            : 'ui:battleGuide.mulliganUpTo',
+                          {
+                            turnOrder:
+                              GameState.firstPlayer === 'blue'
+                                ? t('common:terms.firstTurn')
+                                : t('common:terms.secondTurn'),
+                            count: GameState.discardMaxCount,
+                          }
+                        )
+                      : t(
+                          GameState.isDiscardingExact
+                            ? 'ui:battleGuide.discardExact'
+                            : 'ui:battleGuide.discardUpTo',
+                          { count: GameState.discardMaxCount }
+                        )
+                  }</div>`
                 : GameState.isInvokeSelectMode
-                  ? '<div class="skill-info" style="color:#facc15; font-weight:bold;">招来: 捨てる手札・場のカードを選んでください（合計パワー: 0）</div>'
+                  ? `<div class="skill-info" style="color:#facc15; font-weight:bold;">${t('ui:battleGuide.invokeSelect', { power: 0 })}</div>`
                   : ''),
           }}
         ></div>
@@ -710,7 +733,7 @@ export default function BattleScreen() {
               showSkillConfirm();
             }}
           >
-            リーダースキル
+            {t('common:terms.leaderSkill')}
           </button>
           {GameState.isPlacementMode ? (
             (() => {
@@ -740,7 +763,8 @@ export default function BattleScreen() {
                     if (window.finishPlacement) window.finishPlacement();
                   }}
                 >
-                  {GameState.placementButtonText || '配置完了'}
+                  {GameState.placementButtonText ||
+                    t('battle:hud.confirmPlace')}
                 </button>
               );
             })()
@@ -756,7 +780,7 @@ export default function BattleScreen() {
                   window.finishInvokeSelection();
               }}
             >
-              選択完了
+              {t('battle:hud.confirmSelection')}
             </button>
           ) : GameState.isDiscardingMode ? (
             (() => {
@@ -791,7 +815,7 @@ export default function BattleScreen() {
                       window.finishHandSelection();
                   }}
                 >
-                  選択完了
+                  {t('battle:hud.confirmSelection')}
                 </button>
               );
             })()
@@ -822,7 +846,7 @@ export default function BattleScreen() {
                       window.finishEnemyTargetSelection();
                   }}
                 >
-                  選択完了
+                  {t('battle:hud.confirmSelection')}
                 </button>
               );
             })()
@@ -853,7 +877,7 @@ export default function BattleScreen() {
                       window.finishAlliedSelection();
                   }}
                 >
-                  選択完了
+                  {t('battle:hud.confirmSelection')}
                 </button>
               );
             })()
@@ -868,7 +892,7 @@ export default function BattleScreen() {
                 endPlayerTurn();
               }}
             >
-              ターン終了
+              {t('battle:hud.endTurn')}
             </button>
           )}
         </div>
@@ -900,7 +924,7 @@ export default function BattleScreen() {
             <img
               className="card-bg"
               src={getCardImgUrl(summonAnim.card)}
-              alt={summonAnim.card.name || ''}
+              alt={getCardName(summonAnim.card) || ''}
               loading="eager"
               decoding="sync"
               style={{
@@ -948,7 +972,9 @@ export default function BattleScreen() {
                 </React.Fragment>
               ))}
             </div>
-            <div className="tutorial-tap-hint">▼ タップで次へ</div>
+            <div className="tutorial-tap-hint">
+              {t('battle:hud.tutorialTapNext')}
+            </div>
           </div>
         </div>
       )}

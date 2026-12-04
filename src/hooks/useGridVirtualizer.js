@@ -100,13 +100,14 @@ export function useGridVirtualizer({
     defaultFallbackHeight,
   ]);
 
-  // @tanstack/react-virtual による行単位仮想化
+  // @tanstack/react-virtual による行単位仮想化（React 19 のライフサイクル内 flushSync 警告を防ぐため useFlushSync を無効化）
   const rowVirtualizer = useVirtualizer({
     count: itemRows.length,
     getScrollElement: () => listContainerRef.current,
     estimateSize: () => estimatedRowHeight,
     gap: gap,
     overscan: overscan,
+    useFlushSync: false,
   });
 
   // 初回マウント時および幅・列数・ギャップ・推定高さ変更時に仮想スクロールキャッシュを同期再計算（チラつき防止）

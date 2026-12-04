@@ -9,6 +9,8 @@ import {
   initFortuneEventMode,
   initHighDifficultyEventMode,
 } from '../game/events.js';
+import { useI18n } from '../i18n/index.js';
+import { formatDeckDisplayName, getCardName } from '../i18n/masterAccessors.js';
 import { loadDeck, saveDeck, setRenderDeckEditHook } from '../services/deck.js';
 import { openCardPreview } from '../services/uiGallery.js';
 import { goBackFromDeckEdit } from '../services/uiMainCore.js';
@@ -65,6 +67,8 @@ const INITIAL_MASTER_ROW_HEIGHT_PX = 140;
 const DEFAULT_OWNERSHIP = 'owned_only';
 
 export default function DeckEditorScreen({ switchScreen }) {
+  // 言語切替時にカード上のスキルタグ（renderSkillTag）およびUI文言・既定デッキ名を即時再評価するため購読
+  const { t, lang, isEn } = useI18n();
   // 初期状態の計算ヘルパー（遅延初期化とupdateDeckEditorの両方で使用）
   const computeInventory = () => {
     if (GameState.gameMode === 'battle_dungeon') {
@@ -86,8 +90,9 @@ export default function DeckEditorScreen({ switchScreen }) {
   };
 
   const computeDeckName = () => {
-    const currentDeck = GameState.decks?.[GameState.currentDeckIndex] || {};
-    return currentDeck.name || `デッキ${(GameState.currentDeckIndex || 0) + 1}`;
+    const idx = GameState.currentDeckIndex || 0;
+    const currentDeck = GameState.decks?.[idx] || {};
+    return formatDeckDisplayName(currentDeck, idx);
   };
 
   const [deckSelection, setDeckSelection] = useState(() => [
@@ -324,10 +329,9 @@ export default function DeckEditorScreen({ switchScreen }) {
     setRenderVersion((v) => v + 1);
     setDeckSelection([...(GameState.playerDeckSelection || [])]);
 
-    const currentDeck = GameState.decks?.[GameState.currentDeckIndex] || {};
-    setDeckName(
-      currentDeck.name || `デッキ${(GameState.currentDeckIndex || 0) + 1}`
-    );
+    const idx = GameState.currentDeckIndex || 0;
+    const currentDeck = GameState.decks?.[idx] || {};
+    setDeckName(formatDeckDisplayName(currentDeck, idx));
 
     if (GameState.gameMode === 'battle_dungeon') {
       const dInv = {};
@@ -473,12 +477,14 @@ export default function DeckEditorScreen({ switchScreen }) {
    */
   const handleFinish = () => {
     if (deckSelection.length !== DECK_SIZE) {
-      showAlertModal?.(`デッキを${DECK_SIZE}枚にしてください！`);
+      showAlertModal?.(
+        t('screens:deckEditor.deckSizeAlert', { size: DECK_SIZE })
+      );
       return;
     }
 
     if (hasBannedCard) {
-      showAlertModal?.('特級目標で使用禁止のカードがデッキに含まれています！');
+      showAlertModal?.(t('screens:deckEditor.bannedCardAlert'));
       return;
     }
 
@@ -532,18 +538,27 @@ export default function DeckEditorScreen({ switchScreen }) {
 
   const clearDeck = () => {
     playSound?.(SOUNDS?.seClick);
-    showConfirmModal?.('デッキのカードをすべて削除しますか？', () => {
+    showConfirmModal?.(t('screens:deckEditor.clearDeckConfirm'), () => {
       syncToGlobal([]);
     });
   };
 
+  // 言語切替時に既定デッキ名の表示を即時同期する
+  useEffect(() => {
+    const idx = GameState.currentDeckIndex || 0;
+    const currentDeck = GameState.decks?.[idx] || {};
+    setDeckName(formatDeckDisplayName(currentDeck, idx));
+  }, [lang]);
+
   const handleSaveDeckName = () => {
     setIsEditingName(false);
-    setDeckName(tempDeckName);
-    if (GameState.decks && GameState.decks[GameState.currentDeckIndex]) {
-      GameState.decks[GameState.currentDeckIndex].name = tempDeckName;
+    const trimmedName = tempDeckName.trim();
+    const idx = GameState.currentDeckIndex || 0;
+    if (GameState.decks && GameState.decks[idx]) {
+      GameState.decks[idx].name = trimmedName;
       if (typeof saveDeck === 'function') saveDeck();
     }
+    setDeckName(formatDeckDisplayName({ name: trimmedName }, idx));
   };
 
   // デッキ内のカードをIDでグループ化し、常にCARD_MASTERの定義ID順で整列
@@ -638,7 +653,9 @@ export default function DeckEditorScreen({ switchScreen }) {
                 textAlign: 'center',
               }}
             >
-              {isDefenseConfig ? '防衛デッキ構築' : 'デッキ構築'}
+              {isDefenseConfig
+                ? t('screens:deckEditor.defenseTitle')
+                : t('screens:deckEditor.normalTitle')}
             </h2>
           ) : (
             <div
@@ -674,7 +691,7 @@ export default function DeckEditorScreen({ switchScreen }) {
                     cursor: 'pointer',
                     textAlign: 'center',
                   }}
-                  title="クリックして名前を編集"
+                  title={t('screens:deckEditor.clickToRename')}
                 >
                   {deckName}
                 </h2>
@@ -723,7 +740,7 @@ export default function DeckEditorScreen({ switchScreen }) {
                   fontSize: '1.2rem',
                 }}
               >
-                デッキ名の変更
+                {t('screens:deckEditor.renameTitle')}
               </h3>
               <input
                 type="text"
@@ -733,7 +750,7 @@ export default function DeckEditorScreen({ switchScreen }) {
                   if (e.key === 'Enter') handleSaveDeckName();
                 }}
                 autoFocus
-                maxLength="12"
+                maxLength={isEn ? 20 : 12}
                 style={{
                   background: '#334155',
                   color: '#fff',
@@ -767,7 +784,7 @@ export default function DeckEditorScreen({ switchScreen }) {
                   }}
                   onClick={() => setIsEditingName(false)}
                 >
-                  キャンセル
+                  {t('common:actions.cancel')}
                 </button>
                 <button
                   className="btn"
@@ -782,7 +799,7 @@ export default function DeckEditorScreen({ switchScreen }) {
                   }}
                   onClick={handleSaveDeckName}
                 >
-                  決定
+                  {t('common:actions.confirm')}
                 </button>
               </div>
             </div>
@@ -922,7 +939,7 @@ export default function DeckEditorScreen({ switchScreen }) {
                 paddingRight: '10px',
               }}
             >
-              <span>デッキ（タップで削除）</span>
+              <span>{t('screens:deckEditor.deckSectionTitle')}</span>
               <div
                 style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
               >
@@ -939,7 +956,7 @@ export default function DeckEditorScreen({ switchScreen }) {
                 </span>
                 <button
                   className="btn"
-                  title="カード表示サイズを変更"
+                  title={t('screens:deckEditor.toggleGridTitle')}
                   onClick={cycleGridDensity}
                   style={{
                     padding: '4px 8px',
@@ -954,7 +971,7 @@ export default function DeckEditorScreen({ switchScreen }) {
                 </button>
                 <button
                   className="btn"
-                  title="デッキを全て削除"
+                  title={t('screens:deckEditor.clearDeckTitle')}
                   onClick={clearDeck}
                   style={{
                     padding: '4px 8px',
@@ -1028,7 +1045,7 @@ export default function DeckEditorScreen({ switchScreen }) {
                           <img
                             className="card-bg"
                             src={imgUrl}
-                            alt={card.name || ''}
+                            alt={getCardName(card)}
                             loading="lazy"
                             decoding="async"
                             style={{
@@ -1153,7 +1170,7 @@ export default function DeckEditorScreen({ switchScreen }) {
                     paddingBottom: '10px',
                   }}
                 >
-                  <span>所持カード（タップで追加）</span>
+                  <span>{t('screens:deckEditor.ownedSectionTitle')}</span>
                   <div
                     style={{
                       display: 'flex',
@@ -1163,7 +1180,7 @@ export default function DeckEditorScreen({ switchScreen }) {
                   >
                     <button
                       className="btn icon-btn"
-                      title="表示密度切替"
+                      title={t('screens:deckEditor.toggleDensityTitle')}
                       style={{
                         padding: '4px 8px',
                         margin: 0,
@@ -1320,7 +1337,7 @@ export default function DeckEditorScreen({ switchScreen }) {
                                   <img
                                     className="card-bg"
                                     src={imgUrl}
-                                    alt={template.name || ''}
+                                    alt={getCardName(template)}
                                     loading="lazy"
                                     decoding="async"
                                     style={{
@@ -1423,7 +1440,7 @@ export default function DeckEditorScreen({ switchScreen }) {
                 goBackFromDeckEdit(true);
             }}
           >
-            戻る
+            {t('common:actions.back')}
           </button>
         </div>
 
@@ -1442,7 +1459,7 @@ export default function DeckEditorScreen({ switchScreen }) {
               deckSelection.length === DECK_SIZE && !hasBannedCard ? 1 : 0.5,
           }}
           onClick={handleFinish}
-          label="編成完了"
+          label={t('screens:deckEditor.finishDeck')}
         />
 
         {/* 右：ボーナス確認ボタン */}
@@ -1467,7 +1484,7 @@ export default function DeckEditorScreen({ switchScreen }) {
                 setShowMissions(true);
               }}
             >
-              ボーナス
+              {t('screens:deckEditor.bonus')}
             </button>
           )}
         </div>
@@ -1503,7 +1520,13 @@ export default function DeckEditorScreen({ switchScreen }) {
   );
 }
 
+/**
+ * 特級目標によりデッキ編成禁止となっているカード上に表示するオーバーレイ。
+ *
+ * @returns {import('react').ReactElement} 禁止表示オーバーレイ要素
+ */
 function BannedOverlay() {
+  const { t } = useI18n();
   return (
     <div
       style={{
@@ -1523,7 +1546,7 @@ function BannedOverlay() {
         textShadow: '0 0 5px #000',
       }}
     >
-      使用不可
+      {t('ui:deckEditor.banned')}
     </div>
   );
 }

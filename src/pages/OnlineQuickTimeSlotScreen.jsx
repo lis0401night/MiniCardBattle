@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import ScreenLayout from '../components/common/ScreenLayout.jsx';
+import { t as i18nT, useI18n } from '../i18n/index.js';
 import { showOnlineQuickMatch } from '../services/uiMainCore.js';
 import { fetchQuickBattleHistory } from '../utils/apiUtils.js';
 import {
@@ -28,6 +29,7 @@ const CHART_DIMENSIONS = Object.freeze({
  * @returns {import('react').ReactElement} 時間帯傾向画面
  */
 export default function OnlineQuickTimeSlotScreen() {
+  const { t } = useI18n();
   const [battles, setBattles] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -53,7 +55,7 @@ export default function OnlineQuickTimeSlotScreen() {
         return;
       }
       console.error('Failed to load quick battle history:', err);
-      setError('データの読み込みに失敗しました。');
+      setError(i18nT('modes:online.timeSlot.loadError'));
     } finally {
       if (requestIdRef.current === currentRequestId) {
         setLoading(false);
@@ -113,7 +115,7 @@ export default function OnlineQuickTimeSlotScreen() {
   return (
     <ScreenLayout
       id="screen-online-quick-timeslot"
-      title="時間帯"
+      title={t('modes:online.timeSlot.title')}
       titleColor="#38bdf8"
       titleGlow={true}
       backgroundImage="background_online.webp"
@@ -155,7 +157,7 @@ export default function OnlineQuickTimeSlotScreen() {
                 marginBottom: '2px',
               }}
             >
-              ピーク時間帯
+              {t('modes:online.timeSlot.peakTime')}
             </div>
             <div
               style={{
@@ -165,7 +167,7 @@ export default function OnlineQuickTimeSlotScreen() {
               }}
             >
               {stats.validDaysCount > 0
-                ? `${stats.peakHour}:00 〜 ${stats.peakHour}:59`
+                ? `${stats.peakHour}:00 - ${stats.peakHour}:59`
                 : '-'}
             </div>
           </div>
@@ -182,7 +184,7 @@ export default function OnlineQuickTimeSlotScreen() {
                 : '-'}
             </div>
             <div style={{ fontSize: '0.7rem', color: '#fef08a' }}>
-              マッチング割合
+              {t('modes:online.timeSlot.matchRate')}
             </div>
           </div>
         </div>
@@ -210,7 +212,7 @@ export default function OnlineQuickTimeSlotScreen() {
                 fontSize: '0.9rem',
               }}
             >
-              対戦データを読み込み中...
+              {t('modes:online.timeSlot.loading')}
             </div>
           ) : error ? (
             <div
@@ -232,7 +234,7 @@ export default function OnlineQuickTimeSlotScreen() {
                 onClick={loadData}
                 style={{ padding: '4px 14px', fontSize: '0.8rem' }}
               >
-                再読み込み
+                {t('modes:online.timeSlot.reload')}
               </button>
             </div>
           ) : stats.validDaysCount === 0 ? (
@@ -246,7 +248,7 @@ export default function OnlineQuickTimeSlotScreen() {
                 fontSize: '0.9rem',
               }}
             >
-              記録された対戦履歴がありません
+              {t('modes:online.timeSlot.noHistory')}
             </div>
           ) : (
             <svg
@@ -357,7 +359,7 @@ export default function OnlineQuickTimeSlotScreen() {
                         textAnchor="middle"
                         fontFamily="sans-serif"
                       >
-                        {h}時
+                        {t('modes:online.timeSlot.hourLabel', { hour: h })}
                       </text>
                     )}
                   </g>
@@ -414,6 +416,17 @@ export default function OnlineQuickTimeSlotScreen() {
               })}
             </svg>
           )}
+        </div>
+        <div
+          style={{
+            width: '100%',
+            marginTop: '10px',
+            textAlign: 'right',
+            fontSize: '0.75rem',
+            color: '#94a3b8',
+          }}
+        >
+          {t('modes:online.timeSlot.localTimeNote')}
         </div>
       </div>
     </ScreenLayout>

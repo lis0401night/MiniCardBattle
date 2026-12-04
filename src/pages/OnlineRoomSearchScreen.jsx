@@ -1,5 +1,7 @@
 import { useEffect, useState, useRef } from 'react';
 import BackButton from '../components/BackButton.jsx';
+import { t as i18nT, useI18n } from '../i18n/index.js';
+import { formatPlayerDisplayName } from '../i18n/masterAccessors.js';
 import {
   forceDeleteAllRooms,
   joinRoom,
@@ -41,6 +43,7 @@ const normalizeRoomCode = (value) => {
  * @returns {import('react').ReactElement} オンラインルーム検索画面
  */
 export default function OnlineRoomSearchScreen() {
+  const { t } = useI18n();
   const [rooms, setRooms] = useState([]);
   const [inputRoomCode, setInputRoomCode] = useState('');
   const [isJoining, setIsJoining] = useState(false);
@@ -82,13 +85,19 @@ export default function OnlineRoomSearchScreen() {
       debugClickCountRef.current = 0;
       playSound?.(SOUNDS.seClick);
       showConfirmModal?.(
-        '【デバッグ機能】\n現在のすべてのオンラインルームデータを強制的に削除（解散）します。よろしいですか？',
+        i18nT('modes:online.roomSearch.debugDeleteConfirm'),
         async () => {
           try {
             await forceDeleteAllRooms();
-            showAlertModal?.('全ルームデータを削除しました。');
+            showAlertModal?.(
+              i18nT('modes:online.roomSearch.debugDeleteSuccess')
+            );
           } catch (e) {
-            showAlertModal?.('削除に失敗しました: ' + e.message);
+            showAlertModal?.(
+              i18nT('modes:online.roomSearch.debugDeleteFailed', {
+                message: e.message,
+              })
+            );
           }
         }
       );
@@ -122,13 +131,9 @@ export default function OnlineRoomSearchScreen() {
           e?.code === 'PERMISSION_DENIED' ||
           msg.includes('Permission denied')
         ) {
-          showAlertModal?.(
-            '【通信エラー】サーバーの接続上限（または無料枠）に達しているため、現在オンライン機能が利用できません。'
-          );
+          showAlertModal?.(i18nT('modes:online.errors.permissionDenied'));
         } else {
-          showAlertModal?.(
-            'ルームへの入室に失敗しました（既に満員か解散された可能性があります）。'
-          );
+          showAlertModal?.(i18nT('modes:online.roomSearch.joinFailed'));
         }
       })
       .finally(() => {
@@ -147,7 +152,9 @@ export default function OnlineRoomSearchScreen() {
     // 入力値は normalizeRoomCode で数字のみに正規化済みのため、桁数を検証する
     if (inputRoomCode.length !== ROOM_CODE_LENGTH) {
       showAlertModal?.(
-        `ルームIDは${ROOM_CODE_LENGTH}桁の数字で入力してください。`
+        i18nT('modes:online.roomSearch.invalidDigits', {
+          length: ROOM_CODE_LENGTH,
+        })
       );
       return;
     }
@@ -171,13 +178,9 @@ export default function OnlineRoomSearchScreen() {
           e?.code === 'PERMISSION_DENIED' ||
           msg.includes('Permission denied')
         ) {
-          showAlertModal?.(
-            '【通信エラー】サーバーの接続上限（または無料枠）に達しているため、現在オンライン機能が利用できません。'
-          );
+          showAlertModal?.(i18nT('modes:online.errors.permissionDenied'));
         } else {
-          showAlertModal?.(
-            '指定されたIDのルームが見つからないか、既に対戦中・解散されています。'
-          );
+          showAlertModal?.(i18nT('modes:online.roomSearch.roomNotFound'));
         }
       })
       .finally(() => {
@@ -212,7 +215,7 @@ export default function OnlineRoomSearchScreen() {
           userSelect: 'none',
         }}
       >
-        ルーム検索
+        {t('modes:online.roomSearch.title')}
       </h2>
 
       <div
@@ -248,16 +251,16 @@ export default function OnlineRoomSearchScreen() {
               gap: '6px',
             }}
           >
-            🔑 ルームIDを指定して入室
+            {t('modes:online.roomSearch.joinByIdTitle')}
           </div>
           <div style={{ display: 'flex', gap: '8px' }}>
             <input
               type="text"
               inputMode="numeric"
-              aria-label="6桁のルームID"
+              aria-label={t('modes:online.roomSearch.roomIdAria')}
               autoComplete="off"
               maxLength={ROOM_CODE_LENGTH}
-              placeholder="6桁のルームIDを入力"
+              placeholder={t('modes:online.roomSearch.roomIdPlaceholder')}
               value={inputRoomCode}
               onChange={(e) =>
                 setInputRoomCode(normalizeRoomCode(e.target.value))
@@ -294,7 +297,7 @@ export default function OnlineRoomSearchScreen() {
               onClick={handleJoinByCode}
               disabled={isJoining}
             >
-              入室
+              {t('modes:online.roomSearch.join')}
             </button>
           </div>
         </div>
@@ -308,19 +311,21 @@ export default function OnlineRoomSearchScreen() {
             marginBottom: '15px',
           }}
         >
-          募集中の公開ルーム
+          {t('modes:online.roomSearch.publicRoomsTitle')}
         </h3>
 
         {isJoining ? (
           <div style={{ textAlign: 'center', margin: '40px 0' }}>
             <div className="spinner" style={{ margin: '0 auto 20px' }}></div>
-            <h3 style={{ color: '#fff' }}>ルームに入室しています...</h3>
+            <h3 style={{ color: '#fff' }}>
+              {t('modes:online.roomSearch.joining')}
+            </h3>
           </div>
         ) : rooms.length === 0 ? (
           <div
             style={{ color: '#64748b', textAlign: 'center', padding: '20px 0' }}
           >
-            現在募集中のルームはありません。
+            {t('modes:online.roomSearch.noRooms')}
           </div>
         ) : (
           <div
@@ -343,7 +348,11 @@ export default function OnlineRoomSearchScreen() {
               >
                 <div>
                   <div style={{ color: '#38bdf8', fontWeight: 'bold' }}>
-                    {r.host?.name || '不明'} のルーム
+                    {t('modes:online.roomSearch.hostRoom', {
+                      name: r.host?.name
+                        ? formatPlayerDisplayName(r.host.name)
+                        : t('modes:online.roomSearch.unknownHost'),
+                    })}
                   </div>
                 </div>
                 <div style={{ display: 'flex', gap: '5px' }}>
@@ -359,7 +368,7 @@ export default function OnlineRoomSearchScreen() {
                     }}
                     onClick={() => handleJoinClick(r.id)}
                   >
-                    入室
+                    {t('modes:online.roomSearch.join')}
                   </button>
                 </div>
               </div>

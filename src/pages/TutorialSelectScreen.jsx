@@ -5,6 +5,8 @@ import {
   saveTutorialProgress,
   startTutorial,
 } from '../game/tutorialEngine.js';
+import { isEnglish, useI18n } from '../i18n/index.js';
+import { getCharacterName } from '../i18n/masterAccessors.js';
 import { loadDeck, saveDeck } from '../services/deck.js';
 import { showCardAcquisitionModal } from '../services/uiGallery.js';
 import { showAlertModal, showConfirmModal } from '../services/uiModals.js';
@@ -55,6 +57,7 @@ const DEBUG_MODE_CLICK_THRESHOLD = import.meta.env.DEV ? 10 : Infinity;
  * @returns {import('react').ReactElement} チュートリアル選択画面
  */
 export default function TutorialSelectScreen() {
+  const { t } = useI18n();
   const [clickCount, setClickCount] = useState(0);
   const [tutorialProgress, setTutorialProgress] = useState({
     basic_rules: { isCleared: false, isRewarded: false },
@@ -99,31 +102,26 @@ export default function TutorialSelectScreen() {
       setClickCount(0);
 
       if (typeof showConfirmModal === 'function') {
-        showConfirmModal(
-          'デバッグモードを起動してすべてのチュートリアルをクリアにしますか？',
-          () => {
-            setTutorialProgress((prev) => {
-              const updated = { ...prev };
-              Object.keys(updated).forEach((key) => {
-                updated[key] = {
-                  ...updated[key],
-                  isCleared: true,
-                };
-              });
-
-              // LocalStorageへ保存
-              saveTutorialProgress(updated);
-              return updated;
+        showConfirmModal(t('screens:tutorialSelect.debugConfirm'), () => {
+          setTutorialProgress((prev) => {
+            const updated = { ...prev };
+            Object.keys(updated).forEach((key) => {
+              updated[key] = {
+                ...updated[key],
+                isCleared: true,
+              };
             });
 
-            if (SOUNDS?.seSkill) playSound(SOUNDS.seSkill);
-            if (typeof showAlertModal === 'function') {
-              showAlertModal(
-                'デバッグモード：すべてのチュートリアルをクリアにしました！'
-              );
-            }
+            // LocalStorageへ保存
+            saveTutorialProgress(updated);
+            return updated;
+          });
+
+          if (SOUNDS?.seSkill) playSound(SOUNDS.seSkill);
+          if (typeof showAlertModal === 'function') {
+            showAlertModal(t('screens:tutorialSelect.debugSuccess'));
           }
-        );
+        });
       }
     }
   };
@@ -161,7 +159,7 @@ export default function TutorialSelectScreen() {
           }
         }
         if (typeof showAlertModal === 'function') {
-          showAlertModal('保存に失敗しました。再試行してください。');
+          showAlertModal(t('screens:tutorialSelect.saveFailed'));
         }
         return;
       }
@@ -216,7 +214,7 @@ export default function TutorialSelectScreen() {
         }}
         onClick={handleTitleClick}
       >
-        チュートリアル
+        {t('screens:tutorialSelect.title')}
       </h2>
 
       <div className="card-list-container" style={{ flex: 1, minHeight: 0 }}>
@@ -312,7 +310,7 @@ export default function TutorialSelectScreen() {
                           textShadow: '0px 0px 4px rgba(0,0,0,0.8)',
                         }}
                       >
-                        基本ルール
+                        {t('screens:tutorialSelect.basicRules')}
                       </span>
                     </div>
                   </div>
@@ -373,9 +371,13 @@ export default function TutorialSelectScreen() {
               : 'rgba(0, 0, 0, 0.5)';
             const borderColor = isCleared ? '#10b981' : '#475569';
 
-            // キャラ名から二つ名を除いた短い名前を取得（スペース区切りの最後の部分）
-            const shortName = char.name.split(' ').pop();
-            const displayName = `リーダー：${shortName}`;
+            // キャラ名から二つ名を除いた短い名前を取得（英語時は確定 shortName を使用）
+            const shortName = isEnglish()
+              ? getCharacterName(charId, true)
+              : char.name.split(' ').pop();
+            const displayName = t('screens:tutorialSelect.leaderFormat', {
+              name: shortName,
+            });
 
             return (
               <div
@@ -439,7 +441,7 @@ export default function TutorialSelectScreen() {
                       >
                         <img
                           src={char.icon}
-                          alt={char.name}
+                          alt={getCharacterName(charId)}
                           style={{
                             width: '100%',
                             height: '100%',
@@ -502,11 +504,11 @@ export default function TutorialSelectScreen() {
                     }}
                   >
                     <span style={{ fontSize: '0.8rem', color: '#facc15' }}>
-                      報酬: カード
+                      {t('screens:tutorialSelect.rewardCard')}
                     </span>
                     {progress.isRewarded ? (
                       <span style={{ color: '#94a3b8', fontSize: '0.8rem' }}>
-                        (取得済)
+                        {t('screens:tutorialSelect.claimed')}
                       </span>
                     ) : (
                       <button
@@ -530,7 +532,7 @@ export default function TutorialSelectScreen() {
                           }
                         }}
                       >
-                        受け取る
+                        {t('screens:tutorialSelect.claim')}
                       </button>
                     )}
                   </div>

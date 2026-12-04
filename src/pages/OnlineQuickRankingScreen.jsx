@@ -6,12 +6,14 @@
  */
 
 import RankingScreen from '../components/common/RankingScreen.jsx';
+import { useI18n } from '../i18n/index.js';
 
 /**
  * クイックマッチ レートランキング画面コンポーネント
  * @returns {import('react').ReactElement} クイックマッチランキング画面
  */
 export default function OnlineQuickRankingScreen() {
+  const { t } = useI18n();
   return (
     <RankingScreen
       id="screen-online-quick-ranking"
@@ -20,7 +22,7 @@ export default function OnlineQuickRankingScreen() {
       backTo="screen-online-quick-match"
       tabs={[
         {
-          label: 'レート',
+          label: t('modes:online.ranking.ratingTab'),
           pointField: 'quick_rating',
           fallbackPointField: 'quick_rating',
           unit: 'Pt',

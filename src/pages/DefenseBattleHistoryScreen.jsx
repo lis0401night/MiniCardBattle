@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 
 import BackButton from '../components/BackButton.jsx';
+import { useI18n } from '../i18n/index.js';
+import { formatPlayerDisplayName } from '../i18n/masterAccessors.js';
 import { fetchPlayerDecks } from '../utils/apiUtils.js';
 import {
   CHARACTERS,
@@ -10,7 +12,6 @@ import {
 } from '../utils/constants/characters.js';
 import {
   appendVersionQuery,
-  DEFAULT_PLAYER_NAME,
   DEFENSE_HISTORY_KEY,
 } from '../utils/constants/config.js';
 import { getOrCreateUUID, playSound } from '../utils/gameUtils.js';
@@ -30,6 +31,7 @@ const loadHistoryFromLocalStorage = () => {
 };
 
 export default function DefenseBattleHistoryScreen() {
+  const { t } = useI18n();
   const [historyList, setHistoryList] = useState([]);
   const [status, setStatus] = useState('loading'); // 'loading', 'success', 'error', 'empty'
 
@@ -82,7 +84,7 @@ export default function DefenseBattleHistoryScreen() {
   const handleRecordClick = (item) => {
     playSound?.(SOUNDS?.seClick);
     const deckCards = Array.isArray(item.attackerDeck) ? item.attackerDeck : [];
-    const attackerName = item.attackerName || DEFAULT_PLAYER_NAME;
+    const attackerName = formatPlayerDisplayName(item.attackerName);
 
     const charKey = item.attackerCharacter || 'android';
     const charData = CHARACTERS?.[charKey] || CHARACTERS?.android;
@@ -91,7 +93,7 @@ export default function DefenseBattleHistoryScreen() {
     if (window.showEnemyDeckModal) {
       window.showEnemyDeckModal(
         deckCards,
-        `${attackerName} の攻撃デッキ`,
+        t('modes:defense.attackerDeckTitle', { name: attackerName }),
         leaderSkill,
         { isPlayerDeck: false }
       );
@@ -116,7 +118,7 @@ export default function DefenseBattleHistoryScreen() {
           textAlign: 'center',
         }}
       >
-        防衛履歴
+        {t('modes:defense.history')}
       </h2>
       <div
         style={{
@@ -126,7 +128,7 @@ export default function DefenseBattleHistoryScreen() {
           textAlign: 'center',
         }}
       >
-        直近5戦の防衛記録（タップでデッキ確認）
+        {t('modes:defense.historySubtitle')}
       </div>
 
       <div
@@ -147,21 +149,21 @@ export default function DefenseBattleHistoryScreen() {
           <div
             style={{ color: '#94a3b8', textAlign: 'center', padding: '20px' }}
           >
-            読み込み中...
+            {t('modes:commonMenu.loading')}
           </div>
         )}
         {status === 'error' && (
           <div
             style={{ color: '#ef4444', textAlign: 'center', padding: '20px' }}
           >
-            読み込みに失敗しました
+            {t('modes:commonMenu.loadFailed')}
           </div>
         )}
         {status === 'empty' && (
           <div
             style={{ color: '#94a3b8', textAlign: 'center', padding: '20px' }}
           >
-            防衛履歴はありません
+            {t('modes:defense.historyEmpty')}
           </div>
         )}
 
@@ -219,7 +221,7 @@ export default function DefenseBattleHistoryScreen() {
                         marginRight: '10px',
                       }}
                     >
-                      {item.attackerName || DEFAULT_PLAYER_NAME}
+                      {formatPlayerDisplayName(item.attackerName)}
                     </span>
                     <span style={{ color: '#cbd5e1', fontSize: '0.85rem' }}>
                       (Pt: {ptsVal})
@@ -232,7 +234,9 @@ export default function DefenseBattleHistoryScreen() {
                       fontSize: '0.9rem',
                     }}
                   >
-                    {isWin ? '防衛成功' : '防衛失敗'}
+                    {isWin
+                      ? t('modes:defense.resultWin')
+                      : t('modes:defense.resultLose')}
                   </div>
                 </div>
               </button>

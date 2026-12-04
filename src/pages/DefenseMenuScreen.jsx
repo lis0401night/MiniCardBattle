@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 
 import MenuButton from '../components/common/MenuButton.jsx';
 import ScreenLayout from '../components/common/ScreenLayout.jsx';
+import { t as i18nT, useI18n } from '../i18n/index.js';
 import {
   showDefenseBattleHistory,
   showDefenseBattleList,
@@ -80,6 +81,7 @@ function persistDefenseNumericValue(key, numericValue) {
  * @returns {JSX.Element} 防衛戦メニュー画面要素
  */
 export default function DefenseMenuScreen() {
+  const { t } = useI18n();
   // 初期値でLocalStorageの登録状態を判定（useEffect内での同期的setState回避）
   const [hasRegistered] = useState(
     () => localStorage.getItem('mini_card_battle_deck_defense') !== null
@@ -157,8 +159,11 @@ export default function DefenseMenuScreen() {
 
               if (!cancelled && newWinsCount > 0 && showPointAcquisitionModal) {
                 showPointAcquisitionModal({
-                  title: '防衛成功！',
-                  message: `防衛に ${newWinsCount}回 新しく成功しました！\n防衛ポイントを ${defenseEarnedPoints} Pt 獲得しました！`,
+                  title: i18nT('modes:defense.successTitle'),
+                  message: i18nT('modes:defense.successMessage', {
+                    wins: newWinsCount,
+                    points: defenseEarnedPoints,
+                  }),
                   points: defenseEarnedPoints,
                   totalPoints: finalTotalPts,
                   color: '#10b981', // エメラルドグリーン系
@@ -188,40 +193,44 @@ export default function DefenseMenuScreen() {
   return (
     <ScreenLayout
       id="screen-defense-menu"
-      title="防衛戦"
+      title={t('modes:defense.title')}
       titleColor="#10b981"
       backgroundImage="background_defense.webp"
       onBackClick={() => showEventMenu?.()}
     >
       <div className="menu-button-container">
         <MenuButton
-          label="ルール"
+          label={t('modes:commonMenu.rules')}
           variant="yellow"
           onClick={() => showDefenseRules?.()}
         />
         <MenuButton
-          label="ランキング"
+          label={t('modes:commonMenu.ranking')}
           variant="blue"
           onClick={() => showDefenseRanking?.()}
         />
         <MenuButton
-          label="防衛デッキ登録"
+          label={t('modes:defense.registerDeck')}
           variant="emerald"
           onClick={() => startDefenseRegistration?.()}
         />
         <MenuButton
-          label={hasRegistered ? '攻撃開始' : '攻撃開始（未登録）'}
+          label={
+            hasRegistered
+              ? t('modes:defense.attackStart')
+              : t('modes:defense.attackStartUnregistered')
+          }
           variant="red"
           onClick={() => showDefenseBattleList?.()}
           disabled={!hasRegistered}
         />
         <MenuButton
-          label="防衛履歴"
+          label={t('modes:defense.history')}
           variant="purple"
           onClick={() => showDefenseBattleHistory?.()}
         />
         <MenuButton
-          label="交換所"
+          label={t('modes:commonMenu.exchange')}
           variant="orange"
           onClick={() => showExchangeScreen?.()}
         />

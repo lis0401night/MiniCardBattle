@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 
 import BackButton from '../components/BackButton.jsx';
+import { useI18n } from '../i18n/index.js';
+import { formatDeckDisplayName } from '../i18n/masterAccessors.js';
 import { getSafeNormalDecks, saveSafeNormalDecks } from '../services/deck.js';
 import { GameState } from '../state/gameState.js';
 import {
@@ -38,6 +40,7 @@ const isFromBannerControl = (e) =>
   !!e.target.closest?.(INTERACTIVE_BANNER_SELECTOR);
 
 export default function DeckListScreen({ switchScreen }) {
+  const { t } = useI18n();
   const [, setRenderVersion] = useState(0);
   const [currentPage, setCurrentPage] = useState(GameState.deckListPage || 0);
 
@@ -171,23 +174,20 @@ export default function DeckListScreen({ switchScreen }) {
   const handleDeleteDeck = (index) => {
     playSound?.(SOUNDS?.seClick);
     if (GameState.decks.length <= 1) {
-      showAlertModal?.('最後のデッキは削除できません。');
+      showAlertModal?.(t('screens:deckList.cannotDeleteLast'));
       return;
     }
-    showConfirmModal?.(
-      'このデッキを削除しますか？\n（この操作は取り消せません）',
-      () => {
-        GameState.decks.splice(index, 1);
-        if (
-          GameState.currentDeckIndex >= index &&
-          GameState.currentDeckIndex > 0
-        ) {
-          GameState.currentDeckIndex--;
-        }
-        saveSafeNormalDecks(GameState.decks);
-        setRenderVersion((v) => v + 1);
+    showConfirmModal?.(t('screens:deckList.deleteConfirm'), () => {
+      GameState.decks.splice(index, 1);
+      if (
+        GameState.currentDeckIndex >= index &&
+        GameState.currentDeckIndex > 0
+      ) {
+        GameState.currentDeckIndex--;
       }
-    );
+      saveSafeNormalDecks(GameState.decks);
+      setRenderVersion((v) => v + 1);
+    });
   };
 
   /**
@@ -223,19 +223,16 @@ export default function DeckListScreen({ switchScreen }) {
   const handleBack = () => {
     playSound?.(SOUNDS?.seClick);
     if (GameState.gameMode === 'story') {
-      showConfirmModal?.(
-        '一旦中断してメインメニューに戻りますか？\n（進捗は自動的に保存されています）',
-        () => {
-          playSound?.(SOUNDS?.seClick);
-          if (typeof stopAllBGM === 'function') stopAllBGM();
-          if (AUDIO_INSTANCES?.bgmTitle) playSound(AUDIO_INSTANCES.bgmTitle);
-          GameState.gameMode = null;
-          GameState.appState = null;
-          GameState.pendingCharId = null;
-          if (typeof switchScreen === 'function')
-            switchScreen('screen-solo-menu');
-        }
-      );
+      showConfirmModal?.(t('screens:deckList.storySuspendConfirm'), () => {
+        playSound?.(SOUNDS?.seClick);
+        if (typeof stopAllBGM === 'function') stopAllBGM();
+        if (AUDIO_INSTANCES?.bgmTitle) playSound(AUDIO_INSTANCES.bgmTitle);
+        GameState.gameMode = null;
+        GameState.appState = null;
+        GameState.pendingCharId = null;
+        if (typeof switchScreen === 'function')
+          switchScreen('screen-solo-menu');
+      });
     } else {
       goBackFromDeckList?.();
     }
@@ -462,8 +459,8 @@ export default function DeckListScreen({ switchScreen }) {
     >
       <h2 style={{ color: '#facc15', marginBottom: '5px' }}>
         {GameState.appState === APP_STATE_SELECT_ENEMY_DECK
-          ? '相手のデッキ'
-          : 'デッキ一覧'}
+          ? t('screens:deckList.enemyDeckTitle')
+          : t('screens:deckList.title')}
       </h2>
       <div
         style={{
@@ -473,7 +470,7 @@ export default function DeckListScreen({ switchScreen }) {
           textAlign: 'center',
         }}
       >
-        長押しで移動
+        {t('screens:deckList.dragHint')}
       </div>
 
       <div
@@ -761,7 +758,7 @@ export default function DeckListScreen({ switchScreen }) {
                               className="banner-text"
                               style={{ color: char.color }}
                             >
-                              {deck.name || `デッキ${idx + 1}`}
+                              {formatDeckDisplayName(deck, idx)}
                             </span>
                           </div>
 
@@ -789,8 +786,10 @@ export default function DeckListScreen({ switchScreen }) {
 
                               playSound?.(SOUNDS?.seClick);
                               if (window.showEnemyDeckModal) {
-                                const deckTitle =
-                                  deck.name || `デッキ${idx + 1}`;
+                                const deckTitle = formatDeckDisplayName(
+                                  deck,
+                                  idx
+                                );
                                 const chosenSkin =
                                   deck.playerSkins?.[char?.id] || 'default';
                                 const skinDef = char?.skins?.[chosenSkin];
@@ -834,7 +833,7 @@ export default function DeckListScreen({ switchScreen }) {
                             borderRadius: '8px',
                           }}
                         >
-                          このキャラクターは使用できません
+                          {t('screens:deckList.characterUnavailable')}
                         </div>
                       )}
                     </div>
@@ -913,7 +912,11 @@ export default function DeckListScreen({ switchScreen }) {
       >
         <BackButton
           onClick={handleBack}
-          label={GameState.gameMode === 'story' ? '一時中断' : '戻る'}
+          label={
+            GameState.gameMode === 'story'
+              ? t('screens:deckList.suspend')
+              : t('common:actions.back')
+          }
           style={{ margin: 0 }}
         />
 
@@ -945,9 +948,7 @@ export default function DeckListScreen({ switchScreen }) {
           onClick={() => {
             if (dragIndex === null) {
               playSound?.(SOUNDS?.seClick);
-              showAlertModal?.(
-                'デッキを長押ししてドラッグし、\nここに重ねると削除できます。'
-              );
+              showAlertModal?.(t('screens:deckList.trashHint'));
             }
           }}
         >
@@ -1010,7 +1011,7 @@ export default function DeckListScreen({ switchScreen }) {
                     fontWeight: 'bold',
                   }}
                 >
-                  {deck.name || `デッキ${dragIndex + 1}`}
+                  {formatDeckDisplayName(deck, dragIndex)}
                 </span>
               </div>
             </div>

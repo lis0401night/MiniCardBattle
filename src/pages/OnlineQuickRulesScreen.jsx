@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import ScreenLayout from '../components/common/ScreenLayout.jsx';
+import { useI18n } from '../i18n/index.js';
 import { showOnlineQuickMatch } from '../services/uiMainCore.js';
 
 /**
@@ -8,6 +9,7 @@ import { showOnlineQuickMatch } from '../services/uiMainCore.js';
  * @returns {import('react').ReactElement} クイックマッチルール画面
  */
 export default function OnlineQuickRulesScreen() {
+  const { t } = useI18n('rules');
   const containerRef = useRef(null);
 
   useEffect(() => {
@@ -21,7 +23,7 @@ export default function OnlineQuickRulesScreen() {
     <ScreenLayout
       id="screen-online-quick-rules"
       backgroundImage="background_online.webp"
-      title="ルール"
+      title={t('rules:common.title')}
       titleColor="#38bdf8"
       titleGlow={true}
       onBackClick={() => showOnlineQuickMatch?.()}
@@ -34,23 +36,15 @@ export default function OnlineQuickRulesScreen() {
         style={{ overflowY: 'auto' }}
       >
         <ul>
-          <li>
-            全国の待機プレイヤーと自動でマッチングし、リアルタイムで対戦を行うモードです。
-          </li>
-          <li>デッキとステージを選択すると、マッチング待機が開始されます。</li>
-          <li>
-            マッチング待機中に60秒が経過しても対戦相手が見つからない場合、自動的にCPU対戦へ移行します。
-          </li>
-          <li>
-            各ターンに60秒の制限時間があり、時間切れになると自動でターンが終了します。
-          </li>
-          <li>
-            通信が切断された場合でも、60秒以内であれば直前の対戦状態から復帰できます。
-          </li>
+          <li>{t('rules:onlineQuick.item1')}</li>
+          <li>{t('rules:onlineQuick.item2')}</li>
+          <li>{t('rules:onlineQuick.item3')}</li>
+          <li>{t('rules:onlineQuick.item4')}</li>
+          <li>{t('rules:onlineQuick.item5')}</li>
           <li
             style={{ color: '#fb7185', marginTop: '10px', listStyle: 'none' }}
           >
-            <b>※クイックマッチのバトルではカードを獲得できません。</b>
+            <b>{t('rules:onlineQuick.note')}</b>
           </li>
         </ul>
       </div>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useI18n } from '../i18n/index.js';
 import { UI_IMAGES } from '../utils/constants/uiImages.js';
 import { showGallery } from '../services/uiGallery.js';
 import {
@@ -28,6 +29,7 @@ import NotificationBadge from '../components/common/NotificationBadge.jsx';
  * @returns {import('react').ReactElement} モード選択画面
  */
 export default function ModeSelectScreen() {
+  const { t } = useI18n();
   const images = UI_IMAGES || {};
   const [hasWaitingPublicRooms, setHasWaitingPublicRooms] = useState(false);
   const [showDailyMissions, setShowDailyMissions] = useState(false);
@@ -103,7 +105,7 @@ export default function ModeSelectScreen() {
       <div className="top-right-actions">
         <button
           className="btn-circle btn-daily-missions"
-          aria-label="デイリーミッション"
+          aria-label={t('screens:menu.dailyMissions')}
           onClick={() => {
             playSound?.(SOUNDS?.seClick);
             setShowDailyMissions(true);
@@ -115,7 +117,7 @@ export default function ModeSelectScreen() {
 
         <button
           className="btn-circle btn-profile-menu"
-          aria-label="プロフィール設定"
+          aria-label={t('screens:menu.profileSettings')}
           onClick={() => {
             playSound?.(SOUNDS?.seClick);
             showProfileSettings?.();
@@ -127,7 +129,7 @@ export default function ModeSelectScreen() {
 
         <button
           className="btn-circle btn-gear"
-          aria-label="オプション"
+          aria-label={t('screens:menu.options')}
           onClick={() => {
             playSound?.(SOUNDS?.seClick);
             showOptions?.();
@@ -141,38 +143,38 @@ export default function ModeSelectScreen() {
 
       <div className="menu-btn-grid">
         <MenuImageButton
-          label="交換所"
+          label={t('screens:menu.exchange')}
           image={images.MENU_SHOP}
           onClick={() => showCommonExchange?.()}
         />
 
         <MenuImageButton
-          label="デッキ編成"
+          label={t('screens:menu.deckEdit')}
           image={images.MENU_DECK}
           onClick={() => showDeckEditMenu?.()}
         />
 
         <MenuImageButton
-          label="ソロモード"
+          label={t('screens:menu.soloMode')}
           image={images.MENU_SOLO || images.MENU_STORY}
           onClick={() => showSoloMenu?.()}
         />
 
         <MenuImageButton
-          label="イベント"
+          label={t('screens:menu.events')}
           image={images.MENU_EVENT}
           onClick={() => showEventMenu?.()}
         />
 
         <MenuImageButton
-          label="オンライン"
+          label={t('screens:menu.online')}
           image={images.MENU_ONLINE}
           onClick={() => showOnlineMenu?.()}
           notificationBadge={hasWaitingPublicRooms}
         />
 
         <MenuImageButton
-          label="ギャラリー"
+          label={t('screens:menu.gallery')}
           image={images.MENU_GALLERY}
           onClick={() => showGallery?.()}
           notificationBadge={hasUnclaimedAchievements()}

@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { prepareBattle } from '../game/battle/index.js';
+import { t as i18nT, useI18n } from '../i18n/index.js';
+import { formatPlayerDisplayName } from '../i18n/masterAccessors.js';
 import {
   cachedRoomData,
   getCurrentRoomCode,
@@ -34,11 +36,11 @@ import { SOUNDS } from '../utils/sounds.js';
 import {
   getScreenBackgroundStyle,
   PROFILE_NAME_KEY,
-  DEFAULT_PLAYER_NAME,
   ONLINE_BATTLE_START_DELAY_MS,
 } from '../utils/constants/config.js';
 
 export default function OnlineLobbyScreen() {
+  const { t } = useI18n();
   const [roomData, setRoomData] = useState(cachedRoomData || null);
   const [battleStartError, setBattleStartError] = useState(false);
   const [localReadyConfig, setLocalReadyConfig] = useState(null);
@@ -52,8 +54,9 @@ export default function OnlineLobbyScreen() {
   useEffect(() => {
     isMountedRef.current = true;
     window.reloadOnlineLobbyConfig = () => {
-      const storedName =
-        localStorage.getItem(PROFILE_NAME_KEY) || DEFAULT_PLAYER_NAME;
+      const storedName = formatPlayerDisplayName(
+        localStorage.getItem(PROFILE_NAME_KEY)
+      );
 
       let selIndex = GameState.currentDeckIndex || 0;
       const decksSrc = localStorage.getItem('mini_card_battle_decks');
@@ -152,9 +155,7 @@ export default function OnlineLobbyScreen() {
           '[executeStartBattle] battleSeed が未確定です。対戦開始を中止します。',
           { roomId: getCurrentRoomId() }
         );
-        showAlertModal(
-          '対戦の同期情報を取得できませんでした。もう一度お試しください。'
-        );
+        showAlertModal(i18nT('modes:online.lobby.syncSeedFailed'));
         setBattleStartError(true);
         battleStartTimeoutRef.current = null;
         return;
@@ -254,7 +255,7 @@ export default function OnlineLobbyScreen() {
         }
         if (typeof stopAllBGM === 'function') stopAllBGM();
         await safeLeaveRoom('ルーム解散時の退室処理に失敗しました:');
-        showAlertModal('ルームが解散されました。', () => {
+        showAlertModal(i18nT('modes:online.lobby.roomClosed'), () => {
           showOnlineRoomMatch?.();
         });
       };
@@ -362,9 +363,7 @@ export default function OnlineLobbyScreen() {
                 return;
               }
               setBattleStartError(true);
-              showAlertModal(
-                '対戦の開始条件を確認できませんでした。準備を解除して再試行してください。'
-              );
+              showAlertModal(i18nT('modes:online.lobby.startConditionFailed'));
             })
             .catch((e) => {
               console.warn('setRoomStatusToBattle failed:', e);
@@ -379,9 +378,7 @@ export default function OnlineLobbyScreen() {
                 return;
               }
               setBattleStartError(true);
-              showAlertModal(
-                '対戦の開始に失敗しました。準備を解除して再試行してください。'
-              );
+              showAlertModal(i18nT('modes:online.lobby.startBattleFailed'));
             });
         }
       }
@@ -390,7 +387,7 @@ export default function OnlineLobbyScreen() {
     multiplayerCallbacks.onRoomClosed = async () => {
       setRoomData(null);
       await safeLeaveRoom('ルーム解散時の退室処理に失敗しました:');
-      showAlertModal('ルームが解散されました。', () => {
+      showAlertModal(i18nT('modes:online.lobby.roomClosed'), () => {
         showOnlineRoomMatch?.();
       });
     };
@@ -452,9 +449,7 @@ export default function OnlineLobbyScreen() {
       !localReadyConfig.deck ||
       localReadyConfig.deck.length < 20
     ) {
-      showAlertModal(
-        'デッキが未編成です。「編成」ボタンからキャラクターを選び、デッキを準備してください。'
-      );
+      showAlertModal(t('modes:online.lobby.deckIncomplete'));
       return;
     }
     playSound(SOUNDS.seClick);
@@ -480,8 +475,9 @@ export default function OnlineLobbyScreen() {
     if (isBattleStarting) return;
     if (!chatInput.trim()) return;
     try {
-      const storedName =
-        localStorage.getItem(PROFILE_NAME_KEY) || DEFAULT_PLAYER_NAME;
+      const storedName = formatPlayerDisplayName(
+        localStorage.getItem(PROFILE_NAME_KEY)
+      );
       await sendChatMessage(chatInput, storedName);
       setChatInput('');
     } catch (err) {
@@ -523,7 +519,8 @@ export default function OnlineLobbyScreen() {
           )
         : getPlayerIconPath({})
     : getPlayerIconPath({ icon: 'player' });
-  const myName = localStorage.getItem(PROFILE_NAME_KEY) || '自分';
+  const myName =
+    localStorage.getItem(PROFILE_NAME_KEY) || t('modes:online.selfFallback');
 
   return (
     <div
@@ -551,7 +548,7 @@ export default function OnlineLobbyScreen() {
             textShadow: '0 0 10px rgba(56, 189, 248, 0.5)',
           }}
         >
-          ルーム待機中
+          {t('modes:online.lobby.title')}
         </h2>
         {/* ルームIDと公開状態の表示 */}
         <div
@@ -568,12 +565,12 @@ export default function OnlineLobbyScreen() {
           }}
         >
           <span>
-            ルームID:{' '}
+            {t('modes:online.lobby.roomIdLabel')}{' '}
             <strong style={{ color: '#fde047', letterSpacing: '1px' }}>
               {roomData?.roomCode ||
                 getCurrentRoomCode() ||
                 getCurrentRoomId() ||
-                '取得中...'}
+                t('modes:online.lobby.fetching')}
             </strong>
           </span>
           {/* 公開状態はサーバー同期後にのみ表示し、未確定時の誤表示を防ぐ */}
@@ -592,7 +589,9 @@ export default function OnlineLobbyScreen() {
                   : '1px solid rgba(239, 68, 68, 0.4)',
               }}
             >
-              {roomData.isPublic ? '🌐 公開' : '🔒 非公開'}
+              {roomData.isPublic
+                ? t('modes:online.lobby.publicBadge')
+                : t('modes:online.lobby.privateBadge')}
             </span>
           )}
         </div>
@@ -671,12 +670,12 @@ export default function OnlineLobbyScreen() {
                 }}
               >
                 {battleStartError
-                  ? '開始エラー（退出可）'
+                  ? t('modes:online.lobby.startErrorExit')
                   : isBattleStarting
-                    ? '対戦開始！'
+                    ? t('modes:online.lobby.battleStart')
                     : myData?.isReady
-                      ? '準備完了！'
-                      : '準備中...'}
+                      ? t('modes:online.lobby.readyDone')
+                      : t('modes:online.lobby.preparing')}
               </div>
               <div>
                 {isBattleStarting && !battleStartError ? (
@@ -694,7 +693,7 @@ export default function OnlineLobbyScreen() {
                       flexShrink: 0,
                     }}
                   >
-                    対戦開始中...
+                    {t('modes:online.lobby.battleStarting')}
                   </button>
                 ) : myData?.isReady ? (
                   <button
@@ -709,7 +708,7 @@ export default function OnlineLobbyScreen() {
                     }}
                     onClick={handleCancelReady}
                   >
-                    準備解除
+                    {t('modes:online.lobby.cancelReady')}
                   </button>
                 ) : (
                   <div style={{ display: 'flex', gap: '5px', flexShrink: 0 }}>
@@ -725,7 +724,7 @@ export default function OnlineLobbyScreen() {
                       }}
                       onClick={handleDeckEdit}
                     >
-                      編成
+                      {t('modes:online.lobby.editDeck')}
                     </button>
                     <button
                       className="btn"
@@ -739,7 +738,7 @@ export default function OnlineLobbyScreen() {
                       }}
                       onClick={handleSetReady}
                     >
-                      準備完了
+                      {t('modes:online.lobby.setReady')}
                     </button>
                   </div>
                 )}
@@ -778,7 +777,7 @@ export default function OnlineLobbyScreen() {
             <img
               src={opIcon || getPlayerIconPath({ icon: 'player' })}
               className="banner-icon"
-              alt={hasOp ? opData.name : 'Waiting'}
+              alt={hasOp ? formatPlayerDisplayName(opData.name) : 'Waiting'}
             />
             {hasOp && (
               <img
@@ -799,7 +798,7 @@ export default function OnlineLobbyScreen() {
                   marginBottom: '5px',
                 }}
               >
-                {opData.name}
+                {formatPlayerDisplayName(opData.name)}
               </div>
             )}
             <div
@@ -811,7 +810,7 @@ export default function OnlineLobbyScreen() {
             >
               {!hasOp ? (
                 <div style={{ color: '#94a3b8' }}>
-                  対戦相手を待っています...
+                  {t('modes:online.lobby.waitingOpponent')}
                 </div>
               ) : (
                 <div
@@ -825,10 +824,10 @@ export default function OnlineLobbyScreen() {
                   }}
                 >
                   {isBattleStarting
-                    ? '対戦開始！'
+                    ? t('modes:online.lobby.battleStart')
                     : opData.isReady
-                      ? '準備完了！'
-                      : '準備中...'}
+                      ? t('modes:online.lobby.readyDone')
+                      : t('modes:online.lobby.preparing')}
                 </div>
               )}
             </div>
@@ -858,7 +857,7 @@ export default function OnlineLobbyScreen() {
               marginBottom: '5px',
             }}
           >
-            チャット
+            {t('modes:online.lobby.chatTitle')}
           </div>
           <div
             style={{
@@ -912,7 +911,7 @@ export default function OnlineLobbyScreen() {
                 borderRadius: '4px',
                 padding: '8px',
               }}
-              placeholder="メッセージ..."
+              placeholder={t('modes:online.lobby.chatPlaceholder')}
               maxLength="50"
             />
             <button
@@ -928,7 +927,7 @@ export default function OnlineLobbyScreen() {
                 cursor: isBattleStarting ? 'not-allowed' : 'pointer',
               }}
             >
-              送信
+              {t('modes:online.lobby.send')}
             </button>
           </form>
         </div>
@@ -949,8 +948,8 @@ export default function OnlineLobbyScreen() {
           onClick={handleLeaveRoom}
         >
           {isBattleStarting && !battleStartError
-            ? '対戦開始中...'
-            : '退出・解散する'}
+            ? t('modes:online.lobby.battleStarting')
+            : t('modes:online.lobby.leaveRoom')}
         </button>
       </div>
     </div>

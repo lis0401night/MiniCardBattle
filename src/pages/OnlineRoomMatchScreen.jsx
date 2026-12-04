@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import MenuButton from '../components/common/MenuButton.jsx';
 import ScreenLayout from '../components/common/ScreenLayout.jsx';
 import RoomTypeSelectModal from '../components/online/RoomTypeSelectModal.jsx';
+import { t as i18nT, useI18n } from '../i18n/index.js';
 import { createRoom } from '../services/multiplayer.js';
 import {
   showOnlineLobby,
@@ -18,6 +19,7 @@ import { resolvePlayerName } from '../utils/gameUtils.js';
  * @returns {import('react').ReactElement} ルームマッチ画面
  */
 export default function OnlineRoomMatchScreen() {
+  const { t } = useI18n();
   const [isMatching, setIsMatching] = useState(false);
   const [showRoomTypeModal, setShowRoomTypeModal] = useState(false);
   const isMountedRef = useRef(true);
@@ -65,11 +67,9 @@ export default function OnlineRoomMatchScreen() {
           e?.code === 'PERMISSION_DENIED' ||
           msg.includes('Permission denied')
         ) {
-          showAlertModal?.(
-            '【通信エラー】サーバーの接続上限（または無料枠）に達しているため、現在オンライン機能が利用できません。'
-          );
+          showAlertModal?.(i18nT('modes:online.errors.permissionDenied'));
         } else {
-          showAlertModal?.('ルーム作成に失敗しました。');
+          showAlertModal?.(i18nT('modes:online.roomMatch.createFailed'));
         }
       });
   };
@@ -77,7 +77,7 @@ export default function OnlineRoomMatchScreen() {
   return (
     <ScreenLayout
       id="screen-online-room-match"
-      title="ルームマッチ"
+      title={t('modes:online.roomMatch.title')}
       titleColor="#38bdf8"
       titleGlow={true}
       backgroundImage="background_online.webp"
@@ -89,22 +89,24 @@ export default function OnlineRoomMatchScreen() {
       {isMatching ? (
         <div style={{ textAlign: 'center', margin: '40px 0' }}>
           <div className="spinner" style={{ margin: '0 auto 20px' }}></div>
-          <h3 style={{ color: '#fff' }}>ルームを作成しています...</h3>
+          <h3 style={{ color: '#fff' }}>
+            {t('modes:online.roomMatch.creating')}
+          </h3>
         </div>
       ) : (
         <div className="menu-button-container">
           <MenuButton
-            label="ルール"
+            label={t('modes:online.roomMatch.rules')}
             variant="yellow"
             onClick={() => showOnlineRules?.()}
           />
           <MenuButton
-            label="ルーム作成"
+            label={t('modes:online.roomMatch.createRoom')}
             style={{ background: 'linear-gradient(45deg, #0284c7, #0369a1)' }}
             onClick={handleCreateRoomClick}
           />
           <MenuButton
-            label="ルーム検索"
+            label={t('modes:online.roomMatch.searchRoom')}
             variant="blue"
             onClick={() => showOnlineSearch?.()}
           />

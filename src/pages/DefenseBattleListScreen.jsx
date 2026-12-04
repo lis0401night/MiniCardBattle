@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 
 import BackButton from '../components/BackButton.jsx';
+import { useI18n } from '../i18n/index.js';
+import { formatPlayerDisplayName } from '../i18n/masterAccessors.js';
 import { startAttackBattle } from '../services/uiMainCore.js';
 import {
   CHARACTERS,
@@ -21,6 +23,7 @@ import {
 import { fetchPlayerDecks } from '../utils/apiUtils.js';
 
 export default function DefenseBattleListScreen() {
+  const { t } = useI18n();
   const [players, setPlayers] = useState([]);
   const [status, setStatus] = useState('loading'); // 'loading', 'success', 'error', 'empty'
 
@@ -121,7 +124,7 @@ export default function DefenseBattleListScreen() {
           textAlign: 'center',
         }}
       >
-        防衛戦（攻撃側）
+        {t('modes:defense.attackTitle')}
       </h2>
       <div
         style={{
@@ -131,7 +134,7 @@ export default function DefenseBattleListScreen() {
           textAlign: 'center',
         }}
       >
-        挑む相手を選択してください
+        {t('modes:defense.attackSubtitle')}
       </div>
 
       <div
@@ -152,21 +155,21 @@ export default function DefenseBattleListScreen() {
           <div
             style={{ color: '#94a3b8', textAlign: 'center', padding: '20px' }}
           >
-            読み込み中...
+            {t('modes:commonMenu.loading')}
           </div>
         )}
         {status === 'error' && (
           <div
             style={{ color: '#ef4444', textAlign: 'center', padding: '20px' }}
           >
-            読み込みに失敗しました
+            {t('modes:commonMenu.loadFailed')}
           </div>
         )}
         {status === 'empty' && (
           <div
             style={{ color: '#94a3b8', textAlign: 'center', padding: '20px' }}
           >
-            対戦相手がいません
+            {t('modes:defense.noOpponents')}
           </div>
         )}
 
@@ -215,7 +218,7 @@ export default function DefenseBattleListScreen() {
                         marginRight: '10px',
                       }}
                     >
-                      {p.name}
+                      {formatPlayerDisplayName(p.name)}
                     </span>
                     <span style={{ color: '#cbd5e1', fontSize: '0.85rem' }}>
                       (Pt: {p.displayTotalPoints})

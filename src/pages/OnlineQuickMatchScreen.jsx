@@ -1,5 +1,6 @@
 import MenuButton from '../components/common/MenuButton.jsx';
 import ScreenLayout from '../components/common/ScreenLayout.jsx';
+import { useI18n } from '../i18n/index.js';
 import {
   showOnlineMenu,
   showOnlineQuickRanking,
@@ -14,6 +15,7 @@ import {
  * @returns {import('react').ReactElement} クイックマッチ画面
  */
 export default function OnlineQuickMatchScreen() {
+  const { t } = useI18n();
   /**
    * ルールボタンクリック時のハンドラ
    * クイックマッチのルール画面へ遷移する
@@ -53,7 +55,7 @@ export default function OnlineQuickMatchScreen() {
   return (
     <ScreenLayout
       id="screen-online-quick-match"
-      title="クイックマッチ"
+      title={t('modes:online.quickMatch.title')}
       titleColor="#38bdf8"
       titleGlow={true}
       backgroundImage="background_online.webp"
@@ -63,18 +65,22 @@ export default function OnlineQuickMatchScreen() {
     >
       <div className="menu-button-container">
         <MenuButton
-          label="ルール"
+          label={t('modes:online.quickMatch.rules')}
           variant="yellow"
           onClick={handleRulesClick}
         />
         <MenuButton
-          label="ランキング"
+          label={t('modes:online.quickMatch.ranking')}
           variant="blue"
           onClick={handleRankingClick}
         />
-        <MenuButton label="挑戦" variant="red" onClick={handleChallengeClick} />
         <MenuButton
-          label="時間帯"
+          label={t('modes:online.quickMatch.challenge')}
+          variant="red"
+          onClick={handleChallengeClick}
+        />
+        <MenuButton
+          label={t('modes:online.quickMatch.timeSlot')}
           variant="emerald"
           onClick={handleTimeSlotClick}
         />

@@ -453,13 +453,14 @@ function FavoriteCardSelectionModal({
     return cardWidthPx > 0 ? cardWidthPx * FAV_CARD_ASPECT_RATIO : 180;
   }, [containerWidth]);
 
-  // @tanstack/react-virtual による行単位仮想化
+  // @tanstack/react-virtual による行単位仮想化（React 19 のライフサイクル内 flushSync 警告を防ぐため useFlushSync を無効化）
   const rowVirtualizer = useVirtualizer({
     count: itemRows.length,
     getScrollElement: () => listContainerRef.current,
     estimateSize: () => estimatedRowHeight,
     gap: FAV_GRID_GAP_PX,
     overscan: 4,
+    useFlushSync: false,
   });
 
   useEffect(() => {

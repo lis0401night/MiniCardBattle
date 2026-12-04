@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 
 import BackButton from '../components/BackButton.jsx';
+import { useI18n } from '../i18n/index.js';
+import { getStageName } from '../i18n/masterAccessors.js';
 import { confirmStageSelect, goBackFromStage } from '../services/uiMainCore.js';
 import { GameState } from '../state/gameState.js';
 import { appendVersionQuery } from '../utils/constants/config.js';
@@ -11,7 +13,13 @@ import {
 } from '../utils/constants/stages.js';
 import { checkIsFortuneMode, checkIsHighDiffMode } from '../utils/gameUtils.js';
 
+/**
+ * バトルステージ選択画面コンポーネント。
+ *
+ * @returns {import('react').ReactElement} ステージ選択画面
+ */
 export default function StageSelectScreen() {
+  const { t } = useI18n();
   const getStages = () => {
     const stagesObj = STAGES || {};
 
@@ -82,7 +90,7 @@ export default function StageSelectScreen() {
         backgroundPosition: 'center',
       }}
     >
-      <h2>ステージ選択</h2>
+      <h2>{t('screens:stageSelect.title')}</h2>
 
       <div className="select-scroll-area">
         <div className="char-grid" id="stage-grid">
@@ -101,12 +109,11 @@ export default function StageSelectScreen() {
                 left: '-25%',
                 background:
                   'radial-gradient(circle, rgba(255,255,255,0.4) 10%, rgba(255,255,255,0) 60%)',
-                filter: 'blur(10px)',
                 pointerEvents: 'none',
               }}
             ></div>
             <div className="char-name" style={{ color: '#ffffff', zIndex: 2 }}>
-              ランダム
+              {getStageName('random')}
             </div>
           </div>
 
@@ -126,7 +133,7 @@ export default function StageSelectScreen() {
                   className="char-name"
                   style={{ color: '#ffffff', zIndex: 2 }}
                 >
-                  {stage.name}
+                  {getStageName(stage.id)}
                 </div>
               </div>
             );

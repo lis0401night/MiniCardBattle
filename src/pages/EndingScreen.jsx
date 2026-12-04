@@ -1,22 +1,49 @@
 import { useEffect, useRef, useState } from 'react';
+import { useI18n } from '../i18n/index.js';
+import { getCharacterName } from '../i18n/masterAccessors.js';
+import {
+  ensureStoryCharEnLoaded,
+  getLoadedStoryCharEn,
+  getLocalizedStoryRomanticTalk,
+} from '../i18n/storyLoader.js';
 import { GameState } from '../state/gameState.js';
-import { STORY_ROMANTIC_TALKS } from '../utils/constants/storyDialogues.js';
 import { playSound, stopAllBGM, switchScreen } from '../utils/gameUtils.js';
 import { AUDIO_INSTANCES, SOUNDS } from '../utils/sounds.js';
 
+/**
+ * ストーリーモードクリア後のエンディングイラスト・リザルト画面コンポーネント。
+ *
+ * @returns {JSX.Element} エンディング画面
+ */
 export default function EndingScreen() {
+  const { t, isEn } = useI18n();
   const [opacity, setOpacity] = useState(0);
   const [textOpacity, setTextOpacity] = useState(1);
   const [step, setStep] = useState('illust'); // 'illust', 'gallery', or 'result'
   const [textIndex, setTextIndex] = useState(0);
+  const [, setStoryLoadVersion] = useState(0);
 
   const textTimerRef = useRef(null);
   const resultTimerRef = useRef(null);
 
   const charId = GameState.playerConfig?.id || 'android';
-  const romanticTalks = STORY_ROMANTIC_TALKS[charId] || [
-    'あなたと共に歩むこの未来を、私は心から信じています。',
-    'これからもずっと、私の隣にいてくださいね。',
+
+  useEffect(() => {
+    if (!isEn || getLoadedStoryCharEn(charId)) return undefined;
+    let cancelled = false;
+    ensureStoryCharEnLoaded(charId).then(() => {
+      if (!cancelled) {
+        setStoryLoadVersion((v) => v + 1);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [charId, isEn]);
+
+  const romanticTalks = getLocalizedStoryRomanticTalk(charId, isEn) || [
+    t('modes:dialogue.defaultRomanticTalk1'),
+    t('modes:dialogue.defaultRomanticTalk2'),
   ];
 
   useEffect(() => {
@@ -154,7 +181,9 @@ export default function EndingScreen() {
                 letterSpacing: '0.05em',
               }}
             >
-              {GameState.playerConfig?.name}
+              {GameState.playerConfig?.id
+                ? getCharacterName(GameState.playerConfig.id)
+                : GameState.playerConfig?.name}
             </div>
 
             {/* 台詞本文 */}
@@ -165,7 +194,8 @@ export default function EndingScreen() {
                 color: '#f8fafc',
                 margin: 0,
                 textAlign: 'left',
-                wordBreak: 'break-all',
+                wordBreak: isEn ? 'normal' : 'break-all',
+                overflowWrap: 'break-word',
               }}
             >
               {typeof romanticTalks[textIndex] === 'object'
@@ -221,7 +251,7 @@ export default function EndingScreen() {
               textShadow: '0 2px 8px rgba(0, 0, 0, 0.8)',
             }}
           >
-            すべての試練を乗り越え、魔王サタンを討ち果たしました！
+            {t('modes:ending.clearMessage')}
           </p>
           <button
             className="btn"
@@ -245,7 +275,7 @@ export default function EndingScreen() {
               boxShadow: '0 4px 15px rgba(250, 204, 21, 0.2)',
             }}
           >
-            タイトルへ戻る
+            {t('modes:ending.returnToTitle')}
           </button>
         </div>
       )}
