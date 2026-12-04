@@ -1,3 +1,5 @@
+import { useI18n } from '../../i18n/index.js';
+import { resolveBattleLeaderDisplayName } from '../../i18n/masterAccessors.js';
 import { GameState } from '../../state/gameState.js';
 import {
   getSkinImage,
@@ -38,6 +40,7 @@ export default function PlayerArea({
   maxSpCount,
   onLeaderSkillClick,
 }) {
+  const { t } = useI18n();
   if (!playerConfig) return null;
 
   // チュートリアル時は常にデフォルトスキンのアイコンを使用する
@@ -85,12 +88,14 @@ export default function PlayerArea({
           </div>
         </div>
         <div id="player-speech" className="speech-bubble">
-          痛い！
+          {t('battle:hud.speechDefaultPlayer')}
         </div>
         <div className="player-status">
           {(() => {
-            const playerNameText =
-              playerConfig.displayName || playerConfig.name || '';
+            const playerNameText = resolveBattleLeaderDisplayName(
+              playerConfig,
+              playerSkinId
+            );
             const playerNameStyle = getLeaderNameStyle(playerNameText);
             return (
               <div
@@ -136,7 +141,10 @@ export default function PlayerArea({
                 whiteSpace: 'nowrap',
               }}
             >
-              山札：{deckCount} / 墓地：{dropCount}
+              {t('battle:hud.deckAndGraveyard', {
+                deck: deckCount,
+                drop: dropCount,
+              })}
             </span>
             <button
               className="action-btn"
@@ -156,7 +164,7 @@ export default function PlayerArea({
                 );
               }}
             >
-              確認
+              {t('battle:hud.viewGraveyard')}
             </button>
           </div>
         </div>

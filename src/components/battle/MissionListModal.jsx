@@ -1,3 +1,5 @@
+import { useI18n } from '../../i18n/index.js';
+import { getBattleMissionName } from '../../i18n/masterAccessors.js';
 import { GameState } from '../../state/gameState.js';
 import { BATTLE_PHASE } from '../../game/battle/phases/phaseTypes.js';
 import {
@@ -9,7 +11,15 @@ import { SOUNDS } from '../../utils/sounds.js';
 import { playSound } from '../../utils/gameUtils.js';
 import { evaluateMission } from '../../game/missionLogic.js';
 
+/**
+ * バトルボーナス（達成条件と獲得ポイント）一覧モーダルコンポーネント。
+ *
+ * @param {object} props - コンポーネント引数
+ * @param {Function} props.onClose - モーダルを閉じるコールバック
+ * @returns {import('react').ReactElement} モーダル要素
+ */
 export default function MissionListModal({ onClose }) {
+  const { t } = useI18n();
   // battlePhaseは戦闘終了後もリセットされないため、isBattleEndedも合わせて確認する
   // （そうしないと前回のバトルの達成状況が次のバトル開始前まで残ってしまう）
   const isInBattle =
@@ -32,7 +42,7 @@ export default function MissionListModal({ onClose }) {
         className="skill-modal-box modal-pop-animation mission-list-box"
         onClick={(e) => e.stopPropagation()}
       >
-        <h2 className="mission-list-title">バトルボーナス</h2>
+        <h2 className="mission-list-title">{t('battle:missions.listTitle')}</h2>
 
         <div className="card-list-container mission-list-scroll">
           {CHALLENGE_MISSIONS.map((m) => ({
@@ -48,27 +58,35 @@ export default function MissionListModal({ onClose }) {
                 key={m.id}
                 className={`mission-row${m.isAchieved ? ' achieved' : ''}`}
               >
-                <span className="mission-row-name">{m.name}</span>
+                <span className="mission-row-name">
+                  {getBattleMissionName(m)}
+                </span>
                 <div className="mission-row-status">
                   <div className="mission-clear-badge-wrap">
                     {m.isAchieved && (
                       <span className="mission-clear-text">CLEAR!</span>
                     )}
                   </div>
-                  <span className="mission-row-points">+{m.points || 1}点</span>
+                  <span className="mission-row-points">
+                    {t('battle:missions.pointsFormat', {
+                      points: m.points || 1,
+                    })}
+                  </span>
                 </div>
               </div>
             ))}
         </div>
 
         <div className="mission-list-note">
-          スコア{MISSION_POINTS_PER_PACK}点につき+1パック貰えます
+          {t('battle:missions.notePerPack', {
+            points: MISSION_POINTS_PER_PACK,
+          })}
           <br />
-          （最大: {MISSION_MAX_PACKS}パック）
+          {t('battle:missions.noteMaxPacks', { max: MISSION_MAX_PACKS })}
         </div>
 
         <button className="btn mission-list-close-btn" onClick={handleClose}>
-          閉じる
+          {t('common:actions.close')}
         </button>
       </div>
 

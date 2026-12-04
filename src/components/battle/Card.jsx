@@ -1,4 +1,5 @@
 import { useRef, useEffect } from 'react';
+import { useI18n } from '../../i18n/index.js';
 import CardShineOverlay from '../common/CardShineOverlay.jsx';
 import SkillIcon from '../common/SkillIcon.jsx';
 import {
@@ -28,6 +29,7 @@ export default function Card({
   onClick = undefined,
   onLongPress = undefined,
 }) {
+  const { t } = useI18n();
   const pressTimer = useRef(null);
   const hasLongPressed = useRef(false);
 
@@ -126,7 +128,7 @@ export default function Card({
           }}
         >
           <SkillIcon icon="⚔️" trailingSpace />
-          装備中
+          {t('common:terms.equipped')}
         </div>
       )}
       <div className="card-power">

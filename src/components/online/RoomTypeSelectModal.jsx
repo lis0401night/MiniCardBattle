@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 
+import { useI18n } from '../../i18n/index.js';
 import MenuButton from '../common/MenuButton.jsx';
 import { playSound } from '../../utils/gameUtils.js';
 import { SOUNDS } from '../../utils/sounds.js';
@@ -23,6 +24,7 @@ export default function RoomTypeSelectModal({
   onSelectPrivate,
   onCancel,
 }) {
+  const { t } = useI18n();
   const modalRef = useRef(null);
   // モーダルを開く直前にフォーカスしていた要素を保持する
   const previousFocusRef = useRef(null);
@@ -150,7 +152,7 @@ export default function RoomTypeSelectModal({
             fontSize: '1.25rem',
           }}
         >
-          ルーム公開設定
+          {t('modes:online.roomTypeModal.title')}
         </h3>
         <p
           style={{
@@ -160,7 +162,7 @@ export default function RoomTypeSelectModal({
             lineHeight: 1.5,
           }}
         >
-          作成するルームの公開種別を選択してください。
+          {t('modes:online.roomTypeModal.description')}
         </p>
         <div
           style={{
@@ -172,19 +174,19 @@ export default function RoomTypeSelectModal({
           }}
         >
           <MenuButton
-            label="公開ルーム作成"
+            label={t('modes:online.roomTypeModal.createPublic')}
             variant="blue"
             style={{ width: '100%', maxWidth: '260px', margin: 0 }}
             onClick={onSelectPublic}
           />
           <MenuButton
-            label="非公開ルーム作成"
+            label={t('modes:online.roomTypeModal.createPrivate')}
             variant="yellow"
             style={{ width: '100%', maxWidth: '260px', margin: 0 }}
             onClick={onSelectPrivate}
           />
           <MenuButton
-            label="キャンセル"
+            label={t('common:actions.cancel')}
             variant="gray"
             style={{ width: '100%', maxWidth: '260px', margin: 0 }}
             onClick={onCancel}

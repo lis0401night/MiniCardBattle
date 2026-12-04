@@ -1,4 +1,13 @@
 import { useState } from 'react';
+import { useI18n } from '../../i18n/index.js';
+import {
+  getCardFlavor,
+  getCardName,
+  getPackName,
+  getSkillName,
+  getStatusName,
+} from '../../i18n/masterAccessors.js';
+import { getSkillDesc, getStatusDesc } from '../../i18n/skillDescResolver.js';
 import { GameState } from '../../state/gameState.js';
 import {
   appendVersionQuery,
@@ -75,6 +84,7 @@ function CardPreviewContent({
   // External Helpers injected for backwards compatibility or global access
   renderSkillTagReact = null,
 }) {
+  const { t } = useI18n();
   const [isImageZoomedLocal, setIsImageZoomedLocal] = useState(false);
 
   if (!card) return null;
@@ -317,7 +327,7 @@ function CardPreviewContent({
                 if (onParentBack) onParentBack();
               }}
             >
-              ⬅ 戻る
+              {t('ui:cardDetail.backShort')}
             </button>
           )}
           <div
@@ -432,7 +442,7 @@ function CardPreviewContent({
                       {imgUrl && (
                         <img
                           src={imgUrl}
-                          alt={card.name}
+                          alt={styleProps.titleName || card.name}
                           decoding="sync"
                           style={{
                             width: '100%',
@@ -475,7 +485,7 @@ function CardPreviewContent({
                           zIndex: 2,
                         }}
                       >
-                        アイテム
+                        {t('exchange:badges.item')}
                       </div>
                       <div
                         style={{
@@ -502,7 +512,7 @@ function CardPreviewContent({
                       >
                         {styleProps.titleName ||
                           card.name ||
-                          'シャインチケット'}
+                          t('exchange:shineTicket.name')}
                       </div>
                       <CardShineOverlay />
                     </div>
@@ -521,7 +531,10 @@ function CardPreviewContent({
                     >
                       <img
                         src={imgUrl}
-                        alt={card.name}
+                        alt={
+                          styleProps.titleName ||
+                          (isStandardCard ? getCardName(card) : card.name)
+                        }
                         decoding="sync"
                         style={{
                           width: '100%',
@@ -591,7 +604,7 @@ function CardPreviewContent({
                         }}
                       >
                         <SkillIcon icon="⚔️" trailingSpace />
-                        装備中
+                        {t('common:terms.equipped')}
                       </div>
                     )}
                 </>
@@ -636,7 +649,9 @@ function CardPreviewContent({
                           border: '2px solid #94a3b8',
                           boxShadow: '0 0 5px rgba(0,0,0,0.5)',
                         }}
-                        title={`装備：${eqCard.name}`}
+                        title={t('ui:cardDetail.equipTitle', {
+                          name: getCardName(eqCard),
+                        })}
                         onClick={(e) => {
                           e.stopPropagation();
                           if (onEquipClick) onEquipClick(eqCard);
@@ -676,7 +691,10 @@ function CardPreviewContent({
               marginTop: showPremiumTag ? '5px' : '0',
             }}
           >
-            {isRevealed ? styleProps.titleName || card.name : '? ? ?'}
+            {isRevealed
+              ? styleProps.titleName ||
+                (isStandardCard ? getCardName(card) : card.name)
+              : '? ? ?'}
             {isRevealed && styleProps.displayType && (
               <span
                 className="skip-rarity-text"
@@ -738,7 +756,7 @@ function CardPreviewContent({
                       marginBottom: '6px',
                     }}
                   >
-                    排出確率
+                    {t('exchange:pack.dropRatesTitle')}
                   </div>
                   <div
                     style={{
@@ -759,7 +777,7 @@ function CardPreviewContent({
                         className="rarity-4-text"
                         style={{ fontWeight: 'bold' }}
                       >
-                        ★4 レジェンド
+                        {t('exchange:pack.rarity4')}
                       </span>
                       <span>{legendPct}%</span>
                     </div>
@@ -770,7 +788,7 @@ function CardPreviewContent({
                       }}
                     >
                       <span style={{ color: '#facc15', fontWeight: 'bold' }}>
-                        ★3 ゴールド
+                        {t('exchange:pack.rarity3')}
                       </span>
                       <span>{goldPct}%</span>
                     </div>
@@ -781,7 +799,7 @@ function CardPreviewContent({
                       }}
                     >
                       <span style={{ color: '#e2e8f0', fontWeight: 'bold' }}>
-                        ★2 シルバー
+                        {t('exchange:pack.rarity2')}
                       </span>
                       <span>{silverPct}%</span>
                     </div>
@@ -807,15 +825,16 @@ function CardPreviewContent({
                       fontWeight: 'bold',
                     }}
                   >
-                    収録カード（
-                    {styleProps.packCardCount ||
-                      styleProps.packCardIds?.length ||
-                      0}
-                    種類）
+                    {t('exchange:pack.includedCards', {
+                      count:
+                        styleProps.packCardCount ||
+                        styleProps.packCardIds?.length ||
+                        0,
+                    })}
                   </div>
                   <button
                     type="button"
-                    aria-label="収録カード一覧を確認"
+                    aria-label={t('exchange:pack.viewIncludedCardsAria')}
                     disabled={!hasPackCards}
                     style={{
                       background: 'rgba(56, 189, 248, 0.15)',
@@ -844,7 +863,12 @@ function CardPreviewContent({
                       ) {
                         window.showEnemyDeckModal(
                           styleProps.packCardIds,
-                          `${styleProps.titleName || card?.name || 'パック'} 収録カード`,
+                          t('exchange:pack.includedCardsModalTitle', {
+                            name:
+                              styleProps.titleName ||
+                              getPackName(card) ||
+                              t('exchange:itemTypes.pack'),
+                          }),
                           null,
                           {
                             isPlayerDeck: true,
@@ -887,7 +911,7 @@ function CardPreviewContent({
                   {styleProps.flavorOverride ||
                     card?.flavor ||
                     card?.description ||
-                    'クイックマッチで勝利してポイントを貯め、様々な報酬を獲得できるバトルパス。'}
+                    t('exchange:battlePass.defaultDesc')}
                 </div>
 
                 {/* パス情報 */}
@@ -907,7 +931,7 @@ function CardPreviewContent({
                       marginBottom: '6px',
                     }}
                   >
-                    バトルパス特典
+                    {t('exchange:battlePass.benefitsTitle')}
                   </div>
                   <div
                     style={{
@@ -925,7 +949,7 @@ function CardPreviewContent({
                       }}
                     >
                       <span style={{ color: '#e2e8f0', fontWeight: 'bold' }}>
-                        最大レベル
+                        {t('exchange:battlePass.maxLevel')}
                       </span>
                       <span style={{ color: '#facc15', fontWeight: 'bold' }}>
                         {card?.levels?.length
@@ -948,7 +972,7 @@ function CardPreviewContent({
                     lineHeight: '1.4',
                   }}
                 >
-                  クイックマッチで勝利することでパスポイントが蓄積され、各レベルの限定報酬が解放されます。
+                  {t('exchange:battlePass.howToPlay')}
                 </div>
               </div>
             )}
@@ -978,7 +1002,7 @@ function CardPreviewContent({
                   {styleProps.flavorOverride ||
                     card?.flavor ||
                     card?.description ||
-                    'カード一覧画面またはデッキ編集画面から、カードをシャイン化できる専用チケット。'}
+                    t('exchange:shineTicket.defaultDesc')}
                 </div>
 
                 {/* アイテム情報 */}
@@ -998,7 +1022,7 @@ function CardPreviewContent({
                       marginBottom: '6px',
                     }}
                   >
-                    アイテム情報
+                    {t('exchange:shineTicket.itemInfoTitle')}
                   </div>
                   <div
                     style={{
@@ -1016,10 +1040,12 @@ function CardPreviewContent({
                       }}
                     >
                       <span style={{ color: '#e2e8f0', fontWeight: 'bold' }}>
-                        現在所持数
+                        {t('exchange:shineTicket.currentOwned')}
                       </span>
                       <span style={{ color: '#facc15', fontWeight: 'bold' }}>
-                        {getShineTicketsCount()} 枚
+                        {t('exchange:shineTicket.ticketUnit', {
+                          count: getShineTicketsCount(),
+                        })}
                       </span>
                     </div>
                     <div
@@ -1029,9 +1055,13 @@ function CardPreviewContent({
                       }}
                     >
                       <span style={{ color: '#e2e8f0', fontWeight: 'bold' }}>
-                        交換レート
+                        {t('exchange:shineTicket.exchangeRate')}
                       </span>
-                      <span>共通 {SHINE_TICKET_COST} Pt</span>
+                      <span>
+                        {t('exchange:shineTicket.commonRateFormat', {
+                          cost: SHINE_TICKET_COST,
+                        })}
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -1048,14 +1078,16 @@ function CardPreviewContent({
                     lineHeight: '1.4',
                   }}
                 >
-                  カード一覧画面またはデッキ編集画面で、各カードの「🌟」アイコンをクリックすることでチケットを1枚消費してシャイン加工を解放できます。
+                  {t('exchange:shineTicket.howToUse')}
                 </div>
               </div>
             )}
             {isStandardCard && (
               <div className="preview-skills-list">
                 {!isRevealed ? (
-                  <p className="preview-skill-desc">クリックしてカードを公開</p>
+                  <p className="preview-skill-desc">
+                    {t('ui:cardDetail.clickToReveal')}
+                  </p>
                 ) : skillCandidates.length > 0 ? (
                   skillCandidates.map((sk, idx) => {
                     // 状態エントリ（isStatus: true または STATUSES に定義されている）の描画
@@ -1071,17 +1103,14 @@ function CardPreviewContent({
                           : sk.value !== null && sk.value !== undefined
                             ? sk.value
                             : '';
-                      const desc =
-                        typeof def.desc === 'function'
-                          ? def.desc(sk.value)
-                          : def.desc;
+                      const desc = getStatusDesc(def.id, sk.value);
                       const badgeClass = def.badgeClass || '';
 
                       return (
                         <div key={idx} className="preview-skill-item">
                           <div className={`preview-skill-badge ${badgeClass}`}>
                             <SkillIcon icon={def.icon} trailingSpace />
-                            {def.name}
+                            {getStatusName(def.id)}
                             {val}
                           </div>
                           <p className="preview-skill-desc">
@@ -1097,10 +1126,7 @@ function CardPreviewContent({
                       sk.value === null || sk.value === undefined
                         ? ''
                         : sk.value;
-                    const desc =
-                      typeof s.desc === 'function'
-                        ? s.desc(sk.value, sk)
-                        : s.desc;
+                    const desc = getSkillDesc(sk.id, sk.value, sk);
 
                     const isAccordionSkill =
                       sk.id === 'choice' ||
@@ -1140,14 +1166,16 @@ function CardPreviewContent({
                                   alignItems: 'center',
                                   justifyContent: 'center',
                                   gap: '10px',
-                                  width: '110px',
+                                  minWidth: '110px',
+                                  width: 'fit-content',
+                                  padding: '4px 26px 4px 14px',
                                   position: 'relative',
                                   margin: '0 auto',
                                 }}
                               >
                                 <span>
                                   <SkillIcon icon={s.icon} trailingSpace />
-                                  {s.name}
+                                  {getSkillName(sk.id)}
                                   {val}
                                 </span>
                                 <span
@@ -1181,10 +1209,11 @@ function CardPreviewContent({
                               {targetChoices.map((cho, cIdx) => {
                                 const cs = SKILLS?.[cho.id];
                                 if (!cs) return null;
-                                const cDesc =
-                                  typeof cs.desc === 'function'
-                                    ? cs.desc(cho.value, cho)
-                                    : cs.desc;
+                                const cDesc = getSkillDesc(
+                                  cho.id,
+                                  cho.value,
+                                  cho
+                                );
                                 return (
                                   <div
                                     key={cIdx}
@@ -1252,13 +1281,15 @@ function CardPreviewContent({
                     );
                   })
                 ) : (
-                  <p className="preview-skill-desc">能力なし</p>
+                  <p className="preview-skill-desc">
+                    {t('ui:cardDetail.noSkills')}
+                  </p>
                 )}
               </div>
             )}
             {isRevealed && !isPack && !isBattlePass && !isShineTicket && (
               <p className="preview-flavor-text" style={{ display: 'block' }}>
-                {styleProps.flavorOverride || card.flavor || '...'}
+                {styleProps.flavorOverride || getCardFlavor(card) || '...'}
               </p>
             )}
             {isRevealed && styleProps.fromCardList && (
@@ -1277,7 +1308,9 @@ function CardPreviewContent({
                   lineHeight: '1.4',
                 }}
               >
-                <strong style={{ color: '#facc15' }}>入手方法：</strong>{' '}
+                <strong style={{ color: '#facc15' }}>
+                  {t('ui:cardDetail.obtainMethodLabel')}
+                </strong>{' '}
                 {getObtainMethodsText(card.obtain, card.isToken)}
               </p>
             )}
@@ -1309,7 +1342,9 @@ function CardPreviewContent({
                   if (onToggleShine) onToggleShine(card.id);
                 }}
               >
-                {isShineActive ? '🌟 シャインON' : '🌟 シャインOFF'}
+                {isShineActive
+                  ? t('ui:cardDetail.shineOn')
+                  : t('ui:cardDetail.shineOff')}
               </button>
             )}
           {styleProps.showPreviewActions &&
@@ -1334,7 +1369,9 @@ function CardPreviewContent({
                   if (onTogglePremium) onTogglePremium(card.id);
                 }}
               >
-                {isPremiumActive ? '✨ プレミアムON' : '✨ プレミアムOFF'}
+                {isPremiumActive
+                  ? t('ui:cardDetail.premiumOn')
+                  : t('ui:cardDetail.premiumOff')}
               </button>
             )}
           {styleProps.showPreviewActions && (
@@ -1346,7 +1383,7 @@ function CardPreviewContent({
                 if (onClosePreview) onClosePreview();
               }}
             >
-              閉じる
+              {t('ui:cardDetail.close')}
             </button>
           )}
 
@@ -1402,7 +1439,7 @@ function CardPreviewContent({
                     if (onExchangeBack) onExchangeBack();
                   }}
                 >
-                  戻る
+                  {t('common:actions.back')}
                 </button>
                 <button
                   className="btn"
@@ -1441,8 +1478,10 @@ function CardPreviewContent({
                   }}
                 >
                   {styleProps.exchangeData.isMaxed
-                    ? '交換済み'
-                    : `交換 ${styleProps.exchangeData.cost} pt`}
+                    ? t('exchange:preview.exchanged')
+                    : t('exchange:preview.exchangeButton', {
+                        cost: styleProps.exchangeData.cost,
+                      })}
                 </button>
               </div>
             )}
@@ -1479,7 +1518,7 @@ function CardPreviewContent({
                 textShadow: '0 0 10px rgba(250, 204, 21, 0.5)',
               }}
             >
-              カードを獲得！
+              {t('exchange:preview.cardAcquired')}
             </h2>
             <div style={{ fontSize: '5rem', color: '#334155' }}>?</div>
             <div
@@ -1490,7 +1529,7 @@ function CardPreviewContent({
                 animation: 'pulse 1.5s infinite',
               }}
             >
-              タップして表を開く
+              {t('exchange:preview.tapToReveal')}
             </div>
           </div>
         )}

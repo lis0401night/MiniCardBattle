@@ -1,5 +1,10 @@
 import DOMPurify from 'dompurify';
 import { useEffect, useRef, useState } from 'react';
+import { useI18n } from '../../i18n/index.js';
+import {
+  resolveLocalizedNewsContent,
+  resolveLocalizedNewsTitle,
+} from '../../i18n/masterAccessors.js';
 import {
   playSound,
   resolveAssetUrl,
@@ -78,8 +83,11 @@ const DEV_FALLBACK_NEWS = [
   {
     id: 1,
     title: 'ローカルテスト表示：お知らせ機能',
+    title_en: 'Local Dev Preview: Announcements',
     content:
       '<p>これはローカル環境用の一時的な表示です。</p><br><p><a href="https://example.com/">外部サイトのテストリンク</a></p><br><p>ここから長い文章が続きます。</p><p>テスト用のテキスト1</p><p>テスト用のテキスト2</p><p>テスト用のテキスト3</p><p>テスト用のテキスト4</p><p>テスト用のテキスト5</p><p>スクロールの確認のためのテキストです。</p><p>まだまだ続きます。</p><p>このお知らせ詳細ウィンドウは、本文が長い場合にスクロールできるようになっている必要があります。</p><br><p>【一番下のテキスト】ご確認ありがとうございます。</p>',
+    content_en:
+      '<p>This is a temporary preview announcement for the local development environment.</p><br><p><a href="https://example.com/">External Test Link</a></p><br><p>Sample scrolling content follows below.</p><p>Sample line 1</p><p>Sample line 2</p><p>Sample line 3</p><p>Sample line 4</p><p>Sample line 5</p><p>This modal scrolls when the announcement body is long.</p><br><p>[End of Preview] Thank you for checking!</p>',
     color1: '#3b82f6',
     color2: '#1d4ed8',
     icon: '✨',
@@ -88,7 +96,14 @@ const DEV_FALLBACK_NEWS = [
   },
 ];
 
+/**
+ * メインメニュー上部のお知らせカルーセルバナーおよび詳細モーダルコンポーネント。
+ * 日英二言語フィールド（title_en / content_en）に対応し、英語未入力時は日本語へ安全フォールバックする。
+ *
+ * @returns {import('react').ReactElement} お知らせバナー要素
+ */
 export default function NewsBanner() {
+  const { t, isEn } = useI18n(['screens', 'common']);
   const [newsItems, setNewsItems] = useState([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedNews, setSelectedNews] = useState(null);
@@ -172,7 +187,7 @@ export default function NewsBanner() {
     ? [
         {
           id: 'loading',
-          title: 'お知らせを確認中...',
+          title: t('screens:news.checking'),
           icon: '⏳',
           color1: '#1e293b',
           color2: '#0f172a',
@@ -183,7 +198,7 @@ export default function NewsBanner() {
       ? [
           {
             id: 'empty',
-            title: '新しいお知らせはありません',
+            title: t('screens:news.empty'),
             icon: '💤',
             color1: '#1e293b',
             color2: '#0f172a',
@@ -317,7 +332,9 @@ export default function NewsBanner() {
                     color: item.isPlaceholder ? '#94a3b8' : '#fff',
                   }}
                 >
-                  {item.title}
+                  {item.isPlaceholder
+                    ? item.title
+                    : resolveLocalizedNewsTitle(item, isEn)}
                 </span>
               </div>
             </div>
@@ -398,7 +415,7 @@ export default function NewsBanner() {
                   color: '#f8fafc',
                 }}
               >
-                {selectedNews.title}
+                {resolveLocalizedNewsTitle(selectedNews, isEn)}
               </h3>
               <div
                 style={{
@@ -447,15 +464,21 @@ export default function NewsBanner() {
               }}
               dangerouslySetInnerHTML={{
                 __html: DOMPurify.sanitize(
-                  typeof selectedNews.content === 'string'
-                    ? selectedNews.content.replace(
-                        /src=["'](https?:\/\/[^"']+\/)?assets\/([^"']+)["']/gi,
-                        (m, p1, p2) => {
-                          const sourceUrl = `${p1 || ''}assets/${p2}`;
-                          return `src="${resolveAssetUrl(sourceUrl)}"`;
-                        }
-                      )
-                    : selectedNews.content
+                  (() => {
+                    const localizedHtml = resolveLocalizedNewsContent(
+                      selectedNews,
+                      isEn
+                    );
+                    return typeof localizedHtml === 'string'
+                      ? localizedHtml.replace(
+                          /src=["'](https?:\/\/[^"']+\/)?assets\/([^"']+)["']/gi,
+                          (m, p1, p2) => {
+                            const sourceUrl = `${p1 || ''}assets/${p2}`;
+                            return `src="${resolveAssetUrl(sourceUrl)}"`;
+                          }
+                        )
+                      : localizedHtml;
+                  })()
                 ),
               }}
             />
@@ -475,7 +498,7 @@ export default function NewsBanner() {
                   className="btn btn-primary"
                   onClick={() => handleShortcut(selectedNews.shortcut)}
                 >
-                  該当ページへ移動
+                  {t('screens:news.goToPage')}
                 </button>
               )}
               <button
@@ -483,7 +506,7 @@ export default function NewsBanner() {
                 style={{ backgroundColor: '#475569' }}
                 onClick={closeNewsModal}
               >
-                閉じる
+                {t('common:actions.close')}
               </button>
             </div>
           </div>

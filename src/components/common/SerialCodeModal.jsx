@@ -1,8 +1,19 @@
 import { useState } from 'react';
+import { useI18n } from '../../i18n/index.js';
 import { playSound } from '../../utils/gameUtils.js';
 import { SOUNDS } from '../../utils/sounds.js';
 
+/**
+ * シリアルコード入力モーダルコンポーネント。
+ *
+ * @param {object} props - コンポーネントプロパティ
+ * @param {boolean} props.visible - モーダル表示フラグ
+ * @param {Function} props.onClose - モーダルを閉じるハンドラ
+ * @param {Function} props.onSubmit - コード送信ハンドラ
+ * @returns {import('react').ReactElement|null} モーダル要素
+ */
 export default function SerialCodeModal({ visible, onClose, onSubmit }) {
+  const { t } = useI18n();
   const [code, setCode] = useState('');
 
   if (!visible) return null;
@@ -73,7 +84,7 @@ export default function SerialCodeModal({ visible, onClose, onSubmit }) {
             paddingBottom: '10px',
           }}
         >
-          シリアルコード入力
+          {t('screens:serialCode.title')}
         </h3>
 
         <form
@@ -92,12 +103,12 @@ export default function SerialCodeModal({ visible, onClose, onSubmit }) {
               textAlign: 'center',
             }}
           >
-            特典のシリアルコードを入力してください。
+            {t('screens:serialCode.description')}
           </div>
 
           <input
             type="text"
-            placeholder="コードを入力"
+            placeholder={t('screens:serialCode.placeholder')}
             value={code}
             onChange={(e) => setCode(e.target.value)}
             style={{
@@ -135,7 +146,7 @@ export default function SerialCodeModal({ visible, onClose, onSubmit }) {
               }}
               onClick={handleClose}
             >
-              キャンセル
+              {t('common:actions.cancel')}
             </button>
             <button
               type="submit"
@@ -156,7 +167,7 @@ export default function SerialCodeModal({ visible, onClose, onSubmit }) {
                 cursor: code.trim() ? 'pointer' : 'default',
               }}
             >
-              送信
+              {t('screens:serialCode.submit')}
             </button>
           </div>
         </form>

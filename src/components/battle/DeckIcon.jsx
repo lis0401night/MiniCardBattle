@@ -1,7 +1,17 @@
 import { useId } from 'react';
+import { useI18n } from '../../i18n/index.js';
 import { appendVersionQuery } from '../../utils/constants/config.js';
 
+/**
+ * 残り枚数に応じて厚みが変化する山札アイコンを描画するコンポーネント。
+ *
+ * @param {object} props - コンポーネント引数
+ * @param {number} props.count - 現在の山札残り枚数
+ * @param {number} [props.max=20] - 山札の最大枚数
+ * @returns {import('react').ReactElement} 山札SVGアイコン要素
+ */
 const DeckIcon = ({ count, max = 20 }) => {
+  const { t } = useI18n();
   const uniqueId = useId();
   // SVGのdefs定義IDがインスタンス間で競合して参照バグが発生するのを防ぐため、各IDを一意化する
   const shadowId = `deck-shadow-${uniqueId}`;
@@ -59,7 +69,7 @@ const DeckIcon = ({ count, max = 20 }) => {
         alignItems: 'center',
         justifyContent: 'center',
       }}
-      title={`山札: ${count}枚`}
+      title={t('battle:hud.deckTooltip', { count })}
     >
       <svg
         width="100%"

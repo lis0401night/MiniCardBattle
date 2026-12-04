@@ -1,4 +1,5 @@
 import { Component } from 'react';
+import { t } from '../i18n/index.js';
 import { reportError } from '../utils/errorReporter.js';
 import { switchScreen } from '../utils/gameUtils.js';
 import { appendVersionQuery } from '../utils/constants/config.js';
@@ -68,7 +69,8 @@ export default class ErrorBoundary extends Component {
 
   render() {
     if (this.state.hasError) {
-      const errorMessage = this.state.error?.message || '不明なエラー';
+      const errorMessage =
+        this.state.error?.message || t('exchange:errorBoundary.unknownError');
 
       return (
         <div style={styles.container}>
@@ -78,7 +80,7 @@ export default class ErrorBoundary extends Component {
               {!this.state.iconError && (
                 <img
                   src={appendVersionQuery('assets/icons/icon_exclamation.webp')}
-                  alt="エラー"
+                  alt={t('exchange:errorBoundary.iconAlt')}
                   style={styles.icon}
                   onError={() => this.setState({ iconError: true })}
                 />
@@ -86,18 +88,20 @@ export default class ErrorBoundary extends Component {
             </div>
 
             {/* タイトル */}
-            <h1 style={styles.title}>エラーが発生しました</h1>
+            <h1 style={styles.title}>{t('exchange:errorBoundary.title')}</h1>
 
             {/* メッセージ */}
             <p style={styles.message}>
-              ゲームの実行中に問題が発生しました。
+              {t('exchange:errorBoundary.messageLine1')}
               <br />
-              エラー情報は自動的にサーバーに送信されました。
+              {t('exchange:errorBoundary.messageLine2')}
             </p>
 
             {/* エラー詳細（折りたたみ） */}
             <details style={styles.details}>
-              <summary style={styles.summary}>エラー詳細</summary>
+              <summary style={styles.summary}>
+                {t('exchange:errorBoundary.detailsSummary')}
+              </summary>
               <pre style={styles.errorText}>{errorMessage}</pre>
             </details>
 
@@ -112,7 +116,7 @@ export default class ErrorBoundary extends Component {
               onMouseEnter={() => this.setState({ buttonHover: true })}
               onMouseLeave={() => this.setState({ buttonHover: false })}
             >
-              タイトルに戻る
+              {t('exchange:errorBoundary.returnToTitle')}
             </button>
           </div>
         </div>

@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { useI18n } from '../../i18n/index.js';
+import { getLeaderSkillName } from '../../i18n/masterAccessors.js';
 import { GameState } from '../../state/gameState.js';
 import {
   getSkinImage,
@@ -22,6 +24,7 @@ const CUTIN_DISPLAY_DURATION = 2500;
  * @returns {JSX.Element|null} カットインオーバーレイ要素
  */
 export default function CutinOverlay() {
+  const { t } = useI18n();
   const [cutinData, setCutinData] = useState(null);
   const [isImageReady, setIsImageReady] = useState(false);
   const timeoutRef = useRef(null);
@@ -156,7 +159,9 @@ export default function CutinOverlay() {
               textShadow: textShadow,
             }}
           >
-            {config.leaderSkill?.name ?? 'スキル'}!!
+            {getLeaderSkillName(config.leaderSkill) ||
+              t('ui:leaderSkillModal.fallbackName')}
+            !!
           </div>
         </div>
       )}

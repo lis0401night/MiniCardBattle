@@ -1,3 +1,4 @@
+import { useI18n } from '../../i18n/index.js';
 import { SORT_MODES } from '../../hooks/useCardFilterSort.js';
 import { playSound } from '../../utils/gameUtils.js';
 import { SOUNDS } from '../../utils/sounds.js';
@@ -21,14 +22,15 @@ export default function CardSortModal({
   onApply,
   onReset,
 }) {
+  const { t } = useI18n();
   if (!visible) return null;
 
   // 共有定数 SORT_MODES を参照して選択肢を定義
   const sortOptions = [
-    { id: SORT_MODES.RARITY_ASC, label: 'レアリティ昇順' },
-    { id: SORT_MODES.RARITY_DESC, label: 'レアリティ降順' },
-    { id: SORT_MODES.POWER_ASC, label: 'パワー昇順' },
-    { id: SORT_MODES.POWER_DESC, label: 'パワー降順' },
+    { id: SORT_MODES.RARITY_ASC, label: t('ui:sort.rarityAsc') },
+    { id: SORT_MODES.RARITY_DESC, label: t('ui:sort.rarityDesc') },
+    { id: SORT_MODES.POWER_ASC, label: t('ui:sort.powerAsc') },
+    { id: SORT_MODES.POWER_DESC, label: t('ui:sort.powerDesc') },
   ];
 
   return (
@@ -71,7 +73,7 @@ export default function CardSortModal({
             marginBottom: '5px',
           }}
         >
-          並び替え（ソート）
+          {t('ui:sort.title')}
         </h3>
 
         {sortOptions.map((opt) => {
@@ -128,7 +130,7 @@ export default function CardSortModal({
               onReset();
             }}
           >
-            リセット
+            {t('ui:filter.reset')}
           </button>
           <button
             className="btn"
@@ -146,7 +148,7 @@ export default function CardSortModal({
               onClose();
             }}
           >
-            閉じる
+            {t('common:actions.close')}
           </button>
           <button
             className="btn"
@@ -164,7 +166,7 @@ export default function CardSortModal({
               onApply();
             }}
           >
-            適用
+            {t('ui:filter.apply')}
           </button>
         </div>
       </div>

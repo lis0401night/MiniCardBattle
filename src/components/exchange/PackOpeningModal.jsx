@@ -8,6 +8,7 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useI18n } from '../../i18n/index.js';
 import { CARD_MASTER } from '../../utils/constants/cards.js';
 import { appendVersionQuery } from '../../utils/constants/config.js';
 import {
@@ -42,6 +43,7 @@ export default function PackOpeningModal({
   logoUrl,
   onClose,
 }) {
+  const { t } = useI18n();
   // 初期開封キュー（配列指定を優先、単一IDも後方互換サポート）
   const initialQueue =
     Array.isArray(cardIds) && cardIds.length > 0
@@ -512,7 +514,7 @@ export default function PackOpeningModal({
             )}
 
             {phase === 'pack' && (
-              <div className="tap-prompt">タップしてパックを開封！</div>
+              <div className="tap-prompt">{t('exchange:pack.tapToOpen')}</div>
             )}
           </div>
         </div>
@@ -537,7 +539,7 @@ export default function PackOpeningModal({
                 }}
                 onClick={handleNext}
               >
-                次へ
+                {t('exchange:pack.next')}
               </button>
             }
           />

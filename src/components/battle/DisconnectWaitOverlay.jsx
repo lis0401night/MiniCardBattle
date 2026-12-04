@@ -6,6 +6,7 @@
  */
 
 import { useState, useEffect } from 'react';
+import { useI18n } from '../../i18n/index.js';
 import {
   subscribeDisconnectState,
   getDisconnectState,
@@ -20,6 +21,7 @@ import { ONLINE_DISCONNECT_WAIT_SEC } from '../../utils/constants/onlineTimer.js
  * @returns {import('react').ReactElement|null} 待機中または復帰通知中はオーバーレイ要素、それ以外は null
  */
 export default function DisconnectWaitOverlay() {
+  const { t } = useI18n();
   const [state, setState] = useState(getDisconnectState);
 
   useEffect(() => {
@@ -90,7 +92,7 @@ export default function DisconnectWaitOverlay() {
                 margin: '0 0 10px 0',
               }}
             >
-              通信再接続完了
+              {t('battle:disconnect.reconnectedTitle')}
             </h3>
             <p
               style={{
@@ -100,9 +102,9 @@ export default function DisconnectWaitOverlay() {
                 lineHeight: 1.5,
               }}
             >
-              通信が復旧しました。
+              {t('battle:disconnect.reconnectedLine1')}
               <br />
-              対戦をまもなく再開します…
+              {t('battle:disconnect.reconnectedLine2')}
             </p>
           </>
         ) : (
@@ -125,8 +127,8 @@ export default function DisconnectWaitOverlay() {
               }}
             >
               {isSelfDisconnected
-                ? 'インターネット通信再接続中'
-                : '対戦相手の通信切断を待機中'}
+                ? t('battle:disconnect.selfDisconnectedTitle')
+                : t('battle:disconnect.opponentDisconnectedTitle')}
             </h3>
             <p
               style={{
@@ -138,8 +140,8 @@ export default function DisconnectWaitOverlay() {
               }}
             >
               {isSelfDisconnected
-                ? 'インターネット接続が一時的に途切れました。\n自動再接続を試みています…'
-                : '対戦相手との通信が一時的に途切れました。\n相手の復帰を待機しています。'}
+                ? t('battle:disconnect.selfDisconnectedDesc')
+                : t('battle:disconnect.opponentDisconnectedDesc')}
             </p>
 
             {/* カウントダウン表示 */}
@@ -161,7 +163,9 @@ export default function DisconnectWaitOverlay() {
                   textShadow: '0 0 10px rgba(0,0,0,0.5)',
                 }}
               >
-                残り {remainingSeconds} 秒
+                {t('battle:disconnect.remainingSeconds', {
+                  seconds: remainingSeconds,
+                })}
               </div>
 
               {/* プログレスバー */}
@@ -194,8 +198,9 @@ export default function DisconnectWaitOverlay() {
                 marginTop: '12px',
               }}
             >
-              ※{ONLINE_DISCONNECT_WAIT_SEC}
-              秒以内に復帰しなかった場合は対戦終了となります。
+              {t('battle:disconnect.timeoutNote', {
+                seconds: ONLINE_DISCONNECT_WAIT_SEC,
+              })}
             </div>
           </>
         )}

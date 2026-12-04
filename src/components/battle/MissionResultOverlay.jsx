@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { useI18n } from '../../i18n/index.js';
+import { getBattleMissionName } from '../../i18n/masterAccessors.js';
 import { GameState } from '../../state/gameState.js';
 import {
   CHALLENGE_MISSIONS,
@@ -16,7 +18,13 @@ import {
 import MenuButton from '../common/MenuButton.jsx';
 import { evaluateMission } from '../../game/missionLogic.js';
 
+/**
+ * バトル勝利後のバトルボーナス評価・ボーナスパック獲得演出を表示するオーバーレイコンポーネント。
+ *
+ * @returns {import('react').ReactElement|null} 表示中はオーバーレイ要素、非表示時は null
+ */
 export default function MissionResultOverlay() {
+  const { t } = useI18n();
   const [isVisible, setIsVisible] = useState(false);
   const [baseCards, setBaseCards] = useState([]);
   const [missionResults, setMissionResults] = useState([]);
@@ -164,7 +172,9 @@ export default function MissionResultOverlay() {
       }}
     >
       <div className="mission-result-modal">
-        <h2 className="mission-result-title">ボーナス評価</h2>
+        <h2 className="mission-result-title">
+          {t('battle:missions.resultTitle')}
+        </h2>
 
         <div className="mission-result-list">
           {missionResults.map((m, idx) => (
@@ -172,14 +182,20 @@ export default function MissionResultOverlay() {
               key={m.id}
               className={`mission-result-row${m.isAchieved ? ' achieved' : ''}${idx < revealedCount ? ' revealed' : ''}`}
             >
-              <div className="mission-result-name">{m.name}</div>
+              <div className="mission-result-name">
+                {getBattleMissionName(m)}
+              </div>
               <div className="mission-result-status">
                 <div className="mission-result-badge-wrap">
                   {m.isAchieved && (
                     <span className="mission-result-badge-text">CLEAR!</span>
                   )}
                 </div>
-                <div className="mission-result-points">+{m.points || 1}点</div>
+                <div className="mission-result-points">
+                  {t('battle:missions.pointsFormat', {
+                    points: m.points || 1,
+                  })}
+                </div>
               </div>
             </div>
           ))}
@@ -189,7 +205,7 @@ export default function MissionResultOverlay() {
           {/* プログレスバー */}
           <div className="mission-result-progress-wrap">
             <div className="mission-result-score-label">
-              スコア:{' '}
+              {t('battle:missions.scoreLabel')}{' '}
               <span className="mission-result-score-value">
                 {animatedScore}
               </span>{' '}
@@ -218,14 +234,14 @@ export default function MissionResultOverlay() {
           </div>
 
           <div className="mission-result-bonus-label">
-            ボーナスパック獲得:{' '}
+            {t('battle:missions.bonusPackEarned')}{' '}
             <span className="mission-result-bonus-value">{bonusCount}</span>
           </div>
 
           {/* 上限メッセージ */}
           {isCardCapped && (
             <div className="mission-result-cap-message">
-              ※ 入手可能カードの上限に達しました
+              {t('battle:missions.cardCapReached')}
             </div>
           )}
 
@@ -278,7 +294,7 @@ export default function MissionResultOverlay() {
 
           <MenuButton
             variant="yellow"
-            label="報酬を入手"
+            label={t('battle:missions.claimReward')}
             onClick={handleNext}
             style={{
               width: '80%',

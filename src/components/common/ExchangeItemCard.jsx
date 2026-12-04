@@ -1,3 +1,17 @@
+import { useI18n } from '../../i18n/index.js';
+import {
+  getAvatarIconDesc,
+  getAvatarIconName,
+  getBattlePassDesc,
+  getBattlePassName,
+  getCardFlavor,
+  getCardName,
+  getPackDesc,
+  getPackName,
+  getPlaymatDesc,
+  getPlaymatName,
+  getSkinName,
+} from '../../i18n/masterAccessors.js';
 import { CARD_MASTER } from '../../utils/constants/cards.js';
 import { CHARACTERS } from '../../utils/constants/characters.js';
 import {
@@ -47,6 +61,7 @@ export default function ExchangeItemCard({
   unlockedBattlePasses = [],
   onExchange,
 }) {
+  const { t } = useI18n();
   const isCard = item.type === 'card';
   const isPremium = item.type === 'premium';
   const isPlaymat = item.type === 'playmat';
@@ -114,10 +129,8 @@ export default function ExchangeItemCard({
   let displayDesc = item.description;
 
   if (isBattlePass) {
-    displayName = item.name || 'バトルパス S1';
-    displayDesc =
-      item.description ||
-      'クイックマッチで勝利してポイントを貯め、様々な報酬を獲得できるバトルパス。';
+    displayName = getBattlePassName(item.passObj || item);
+    displayDesc = getBattlePassDesc(item.passObj || item);
     imgUrl =
       item.thumbUrl ||
       item.imgUrl ||
@@ -128,9 +141,12 @@ export default function ExchangeItemCard({
       item.imgUrl ||
       item.passObj?.imgUrl ||
       'assets/characters/char_knight_assassin.webp';
+  } else if (isShineTicket) {
+    displayName = t('exchange:shineTicket.name');
+    displayDesc = t('exchange:shineTicket.defaultDesc');
   } else if (isPack) {
-    displayName = item.name || 'vol01:ビギニング';
-    displayDesc = item.description || '';
+    displayName = getPackName(pack || item) || item.name;
+    displayDesc = getPackDesc(pack || item) || item.description || '';
   } else if (isCard || isPremium) {
     const cardTarget = isPremium
       ? { ...masterClass, isPremium: true }
@@ -145,30 +161,24 @@ export default function ExchangeItemCard({
       (typeof getCardImgUrl === 'function'
         ? getCardImgUrl(cardTarget, false)
         : `assets/cards/card_${masterClass.id || item.id}.webp`);
-    displayName = masterClass.name || item.name;
-    displayDesc = masterClass.flavor || item.description;
+    displayName = getCardName(masterClass.id ? masterClass : item) || item.name;
+    displayDesc =
+      getCardFlavor(masterClass.id ? masterClass : item) || item.description;
   } else if (isPlaymat) {
     imgUrl = getPlaymatImgUrl(masterClass.id || item.id, true);
     originalImgUrl = getPlaymatImgUrl(masterClass.id || item.id, false);
-    displayName = masterClass.name || item.name;
-    displayDesc = masterClass.description || item.description;
-    if (!displayDesc && String(item.id).startsWith('pm_card_')) {
-      const cardId = String(item.id).replace('pm_card_', '');
-      const card = CARD_MASTER.find((c) => c.id === cardId);
-      if (card) displayDesc = card.flavor;
-    }
+    displayName =
+      getPlaymatName(masterClass.id ? masterClass : item) || item.name;
+    displayDesc =
+      getPlaymatDesc(masterClass.id ? masterClass : item) || item.description;
   } else if (isIcon) {
     imgUrl = appendVersionQuery(`assets/icons/icon_${item.id}.webp`);
     originalImgUrl = imgUrl;
-    displayName = item.name;
-    displayDesc = item.description;
-    if (!displayDesc && String(item.id).startsWith('card_')) {
-      const cardId = String(item.id).replace('card_', '');
-      const card = CARD_MASTER.find((c) => c.id === cardId);
-      if (card) displayDesc = card.flavor;
-    }
+    displayName = getAvatarIconName(item) || item.name;
+    displayDesc = getAvatarIconDesc(item) || item.description;
   } else {
     // スキンの場合（一覧はサムネイル、詳細はフルサイズ）
+    displayName = getSkinName(item.id, item.charId) || item.name;
     imgUrl = appendVersionQuery(`assets/characters/char_${item.id}_thumb.webp`);
     originalImgUrl = appendVersionQuery(
       `assets/characters/char_${item.id}.webp`
@@ -179,20 +189,20 @@ export default function ExchangeItemCard({
   originalImgUrl = appendVersionQuery(originalImgUrl);
 
   const displayTypeLabel = isBattlePass
-    ? 'バトルパス'
+    ? t('exchange:itemTypes.battle_pass')
     : isShineTicket
-      ? 'アイテム'
+      ? t('exchange:itemTypes.shine_ticket')
       : isPack
-        ? 'パック'
+        ? t('exchange:itemTypes.pack')
         : isCard
-          ? 'カード'
+          ? t('exchange:itemTypes.card')
           : isPremium
-            ? 'プレミアム特典'
+            ? t('exchange:itemTypes.premiumReward')
             : isPlaymat
-              ? 'プレイマット'
+              ? t('exchange:itemTypes.playmat')
               : isIcon
-                ? 'アイコン'
-                : 'スキン';
+                ? t('exchange:itemTypes.icon')
+                : t('exchange:itemTypes.skin');
 
   /**
    * アイテムカードクリック時の詳細モーダル表示処理
@@ -295,7 +305,7 @@ export default function ExchangeItemCard({
                 boxShadow: '0 2px 4px rgba(0,0,0,0.4)',
               }}
             >
-              アイテム
+              {t('exchange:badges.item')}
             </div>
 
             {/* 右上所持数バッジ */}
@@ -314,7 +324,9 @@ export default function ExchangeItemCard({
                 border: '1px solid #eab308',
               }}
             >
-              所持 {getShineTicketsCount()}
+              {t('exchange:badges.ownedCount', {
+                count: getShineTicketsCount(),
+              })}
             </div>
 
             {/* アイコン */}
@@ -409,7 +421,7 @@ export default function ExchangeItemCard({
                   boxShadow: '0 2px 4px rgba(0,0,0,0.4)',
                 }}
               >
-                解放済
+                {t('exchange:badges.unlocked')}
               </div>
             )}
             {/* 下部情報バー（タイトルのみ表示し、コストは非表示） */}

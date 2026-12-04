@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { t as i18nT, useI18n } from '../../i18n/index.js';
+import { getBattlePassName } from '../../i18n/masterAccessors.js';
 import CompactScreenLayout from '../common/CompactScreenLayout.jsx';
 import ExchangeItemCard from '../common/ExchangeItemCard.jsx';
 import { useEasterEgg } from '../../hooks/useEasterEgg.js';
@@ -166,6 +168,7 @@ const EXCHANGE_TABS = Object.freeze([
  * @returns {JSX.Element} 共通交換所コンテンツ要素
  */
 function CommonExchangeTabContent({ tabConfig, onMountDebugGrant }) {
+  const { t } = useI18n();
   // 共通ポイントステート（LocalStorageから読み込み）
   const [currentPoints, setCurrentPoints] = useState(() => {
     const savedCurrent = localStorage.getItem(COMMON_POINTS_KEY);
@@ -293,7 +296,7 @@ function CommonExchangeTabContent({ tabConfig, onMountDebugGrant }) {
 
       // ポイント残高チェック
       if (currentPoints < totalCost) {
-        showAlertModal('ポイントが不足しています。');
+        showAlertModal(i18nT('exchange:alerts.insufficientPoints'));
         return;
       }
 
@@ -318,9 +321,7 @@ function CommonExchangeTabContent({ tabConfig, onMountDebugGrant }) {
 
         // 2. 抽選が0件の場合はポイントを消費せずに中断する
         if (drawnCardIds.length === 0) {
-          showAlertModal(
-            'カードの抽選に失敗しました。対象パックのカードをすべて上限（4枚）まで所持している可能性があります。'
-          );
+          showAlertModal(i18nT('exchange:alerts.packDrawFailed'));
           setIsOpening(false);
           return;
         }
@@ -352,7 +353,7 @@ function CommonExchangeTabContent({ tabConfig, onMountDebugGrant }) {
           '[CommonExchange] パック開封中にエラーが発生しました:',
           err
         );
-        showAlertModal('パック開封中にエラーが発生しました。');
+        showAlertModal(i18nT('exchange:alerts.packOpenError'));
         setIsOpening(false);
       }
     },
@@ -369,21 +370,22 @@ function CommonExchangeTabContent({ tabConfig, onMountDebugGrant }) {
     (item) => {
       const passId = item.id;
       const cost = item.cost ?? 30;
+      const passName = getBattlePassName(item.passObj || item);
 
       // 既に解放済みか判定
       if (unlockedBattlePasses.includes(passId)) {
-        showAlertModal('このバトルパスは既に解放済みです。');
+        showAlertModal(i18nT('exchange:alerts.battlePassAlreadyUnlocked'));
         return;
       }
 
       // ポイント残高チェック
       if (currentPoints < cost) {
-        showAlertModal('ポイントが不足しています。');
+        showAlertModal(i18nT('exchange:alerts.insufficientPoints'));
         return;
       }
 
       showConfirmModal(
-        `共通ポイント ${cost} Pt を消費して【${item.name}】を解放しますか？`,
+        i18nT('exchange:alerts.battlePassConfirm', { cost, name: passName }),
         () => {
           try {
             // ポイント減算
@@ -402,13 +404,10 @@ function CommonExchangeTabContent({ tabConfig, onMountDebugGrant }) {
 
             playSound?.(SOUNDS?.sePowerUp || SOUNDS?.seCardPlace);
             // 専用のバトルパス解放ダイアログを表示
-            showBattlePassAcquisitionModal(
-              item.name || 'バトルパス S1',
-              passId
-            );
+            showBattlePassAcquisitionModal(passName, passId);
           } catch (err) {
             console.error('[CommonExchange] バトルパス解放エラー:', err);
-            showAlertModal('バトルパスの解放中にエラーが発生しました。');
+            showAlertModal(i18nT('exchange:alerts.battlePassError'));
           }
         }
       );
@@ -421,11 +420,11 @@ function CommonExchangeTabContent({ tabConfig, onMountDebugGrant }) {
    * 共通ポイントを消費してシャインチケットを加算・永続化し、専用ダイアログを表示する。
    *
    * @param {number} count - 交換枚数
-   * @param {string} [itemName='シャインチケット'] - アイテム表示名
+   * @param {string} [itemName] - アイテム表示名（省略時は現在言語のシャインチケット名）
    * @returns {void}
    */
   const executeShineTicketExchange = useCallback(
-    (count, itemName = 'シャインチケット') => {
+    (count, itemName = i18nT('exchange:shineTicket.name')) => {
       const totalCost = SHINE_TICKET_COST * count;
       try {
         // ポイント減算
@@ -438,11 +437,13 @@ function CommonExchangeTabContent({ tabConfig, onMountDebugGrant }) {
         addShineTickets(count);
 
         playSound?.(SOUNDS?.sePowerUp || SOUNDS?.seCardPlace);
-        // 専用のシャインチケット獲得ダイアログを表示
-        showItemAcquisitionModal(itemName, count);
+        // 専用のシャインチケット獲得ダイアログを表示（言語非依存の itemType を明示）
+        showItemAcquisitionModal(itemName, count, {
+          itemType: 'shine_ticket',
+        });
       } catch (err) {
         console.error('[CommonExchange] シャインチケット交換エラー:', err);
-        showAlertModal('シャインチケットの交換中にエラーが発生しました。');
+        showAlertModal(i18nT('exchange:alerts.shineTicketError'));
       }
     },
     [currentPoints, totalPoints]
@@ -458,16 +459,21 @@ function CommonExchangeTabContent({ tabConfig, onMountDebugGrant }) {
     (item, count = 1) => {
       const unitCost = item.cost ?? SHINE_TICKET_COST;
       const totalCost = unitCost * count;
+      const ticketName = i18nT('exchange:shineTicket.name');
 
       if (currentPoints < totalCost) {
-        showAlertModal('共通ポイントが不足しています。');
+        showAlertModal(i18nT('exchange:alerts.insufficientCommonPoints'));
         return;
       }
 
       showConfirmModal(
-        `共通ポイント ${totalCost} Pt を消費して【${item.name}】を ${count}枚 交換しますか？`,
+        i18nT('exchange:alerts.shineTicketConfirm', {
+          cost: totalCost,
+          name: ticketName,
+          count,
+        }),
         () => {
-          executeShineTicketExchange(count, item.name || 'シャインチケット');
+          executeShineTicketExchange(count, ticketName);
         }
       );
     },
@@ -510,8 +516,13 @@ function CommonExchangeTabContent({ tabConfig, onMountDebugGrant }) {
           textAlign: 'center',
         }}
       >
-        {tabConfig?.pointLabel || '共通ポイント'}：所持 {currentPoints} Pt / 総{' '}
-        {totalPoints} Pt
+        {t('exchange:pointsDisplay', {
+          label: t(`exchange:pointLabels.${tabConfig?.mode || 'common'}`, {
+            defaultValue: t('exchange:pointLabels.common'),
+          }),
+          current: currentPoints,
+          total: totalPoints,
+        })}
       </div>
 
       <div
@@ -545,7 +556,7 @@ function CommonExchangeTabContent({ tabConfig, onMountDebugGrant }) {
               playSound?.(SOUNDS?.seClick);
               setIsConversionModalOpen(true);
             }}
-            title="他イベントのポイントを共通ポイントに変換します"
+            title={t('exchange:commonTiles.pointConversionTooltip')}
           >
             <div
               className="card blue"
@@ -603,7 +614,7 @@ function CommonExchangeTabContent({ tabConfig, onMountDebugGrant }) {
                     boxShadow: '0 2px 4px rgba(0,0,0,0.4)',
                   }}
                 >
-                  変換
+                  {t('exchange:badges.convert')}
                 </div>
 
                 {/* アイコン */}
@@ -631,7 +642,7 @@ function CommonExchangeTabContent({ tabConfig, onMountDebugGrant }) {
                     zIndex: 1,
                   }}
                 >
-                  ポイント変換
+                  {t('exchange:commonTiles.pointConversionTitle')}
                 </div>
 
                 {/* 説明テキスト */}
@@ -645,9 +656,9 @@ function CommonExchangeTabContent({ tabConfig, onMountDebugGrant }) {
                     marginBottom: '8px',
                   }}
                 >
-                  各イベントPtを
+                  {t('exchange:commonTiles.pointConversionDescLine1')}
                   <br />
-                  共通Ptへ変換
+                  {t('exchange:commonTiles.pointConversionDescLine2')}
                 </div>
 
                 {/* アクションボタン風表示 */}
@@ -663,7 +674,7 @@ function CommonExchangeTabContent({ tabConfig, onMountDebugGrant }) {
                     boxShadow: '0 2px 6px rgba(0, 0, 0, 0.4)',
                   }}
                 >
-                  変換する
+                  {t('exchange:commonTiles.pointConversionAction')}
                 </div>
               </div>
             </div>
@@ -681,7 +692,7 @@ function CommonExchangeTabContent({ tabConfig, onMountDebugGrant }) {
               playSound?.(SOUNDS?.seClick);
               setIsShineTicketModalOpen(true);
             }}
-            title="共通ポイントを消費してシャインチケットを獲得します"
+            title={t('exchange:commonTiles.shineTicketTooltip')}
           >
             <div
               className="card blue"
@@ -738,7 +749,7 @@ function CommonExchangeTabContent({ tabConfig, onMountDebugGrant }) {
                     boxShadow: '0 2px 4px rgba(0,0,0,0.4)',
                   }}
                 >
-                  アイテム
+                  {t('exchange:badges.item')}
                 </div>
 
                 {/* 右上所持数バッジ */}
@@ -757,7 +768,9 @@ function CommonExchangeTabContent({ tabConfig, onMountDebugGrant }) {
                     border: '1px solid #eab308',
                   }}
                 >
-                  所持 {getShineTicketsCount()}
+                  {t('exchange:badges.ownedCount', {
+                    count: getShineTicketsCount(),
+                  })}
                 </div>
 
                 {/* アイコン */}
@@ -785,7 +798,7 @@ function CommonExchangeTabContent({ tabConfig, onMountDebugGrant }) {
                     zIndex: 1,
                   }}
                 >
-                  シャインチケット
+                  {t('exchange:commonTiles.shineTicketTitle')}
                 </div>
 
                 {/* 説明テキスト */}
@@ -799,9 +812,9 @@ function CommonExchangeTabContent({ tabConfig, onMountDebugGrant }) {
                     marginBottom: '6px',
                   }}
                 >
-                  カードを
+                  {t('exchange:commonTiles.shineTicketDescLine1')}
                   <br />
-                  シャイン化加工
+                  {t('exchange:commonTiles.shineTicketDescLine2')}
                 </div>
 
                 {/* コスト表示ボタン */}
@@ -888,7 +901,10 @@ function CommonExchangeTabContent({ tabConfig, onMountDebugGrant }) {
           costPerTicket={SHINE_TICKET_COST}
           onConfirm={(chosenCount) => {
             setIsShineTicketModalOpen(false);
-            executeShineTicketExchange(chosenCount, 'シャインチケット');
+            executeShineTicketExchange(
+              chosenCount,
+              i18nT('exchange:shineTicket.name')
+            );
           }}
           onClose={() => setIsShineTicketModalOpen(false)}
         />
@@ -939,6 +955,7 @@ function CommonExchangeTabContent({ tabConfig, onMountDebugGrant }) {
  * @returns {JSX.Element} タブコンテンツ要素
  */
 function ExchangeTabContent({ tabConfig, onMountDebugGrant }) {
+  const { t } = useI18n();
   const {
     points,
     inventory,
@@ -983,8 +1000,13 @@ function ExchangeTabContent({ tabConfig, onMountDebugGrant }) {
           textAlign: 'center',
         }}
       >
-        {tabConfig.pointLabel || 'ポイント'}：所持 {points.current} Pt / 総{' '}
-        {points.total} Pt
+        {t('exchange:pointsDisplay', {
+          label: t(`exchange:pointLabels.${tabConfig.mode}`, {
+            defaultValue: t('exchange:defaultPointLabel'),
+          }),
+          current: points.current,
+          total: points.total,
+        })}
       </div>
 
       <div
@@ -1077,6 +1099,7 @@ export default function IntegratedExchangeScreen({
   backTo: propBackTo,
   switchScreen,
 }) {
+  const { t } = useI18n();
   const [activeMode, setActiveMode] = useState(initialMode);
   const debugGrantRef = useRef(null);
 
@@ -1091,16 +1114,18 @@ export default function IntegratedExchangeScreen({
 
   // タイトル10回クリックによるデバッグポイント獲得（アクティブなイベントに対して付与）
   const handleTitleClick = useEasterEgg(() => {
-    const modeName = currentTab.easterEggName || currentTab.label;
+    const pointLabel = i18nT(`exchange:pointLabels.${currentTab.mode}`, {
+      defaultValue: currentTab.pointLabel,
+    });
     if (showConfirmModal) {
       showConfirmModal(
-        `デバッグモードを起動して${modeName}ポイントを100Pt獲得しますか？`,
+        i18nT('exchange:alerts.debugConfirm', { label: pointLabel }),
         () => {
           playSound?.(SOUNDS?.seSkill);
           debugGrantRef.current?.(100);
           if (showAlertModal) {
             showAlertModal(
-              `【デバッグ】${modeName}ポイントを100Pt獲得しました！`
+              i18nT('exchange:alerts.debugGranted', { label: pointLabel })
             );
           }
         }
@@ -1192,7 +1217,7 @@ export default function IntegratedExchangeScreen({
     <CompactScreenLayout
       id={id}
       backgroundImage={currentTab.bg}
-      title="交換所"
+      title={t('exchange:title')}
       titleColor={currentTab.color}
       titleGlow={true}
       onTitleClick={handleTitleClick}
@@ -1220,7 +1245,7 @@ export default function IntegratedExchangeScreen({
         <button
           type="button"
           onClick={handlePrevTab}
-          aria-label="前の交換所へ"
+          aria-label={t('exchange:prevTabAria')}
           style={{
             background: 'rgba(255, 255, 255, 0.05)',
             border: '1px solid rgba(255, 255, 255, 0.1)',
@@ -1261,7 +1286,9 @@ export default function IntegratedExchangeScreen({
               letterSpacing: '1px',
             }}
           >
-            {currentTab.label}
+            {t(`exchange:tabs.${currentTab.mode}`, {
+              defaultValue: currentTab.label,
+            })}
           </span>
           <div
             style={{
@@ -1293,7 +1320,7 @@ export default function IntegratedExchangeScreen({
         <button
           type="button"
           onClick={handleNextTab}
-          aria-label="次の交換所へ"
+          aria-label={t('exchange:nextTabAria')}
           style={{
             background: 'rgba(255, 255, 255, 0.05)',
             border: '1px solid rgba(255, 255, 255, 0.1)',

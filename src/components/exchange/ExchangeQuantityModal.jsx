@@ -7,6 +7,14 @@
  */
 
 import { useCallback, useState } from 'react';
+import { useI18n } from '../../i18n/index.js';
+import {
+  getAvatarIconName,
+  getCardName,
+  getPackName,
+  getPlaymatName,
+  getSkinName,
+} from '../../i18n/masterAccessors.js';
 import { MAX_CARD_COPIES } from '../../utils/constants/config.js';
 import {
   calculateExchangeMaxCount,
@@ -34,6 +42,7 @@ export default function ExchangeQuantityModal({
   onConfirm,
   onCancel,
 }) {
+  const { t } = useI18n();
   const cost = Number(item?.cost) || 0;
   // アイテム種別は item.type を唯一の判定基準とする（構造からの推測を行わない）
   const itemType = item?.type;
@@ -141,16 +150,36 @@ export default function ExchangeQuantityModal({
 
   // 表示用タイプラベル
   const typeLabelMap = {
-    card: 'カード',
-    premium: 'プレミアム',
-    playmat: 'プレイマット',
-    icon: 'アイコン',
-    skin: 'スキン',
-    pack: 'パック',
+    card: t('exchange:itemTypes.card'),
+    premium: t('exchange:itemTypes.premium'),
+    playmat: t('exchange:itemTypes.playmat'),
+    icon: t('exchange:itemTypes.icon'),
+    skin: t('exchange:itemTypes.skin'),
+    pack: t('exchange:itemTypes.pack'),
+    shine_ticket: t('exchange:itemTypes.shine_ticket'),
   };
-  const typeLabel = item.displayType || typeLabelMap[itemType] || 'アイテム';
+  const typeLabel =
+    item.displayType || typeLabelMap[itemType] || t('exchange:itemTypes.item');
+  const resolvedDefaultName =
+    isCard || itemType === 'premium'
+      ? getCardName(item.itemObj?.id ? item.itemObj : item)
+      : isPack
+        ? getPackName(item.packObj || item)
+        : itemType === 'playmat'
+          ? getPlaymatName(item)
+          : itemType === 'icon'
+            ? getAvatarIconName(item)
+            : itemType === 'skin'
+              ? getSkinName(item.id, item.charId)
+              : itemType === 'shine_ticket'
+                ? t('exchange:shineTicket.name')
+                : item.name;
   const itemName =
-    item.displayName || item.name || item.titleName || 'アイテム';
+    item.displayName ||
+    resolvedDefaultName ||
+    item.name ||
+    item.titleName ||
+    t('exchange:itemTypes.item');
 
   return (
     <div
@@ -200,7 +229,7 @@ export default function ExchangeQuantityModal({
             paddingBottom: '10px',
           }}
         >
-          交換個数の確認
+          {t('exchange:quantityModal.title')}
         </h3>
 
         {/* 対象アイテム概要表示 */}
@@ -247,13 +276,20 @@ export default function ExchangeQuantityModal({
             >
               {isCard &&
                 (ownedCount >= MAX_CARD_COPIES
-                  ? `所持上限（${MAX_CARD_COPIES}枚）達成済み`
-                  : `現在の所持数: ${ownedCount} / ${MAX_CARD_COPIES}枚`)}
+                  ? t('exchange:quantityModal.cardMaxed', {
+                      max: MAX_CARD_COPIES,
+                    })
+                  : t('exchange:quantityModal.cardOwned', {
+                      owned: ownedCount,
+                      max: MAX_CARD_COPIES,
+                    }))}
               {isPack &&
                 (packMissingCopies <= 0
-                  ? '封入カードをすべて最大所持しています'
-                  : `未所持カード枠: 計${packMissingCopies}枚`)}
-              {isOneTimeItem && '1個限定アイテム'}
+                  ? t('exchange:quantityModal.packMaxed')
+                  : t('exchange:quantityModal.packMissing', {
+                      count: packMissingCopies,
+                    }))}
+              {isOneTimeItem && t('exchange:quantityModal.oneTimeItem')}
             </div>
           </div>
         </div>
@@ -274,7 +310,7 @@ export default function ExchangeQuantityModal({
               color: '#94a3b8',
             }}
           >
-            交換個数（最大: {maxCount}個）
+            {t('exchange:quantityModal.quantityLabel', { max: maxCount })}
           </div>
 
           <div
@@ -309,7 +345,7 @@ export default function ExchangeQuantityModal({
                 border: '1px solid rgba(255, 255, 255, 0.1)',
                 transition: 'all 0.15s ease',
               }}
-              title="個数を減らす"
+              title={t('exchange:quantityModal.decreaseTooltip')}
             >
               －
             </button>
@@ -358,7 +394,7 @@ export default function ExchangeQuantityModal({
                 border: '1px solid rgba(255, 255, 255, 0.1)',
                 transition: 'all 0.15s ease',
               }}
-              title="個数を増やす"
+              title={t('exchange:quantityModal.increaseTooltip')}
             >
               ＋
             </button>
@@ -408,7 +444,7 @@ export default function ExchangeQuantityModal({
               color: '#94a3b8',
             }}
           >
-            <span>単価 × 個数</span>
+            <span>{t('exchange:quantityModal.unitPriceXCount')}</span>
             <span>
               {cost} Pt × {count}
             </span>
@@ -424,7 +460,7 @@ export default function ExchangeQuantityModal({
               paddingTop: '6px',
             }}
           >
-            <span>消費ポイント合計</span>
+            <span>{t('exchange:quantityModal.totalCost')}</span>
             <span>{totalCost} Pt</span>
           </div>
           <div
@@ -435,7 +471,7 @@ export default function ExchangeQuantityModal({
               marginTop: '2px',
             }}
           >
-            <span>交換後所持ポイント</span>
+            <span>{t('exchange:quantityModal.pointsAfter')}</span>
             <span
               style={{ color: remainingPoints >= 0 ? '#4ade80' : '#ef4444' }}
             >
@@ -464,7 +500,7 @@ export default function ExchangeQuantityModal({
             }}
             onClick={handleCancel}
           >
-            キャンセル
+            {t('common:actions.cancel')}
           </button>
           <button
             className="btn"
@@ -489,14 +525,14 @@ export default function ExchangeQuantityModal({
             onClick={handleExecute}
           >
             {canAfford
-              ? `交換する (${count}個)`
+              ? t('exchange:quantityModal.exchangeCount', { count })
               : maxCount <= 0
                 ? isCard && ownedCount >= MAX_CARD_COPIES
-                  ? '所持上限達成'
+                  ? t('exchange:quantityModal.maxOwned')
                   : isPack && packMissingCopies <= 0
-                    ? '所持上限達成'
-                    : 'ポイント不足'
-                : '交換不可'}
+                    ? t('exchange:quantityModal.maxOwned')
+                    : t('exchange:quantityModal.insufficientPoints')
+                : t('exchange:quantityModal.cannotExchange')}
           </button>
         </div>
       </div>

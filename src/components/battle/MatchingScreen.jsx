@@ -1,8 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
+import { isEnglish, useI18n } from '../../i18n/index.js';
+import {
+  getCharacterName,
+  getLocalizedLeaderDisplayNameInfo,
+  resolveBattleLeaderDisplayName,
+} from '../../i18n/masterAccessors.js';
 import { GameState } from '../../state/gameState.js';
 import {
   CHARACTERS,
-  getLeaderDisplayNameInfo,
   getSkinImage,
   toTournamentName,
 } from '../../utils/constants/characters.js';
@@ -33,6 +38,7 @@ export default function MatchingScreen({
   testEnemyId,
   testEnemySkinId,
 }) {
+  const { t } = useI18n();
   const [visible, setVisible] = useState(false);
   const onCompleteRef = useRef(onComplete);
   const onFadeOutCompleteRef = useRef(onFadeOutComplete);
@@ -138,43 +144,32 @@ export default function MatchingScreen({
     enemy.skin ||
     'default';
 
-  // 夢幻の闘技祭（トーナメント）の場合、二つ名＋名前ではなく「アイギス？」「マキナ？」で置き換える
+  // 夢幻の闘技祭（トーナメント）の場合、二つ名＋名前ではなく「アイギス？」「マキナ？」（英語時は "Aegis?" 等）で置き換える
   const isTournament = GameState.gameMode === 'tournament';
+  const resolveTournamentEntry = (charObj, fallbackKey) => {
+    const localized = resolveBattleLeaderDisplayName(charObj, 'default');
+    if (localized) {
+      return { subtitle: '', name: localized, fullName: localized };
+    }
+    if (charObj.charId && CHARACTERS[charObj.charId]) {
+      const tourName = isEnglish()
+        ? `${getCharacterName(charObj.charId, true)}?`
+        : toTournamentName(CHARACTERS[charObj.charId].name);
+      return { subtitle: '', name: tourName, fullName: tourName };
+    }
+    const fallbackName = t(fallbackKey);
+    return { subtitle: '', name: fallbackName, fullName: fallbackName };
+  };
   const pData = isTournament
-    ? {
-        subtitle: '',
-        name:
-          player.displayName ||
-          player.name ||
-          (player.charId && CHARACTERS[player.charId]?.name
-            ? toTournamentName(CHARACTERS[player.charId].name)
-            : 'プレイヤー？'),
-        fullName:
-          player.displayName ||
-          player.name ||
-          (player.charId && CHARACTERS[player.charId]?.name
-            ? toTournamentName(CHARACTERS[player.charId].name)
-            : 'プレイヤー？'),
-      }
-    : getLeaderDisplayNameInfo(player, playerSkinId);
+    ? resolveTournamentEntry(player, 'battle:matching.tournamentPlayerFallback')
+    : getLocalizedLeaderDisplayNameInfo(player, playerSkinId);
 
   const eData = isTournament
-    ? {
-        subtitle: '',
-        name:
-          enemy.displayName ||
-          enemy.name ||
-          (enemy.charId && CHARACTERS[enemy.charId]?.name
-            ? toTournamentName(CHARACTERS[enemy.charId].name)
-            : '参加者？'),
-        fullName:
-          enemy.displayName ||
-          enemy.name ||
-          (enemy.charId && CHARACTERS[enemy.charId]?.name
-            ? toTournamentName(CHARACTERS[enemy.charId].name)
-            : '参加者？'),
-      }
-    : getLeaderDisplayNameInfo(enemy, enemySkinId);
+    ? resolveTournamentEntry(
+        enemy,
+        'battle:matching.tournamentParticipantFallback'
+      )
+    : getLocalizedLeaderDisplayNameInfo(enemy, enemySkinId);
 
   // バトルのステージIDを決定（initBattleStateと同じ共通ロジック）
   const stageId = resolveBattleStageId({
@@ -202,7 +197,7 @@ export default function MatchingScreen({
         <div className="matching-char-wrapper">
           <img
             src={appendVersionQuery(enemy.image)}
-            alt={enemy.name}
+            alt={eData.fullName || enemy.name}
             className="matching-char-img"
           />
           <img
@@ -226,7 +221,7 @@ export default function MatchingScreen({
         <div className="matching-char-wrapper">
           <img
             src={appendVersionQuery(player.image)}
-            alt={player.name}
+            alt={pData.fullName || player.name}
             className="matching-char-img"
           />
           <img

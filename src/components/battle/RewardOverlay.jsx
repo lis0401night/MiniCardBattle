@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useI18n } from '../../i18n/index.js';
 import { saveDeck } from '../../services/deck.js';
 import { setupDialogueScreen } from '../../services/uiDialogue.js';
 import {
@@ -31,6 +32,7 @@ import CardPreviewContent from '../common/CardPreviewContent.jsx';
  * @return {JSX.Element|null} 報酬表示中のオーバーレイUI、非表示時はnull
  */
 export default function RewardOverlay() {
+  const { t } = useI18n();
   const [isVisible, setIsVisible] = useState(false);
   const [card, setCard] = useState(null);
   const [phase, setPhase] = useState('pack'); // 'pack' | 'animating' | 'reveal'
@@ -561,7 +563,9 @@ export default function RewardOverlay() {
             />
 
             {phase === 'pack' && (
-              <div className="tap-prompt">タップしてパックを開封！</div>
+              <div className="tap-prompt">
+                {t('battle:missions.tapToOpenPack')}
+              </div>
             )}
           </div>
         </div>
@@ -582,7 +586,7 @@ export default function RewardOverlay() {
                 }}
                 onClick={handleNext}
               >
-                次へ
+                {t('battle:missions.next')}
               </button>
             }
           />

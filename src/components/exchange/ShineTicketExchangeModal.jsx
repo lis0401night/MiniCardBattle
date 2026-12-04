@@ -6,6 +6,7 @@
  */
 
 import { useState } from 'react';
+import { useI18n } from '../../i18n/index.js';
 import { getShineTicketsCount, playSound } from '../../utils/gameUtils.js';
 import { SOUNDS } from '../../utils/sounds.js';
 
@@ -25,6 +26,7 @@ export default function ShineTicketExchangeModal({
   onConfirm,
   onClose,
 }) {
+  const { t } = useI18n();
   const maxAffordable = Math.floor(commonPoints / costPerTicket);
   const [count, setCount] = useState(() => (maxAffordable > 0 ? 1 : 1));
 
@@ -131,7 +133,7 @@ export default function ShineTicketExchangeModal({
               gap: '6px',
             }}
           >
-            <span>🌟</span> シャインチケット交換
+            <span>🌟</span> {t('exchange:shineTicket.modalTitle')}
           </h3>
           <div
             style={{
@@ -140,7 +142,7 @@ export default function ShineTicketExchangeModal({
               marginTop: '4px',
             }}
           >
-            共通ポイントを消費してチケットを獲得します
+            {t('exchange:shineTicket.modalSubtitle')}
           </div>
         </div>
 
@@ -157,9 +159,9 @@ export default function ShineTicketExchangeModal({
             whiteSpace: 'pre-wrap',
           }}
         >
-          カード一覧画面またはデッキ編集画面から、カードをシャイン化できる専用チケットです。
+          {t('exchange:shineTicket.modalDescLine1')}
           <br />
-          シャイン化後はいつでも🌟ボタンでON/OFFを自由に切り替えることができます。
+          {t('exchange:shineTicket.modalDescLine2')}
         </div>
 
         {/* 所持・レート情報パネル */}
@@ -182,7 +184,9 @@ export default function ShineTicketExchangeModal({
               alignItems: 'center',
             }}
           >
-            <span style={{ color: '#94a3b8' }}>所持共通ポイント</span>
+            <span style={{ color: '#94a3b8' }}>
+              {t('exchange:shineTicket.ownedCommonPoints')}
+            </span>
             <span style={{ fontWeight: 'bold', color: '#facc15' }}>
               {commonPoints.toLocaleString()} Pt
             </span>
@@ -194,9 +198,13 @@ export default function ShineTicketExchangeModal({
               alignItems: 'center',
             }}
           >
-            <span style={{ color: '#94a3b8' }}>現在所持チケット数</span>
+            <span style={{ color: '#94a3b8' }}>
+              {t('exchange:shineTicket.ownedTickets')}
+            </span>
             <span style={{ fontWeight: 'bold', color: '#ffffff' }}>
-              {ownedTickets.toLocaleString()} 枚
+              {t('exchange:shineTicket.ticketUnit', {
+                count: ownedTickets.toLocaleString(),
+              })}
             </span>
           </div>
           <div
@@ -208,8 +216,12 @@ export default function ShineTicketExchangeModal({
               paddingTop: '6px',
             }}
           >
-            <span style={{ color: '#94a3b8' }}>交換レート</span>
-            <span style={{ color: '#38bdf8' }}>1枚 ＝ {costPerTicket} Pt</span>
+            <span style={{ color: '#94a3b8' }}>
+              {t('exchange:shineTicket.exchangeRate')}
+            </span>
+            <span style={{ color: '#38bdf8' }}>
+              {t('exchange:shineTicket.rateFormat', { cost: costPerTicket })}
+            </span>
           </div>
         </div>
 
@@ -232,7 +244,7 @@ export default function ShineTicketExchangeModal({
               fontWeight: 'bold',
             }}
           >
-            交換枚数指定
+            {t('exchange:shineTicket.selectCountTitle')}
           </div>
           <div
             style={{
@@ -287,7 +299,7 @@ export default function ShineTicketExchangeModal({
                 textAlign: 'center',
               }}
             >
-              {count} 枚
+              {t('exchange:shineTicket.ticketUnit', { count })}
             </div>
 
             <div style={{ display: 'flex', gap: '4px' }}>
@@ -357,7 +369,7 @@ export default function ShineTicketExchangeModal({
                   border: 'none',
                 }}
               >
-                最大
+                {t('exchange:shineTicket.max')}
               </button>
             </div>
           </div>
@@ -383,7 +395,9 @@ export default function ShineTicketExchangeModal({
               alignItems: 'center',
             }}
           >
-            <span style={{ color: '#94a3b8' }}>必要共通ポイント</span>
+            <span style={{ color: '#94a3b8' }}>
+              {t('exchange:shineTicket.requiredCommonPoints')}
+            </span>
             <span
               style={{
                 fontWeight: 'bold',
@@ -401,7 +415,9 @@ export default function ShineTicketExchangeModal({
               alignItems: 'center',
             }}
           >
-            <span style={{ color: '#94a3b8' }}>交換後ポイント残高</span>
+            <span style={{ color: '#94a3b8' }}>
+              {t('exchange:shineTicket.remainingPoints')}
+            </span>
             <span
               style={{
                 color: canAfford ? '#cbd5e1' : '#ef4444',
@@ -410,7 +426,7 @@ export default function ShineTicketExchangeModal({
             >
               {canAfford
                 ? `${remainingPoints.toLocaleString()} Pt`
-                : 'ポイント不足'}
+                : t('exchange:shineTicket.insufficientPoints')}
             </span>
           </div>
         </div>
@@ -435,7 +451,7 @@ export default function ShineTicketExchangeModal({
             }}
             onClick={handleClose}
           >
-            キャンセル
+            {t('common:actions.cancel')}
           </button>
           <button
             className="btn"
@@ -459,7 +475,9 @@ export default function ShineTicketExchangeModal({
             }}
             onClick={handleExecute}
           >
-            {canAfford ? `交換する (${totalCost} Pt)` : 'ポイント不足'}
+            {canAfford
+              ? t('exchange:shineTicket.exchangeAction', { cost: totalCost })
+              : t('exchange:shineTicket.insufficientPoints')}
           </button>
         </div>
       </div>

@@ -7,6 +7,7 @@
  */
 
 import { useState, useCallback } from 'react';
+import { tSegments, useI18n } from '../../i18n/index.js';
 import { DAILY_MISSIONS } from '../../utils/constants/dailyMissions.js';
 import {
   loadDailyMissionsProgress,
@@ -31,6 +32,7 @@ import PackOpeningModal from '../exchange/PackOpeningModal.jsx';
  * @returns {JSX.Element} デイリーミッションモーダル要素
  */
 export default function DailyMissionsModal({ onClose, onClaimSuccess }) {
+  const { t } = useI18n();
   // パックvol01の全カード所持上限コンプリート状態判定
   const isPackCompleted = checkIsPackVol01Completed();
 
@@ -62,8 +64,7 @@ export default function DailyMissionsModal({ onClose, onClaimSuccess }) {
       if (!result.success) {
         console.warn('報酬受取失敗:', result.error);
         showAlertModal?.(
-          result.error ||
-            '報酬の受け取りに失敗しました。時間をおいて再度お試しください。'
+          result.error || t('screens:dailyMissions.claimFailed')
         );
         return;
       }
@@ -82,7 +83,7 @@ export default function DailyMissionsModal({ onClose, onClaimSuccess }) {
         logoUrl: result.packDef?.logoUrl || DEFAULT_PACK_LOGO_URL,
       });
     },
-    [onClaimSuccess]
+    [onClaimSuccess, t]
   );
 
   /**
@@ -147,7 +148,7 @@ export default function DailyMissionsModal({ onClose, onClaimSuccess }) {
                 textAlign: 'center',
               }}
             >
-              デイリーミッション
+              {t('screens:dailyMissions.title')}
             </h2>
             <div
               style={{
@@ -156,8 +157,17 @@ export default function DailyMissionsModal({ onClose, onClaimSuccess }) {
                 marginTop: '4px',
               }}
             >
-              毎日 <span style={{ color: '#38bdf8' }}>00:00 (JST)</span>{' '}
-              にリセットされます
+              {tSegments('screens:dailyMissions.resetNotice', {
+                time: { type: 'time', value: '00:00 (JST)' },
+              }).map((seg, idx) =>
+                seg.type === 'time' ? (
+                  <span key={idx} style={{ color: '#38bdf8' }}>
+                    {seg.value}
+                  </span>
+                ) : (
+                  <span key={idx}>{seg.value}</span>
+                )
+              )}
             </div>
           </div>
 
@@ -278,7 +288,9 @@ export default function DailyMissionsModal({ onClose, onClaimSuccess }) {
                           textOverflow: 'ellipsis',
                         }}
                       >
-                        {mission.title}
+                        {t(`screens:dailyMissions.items.${mission.id}.title`, {
+                          defaultValue: mission.title,
+                        })}
                       </div>
                     </div>
                   </div>
@@ -337,7 +349,12 @@ export default function DailyMissionsModal({ onClose, onClaimSuccess }) {
                           fontWeight: 'bold',
                         }}
                       >
-                        報酬: {mission.rewardLabel}
+                        {t('screens:dailyMissions.rewardFormat', {
+                          reward: t(
+                            `screens:dailyMissions.items.${mission.id}.rewardLabel`,
+                            { defaultValue: mission.rewardLabel }
+                          ),
+                        })}
                       </span>
 
                       {isPackCompleted || state.isClaimed ? (
@@ -348,7 +365,7 @@ export default function DailyMissionsModal({ onClose, onClaimSuccess }) {
                             padding: '3px 8px',
                           }}
                         >
-                          (取得済)
+                          {t('screens:dailyMissions.claimed')}
                         </span>
                       ) : (
                         <button
@@ -372,7 +389,7 @@ export default function DailyMissionsModal({ onClose, onClaimSuccess }) {
                           disabled={!isClaimable}
                           onClick={() => handleClaim(mission.id)}
                         >
-                          受け取る
+                          {t('screens:dailyMissions.claim')}
                         </button>
                       )}
                     </div>
@@ -400,7 +417,7 @@ export default function DailyMissionsModal({ onClose, onClaimSuccess }) {
               }}
               onClick={handleClose}
             >
-              閉じる
+              {t('common:actions.close')}
             </button>
           </div>
         </div>

@@ -1,3 +1,5 @@
+import { useI18n } from '../../i18n/index.js';
+import { resolveBattleLeaderDisplayName } from '../../i18n/masterAccessors.js';
 import { GameState } from '../../state/gameState.js';
 import {
   getSkinImage,
@@ -47,6 +49,7 @@ export default function EnemyArea({
   maxDeckCount = DECK_SIZE,
   dropCount,
 }) {
+  const { t } = useI18n();
   /**
    * ローカル開発環境専用：敵アイコン10回クリックで即座に敵HPを0にして勝利判定を起動する
    */
@@ -137,12 +140,14 @@ export default function EnemyArea({
             )}
         </div>
         <div id="enemy-speech" className="speech-bubble">
-          くっ…！
+          {t('battle:hud.speechDefaultEnemy')}
         </div>
         <div className="player-status">
           {(() => {
-            const enemyNameText =
-              enemyConfig.displayName || enemyConfig.name || '';
+            const enemyNameText = resolveBattleLeaderDisplayName(
+              enemyConfig,
+              enemySkinId
+            );
             const enemyNameStyle = getLeaderNameStyle(enemyNameText);
             return (
               <div
@@ -188,7 +193,10 @@ export default function EnemyArea({
                 whiteSpace: 'nowrap',
               }}
             >
-              山札：{deckCount} / 墓地：{dropCount}
+              {t('battle:hud.deckAndGraveyard', {
+                deck: deckCount,
+                drop: dropCount,
+              })}
             </span>
             <button
               className="action-btn"
@@ -208,7 +216,7 @@ export default function EnemyArea({
                 );
               }}
             >
-              確認
+              {t('battle:hud.viewGraveyard')}
             </button>
           </div>
         </div>

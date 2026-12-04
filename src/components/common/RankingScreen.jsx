@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
+import { useI18n } from '../../i18n/index.js';
+import { formatPlayerDisplayName } from '../../i18n/masterAccessors.js';
 import { loadFortuneClearedData } from '../../utils/constants/fortuneRewards.js';
 
 import ScreenLayout from './ScreenLayout.jsx';
@@ -72,6 +74,7 @@ export default function RankingScreen({
   fallbackPointField, // 'challenge_points' など（以前の古いフィールド用）
   tabs, // タブ定義の配列（省略可能）
 }) {
+  const { t } = useI18n();
   const [rawPlayers, setRawPlayers] = useState([]);
   const [totalPlayerCount, setTotalPlayerCount] = useState(0);
   const [status, setStatus] = useState('loading'); // 'loading', 'success', 'error', 'empty'
@@ -410,7 +413,7 @@ export default function RankingScreen({
     <ScreenLayout
       id={id}
       backgroundImage={backgroundImage}
-      title="ランキング"
+      title={t('exchange:ranking.title')}
       titleColor={titleColor}
       titleGlow={true}
       backTo={backTo}
@@ -425,7 +428,7 @@ export default function RankingScreen({
             flexShrink: 0,
           }}
         >
-          総プレイヤー数: {totalPlayerCount}人
+          {t('exchange:ranking.totalPlayers', { count: totalPlayerCount })}
         </div>
       )}
       <div
@@ -493,21 +496,21 @@ export default function RankingScreen({
           <div
             style={{ color: '#94a3b8', textAlign: 'center', padding: '20px' }}
           >
-            読み込み中...
+            {t('exchange:ranking.loading')}
           </div>
         )}
         {status === 'error' && (
           <div
             style={{ color: '#ef4444', textAlign: 'center', padding: '20px' }}
           >
-            読み込みに失敗しました
+            {t('exchange:ranking.error')}
           </div>
         )}
         {status === 'empty' && (
           <div
             style={{ color: '#94a3b8', textAlign: 'center', padding: '20px' }}
           >
-            登録プレイヤーがいません
+            {t('exchange:ranking.empty')}
           </div>
         )}
 
@@ -593,7 +596,9 @@ export default function RankingScreen({
                               textAlign: 'center',
                             }}
                           >
-                            {p.displayRank}位
+                            {t('exchange:ranking.rankFormat', {
+                              rank: p.displayRank,
+                            })}
                           </div>
                           <div className="banner-icon-wrapper">
                             <img
@@ -614,7 +619,7 @@ export default function RankingScreen({
                               marginRight: '10px',
                             }}
                           >
-                            {p.name}
+                            {formatPlayerDisplayName(p.name)}
                           </span>
                           {p.isMe && (
                             <span

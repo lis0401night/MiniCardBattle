@@ -1,3 +1,4 @@
+import { useI18n } from '../../i18n/index.js';
 import { GAME_VERSION } from '../../utils/constants/config.js';
 
 /**
@@ -9,6 +10,7 @@ import { GAME_VERSION } from '../../utils/constants/config.js';
  * @returns {JSX.Element|null} クレジットモーダル要素
  */
 export default function CreditModal({ visible, onClose }) {
+  const { t } = useI18n();
   if (!visible) return null;
 
   return (
@@ -58,7 +60,7 @@ export default function CreditModal({ visible, onClose }) {
             paddingBottom: '10px',
           }}
         >
-          クレジット
+          {t('screens:credit.title')}
         </h3>
 
         <div
@@ -96,7 +98,7 @@ export default function CreditModal({ visible, onClose }) {
                 marginBottom: '4px',
               }}
             >
-              【音楽・効果音】
+              {t('screens:credit.audioSection')}
             </div>
             <div
               style={{
@@ -166,7 +168,7 @@ export default function CreditModal({ visible, onClose }) {
                 marginBottom: '4px',
               }}
             >
-              【グラフィック】
+              {t('screens:credit.graphicsSection')}
             </div>
             <div
               style={{
@@ -277,7 +279,7 @@ export default function CreditModal({ visible, onClose }) {
           }}
           onClick={onClose}
         >
-          閉じる
+          {t('common:actions.close')}
         </button>
       </div>
     </div>

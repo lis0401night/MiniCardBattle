@@ -2,6 +2,25 @@ import { useVirtualizer } from '@tanstack/react-virtual';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { filterDiscardSelectionSubmit } from '../game/tutorialEngine.js';
+import { t as i18nT, useI18n } from '../i18n/index.js';
+import {
+  formatPlayerDisplayName,
+  getAvatarIconName,
+  getBattlePassName,
+  getCardName,
+  getCharacterDesc,
+  getCharacterName,
+  getKeywordLabel,
+  getLeaderSkillName,
+  getLocalizedLeaderDisplayNameInfo,
+  getPlaymatName,
+  getSkillName,
+  getSkinDesc,
+  getSkinName,
+  getSkinUnlockCondition,
+  getStageName,
+} from '../i18n/masterAccessors.js';
+import { getLeaderSkillDesc, getSkillDesc } from '../i18n/skillDescResolver.js';
 import {
   renderDeckEdit,
   saveDeck,
@@ -49,7 +68,6 @@ import { DUNGEON_EXCLUDED_LEADER_IDS } from '../utils/constants/battleDungeon.js
 import {
   appendVersionQuery,
   DEFAULT_PLAYER_ICON,
-  DEFAULT_PLAYER_NAME,
   OWNED_PLAYMATS_KEY,
   PROFILE_NAME_KEY,
   STORY_BANNED_LEADER_IDS,
@@ -70,7 +88,6 @@ import {
   canShowUnlockableCharacter,
   CHARACTERS,
   getIconFramePath,
-  getLeaderDisplayNameInfo,
   getPlayerIconPath,
   getSkinImage,
 } from '../utils/constants/characters.js';
@@ -79,7 +96,6 @@ import {
   ownedPlaymats,
   PLAYMAT_MASTER,
 } from '../utils/constants/playmats.js';
-import { SKILLS } from '../utils/constants/skills.js';
 import {
   checkIsShineUnlocked,
   consumeShineTicket,
@@ -87,7 +103,9 @@ import {
   getOrCreateUUID,
   getShineTicketsCount,
   getSkillBadgeInfo,
+  hasSkill,
   hasSkillDeep,
+  matchesCardKeyword,
   playSound,
   resolvePlayerName,
   safeParseArrayOrNull,
@@ -100,15 +118,16 @@ import CardPreviewContent from './common/CardPreviewContent.jsx';
 import CardShineOverlay from './common/CardShineOverlay.jsx';
 import SkillIcon from './common/SkillIcon.jsx';
 
-const EXCHANGE_DISPLAY_TYPE_LABELS = {
-  playmat: 'プレイマット',
-  icon: 'アイコン',
-  premium: 'プレミアム',
-  skin: 'スキン',
-  pack: 'パック',
-  battle_pass: 'バトルパス',
-  shine_ticket: 'アイテム',
-};
+/**
+ * 交換所アイテム種別から現在言語の表示ラベルを取得する。
+ *
+ * @param {string} itemType - アイテム種別ID（'playmat' | 'icon' | 'premium' | 'skin' | 'pack' | 'battle_pass' | 'shine_ticket' | 'card'）
+ * @returns {string} 現在言語の表示ラベル
+ */
+function getExchangeDisplayTypeLabel(itemType) {
+  const key = `exchange:itemTypes.${itemType}`;
+  return i18nT(key, { defaultValue: i18nT('exchange:itemTypes.card') });
+}
 
 // ============================================================
 // ヘルパー関数定義
@@ -288,11 +307,10 @@ function normalizeFavoriteCard(input) {
  * @param {string} [props.placeholderText='お気に入りカード未設定'] - 未設定時のプレースホルダー文字列
  * @returns {JSX.Element} お気に入りカード表示コンポーネント
  */
-function FavoriteCardDisplay({
-  favoriteCard,
-  onClick,
-  placeholderText = 'お気に入りカード未設定',
-}) {
+function FavoriteCardDisplay({ favoriteCard, onClick, placeholderText }) {
+  const { t } = useI18n();
+  const resolvedPlaceholder =
+    placeholderText ?? t('exchange:profile.favoriteNotSet');
   const fav = normalizeFavoriteCard(favoriteCard);
   if (fav && fav.cardId) {
     const masterCard = (CARD_MASTER || []).find((c) => c.id === fav.cardId);
@@ -360,7 +378,7 @@ function FavoriteCardDisplay({
       }}
       onClick={onClick}
     >
-      {placeholderText}
+      {resolvedPlaceholder}
     </div>
   );
 }
@@ -394,6 +412,7 @@ function FavoriteCardSelectionModal({
   favCardPremiumMap,
   favCardShineMap,
 }) {
+  const { t } = useI18n();
   const listContainerRef = useRef(null);
   const [containerWidth, setContainerWidth] = useState(380);
 
@@ -478,7 +497,7 @@ function FavoriteCardSelectionModal({
             textAlign: 'center',
           }}
         >
-          お気に入りカード選択
+          {t('screens:modals.favCardSelectTitle')}
         </h3>
 
         {/* 仮想化カード一覧グリッド */}
@@ -568,7 +587,7 @@ function FavoriteCardSelectionModal({
                                 pointerEvents: 'none',
                               }}
                             >
-                              未設定
+                              {t('screens:modals.unset')}
                             </span>
                           </div>
                         </div>
@@ -642,7 +661,7 @@ function FavoriteCardSelectionModal({
                               },
                               true
                             )}
-                            alt={card.name}
+                            alt={getCardName(card)}
                             style={{
                               objectFit: 'cover',
                               width: '100%',
@@ -676,7 +695,7 @@ function FavoriteCardSelectionModal({
               onClose();
             }}
           >
-            閉じる
+            {t('common:actions.close')}
           </button>
         </div>
       </div>
@@ -684,7 +703,12 @@ function FavoriteCardSelectionModal({
   );
 }
 
-// 共通の獲得モーダルコンポーネント
+/**
+ * 共通の報酬・アイテム獲得モーダルコンポーネント。
+ *
+ * @param {Object} props - モーダル表示プロパティ
+ * @returns {JSX.Element} 獲得モーダル要素
+ */
 function AcquisitionModal({
   title,
   borderColor = '#eab308',
@@ -693,7 +717,7 @@ function AcquisitionModal({
   iconEmoji,
   imageStyle,
   itemName,
-  itemTypeName, // 'プレイマット', 'スキン', 'アイコン', 'アイテム', 'シーズンパス' などの日本語名
+  itemTypeName,
   description,
   btnBg = 'linear-gradient(45deg, #eab308, #ca8a04)',
   btnColor = '#000',
@@ -701,6 +725,7 @@ function AcquisitionModal({
   onClose,
   isIcon,
 }) {
+  const { t } = useI18n();
   return (
     <div
       style={{
@@ -771,7 +796,10 @@ function AcquisitionModal({
           marginBottom: description ? '8px' : '25px',
         }}
       >
-        {itemTypeName}「{itemName}」を入手しました！
+        {t('exchange:acquisition.obtainedMessage', {
+          type: itemTypeName,
+          name: itemName,
+        })}
       </p>
       {description && (
         <p
@@ -842,6 +870,7 @@ const syncPlayerConfigImages = (charDetailData, skinId) => {
  * @returns {import('react').ReactElement} グローバルモーダル群
  */
 export default function GlobalModals() {
+  const { t } = useI18n();
   const discardLongPressTimerRef = useRef(null);
   const discardHasLongPressedRef = useRef(false);
 
@@ -1007,7 +1036,7 @@ export default function GlobalModals() {
 
     setShowProfileModalHook(() => {
       playSound?.(SOUNDS?.seClick);
-      setProfileNameInput(GameState.userProfile?.name || DEFAULT_PLAYER_NAME);
+      setProfileNameInput(formatPlayerDisplayName(GameState.userProfile?.name));
       setProfileIconInput(GameState.userProfile?.icon || DEFAULT_PLAYER_ICON);
       setFavoriteCardState(GameState.userProfile?.favoriteCard || null);
       // プロフィール編集モーダルオープン時にお気に入りカードのプレミアム・シャイン一時表示マップをリセット
@@ -1031,7 +1060,7 @@ export default function GlobalModals() {
       setShowOwnershipMode(false);
       setEnemyDeckData({
         deck: deck || [],
-        title: title || '敵デッキ確認',
+        title: title || i18nT('battle:modals.enemyDeckTitle'),
         leaderSkill,
         premiumCards: extraOpts.premiumCards || extraOpts.premium || [],
         isPlayerDeck: !!extraOpts.isPlayerDeck,
@@ -1176,7 +1205,10 @@ export default function GlobalModals() {
       playSound?.(SOUNDS?.seSkill);
       setAcquisitionData({
         type: 'battle_pass',
-        name: name || pass?.name || 'バトルパス S1',
+        name:
+          getBattlePassName(pass || resolvedPassId) ||
+          name ||
+          i18nT('exchange:battlePass.defaultName'),
         id: resolvedPassId,
         image: img,
         canClose: false,
@@ -1186,18 +1218,25 @@ export default function GlobalModals() {
 
     setShowItemAcquisitionModalHook((name, count = 1, options = {}) => {
       playSound?.(SOUNDS?.sePowerUp || SOUNDS?.seSkill);
-      const itemId = options.id || name;
+      const itemId = options.id || options.itemType || name;
+      // 明示フラグ（itemType / id）を優先判定し、旧呼び出し向けフォールバックを維持
+      const isShineTicket =
+        options.itemType === 'shine_ticket' ||
+        options.id === 'shine_ticket' ||
+        (typeof name === 'string' && name.includes('シャイン'));
+      const resolvedName = isShineTicket
+        ? i18nT('exchange:shineTicket.name')
+        : name;
       setAcquisitionData({
         type: 'item',
         id: itemId,
-        name: count > 1 ? `${name} x${count}` : name,
-        iconEmoji: options.icon || (name.includes('シャイン') ? '🌟' : '🎁'),
-        title: options.title || 'アイテム獲得！',
+        name: count > 1 ? `${resolvedName} x${count}` : resolvedName,
+        iconEmoji:
+          options.iconEmoji || options.icon || (isShineTicket ? '🌟' : '🎁'),
+        title: options.title || i18nT('exchange:acquisition.itemTitle'),
         description:
           options.description ||
-          (name.includes('シャイン')
-            ? 'カード一覧画面でカードをシャイン化できます。'
-            : ''),
+          (isShineTicket ? i18nT('exchange:shineTicket.acquiredDesc') : ''),
         canClose: false,
       });
       triggerCloseTimer('item', itemId);
@@ -1249,9 +1288,7 @@ export default function GlobalModals() {
           titleName: data.titleName || data.itemObj?.name || data.id,
           titleColor: data.titleColor,
           displayType:
-            data.displayType ||
-            EXCHANGE_DISPLAY_TYPE_LABELS[data.type] ||
-            'カード',
+            data.displayType || getExchangeDisplayTypeLabel(data.type),
           isSkin: data.type === 'skin',
           isPlaymat: data.type === 'playmat',
           isIcon: data.type === 'icon',
@@ -1303,7 +1340,7 @@ export default function GlobalModals() {
     window.showPlayerNameModalState = (callback) => {
       playSound?.(SOUNDS?.seClick);
       const savedName = localStorage.getItem(PROFILE_NAME_KEY);
-      setPlayerNameInput(savedName || '');
+      setPlayerNameInput(savedName ? formatPlayerDisplayName(savedName) : '');
       setPlayerNameCallback(() => callback);
       setPlayerNameVisible(true);
     };
@@ -1485,19 +1522,21 @@ export default function GlobalModals() {
     if (!isUnlocked) {
       const ticketCount = getShineTicketsCount();
       const cardMaster = CARD_MASTER.find((c) => c.id === cardId);
-      const cardName = cardMaster?.name || 'カード';
+      const cardName =
+        getCardName(cardMaster || cardId) || t('exchange:itemTypes.card');
 
       if (ticketCount <= 0) {
         playSound?.(SOUNDS?.seClick);
-        showAlertModal?.(
-          'シャインチケットが不足しています。\n共通交換所またはバトルパス報酬で獲得できます。'
-        );
+        showAlertModal?.(t('exchange:shineTicket.insufficientTickets'));
         return;
       }
 
       playSound?.(SOUNDS?.seClick);
       showConfirmModal?.(
-        `シャインチケットを1枚消費して【${cardName}】をシャイン化しますか？\n（所持チケット: ${ticketCount}枚）`,
+        t('exchange:shineTicket.confirmUnlock', {
+          cardName,
+          count: ticketCount,
+        }),
         () => {
           const success = consumeShineTicket(cardId);
           if (success) {
@@ -1521,10 +1560,10 @@ export default function GlobalModals() {
             }
             setCardPreviewData((prev) => ({ ...prev }));
             showAlertModal?.(
-              `【${cardName}】をシャイン化しました！\n以後、🌟ボタンで自由にON/OFFを切り替えられます。`
+              t('exchange:shineTicket.unlockSuccess', { cardName })
             );
           } else {
-            showAlertModal?.('シャイン化の処理に失敗しました。');
+            showAlertModal?.(t('exchange:shineTicket.unlockFailed'));
           }
         }
       );
@@ -1580,19 +1619,21 @@ export default function GlobalModals() {
     if (!isFavShineUnlocked) {
       const ticketCount = getShineTicketsCount();
       const cardMaster = CARD_MASTER.find((c) => c.id === favCardId);
-      const cardName = cardMaster?.name || 'カード';
+      const cardName =
+        getCardName(cardMaster || favCardId) || t('exchange:itemTypes.card');
 
       if (ticketCount <= 0) {
         playSound?.(SOUNDS?.seClick);
-        showAlertModal?.(
-          'シャインチケットが不足しています。\n共通交換所またはバトルパス報酬で獲得できます。'
-        );
+        showAlertModal?.(t('exchange:shineTicket.insufficientTickets'));
         return;
       }
 
       playSound?.(SOUNDS?.seClick);
       showConfirmModal?.(
-        `シャインチケットを1枚消費して【${cardName}】をシャイン化しますか？\n（所持チケット: ${ticketCount}枚）`,
+        t('exchange:shineTicket.confirmUnlock', {
+          cardName,
+          count: ticketCount,
+        }),
         () => {
           const success = consumeShineTicket(favCardId);
           if (success) {
@@ -1608,10 +1649,10 @@ export default function GlobalModals() {
               };
             });
             showAlertModal?.(
-              `【${cardName}】をシャイン化しました！\n以後、🌟ボタンで自由にON/OFFを切り替えられます。`
+              t('exchange:shineTicket.unlockSuccess', { cardName })
             );
           } else {
-            showAlertModal?.('シャイン化の処理に失敗しました。');
+            showAlertModal?.(t('exchange:shineTicket.unlockFailed'));
           }
         }
       );
@@ -1683,14 +1724,17 @@ export default function GlobalModals() {
           playSound?.(SOUNDS?.seClick);
           if (seg && (seg.targetKeyword || seg.keyword)) {
             const keyword = seg.targetKeyword || seg.keyword;
+            // キーワード一致（言語非依存タグ＋正本照合）。万相は一覧表示対象外として除外する
             const matchedCards = (CARD_MASTER || []).filter(
               (c) =>
                 !c.isToken &&
-                typeof c.name === 'string' &&
-                c.name.includes(keyword)
+                !hasSkill(c, 'all_forms') &&
+                matchesCardKeyword(c, keyword)
             );
             setCardListModalData({
-              title: `「${keyword}」カード一覧`,
+              title: t('ui:cardDetail.keywordCardsModalTitle', {
+                keyword: getKeywordLabel(keyword),
+              }),
               keyword,
               cards: matchedCards,
               parentCard: card,
@@ -1699,13 +1743,14 @@ export default function GlobalModals() {
           }
           if (seg && (seg.targetSkillId || seg.skillId)) {
             const sId = seg.targetSkillId || seg.skillId;
-            const skDef = SKILLS?.[sId];
-            const skName = skDef ? skDef.name : sId;
+            const skName = getSkillName(sId);
             const matchedCards = (CARD_MASTER || []).filter(
               (c) => !c.isToken && hasSkillDeep(c, sId)
             );
             setCardListModalData({
-              title: `「${skName}」カード一覧`,
+              title: t('ui:cardDetail.skillCardsModalTitle', {
+                skill: skName,
+              }),
               cards: matchedCards,
               parentCard: card,
             });
@@ -1797,7 +1842,10 @@ export default function GlobalModals() {
                 marginBottom: '10px',
               }}
             >
-              {confirmData.title || (confirmData.isAlert ? 'お知らせ' : '確認')}
+              {confirmData.title ||
+                (confirmData.isAlert
+                  ? t('screens:modals.noticeTitle')
+                  : t('screens:modals.confirmTitle'))}
             </h2>
             <p
               style={{
@@ -1818,7 +1866,7 @@ export default function GlobalModals() {
                   style={{ flex: 1, background: '#475569', margin: 0 }}
                   onClick={handleConfirmCancel}
                 >
-                  キャンセル
+                  {t('common:actions.cancel')}
                 </button>
               )}
               <button
@@ -1833,7 +1881,9 @@ export default function GlobalModals() {
                 onClick={handleConfirmOk}
               >
                 {confirmData.confirmLabel ||
-                  (confirmData.isAlert ? '閉じる' : 'OK')}
+                  (confirmData.isAlert
+                    ? t('common:actions.close')
+                    : t('common:actions.ok'))}
               </button>
             </div>
           </div>
@@ -1864,7 +1914,7 @@ export default function GlobalModals() {
             style={{ borderColor: '#ef4444', maxWidth: '400px' }}
           >
             <h2 style={{ color: '#ef4444', marginBottom: '15px' }}>
-              エラーが発生しました
+              {t('screens:modals.errorTitle')}
             </h2>
             <p
               style={{
@@ -1881,7 +1931,7 @@ export default function GlobalModals() {
                 borderRadius: '8px',
               }}
             >
-              {errorData.message || '予期しないエラーが発生しました。'}
+              {errorData.message || t('screens:modals.errorDefaultMessage')}
             </p>
             <p
               style={{
@@ -1891,9 +1941,9 @@ export default function GlobalModals() {
                 textAlign: 'center',
               }}
             >
-              ブラウザのキャッシュにより問題が継続する場合があります。
+              {t('screens:modals.errorCacheHintLine1')}
               <br />
-              下のボタンから最新状態で再読み込みしてください。
+              {t('screens:modals.errorCacheHintLine2')}
             </p>
             <button
               className="btn"
@@ -1903,7 +1953,7 @@ export default function GlobalModals() {
               }}
               onClick={reloadGame}
             >
-              更新してタイトルへ
+              {t('screens:options.reloadToTitle')}
             </button>
           </div>
         </div>
@@ -2115,7 +2165,9 @@ export default function GlobalModals() {
                 setShowOwnershipMode((prev) => !prev);
               }}
             >
-              {showOwnershipMode ? '所持枚数表示中' : '所持枚数に切替'}
+              {showOwnershipMode
+                ? t('screens:modals.showingOwnership')
+                : t('screens:modals.switchToOwnership')}
             </button>
 
             {!enemyDeckData.hideLeaderSkill &&
@@ -2160,7 +2212,7 @@ export default function GlobalModals() {
                       }
                     }}
                   >
-                    リーダースキル
+                    {t('common:terms.leaderSkill')}
                   </button>
                 );
               })()}
@@ -2170,7 +2222,7 @@ export default function GlobalModals() {
               style={{ marginTop: '10px', width: '100%' }}
               onClick={closeEnemyDeckModal}
             >
-              閉じる
+              {t('common:actions.close')}
             </button>
           </div>
         </div>
@@ -2216,7 +2268,7 @@ export default function GlobalModals() {
                       padding: '20px',
                     }}
                   >
-                    該当するカードがありません
+                    {t('ui:cardDetail.noMatchingCards')}
                   </div>
                 )}
                 {cardListModalData.cards.map((c) => {
@@ -2271,7 +2323,7 @@ export default function GlobalModals() {
                 setCardListModalData(null);
               }}
             >
-              閉じる
+              {t('common:actions.close')}
             </button>
           </div>
         </div>
@@ -2340,7 +2392,7 @@ export default function GlobalModals() {
 
           {acquisitionData.type === 'playmat' && (
             <AcquisitionModal
-              title="プレイマット獲得！"
+              title={t('exchange:acquisition.playmatTitle')}
               borderColor="#eab308"
               shadowColor="rgba(234, 179, 8, 0.5)"
               imageSrc={acquisitionData.playmat.image}
@@ -2353,8 +2405,10 @@ export default function GlobalModals() {
                 marginBottom: '20px',
                 boxShadow: '0 0 15px rgba(234, 179, 8, 0.3)',
               }}
-              itemName={acquisitionData.name}
-              itemTypeName="プレイマット"
+              itemName={
+                getPlaymatName(acquisitionData.playmat) || acquisitionData.name
+              }
+              itemTypeName={t('exchange:itemTypes.playmat')}
               btnBg="linear-gradient(45deg, #eab308, #ca8a04)"
               btnColor="#fff"
               canClose={acquisitionData.canClose}
@@ -2364,7 +2418,7 @@ export default function GlobalModals() {
 
           {acquisitionData.type === 'skin' && (
             <AcquisitionModal
-              title="スキン獲得！"
+              title={t('exchange:acquisition.skinTitle')}
               borderColor="#eab308"
               shadowColor="rgba(234, 179, 8, 0.5)"
               imageSrc={acquisitionData.image}
@@ -2377,8 +2431,8 @@ export default function GlobalModals() {
                 marginBottom: '20px',
                 boxShadow: '0 0 15px rgba(234, 179, 8, 0.3)',
               }}
-              itemName={acquisitionData.name}
-              itemTypeName="スキン"
+              itemName={getSkinName(acquisitionData.id) || acquisitionData.name}
+              itemTypeName={t('exchange:itemTypes.skin')}
               btnBg="linear-gradient(45deg, #eab308, #ca8a04)"
               btnColor="#fff"
               canClose={acquisitionData.canClose}
@@ -2388,7 +2442,7 @@ export default function GlobalModals() {
 
           {acquisitionData.type === 'icon' && (
             <AcquisitionModal
-              title="アイコン獲得！"
+              title={t('exchange:acquisition.iconTitle')}
               borderColor="#eab308"
               shadowColor="rgba(234, 179, 8, 0.5)"
               imageSrc={acquisitionData.image}
@@ -2403,8 +2457,10 @@ export default function GlobalModals() {
                 alignItems: 'center',
                 justifyContent: 'center',
               }}
-              itemName={acquisitionData.name}
-              itemTypeName="アイコン"
+              itemName={
+                getAvatarIconName(acquisitionData.id) || acquisitionData.name
+              }
+              itemTypeName={t('exchange:itemTypes.icon')}
               btnBg="linear-gradient(45deg, #eab308, #ca8a04)"
               btnColor="#fff"
               isIcon={true}
@@ -2415,7 +2471,7 @@ export default function GlobalModals() {
 
           {acquisitionData.type === 'character' && (
             <AcquisitionModal
-              title="キャラクター獲得！"
+              title={t('exchange:acquisition.characterTitle')}
               borderColor="#eab308"
               shadowColor="rgba(234, 179, 8, 0.5)"
               imageSrc={acquisitionData.image}
@@ -2428,8 +2484,10 @@ export default function GlobalModals() {
                 marginBottom: '20px',
                 boxShadow: '0 0 15px rgba(234, 179, 8, 0.3)',
               }}
-              itemName={acquisitionData.name}
-              itemTypeName="キャラクター"
+              itemName={
+                getCharacterName(acquisitionData.id) || acquisitionData.name
+              }
+              itemTypeName={t('exchange:itemTypes.character')}
               btnBg="linear-gradient(45deg, #eab308, #ca8a04)"
               btnColor="#fff"
               canClose={acquisitionData.canClose}
@@ -2439,7 +2497,7 @@ export default function GlobalModals() {
 
           {acquisitionData.type === 'stage' && (
             <AcquisitionModal
-              title="ステージ獲得！"
+              title={t('exchange:acquisition.stageTitle')}
               borderColor="#eab308"
               shadowColor="rgba(234, 179, 8, 0.5)"
               imageSrc={acquisitionData.image}
@@ -2452,8 +2510,10 @@ export default function GlobalModals() {
                 marginBottom: '20px',
                 boxShadow: '0 0 15px rgba(234, 179, 8, 0.3)',
               }}
-              itemName={acquisitionData.name}
-              itemTypeName="ステージ"
+              itemName={
+                getStageName(acquisitionData.id) || acquisitionData.name
+              }
+              itemTypeName={t('exchange:itemTypes.stage')}
               btnBg="linear-gradient(45deg, #eab308, #ca8a04)"
               btnColor="#fff"
               canClose={acquisitionData.canClose}
@@ -2463,7 +2523,7 @@ export default function GlobalModals() {
 
           {acquisitionData.type === 'battle_pass' && (
             <AcquisitionModal
-              title="バトルパス解放！"
+              title={t('exchange:acquisition.battlePassTitle')}
               borderColor="#eab308"
               shadowColor="rgba(234, 179, 8, 0.5)"
               imageSrc={acquisitionData.image}
@@ -2476,9 +2536,11 @@ export default function GlobalModals() {
                 marginBottom: '20px',
                 boxShadow: '0 0 15px rgba(234, 179, 8, 0.3)',
               }}
-              itemName={acquisitionData.name}
-              itemTypeName="バトルパス"
-              description="バトルパス画面で「進行中に設定」するとポイントが同期・加算されます。"
+              itemName={
+                getBattlePassName(acquisitionData.id) || acquisitionData.name
+              }
+              itemTypeName={t('exchange:itemTypes.battle_pass')}
+              description={t('exchange:battlePass.unlockedDesc')}
               btnBg="linear-gradient(45deg, #eab308, #ca8a04)"
               btnColor="#fff"
               canClose={acquisitionData.canClose}
@@ -2488,12 +2550,14 @@ export default function GlobalModals() {
 
           {acquisitionData.type === 'item' && (
             <AcquisitionModal
-              title={acquisitionData.title || 'アイテム獲得！'}
+              title={
+                acquisitionData.title || t('exchange:acquisition.itemTitle')
+              }
               borderColor="#eab308"
               shadowColor="rgba(234, 179, 8, 0.5)"
               iconEmoji={acquisitionData.iconEmoji || '🌟'}
               itemName={acquisitionData.name}
-              itemTypeName="アイテム"
+              itemTypeName={t('exchange:itemTypes.item')}
               description={acquisitionData.description}
               btnBg="linear-gradient(45deg, #eab308, #ca8a04)"
               btnColor="#000"
@@ -2577,8 +2641,9 @@ export default function GlobalModals() {
                   marginBottom: '30px',
                 }}
               >
-                {pointAcquisitionData.totalLabel || '現在の累計'}:{' '}
-                {pointAcquisitionData.totalPoints} Pt
+                {pointAcquisitionData.totalLabel ||
+                  t('exchange:acquisition.totalLabelDefault')}
+                : {pointAcquisitionData.totalPoints} Pt
               </p>
             )}
 
@@ -2665,7 +2730,7 @@ export default function GlobalModals() {
                 skinIdToUse,
                 'image'
               );
-              const displayTitle = getLeaderDisplayNameInfo(
+              const displayTitle = getLocalizedLeaderDisplayNameInfo(
                 charDetailData,
                 skinIdToUse
               ).fullName;
@@ -2718,7 +2783,8 @@ export default function GlobalModals() {
                         flexShrink: 0,
                       }}
                     >
-                      使いやすさ: {'★'.repeat(charDetailData.easeOfUse)}
+                      {t('screens:modals.easeOfUse')}{' '}
+                      {'★'.repeat(charDetailData.easeOfUse)}
                       {'☆'.repeat(3 - charDetailData.easeOfUse)}
                     </div>
                   )}
@@ -2744,7 +2810,11 @@ export default function GlobalModals() {
                         lineHeight: 1.4,
                       }}
                     >
-                      {skinDef?.description || charDetailData.desc}
+                      {getSkinDesc(
+                        skinIdToUse,
+                        charDetailData.id,
+                        skinDef?.description
+                      ) || getCharacterDesc(charDetailData)}
                     </p>
 
                     {effectiveLeaderSkill && (
@@ -2766,7 +2836,7 @@ export default function GlobalModals() {
                             marginBottom: '5px',
                           }}
                         >
-                          【リーダースキル】
+                          {t('ui:leaderSkillModal.headerBadge')}
                         </div>
                         <div
                           style={{
@@ -2775,9 +2845,11 @@ export default function GlobalModals() {
                             color: '#fff',
                           }}
                         >
-                          {effectiveLeaderSkill.name}{' '}
+                          {getLeaderSkillName(effectiveLeaderSkill)}{' '}
                           {effectiveLeaderSkill.cost
-                            ? `(必要SP: ${effectiveLeaderSkill.cost})`
+                            ? t('ui:leaderSkillModal.costFormat', {
+                                cost: effectiveLeaderSkill.cost,
+                              })
                             : ''}
                         </div>
                         <div
@@ -2787,7 +2859,7 @@ export default function GlobalModals() {
                             lineHeight: 1.3,
                           }}
                         >
-                          {effectiveLeaderSkill.desc}
+                          {getLeaderSkillDesc(effectiveLeaderSkill)}
                         </div>
                       </div>
                     )}
@@ -2817,7 +2889,7 @@ export default function GlobalModals() {
                   setLeaderSelectVisible(true);
                 }}
               >
-                リーダー変更
+                {t('screens:modals.changeLeader')}
               </button>
             )}
 
@@ -2867,7 +2939,7 @@ export default function GlobalModals() {
                   setSkinSelectionVisible(true);
                 }}
               >
-                ✨ スキン変更
+                {t('screens:modals.changeSkin')}
               </button>
             )}
 
@@ -2879,7 +2951,7 @@ export default function GlobalModals() {
                   window.closeCharDetailModal(e);
                 }}
               >
-                戻る
+                {t('common:actions.back')}
               </button>
               {!charDetailData.hideDecideButton && (
                 <button
@@ -2894,7 +2966,7 @@ export default function GlobalModals() {
                     confirmCharSelect?.();
                   }}
                 >
-                  決定
+                  {t('common:actions.confirm')}
                 </button>
               )}
             </div>
@@ -2936,7 +3008,7 @@ export default function GlobalModals() {
             }}
           >
             <h2 style={{ color: '#f8fafc', marginBottom: '20px' }}>
-              データ連携
+              {t('screens:modals.syncDataTitle')}
             </h2>
             <div
               style={{
@@ -2954,7 +3026,7 @@ export default function GlobalModals() {
                 }}
                 onClick={backupDataToXML}
               >
-                バックアップ
+                {t('screens:modals.backup')}
               </button>
               <button
                 className="btn"
@@ -2964,7 +3036,7 @@ export default function GlobalModals() {
                 }}
                 onClick={importDataFromXML}
               >
-                データ取込
+                {t('screens:modals.importData')}
               </button>
               <button
                 className="btn"
@@ -2973,7 +3045,7 @@ export default function GlobalModals() {
                   window.closeSyncDataModalState(e);
                 }}
               >
-                戻る
+                {t('common:actions.back')}
               </button>
             </div>
             <p
@@ -2985,7 +3057,7 @@ export default function GlobalModals() {
                 lineHeight: 1.4,
               }}
             >
-              バックアップしたXMLファイルを保存するか、保存したファイルからデータを復元できます。
+              {t('screens:modals.syncDataNote')}
             </p>
           </div>
         </div>
@@ -3029,7 +3101,7 @@ export default function GlobalModals() {
                 fontSize: '1.2rem',
               }}
             >
-              プレイヤーネーム登録
+              {t('screens:modals.playerNameTitle')}
             </h2>
             <p
               style={{
@@ -3039,13 +3111,13 @@ export default function GlobalModals() {
                 textAlign: 'center',
               }}
             >
-              プレイヤーネームを入力してください。
+              {t('screens:modals.playerNamePrompt')}
             </p>
             <input
               type="text"
               value={playerNameInput}
               onChange={(e) => setPlayerNameInput(e.target.value)}
-              placeholder="名前を入力..."
+              placeholder={t('screens:modals.playerNamePlaceholder')}
               maxLength="12"
               style={{
                 width: '100%',
@@ -3074,7 +3146,7 @@ export default function GlobalModals() {
                 }}
                 onClick={window.closePlayerNameModalState}
               >
-                キャンセル
+                {t('common:actions.cancel')}
               </button>
               <button
                 className="btn"
@@ -3104,7 +3176,7 @@ export default function GlobalModals() {
                   }
                 }}
               >
-                完了
+                {t('screens:modals.done')}
               </button>
             </div>
           </div>
@@ -3150,7 +3222,7 @@ export default function GlobalModals() {
                 fontSize: '1.2rem',
               }}
             >
-              プレイマット設定
+              {t('screens:modals.playmatTitle')}
             </h2>
 
             <div
@@ -3189,7 +3261,7 @@ export default function GlobalModals() {
                   }
                 }}
               >
-                未選択
+                {t('screens:modals.unselected')}
               </div>
 
               {(() => {
@@ -3217,9 +3289,9 @@ export default function GlobalModals() {
                         marginTop: '20px',
                       }}
                     >
-                      解放済みのプレイマットがありません。
+                      {t('screens:modals.noPlaymatsLine1')}
                       <br />
-                      実績を達成して入手しましょう！
+                      {t('screens:modals.noPlaymatsLine2')}
                     </div>
                   );
                 }
@@ -3269,7 +3341,7 @@ export default function GlobalModals() {
                             height: '100%',
                             objectFit: 'cover',
                           }}
-                          alt={p.name}
+                          alt={getPlaymatName(p)}
                         />
                       </div>
                       <div
@@ -3279,7 +3351,7 @@ export default function GlobalModals() {
                           fontSize: '0.9rem',
                         }}
                       >
-                        {p.name}
+                        {getPlaymatName(p)}
                       </div>
                     </div>
                   );
@@ -3302,7 +3374,7 @@ export default function GlobalModals() {
                   window.closePlaymatSelectionModalState(e);
                 }}
               >
-                戻る
+                {t('common:actions.back')}
               </button>
             </div>
           </div>
@@ -3334,7 +3406,7 @@ export default function GlobalModals() {
               padding: '20px',
               width: '90%',
               maxWidth: '400px',
-              maxHeight: '85vh',
+              maxHeight: '85dvh',
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
@@ -3348,7 +3420,7 @@ export default function GlobalModals() {
                 fontSize: '1.2rem',
               }}
             >
-              スキン変更
+              {t('screens:modals.changeSkinTitle')}
             </h2>
 
             <div
@@ -3534,7 +3606,12 @@ export default function GlobalModals() {
                           flexDirection: 'column',
                         }}
                       >
-                        <span>{skinDef.name}</span>
+                        <span>
+                          {skinId === 'default'
+                            ? t('screens:modals.defaultSkin')
+                            : getSkinName(skinId, charDetailData.id) ||
+                              skinDef.name}
+                        </span>
                         {!isUnlocked && (
                           <span
                             style={{
@@ -3543,8 +3620,12 @@ export default function GlobalModals() {
                               fontWeight: 'normal',
                             }}
                           >
-                            未解放 (
-                            {skinDef.unlockCondition || '試練交換所で入手'})
+                            {t('screens:modals.skinLocked', {
+                              condition: getSkinUnlockCondition(
+                                skinDef.unlockCondition,
+                                skinId
+                              ),
+                            })}
                           </span>
                         )}
                       </div>
@@ -3561,7 +3642,7 @@ export default function GlobalModals() {
                     marginTop: '20px',
                   }}
                 >
-                  このキャラクターには変更可能なスキンがありません。
+                  {t('screens:modals.noSkinsAvailable')}
                 </div>
               )}
             </div>
@@ -3582,7 +3663,7 @@ export default function GlobalModals() {
                   setSkinSelectionVisible(false);
                 }}
               >
-                戻る
+                {t('common:actions.back')}
               </button>
             </div>
           </div>
@@ -3614,7 +3695,7 @@ export default function GlobalModals() {
               padding: '20px',
               width: '90%',
               maxWidth: '400px',
-              maxHeight: '85vh',
+              maxHeight: '85dvh',
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
@@ -3628,7 +3709,7 @@ export default function GlobalModals() {
                 fontSize: '1.2rem',
               }}
             >
-              リーダー変更
+              {t('screens:modals.changeLeader')}
             </h2>
 
             <div
@@ -3812,7 +3893,7 @@ export default function GlobalModals() {
                           flexDirection: 'column',
                         }}
                       >
-                        <span>{char.name}</span>
+                        <span>{getCharacterName(char.id)}</span>
                       </div>
                     </div>
                   );
@@ -3836,7 +3917,7 @@ export default function GlobalModals() {
                   setLeaderSelectVisible(false);
                 }}
               >
-                戻る
+                {t('common:actions.back')}
               </button>
             </div>
           </div>
@@ -3871,7 +3952,7 @@ export default function GlobalModals() {
               id="skill-confirm-name"
               style={{ color: '#facc15', marginBottom: '10px' }}
             >
-              {skillConfirmData.skill.name}
+              {getLeaderSkillName(skillConfirmData.skill)}
             </h2>
             <p
               id="skill-confirm-desc"
@@ -3883,7 +3964,7 @@ export default function GlobalModals() {
                 lineHeight: 1.4,
               }}
             >
-              {skillConfirmData.skill.desc}
+              {getLeaderSkillDesc(skillConfirmData.skill)}
             </p>
             <div
               id="skill-confirm-status"
@@ -3902,7 +3983,7 @@ export default function GlobalModals() {
                 style={{ flex: 1, background: '#475569', marginTop: 0 }}
                 onClick={window.closeSkillConfirmModalReact}
               >
-                閉じる
+                {t('ui:leaderSkillModal.close')}
               </button>
               {skillConfirmData.canExecute && (
                 <button
@@ -3919,7 +4000,7 @@ export default function GlobalModals() {
                       skillConfirmData.onExecute();
                   }}
                 >
-                  使用する
+                  {t('ui:leaderSkillModal.use')}
                 </button>
               )}
             </div>
@@ -3962,7 +4043,9 @@ export default function GlobalModals() {
                 flexShrink: 0,
               }}
             >
-              {skillChoiceData.isForce ? '相手のスキルを選択' : 'スキルを選択'}{' '}
+              {skillChoiceData.isForce
+                ? t('battle:modals.selectOpponentSkill')
+                : t('battle:modals.selectSkill')}{' '}
               {skillChoiceData.maxChoices > 1
                 ? `(${skillChoiceData.selectedIndices.length}/${skillChoiceData.maxChoices})`
                 : ''}
@@ -3979,11 +4062,6 @@ export default function GlobalModals() {
               }}
             >
               {skillChoiceData.choices.map((sk, idx) => {
-                const skillDef = SKILLS[sk.id] || {
-                  name: '不明',
-                  icon: '❓',
-                  desc: () => '',
-                };
                 const badgeInfo = getSkillBadgeInfo(sk);
                 const isSelected =
                   skillChoiceData.selectedIndices.includes(idx);
@@ -4059,10 +4137,7 @@ export default function GlobalModals() {
                       }}
                     >
                       {(() => {
-                        const rawDesc =
-                          typeof skillDef.desc === 'function'
-                            ? skillDef.desc(sk.value, sk)
-                            : skillDef.desc;
+                        const rawDesc = getSkillDesc(sk.id, sk.value, sk);
                         if (Array.isArray(rawDesc)) {
                           return rawDesc.map((part, i) => {
                             if (part.type === 'link') {
@@ -4084,11 +4159,14 @@ export default function GlobalModals() {
                                       ).filter(
                                         (c) =>
                                           !c.isToken &&
-                                          typeof c.name === 'string' &&
-                                          c.name.includes(keyword)
+                                          !hasSkill(c, 'all_forms') &&
+                                          matchesCardKeyword(c, keyword)
                                       );
                                       setCardListModalData({
-                                        title: `「${keyword}」カード一覧`,
+                                        title: t(
+                                          'ui:cardDetail.keywordCardsModalTitle',
+                                          { keyword: getKeywordLabel(keyword) }
+                                        ),
                                         keyword,
                                         cards: matchedCards,
                                       });
@@ -4097,8 +4175,7 @@ export default function GlobalModals() {
                                     if (part.targetSkillId || part.skillId) {
                                       const sId =
                                         part.targetSkillId || part.skillId;
-                                      const skDef = SKILLS?.[sId];
-                                      const skName = skDef ? skDef.name : sId;
+                                      const skName = getSkillName(sId);
                                       const matchedCards = (
                                         CARD_MASTER || []
                                       ).filter(
@@ -4106,7 +4183,10 @@ export default function GlobalModals() {
                                           !c.isToken && hasSkillDeep(c, sId)
                                       );
                                       setCardListModalData({
-                                        title: `「${skName}」カード一覧`,
+                                        title: t(
+                                          'ui:cardDetail.skillCardsModalTitle',
+                                          { skill: skName }
+                                        ),
                                         cards: matchedCards,
                                       });
                                       return;
@@ -4173,7 +4253,7 @@ export default function GlobalModals() {
                 if (onSelect) onSelect(selectedSkills);
               }}
             >
-              決定
+              {t('battle:modals.confirm')}
             </button>
           </div>
         </div>
@@ -4192,8 +4272,9 @@ export default function GlobalModals() {
           >
             <h2 style={{ color: '#facc15', marginBottom: '10px' }}>
               {discardSelectionData.isViewOnly
-                ? '墓地一覧'
-                : discardSelectionData.title || '復活させるカードを選択'}
+                ? t('battle:modals.graveyardTitle')
+                : discardSelectionData.title ||
+                  t('battle:modals.resurrectDefaultTitle')}
             </h2>
             {!discardSelectionData.isViewOnly && (
               <p
@@ -4204,7 +4285,9 @@ export default function GlobalModals() {
                 }}
               >
                 {discardSelectionData.desc ||
-                  `パワー${discardSelectionData.maxPow}以下のカードを1枚場に出します。`}
+                  t('battle:modals.resurrectDefaultDesc', {
+                    power: discardSelectionData.maxPow,
+                  })}
               </p>
             )}
             {discardSelectionData.isDual && (
@@ -4230,7 +4313,7 @@ export default function GlobalModals() {
                     }));
                   }}
                 >
-                  自分の墓地
+                  {t('battle:modals.myGraveyard')}
                 </button>
                 <button
                   className="btn"
@@ -4251,7 +4334,7 @@ export default function GlobalModals() {
                     }));
                   }}
                 >
-                  相手の墓地
+                  {t('battle:modals.opponentGraveyard')}
                 </button>
               </div>
             )}
@@ -4439,7 +4522,7 @@ export default function GlobalModals() {
                           textOverflow: 'ellipsis',
                         }}
                       >
-                        {cardItem.name}
+                        {getCardName(cardItem)}
                       </div>
                     </div>
                   );
@@ -4467,7 +4550,10 @@ export default function GlobalModals() {
                               textAlign: 'left',
                             }}
                           >
-                            {sec.label}（{sec.cards.length}枚）
+                            {t('battle:modals.sectionHeader', {
+                              label: sec.label,
+                              count: sec.cards.length,
+                            })}
                           </div>
                           <div className="card-list-grid-3col">
                             {sec.cards.map((cardItem, idx) =>
@@ -4484,7 +4570,9 @@ export default function GlobalModals() {
                                 }}
                               >
                                 {sec.emptyText ||
-                                  `${sec.label}に対象カードがありません`}
+                                  t('battle:modals.sectionEmpty', {
+                                    label: sec.label,
+                                  })}
                               </div>
                             )}
                           </div>
@@ -4514,7 +4602,7 @@ export default function GlobalModals() {
                           padding: '20px',
                         }}
                       >
-                        墓地にはカードがありません
+                        {t('battle:modals.graveyardEmpty')}
                       </div>
                     )}
                   </div>
@@ -4601,8 +4689,11 @@ export default function GlobalModals() {
                     }}
                   >
                     {isMulti
-                      ? `決定 (${discardSelectionData.selectedItems.length}/${discardSelectionData.maxChoices})`
-                      : '決定'}
+                      ? t('battle:modals.confirmWithCount', {
+                          current: discardSelectionData.selectedItems.length,
+                          max: discardSelectionData.maxChoices,
+                        })
+                      : t('battle:modals.confirm')}
                   </button>
                 );
               })()}
@@ -4624,7 +4715,7 @@ export default function GlobalModals() {
                     if (cb) cb(null);
                   }}
                 >
-                  キャンセル
+                  {t('common:actions.cancel')}
                 </button>
               )}
             {discardSelectionData.isViewOnly && (
@@ -4640,7 +4731,7 @@ export default function GlobalModals() {
                   setDiscardSelectionData(null);
                 }}
               >
-                閉じる
+                {t('common:actions.close')}
               </button>
             )}
           </div>
@@ -4718,7 +4809,7 @@ export default function GlobalModals() {
                 textAlign: 'center',
               }}
             >
-              プロフィール
+              {t('screens:modals.profileTitle')}
             </h2>
 
             {/* アバター & プレイヤー名メイン表示 (横並び) */}
@@ -4829,7 +4920,7 @@ export default function GlobalModals() {
                     wordBreak: 'break-all',
                   }}
                 >
-                  {profileNameInput || DEFAULT_PLAYER_NAME}
+                  {formatPlayerDisplayName(profileNameInput)}
                 </span>
                 <span style={{ fontSize: '0.9rem', opacity: 0.8 }}>✏️</span>
               </div>
@@ -4856,7 +4947,7 @@ export default function GlobalModals() {
                   fontWeight: 'bold',
                 }}
               >
-                お気に入りカード
+                {t('screens:modals.favoriteCard')}
               </span>
 
               <div
@@ -4873,7 +4964,7 @@ export default function GlobalModals() {
               >
                 <FavoriteCardDisplay
                   favoriteCard={favoriteCardState}
-                  placeholderText="タップしてカードを選択"
+                  placeholderText={t('screens:modals.tapToSelectCard')}
                 />
               </div>
 
@@ -4904,7 +4995,9 @@ export default function GlobalModals() {
                     }}
                     onClick={handleToggleFavCardShine}
                   >
-                    {isFavShine ? '🌟 シャインON' : '🌟 シャインOFF'}
+                    {isFavShine
+                      ? t('ui:cardDetail.shineOn')
+                      : t('ui:cardDetail.shineOff')}
                   </button>
 
                   {isFavPremiumUnlocked && (
@@ -4923,7 +5016,9 @@ export default function GlobalModals() {
                       }}
                       onClick={handleToggleFavCardPremium}
                     >
-                      {isFavPremium ? '✨ プレミアムON' : '✨ プレミアムOFF'}
+                      {isFavPremium
+                        ? t('ui:cardDetail.premiumOn')
+                        : t('ui:cardDetail.premiumOff')}
                     </button>
                   )}
                 </div>
@@ -4952,7 +5047,7 @@ export default function GlobalModals() {
                   setProfileModalVisible(false);
                 }}
               >
-                キャンセル
+                {t('common:actions.cancel')}
               </button>
               <button
                 className="btn"
@@ -4966,7 +5061,7 @@ export default function GlobalModals() {
                   playSound?.(SOUNDS?.seClick);
                   const trimmed = (profileNameInput || '').trim();
                   if (!trimmed) {
-                    showAlertModal?.('プレイヤー名を入力してください。');
+                    showAlertModal?.(t('screens:modals.enterPlayerNameAlert'));
                     return;
                   }
 
@@ -4993,7 +5088,7 @@ export default function GlobalModals() {
                   setProfileModalVisible(false);
                 }}
               >
-                保存して閉じる
+                {t('screens:modals.saveAndClose')}
               </button>
             </div>
           </div>
@@ -5027,7 +5122,7 @@ export default function GlobalModals() {
                 textAlign: 'center',
               }}
             >
-              アイコン選択
+              {t('screens:modals.iconSelectTitle')}
             </h3>
 
             <div
@@ -5049,9 +5144,12 @@ export default function GlobalModals() {
                     setProfileIconInput(icon.id);
                     setIconSelectModalOpen(false);
                   }}
-                  title={icon.name}
+                  title={getAvatarIconName(icon)}
                 >
-                  <img src={appendVersionQuery(icon.path)} alt={icon.name} />
+                  <img
+                    src={appendVersionQuery(icon.path)}
+                    alt={getAvatarIconName(icon)}
+                  />
                   <img
                     src={appendVersionQuery('assets/icons/iconframe_gold.webp')}
                     alt=""
@@ -5084,7 +5182,7 @@ export default function GlobalModals() {
                   setIconSelectModalOpen(false);
                 }}
               >
-                キャンセル
+                {t('common:actions.cancel')}
               </button>
             </div>
           </div>
@@ -5138,7 +5236,7 @@ export default function GlobalModals() {
                 textAlign: 'center',
               }}
             >
-              プロフィール
+              {t('screens:modals.profileTitle')}
             </h2>
 
             {/* アバター & プレイヤー名（横並び・編集不可） */}
@@ -5215,12 +5313,12 @@ export default function GlobalModals() {
                   fontWeight: 'bold',
                 }}
               >
-                お気に入りカード
+                {t('screens:modals.favoriteCard')}
               </span>
 
               <FavoriteCardDisplay
                 favoriteCard={viewProfileData}
-                placeholderText="未設定"
+                placeholderText={t('screens:modals.unset')}
               />
             </div>
 
@@ -5245,7 +5343,7 @@ export default function GlobalModals() {
                   setViewProfileData(null);
                 }}
               >
-                閉じる
+                {t('common:actions.close')}
               </button>
             </div>
           </div>

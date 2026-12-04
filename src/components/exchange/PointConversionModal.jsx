@@ -8,6 +8,7 @@
  */
 
 import { useCallback, useMemo, useState } from 'react';
+import { useI18n } from '../../i18n/index.js';
 import {
   addConvertedPointsByMode,
   savePointsToServer,
@@ -34,6 +35,7 @@ export default function PointConversionModal({
   onSuccess,
   onClose,
 }) {
+  const { t } = useI18n();
   // 各モードの最新所持ポイント・累計ポイントの取得
   const modeDataMap = useMemo(() => {
     const map = {};
@@ -387,7 +389,7 @@ export default function PointConversionModal({
               gap: '6px',
             }}
           >
-            <span>💎</span> ポイント一括変換
+            <span>💎</span> {t('exchange:conversionModal.title')}
           </h3>
           <div
             style={{
@@ -396,7 +398,7 @@ export default function PointConversionModal({
               marginTop: '4px',
             }}
           >
-            各イベントのポイントを共通ポイントに変換します
+            {t('exchange:conversionModal.subtitle')}
           </div>
         </div>
 
@@ -424,7 +426,7 @@ export default function PointConversionModal({
                 borderRadius: '4px',
               }}
             >
-              全最大
+              {t('exchange:conversionModal.allMax')}
             </button>
             <button
               className="btn"
@@ -440,7 +442,7 @@ export default function PointConversionModal({
                 borderRadius: '4px',
               }}
             >
-              リセット
+              {t('exchange:conversionModal.reset')}
             </button>
           </div>
         </div>
@@ -509,11 +511,13 @@ export default function PointConversionModal({
                         color: mode.color,
                       }}
                     >
-                      {mode.label}
+                      {t(`exchange:pointLabels.${mode.id}`, {
+                        defaultValue: mode.label,
+                      })}
                     </span>
                   </div>
                   <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>
-                    所持:{' '}
+                    {t('exchange:conversionModal.ownedLabel')}{' '}
                     <strong
                       style={{
                         color: available > 0 ? '#ffffff' : '#64748b',
@@ -651,7 +655,7 @@ export default function PointConversionModal({
                         border: 'none',
                       }}
                     >
-                      最大
+                      {t('exchange:conversionModal.max')}
                     </button>
                     {/* 個別リセットボタン */}
                     <button
@@ -667,7 +671,7 @@ export default function PointConversionModal({
                         borderRadius: '4px',
                         border: 'none',
                       }}
-                      title="このモードを0にする"
+                      title={t('exchange:conversionModal.resetModeTooltip')}
                     >
                       0
                     </button>
@@ -702,7 +706,7 @@ export default function PointConversionModal({
               fontSize: '0.92rem',
             }}
           >
-            <span>獲得ポイント</span>
+            <span>{t('exchange:conversionModal.gainedPoints')}</span>
             <span style={{ fontSize: '1.1rem' }}>+{totalConvertAmount} Pt</span>
           </div>
 
@@ -714,7 +718,7 @@ export default function PointConversionModal({
               color: '#cbd5e1',
             }}
           >
-            <span>共通ポイント残高</span>
+            <span>{t('exchange:conversionModal.commonBalance')}</span>
             <span>
               {commonPoints} Pt →{' '}
               <strong style={{ color: '#4ade80' }}>
@@ -736,7 +740,7 @@ export default function PointConversionModal({
             border: '1px solid rgba(239, 68, 68, 0.25)',
           }}
         >
-          ⚠ 一度変換したポイントは元に戻せません
+          {t('exchange:conversionModal.irreversibleWarning')}
         </div>
 
         {/* アクションボタン */}
@@ -760,7 +764,7 @@ export default function PointConversionModal({
             }}
             onClick={handleClose}
           >
-            キャンセル
+            {t('common:actions.cancel')}
           </button>
           <button
             className="btn"
@@ -785,10 +789,12 @@ export default function PointConversionModal({
             onClick={handleExecuteBatchConversion}
           >
             {isProcessing
-              ? '変換中...'
+              ? t('exchange:conversionModal.converting')
               : canConvert
-                ? `変換 (合計 ${totalConvertAmount} Pt)`
-                : '変換 0 Pt'}
+                ? t('exchange:conversionModal.convertTotal', {
+                    amount: totalConvertAmount,
+                  })
+                : t('exchange:conversionModal.convertZero')}
           </button>
         </div>
       </div>

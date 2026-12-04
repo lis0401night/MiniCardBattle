@@ -1,4 +1,10 @@
 import { useMemo, useRef, useState } from 'react';
+import { useI18n } from '../../i18n/index.js';
+import { getRarityLabel, getSkillName } from '../../i18n/masterAccessors.js';
+import {
+  getSkillCategoryName,
+  getSkillGroupName,
+} from '../../i18n/skillDescResolver.js';
 import { OWNERSHIP_FILTERS } from '../../hooks/useCardFilterSort.js';
 import { CARD_MASTER } from '../../utils/constants/cards.js';
 import { MAX_CARD_COPIES } from '../../utils/constants/config.js';
@@ -32,6 +38,7 @@ export default function CardFilterModal({
   onReset,
   defaultOwnership = 'include_unowned',
 }) {
+  const { t } = useI18n();
   const [isSkillAccordionOpen, setIsSkillAccordionOpen] = useState(false);
   const modalContentRef = useRef(null);
   const skillAccordionRef = useRef(null);
@@ -109,7 +116,7 @@ export default function CardFilterModal({
             flexShrink: 0,
           }}
         >
-          フィルター
+          {t('ui:filter.title')}
         </h3>
 
         {/* スクロールエリア */}
@@ -135,7 +142,7 @@ export default function CardFilterModal({
                 marginBottom: '8px',
               }}
             >
-              カード名
+              {t('ui:filter.cardName')}
             </div>
             <input
               type="text"
@@ -143,7 +150,7 @@ export default function CardFilterModal({
               onChange={(e) =>
                 setTempFilters({ ...tempFilters, name: e.target.value })
               }
-              placeholder="カード名で検索..."
+              placeholder={t('ui:filter.cardNamePlaceholder')}
               style={{
                 background: '#334155',
                 color: '#fff',
@@ -167,15 +174,23 @@ export default function CardFilterModal({
                 marginBottom: '8px',
               }}
             >
-              所持
+              {t('ui:filter.ownership')}
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
               {[
-                { id: OWNERSHIP_FILTERS.OWNED_ONLY, label: '所持のみ' },
-                { id: OWNERSHIP_FILTERS.INCLUDE_UNOWNED, label: '未所持含む' },
+                {
+                  id: OWNERSHIP_FILTERS.OWNED_ONLY,
+                  label: t('ui:filter.ownershipOwned'),
+                },
+                {
+                  id: OWNERSHIP_FILTERS.INCLUDE_UNOWNED,
+                  label: t('ui:filter.ownershipAll'),
+                },
                 {
                   id: OWNERSHIP_FILTERS.THREE_OR_LESS,
-                  label: `${MAX_CARD_COPIES - 1}枚以下のみ`,
+                  label: t('ui:filter.ownershipThreeOrLessFormat', {
+                    max: MAX_CARD_COPIES - 1,
+                  }),
                 },
               ].map((opt) => {
                 const isSelected =
@@ -218,12 +233,13 @@ export default function CardFilterModal({
                 marginBottom: '8px',
               }}
             >
-              レアリティ
+              {t('ui:filter.rarity')}
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
               {availableRarities.map((r) => (
                 <div
                   key={`r-${r}`}
+                  title={getRarityLabel(r)}
                   onClick={() => toggleTempFilter('rarity', r)}
                   style={{
                     padding: '6px 12px',
@@ -255,7 +271,7 @@ export default function CardFilterModal({
                 marginBottom: '8px',
               }}
             >
-              パワー
+              {t('ui:filter.power')}
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
               {availablePowers.map((pow) => (
@@ -325,7 +341,7 @@ export default function CardFilterModal({
                       : '#94a3b8',
                 }}
               >
-                能力 ※2回クリックで除外
+                {t('ui:filter.skillsLabel')}
               </span>
               <span>{isSkillAccordionOpen ? '▲' : '▼'}</span>
             </div>
@@ -370,7 +386,7 @@ export default function CardFilterModal({
                           marginBottom: '4px',
                         }}
                       >
-                        {category.name}
+                        {getSkillCategoryName(category.id, category.name)}
                       </div>
                       <div
                         style={{
@@ -400,7 +416,7 @@ export default function CardFilterModal({
                                 fontWeight: 'bold',
                               }}
                             >
-                              {group.name}
+                              {getSkillGroupName(group.name)}
                             </div>
                             <div
                               style={{
@@ -453,7 +469,7 @@ export default function CardFilterModal({
                                     }}
                                   >
                                     <SkillIcon icon={skillDef.icon} />
-                                    <span>{skillDef.name}</span>
+                                    <span>{getSkillName(sk)}</span>
                                   </div>
                                 );
                               })}
@@ -495,7 +511,7 @@ export default function CardFilterModal({
               onReset();
             }}
           >
-            リセット
+            {t('ui:filter.reset')}
           </button>
           <button
             className="btn"
@@ -513,7 +529,7 @@ export default function CardFilterModal({
               onClose();
             }}
           >
-            閉じる
+            {t('common:actions.close')}
           </button>
           <button
             className="btn"
@@ -531,7 +547,7 @@ export default function CardFilterModal({
               onApply();
             }}
           >
-            適用
+            {t('ui:filter.apply')}
           </button>
         </div>
       </div>

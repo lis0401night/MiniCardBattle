@@ -1,3 +1,4 @@
+import { t } from '../../i18n/index.js';
 import { showAlertModal } from '../../services/uiModals.js';
 import { GameState } from '../../state/gameState.js';
 import { PLAYMAT_MASTER } from '../../utils/constants/playmats.js';
@@ -285,7 +286,7 @@ export default function Board({
                   (GameState.isPlacementMode ||
                     GameState.selectedCardIndex !== null)
                 ) {
-                  showAlertModal('封印されています');
+                  showAlertModal(t('battle:constraints.sealed'));
                   return;
                 }
                 // 空セルのクリックも親に通知する
@@ -308,7 +309,7 @@ export default function Board({
                       (GameState.isPlacementMode ||
                         GameState.selectedCardIndex !== null)
                     ) {
-                      showAlertModal('封印されています');
+                      showAlertModal(t('battle:constraints.sealed'));
                       return;
                     }
                     onCellClick(lane, 'player', card);

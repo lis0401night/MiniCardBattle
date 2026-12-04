@@ -1,3 +1,4 @@
+import { useI18n } from '../i18n/index.js';
 import { playSound, switchScreen } from '../utils/gameUtils.js';
 import { SOUNDS } from '../utils/sounds.js';
 
@@ -12,21 +13,26 @@ import { SOUNDS } from '../utils/sounds.js';
  *     ※ goToModeSelect, showEventMenu 等のヘルパーは内部でplaySound済みのため、
  *       このモードでは音の二重再生を防止できる
  *
- * @param {string}   to        - 遷移先の画面ID（クリック音を自動再生）
- * @param {Function} onClick   - カスタムクリックハンドラー（音の再生はハンドラー側の責任）
- * @param {string}   label     - ボタンのラベル（デフォルト: '戻る'）
- * @param {Object}   style     - 追加のインラインスタイル
- * @param {string}   className - CSSクラス名（デフォルト: 'btn'）
- * @param {boolean}  disabled  - 無効状態
+ * @param {object} props - コンポーネントのプロパティ
+ * @param {string} [props.to] - 遷移先の画面ID（クリック音を自動再生）
+ * @param {Function} [props.onClick] - カスタムクリックハンドラー（音の再生はハンドラー側の責任）
+ * @param {string} [props.label] - ボタンのラベル（省略時は現在言語の「戻る / Back」）
+ * @param {Object} [props.style] - 追加のインラインスタイル
+ * @param {string} [props.className] - CSSクラス名（デフォルト: 'btn'）
+ * @param {boolean} [props.disabled] - 無効状態
+ * @returns {import('react').ReactElement} 戻るボタン要素
  */
 export default function BackButton({
   to,
   onClick,
-  label = '戻る',
+  label,
   style,
   className,
   disabled,
 }) {
+  const { t } = useI18n();
+  const resolvedLabel = label ?? t('common:actions.back');
+
   const handleClick = () => {
     if (disabled) return;
     if (onClick) {
@@ -46,7 +52,7 @@ export default function BackButton({
       onClick={handleClick}
       disabled={disabled}
     >
-      {label}
+      {resolvedLabel}
     </button>
   );
 }
