@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import BackButton from '../components/BackButton.jsx';
+import { useI18n } from '../i18n/index.js';
 import { playSound } from '../utils/gameUtils.js';
 import { SOUNDS } from '../utils/sounds.js';
 import { appendVersionQuery } from '../utils/constants/config.js';
@@ -40,6 +41,7 @@ function resolveUnlockState(unlocks, id) {
  * @returns {import('react').ReactElement} 開放設定画面
  */
 export default function ChallengeUnlockScreen() {
+  const { t } = useI18n();
   const [totalPoints] = useState(
     () =>
       parseInt(
@@ -103,10 +105,10 @@ export default function ChallengeUnlockScreen() {
             textShadow: '0 0 15px rgba(192, 132, 252, 0.6)',
           }}
         >
-          開放
+          {t('modes:dungeon.unlockTitle')}
         </h2>
         <div style={{ fontSize: '0.9rem', color: '#cbd5e1' }}>
-          総試練ポイント: {totalPoints}
+          {t('modes:dungeon.unlockTotalPoints', { points: totalPoints })}
         </div>
       </div>
 
@@ -160,11 +162,13 @@ export default function ChallengeUnlockScreen() {
                       marginBottom: '4px',
                     }}
                   >
-                    {item.name}
+                    {t(`modes:dungeon.unlockItems.${item.id}`, {
+                      defaultValue: item.name,
+                    })}
                   </div>
                   {!isUnlocked && (
                     <div style={{ color: '#ef4444', fontSize: '0.8rem' }}>
-                      未開放（必要な総試練ポイント：{item.cost}）
+                      {t('modes:dungeon.unlockLocked', { cost: item.cost })}
                     </div>
                   )}
                 </div>

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import BackButton from '../components/BackButton.jsx';
+import { useI18n } from '../i18n/index.js';
 import { GameState } from '../state/gameState.js';
 import { CHAR_FORTUNE_HANDICAPS } from '../utils/constants/fortuneHandicaps.js';
 import { appendVersionQuery } from '../utils/constants/config.js';
@@ -19,6 +20,7 @@ const MAX_TOTAL_HANDICAP_POINTS = 24;
  * @returns {JSX.Element} 特級目標設定画面
  */
 export default function FortuneHandicapScreen() {
+  const { t } = useI18n();
   const enemyCharId =
     typeof GameState !== 'undefined' && GameState.gameMode
       ? getEventEnemyCharId(GameState.gameMode) || 'automata'
@@ -50,14 +52,13 @@ export default function FortuneHandicapScreen() {
     const isON = !!handicaps[id];
     if (!isON && totalPoints + cost > MAX_TOTAL_HANDICAP_POINTS) {
       playSound(SOUNDS?.seError || SOUNDS?.seClick);
+      const maxMsg = t('modes:fortune.maxPointsAlert', {
+        max: MAX_TOTAL_HANDICAP_POINTS,
+      });
       if (window.showAlertModalHook) {
-        window.showAlertModalHook(
-          `特級目標の合計ポイントは最大${MAX_TOTAL_HANDICAP_POINTS}ポイントまでです。`
-        );
+        window.showAlertModalHook(maxMsg);
       } else {
-        alert(
-          `特級目標の合計ポイントは最大${MAX_TOTAL_HANDICAP_POINTS}ポイントまでです。`
-        );
+        alert(maxMsg);
       }
       return;
     }
@@ -96,7 +97,7 @@ export default function FortuneHandicapScreen() {
             textShadow: '0 0 15px rgba(249, 115, 22, 0.6)',
           }}
         >
-          特級目標
+          {t('modes:fortune.handicapTitle')}
         </h2>
       </div>
 
@@ -149,7 +150,10 @@ export default function FortuneHandicapScreen() {
                 marginBottom: '6px',
               }}
             >
-              合計目標値: {totalPoints} / {MAX_TOTAL_HANDICAP_POINTS}
+              {t('modes:fortune.totalTargetValue', {
+                current: totalPoints,
+                max: MAX_TOTAL_HANDICAP_POINTS,
+              })}
             </div>
             {/* ゲージバー（目盛り付き） */}
             <div
@@ -250,7 +254,9 @@ export default function FortuneHandicapScreen() {
                       marginBottom: '2px',
                     }}
                   >
-                    {item.name}
+                    {t(`modes:fortune.handicaps.${item.id}`, {
+                      defaultValue: item.name,
+                    })}
                   </div>
                 </div>
 

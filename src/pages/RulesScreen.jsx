@@ -1,24 +1,53 @@
 import ScreenLayout from '../components/common/ScreenLayout.jsx';
 import { useEasterEgg } from '../hooks/useEasterEgg.js';
+import { tSegments, useI18n } from '../i18n/index.js';
 import { playSound, switchScreen } from '../utils/gameUtils.js';
 import { SOUNDS } from '../utils/sounds.js';
 
 /**
+ * 構造化セグメント配列をインラインテキストおよび強調要素（<b>）として描画する。
+ *
+ * @param {Array<{type: string, value: string}>} segments - tSegments が生成したセグメント配列
+ * @returns {Array<import('react').ReactNode>} 描画用ノード配列
+ */
+function renderRuleSegments(segments) {
+  return segments.map((seg, idx) =>
+    seg.type === 'bold' ? (
+      <b key={idx}>{seg.value}</b>
+    ) : (
+      <span key={idx}>{seg.value}</span>
+    )
+  );
+}
+
+/**
  * ソロルール説明画面
  * useEasterEggカスタムフックによりデバッグモード起動処理をスマートに共通化。
+ *
  * @returns {import('react').ReactElement} ルール画面
  */
 export default function RulesScreen() {
+  const { t } = useI18n('rules');
+
   // 「ルール」タイトルを10回クリックでデバッグバトル画面を起動
   const handleTitleClick = useEasterEgg(() => {
     playSound(SOUNDS?.seClick);
     switchScreen?.('screen-debug-battle');
   });
 
+  const attackSegments = tSegments('rules:solo.attackLine', {
+    turnStart: { type: 'bold', value: t('rules:solo.attackTurnStart') },
+    attack: { type: 'bold', value: t('rules:solo.attackWord') },
+  });
+
+  const deckOutSegments = tSegments('rules:solo.deckOutLine', {
+    penalty: { type: 'bold', value: t('rules:solo.deckOutPenalty') },
+  });
+
   return (
     <ScreenLayout
       id="screen-rules"
-      title="ルール"
+      title={t('rules:common.title')}
       titleColor="#facc15"
       backgroundImage="background_select.webp"
       onTitleClick={handleTitleClick}
@@ -26,62 +55,52 @@ export default function RulesScreen() {
     >
       <div className="rule-box">
         <div className="rule-section">
-          <div className="rule-category">【デッキ編成】</div>
+          <div className="rule-category">{t('rules:solo.deckCategory')}</div>
           <ul>
-            <li>デッキに同じカードは4枚まで入れられます。</li>
+            <li>{t('rules:solo.deckCopyLimit')}</li>
           </ul>
         </div>
         <div className="rule-section">
-          <div className="rule-category">【バトル】</div>
+          <div className="rule-category">{t('rules:solo.battleCategory')}</div>
           <ul>
             <li>
-              毎ターン、手札から1枚を自分のレーンに召喚します。
+              {t('rules:solo.summonEachTurn')}
               <span style={{ color: '#94a3b8' }}>
-                （先攻1ターン目は中央のみに召喚できます）
+                {t('rules:solo.firstTurnNote')}
               </span>
             </li>
-            <li>置き直しの場合、下のカードは破棄されます。</li>
-            <li>
-              <b>自分のターン開始時</b>に、場のカードが一斉に正面へ<b>攻撃</b>
-              します。
-            </li>
-            <li>
-              正面に敵がいれば戦闘となり、お互いにパワー分ダメージを与えます。
-            </li>
-            <li>正面が空いていれば相手リーダーに直接ダメージ！</li>
-            <li>先に相手リーダーのHPを0にすれば勝利です。</li>
-            <li>
-              山札が0枚になると墓地から補充されますが、ペナルティとして
-              <b>体力が半分（切り上げ）になるダメージ</b>を受けます。
-            </li>
+            <li>{t('rules:solo.overwriteDiscard')}</li>
+            <li>{renderRuleSegments(attackSegments)}</li>
+            <li>{t('rules:solo.combatFront')}</li>
+            <li>{t('rules:solo.directAttack')}</li>
+            <li>{t('rules:solo.winCondition')}</li>
+            <li>{renderRuleSegments(deckOutSegments)}</li>
           </ul>
         </div>
         <div className="rule-section">
-          <div className="rule-category">【リーダースキル】</div>
+          <div className="rule-category">
+            {t('rules:solo.leaderSkillCategory')}
+          </div>
           <ul>
             <li>
-              毎ターン「SP」が溜まります。
+              {t('rules:solo.spGain')}
               <span style={{ color: '#94a3b8' }}>
-                （先攻1ターン目は溜まりません）
+                {t('rules:solo.spFirstTurnNote')}
               </span>
             </li>
-            <li>
-              SPがMAXになると、カードの配置前に「リーダースキル」ボタンから必殺技を発動できます！
-            </li>
+            <li>{t('rules:solo.spActivate')}</li>
           </ul>
         </div>
         <div className="rule-section">
-          <div className="rule-category">【その他】</div>
+          <div className="rule-category">{t('rules:solo.otherCategory')}</div>
           <ul>
             <li>
-              効果ターン数（スタン・無敵・攻撃不能）は、持ち主のターン開始時に1ターン減少します。
+              {t('rules:solo.statusDuration')}
               <span style={{ color: '#94a3b8' }}>
-                （ただし、相手の手番中に付与された場合は、直後の持ち主のターン開始時の減衰を1回だけスキップします）
+                {t('rules:solo.statusSkipNote')}
               </span>
             </li>
-            <li>
-              トークン（スキル等で生成されたカード）は墓地へ送られる場合やデッキへ戻される場合に消滅します。
-            </li>
+            <li>{t('rules:solo.tokenVanish')}</li>
           </ul>
         </div>
       </div>

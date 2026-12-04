@@ -1,5 +1,6 @@
 import ScreenLayout from '../components/common/ScreenLayout.jsx';
 import MenuButton from '../components/common/MenuButton.jsx';
+import { useI18n } from '../i18n/index.js';
 import {
   showEventMenu,
   showHighDifficultyRules,
@@ -15,6 +16,8 @@ import { switchScreen } from '../utils/gameUtils.js';
  * @returns {JSX.Element} 高難易度メニュー画面
  */
 export default function HighDifficultyMenuScreen() {
+  const { t } = useI18n();
+
   const handleChallengeClick = () => {
     switchScreen?.('screen-high-difficulty');
   };
@@ -23,25 +26,29 @@ export default function HighDifficultyMenuScreen() {
     <ScreenLayout
       id="screen-high-difficulty-menu"
       backgroundImage="background_highdifficulty.webp"
-      title="高難易度"
+      title={t('modes:highDifficulty.title')}
       titleColor="#ef4444"
       titleGlow={true}
       onBackClick={() => showEventMenu?.()}
     >
       <div className="menu-button-container">
         <MenuButton
-          label="ルール"
+          label={t('modes:commonMenu.rules')}
           variant="yellow"
           onClick={() => showHighDifficultyRules?.()}
         />
         <MenuButton
-          label="ランキング"
+          label={t('modes:commonMenu.ranking')}
           variant="blue"
           onClick={() => showHighDifficultyRanking?.()}
         />
-        <MenuButton label="挑戦" variant="red" onClick={handleChallengeClick} />
         <MenuButton
-          label="交換所"
+          label={t('modes:commonMenu.challenge')}
+          variant="red"
+          onClick={handleChallengeClick}
+        />
+        <MenuButton
+          label={t('modes:commonMenu.exchange')}
           variant="orange"
           onClick={() => showHighDifficultyExchange?.()}
         />

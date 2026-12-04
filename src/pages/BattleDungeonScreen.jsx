@@ -9,6 +9,12 @@ import {
   startDungeonBattle,
   startDungeonLeaderTalk,
 } from '../game/battleDungeon.js';
+import { t as i18nT, useI18n } from '../i18n/index.js';
+import {
+  getCardName,
+  getCharacterName,
+  getLocalizedLeaderDisplayNameInfo,
+} from '../i18n/masterAccessors.js';
 import { loadDeck } from '../services/deck.js';
 import { setupLongPress } from '../services/uiGallery.js';
 import { showAlertModal, showConfirmModal } from '../services/uiModals.js';
@@ -44,6 +50,7 @@ const getRarityColor = (rarity) => {
 };
 
 export default function BattleDungeonScreen() {
+  const { t } = useI18n();
   const [dungeonState, setDungeonState] = useState(GameState.dungeonState);
   const [_renderTick, setRenderTick] = useState(0);
 
@@ -73,27 +80,21 @@ export default function BattleDungeonScreen() {
       }
     } else {
       // 進行中はリタイア確認
-      showConfirmModal(
-        '試練の宮殿をリタイアしますか？\n（現在の進行状況は失われます）',
-        () => {
-          retireDungeon();
-        }
-      );
+      showConfirmModal(t('modes:dungeon.retireConfirm'), () => {
+        retireDungeon();
+      });
     }
   };
 
   const handleSuspendAction = () => {
-    showConfirmModal(
-      '一旦中断してメインメニューに戻りますか？\n（進捗は自動的に保存されています）',
-      () => {
-        playSound(SOUNDS.seClick);
-        saveDungeonProgress();
-        GameState.gameMode = null;
-        loadDeck(); // 通常デッキを正常に復元して汚染を防止
-        switchScreen('screen-mode-select');
-        playSound(AUDIO_INSTANCES.bgmTitle);
-      }
-    );
+    showConfirmModal(t('modes:commonMenu.suspendConfirm'), () => {
+      playSound(SOUNDS.seClick);
+      saveDungeonProgress();
+      GameState.gameMode = null;
+      loadDeck(); // 通常デッキを正常に復元して汚染を防止
+      switchScreen('screen-mode-select');
+      playSound(AUDIO_INSTANCES.bgmTitle);
+    });
   };
 
   const renderContent = () => {
@@ -111,7 +112,7 @@ export default function BattleDungeonScreen() {
       default:
         return (
           <div style={{ color: '#fff' }}>
-            読み込み中... (state: {dungeonState})
+            {t('modes:dungeon.loadingState', { state: dungeonState })}
           </div>
         );
     }
@@ -120,15 +121,15 @@ export default function BattleDungeonScreen() {
   const getTitle = () => {
     switch (dungeonState) {
       case 'resume_select':
-        return '試練の宮殿 再開';
+        return t('modes:dungeon.titleResume');
       case 'select_rental_deck':
-        return 'リーダー選択';
+        return t('modes:dungeon.titleSelectLeader');
       case 'select_opponent':
-        return '対戦相手選択';
+        return t('modes:dungeon.titleSelectOpponent');
       case 'reward':
-        return '報酬選択';
+        return t('modes:dungeon.titleReward');
       default:
-        return '試練の宮殿';
+        return t('modes:dungeon.title');
     }
   };
 
@@ -155,7 +156,7 @@ export default function BattleDungeonScreen() {
             }}
             onClick={handleSuspendAction}
           >
-            一時中断
+            {t('modes:commonMenu.suspend')}
           </button>
           <button
             className="btn"
@@ -170,7 +171,7 @@ export default function BattleDungeonScreen() {
             }}
             onClick={startDungeonLeaderTalk}
           >
-            リーダーと話す
+            {t('modes:dungeon.talkToLeader')}
           </button>
         </div>
       );
@@ -188,7 +189,7 @@ export default function BattleDungeonScreen() {
         }}
         onClick={handleBack}
       >
-        戻る
+        {t('common:actions.back')}
       </button>
     );
   };
@@ -218,7 +219,9 @@ export default function BattleDungeonScreen() {
         {getTitle()}
         {dungeonState !== 'resume_select' &&
           dungeonState !== 'select_rental_deck' &&
-          ` (${GameState.dungeonWinStreak + 1} 階)`}
+          t('modes:dungeon.floorSuffix', {
+            floor: GameState.dungeonWinStreak + 1,
+          })}
       </h2>
 
       {dungeonState === 'select_rental_deck' && (
@@ -236,7 +239,9 @@ export default function BattleDungeonScreen() {
             }}
           >
             <div style={{ fontSize: '0.9rem', color: '#94a3b8' }}>
-              最高到達階: {GameState.dungeonMaxWinStreak + 1} 階
+              {t('modes:dungeon.maxFloor', {
+                floor: GameState.dungeonMaxWinStreak + 1,
+              })}
             </div>
           </div>
         </div>
@@ -295,6 +300,7 @@ function readDungeonSave() {
  * 再開・やり直し選択画面
  */
 function ResumeSelect() {
+  const { t } = useI18n();
   const [saveResult] = useState(() => readDungeonSave());
   const saveData = saveResult.data;
 
@@ -316,9 +322,7 @@ function ResumeSelect() {
       }
 
       if (showAlertModal) {
-        showAlertModal(
-          '中断セーブデータが破損していたため、消去して最初から開始します。'
-        );
+        showAlertModal(i18nT('modes:dungeon.corruptedSaveAlert'));
       }
     }
   }, [saveResult.corrupted]);
@@ -335,6 +339,12 @@ function ResumeSelect() {
       saveData.playerSkins
     );
   }, [saveData]);
+  const pConfDisplayName = pConf
+    ? getLocalizedLeaderDisplayNameInfo(
+        pConf,
+        saveData?.playerSkins?.[pConf.id] || 'default'
+      ).fullName || pConf.name
+    : '';
   const pCurrentHp = saveData?.playerHP !== undefined ? saveData.playerHP : 20;
 
   const handleResume = () => {
@@ -343,16 +353,13 @@ function ResumeSelect() {
   };
 
   const handleRestart = () => {
-    showConfirmModal(
-      '中断データを消去して、最初からやり直します。よろしいですか？\n（到達階層に応じた試練ポイントは獲得できます）',
-      () => {
-        playSound(SOUNDS.seClick);
-        if (saveData && typeof saveData.winStreak !== 'undefined') {
-          GameState.dungeonWinStreak = saveData.winStreak;
-        }
-        retireDungeon();
+    showConfirmModal(t('modes:dungeon.restartConfirm'), () => {
+      playSound(SOUNDS.seClick);
+      if (saveData && typeof saveData.winStreak !== 'undefined') {
+        GameState.dungeonWinStreak = saveData.winStreak;
       }
-    );
+      retireDungeon();
+    });
   };
 
   const handleCheckPocket = () => {
@@ -362,7 +369,7 @@ function ResumeSelect() {
       if (window.showEnemyDeckModal) {
         window.showEnemyDeckModal(
           saveData.cards || [],
-          '所持カード確認',
+          t('modes:commonMenu.checkOwnedCards'),
           pConf?.leaderSkill,
           { isPlayerDeck: true }
         );
@@ -376,9 +383,14 @@ function ResumeSelect() {
       if (pConf) GameState.playerConfig = pConf;
       if (window.showEnemyDeckModal) {
         const deck = saveData.deck || saveData.cards?.slice(0, 20) || [];
-        window.showEnemyDeckModal(deck, 'デッキ確認', pConf?.leaderSkill, {
-          isPlayerDeck: true,
-        });
+        window.showEnemyDeckModal(
+          deck,
+          t('modes:commonMenu.checkDeck'),
+          pConf?.leaderSkill,
+          {
+            isPlayerDeck: true,
+          }
+        );
       }
     }
   };
@@ -395,15 +407,19 @@ function ResumeSelect() {
         }}
       >
         <div style={{ fontSize: '1.2rem', marginBottom: '10px' }}>
-          到達階:{' '}
+          {t('modes:dungeon.reachedFloor')}{' '}
           <span style={{ color: '#facc15', fontWeight: 'bold' }}>
-            {(saveData?.winStreak || 0) + 1} 階
+            {t('modes:dungeon.floorValue', {
+              floor: (saveData?.winStreak || 0) + 1,
+            })}
           </span>
         </div>
         <div
           style={{ fontSize: '0.9rem', color: '#94a3b8', marginBottom: '15px' }}
         >
-          最高到達階: {GameState.dungeonMaxWinStreak + 1} 階
+          {t('modes:dungeon.maxFloor', {
+            floor: GameState.dungeonMaxWinStreak + 1,
+          })}
         </div>
 
         {saveData && (
@@ -423,7 +439,7 @@ function ResumeSelect() {
                 fontWeight: 'bold',
               }}
             >
-              現在のリーダー
+              {t('modes:commonMenu.currentLeader')}
             </div>
             <div
               className={pConf.rarity === 4 ? 'rarity-4-border' : ''}
@@ -453,7 +469,7 @@ function ResumeSelect() {
                 >
                   <img
                     src={pConf.icon || pConf.image}
-                    alt={pConf.name}
+                    alt={pConfDisplayName}
                     style={{
                       width: '100%',
                       height: '100%',
@@ -467,7 +483,7 @@ function ResumeSelect() {
                   <img
                     src={pConf.icon || pConf.image}
                     className="banner-icon"
-                    alt={pConf.name}
+                    alt={pConfDisplayName}
                   />
                   <img
                     src={getIconFramePath(pConf.id)}
@@ -485,7 +501,7 @@ function ResumeSelect() {
                     fontSize: '1.1rem',
                   }}
                 >
-                  {pConf.name}
+                  {pConfDisplayName}
                 </div>
                 <div
                   style={{
@@ -514,7 +530,7 @@ function ResumeSelect() {
             }}
             onClick={handleCheckPocket}
           >
-            所持カード確認
+            {t('modes:commonMenu.checkOwnedCards')}
           </button>
           <button
             className="btn"
@@ -527,7 +543,7 @@ function ResumeSelect() {
             }}
             onClick={handleCheckDeck}
           >
-            デッキ確認
+            {t('modes:commonMenu.checkDeck')}
           </button>
         </div>
       </div>
@@ -549,14 +565,14 @@ function ResumeSelect() {
           }}
           onClick={handleResume}
         >
-          再開する
+          {t('modes:commonMenu.resume')}
         </button>
         <button
           className="btn"
           style={{ width: '220px', background: '#334155', color: '#fff' }}
           onClick={handleRestart}
         >
-          リタイア
+          {t('modes:commonMenu.retire')}
         </button>
       </div>
     </div>
@@ -610,7 +626,7 @@ function DungeonMiniCard({
       <img
         src={getCardImgUrl(card, true)}
         style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-        alt={card.name}
+        alt={getCardName(card)}
       />
       {showCount && count > 1 && (
         <div
@@ -654,9 +670,48 @@ function DungeonMiniCard({
 }
 
 function RentalDeckSelect() {
+  const { t } = useI18n();
   // 候補は初回描画時にランダムで3体生成される
   const options = useMemo(() => getRentalDeckOptions(), []);
   const [previewOpt, setPreviewOpt] = useState(null);
+
+  /**
+   * レンタルデッキ候補の現在言語における表示名を解決する。
+   * キャラクターリーダーは難易度タグ（[初級]/[Easy] 等）を現在言語へ変換し、
+   * モブカードリーダーは生成IDではなく `originalData.leaderCardId` を優先してカード名を解決する。
+   *
+   * @param {Object} opt - レンタルデッキ候補オブジェクト
+   * @returns {string} 現在言語の表示名
+   */
+  const getOptionDisplayName = (opt) => {
+    if (!opt) return '';
+    if (opt.isCharacterLeader) {
+      const charName = getCharacterName(opt.leaderId) || opt.name;
+      const diffMatch =
+        typeof opt.name === 'string'
+          ? opt.name.match(/\[(初級|中級|上級)\]$/)
+          : null;
+      if (diffMatch) {
+        const diffKeyMap = {
+          初級: 'modes:services.uiMain.diffEasy',
+          中級: 'modes:services.uiMain.diffNormal',
+          上級: 'modes:services.uiMain.diffHard',
+        };
+        const diffLabel = t(diffKeyMap[diffMatch[1]]);
+        return `${charName} [${diffLabel}]`;
+      }
+      return charName;
+    }
+    const rawCardId =
+      opt.originalData?.leaderCardId ||
+      (typeof opt.leaderId === 'string' && !opt.leaderId.startsWith('dungeon_')
+        ? opt.leaderId
+        : '') ||
+      (typeof opt.leaderId === 'string' && opt.leaderId.startsWith('dungeon_')
+        ? opt.leaderId.replace(/^dungeon_/, '').split('_')[0]
+        : '');
+    return (rawCardId ? getCardName(rawCardId) : '') || opt.name;
+  };
 
   const handleSelectPreview = (opt) => {
     playSound(SOUNDS.seClick);
@@ -722,7 +777,7 @@ function RentalDeckSelect() {
                       <img
                         src={opt.icon}
                         className="banner-icon"
-                        alt={opt.name}
+                        alt={getOptionDisplayName(opt)}
                       />
                       <img
                         src={`assets/icons/iconframe_${['satan', 'void', 'succubus', 'warlock'].includes(opt.leaderId) ? 'red' : 'gold'}.webp`}
@@ -748,7 +803,7 @@ function RentalDeckSelect() {
                     >
                       <img
                         src={opt.icon}
-                        alt={opt.name}
+                        alt={getOptionDisplayName(opt)}
                         style={{
                           width: '100%',
                           height: '100%',
@@ -770,7 +825,7 @@ function RentalDeckSelect() {
                           : '0px 0px 4px rgba(0,0,0,0.8)',
                     }}
                   >
-                    {opt.name}
+                    {getOptionDisplayName(opt)}
                   </span>
                 </div>
               </div>
@@ -808,7 +863,7 @@ function RentalDeckSelect() {
                     : 'auto',
               }}
             >
-              {previewOpt.name}
+              {getOptionDisplayName(previewOpt)}
             </h2>
             <div
               className="card-list-container"
@@ -925,7 +980,7 @@ function RentalDeckSelect() {
                   }
                 }}
               >
-                リーダースキル
+                {t('common:terms.leaderSkill')}
               </button>
               <div style={{ display: 'flex', gap: '10px', width: '100%' }}>
                 <button
@@ -936,7 +991,7 @@ function RentalDeckSelect() {
                     handleCancel(e);
                   }}
                 >
-                  戻る
+                  {t('common:actions.back')}
                 </button>
                 <button
                   className="btn"
@@ -947,7 +1002,7 @@ function RentalDeckSelect() {
                   }}
                   onClick={handleConfirm}
                 >
-                  決定
+                  {t('common:actions.confirm')}
                 </button>
               </div>
             </div>
@@ -959,26 +1014,38 @@ function RentalDeckSelect() {
 }
 
 function OpponentSelect() {
+  const { t } = useI18n();
   const rawConf = GameState.playerConfig || {};
   const charId =
     rawConf.id || rawConf.leaderCardId || rawConf.charId || 'android';
   const pConf = hydratePlayerConfig(charId, rawConf, GameState.playerSkins);
+  const pConfDisplayName =
+    getLocalizedLeaderDisplayNameInfo(
+      pConf,
+      GameState.playerSkins?.[pConf.id] || 'default'
+    ).fullName || pConf.name;
 
   const opps = (GameState.dungeonOpponents || [])
     .map(hydrateDungeonOpponent)
     .filter(Boolean);
 
   const handleSelect = (idx) => {
-    showConfirmModal(`${opps[idx].name} に挑みますか？`, () => {
-      startDungeonBattle(idx);
-    });
+    const oppDisplayName =
+      getLocalizedLeaderDisplayNameInfo(opps[idx], 'default').fullName ||
+      opps[idx].name;
+    showConfirmModal(
+      t('modes:dungeon.challengeOpponentConfirm', { name: oppDisplayName }),
+      () => {
+        startDungeonBattle(idx);
+      }
+    );
   };
 
   const handleCheckPocket = () => {
     if (window.showEnemyDeckModal) {
       window.showEnemyDeckModal(
         GameState.dungeonCards,
-        '所持カード確認',
+        t('modes:commonMenu.checkOwnedCards'),
         pConf?.leaderSkill,
         { isPlayerDeck: true }
       );
@@ -990,9 +1057,14 @@ function OpponentSelect() {
       const currentDeck = GameState.playerDeckSelection
         ? GameState.playerDeckSelection.filter(Boolean)
         : GameState.dungeonCards.slice(0, 20);
-      window.showEnemyDeckModal(currentDeck, 'デッキ確認', pConf?.leaderSkill, {
-        isPlayerDeck: true,
-      });
+      window.showEnemyDeckModal(
+        currentDeck,
+        t('modes:commonMenu.checkDeck'),
+        pConf?.leaderSkill,
+        {
+          isPlayerDeck: true,
+        }
+      );
     }
   };
 
@@ -1019,10 +1091,14 @@ function OpponentSelect() {
         <div
           style={{ color: '#facc15', fontWeight: 'bold', marginBottom: '5px' }}
         >
-          現在 {GameState.dungeonWinStreak + 1} 階
+          {t('modes:dungeon.currentFloor', {
+            floor: GameState.dungeonWinStreak + 1,
+          })}
         </div>
         <div style={{ fontSize: '0.9rem', color: '#94a3b8' }}>
-          最高到達階: {GameState.dungeonMaxWinStreak + 1} 階
+          {t('modes:dungeon.maxFloor', {
+            floor: GameState.dungeonMaxWinStreak + 1,
+          })}
         </div>
       </div>
 
@@ -1042,7 +1118,7 @@ function OpponentSelect() {
             fontWeight: 'bold',
           }}
         >
-          現在のリーダー
+          {t('modes:commonMenu.currentLeader')}
         </div>
         <div
           className={pConf.rarity === 4 ? 'rarity-4-border' : ''}
@@ -1069,7 +1145,7 @@ function OpponentSelect() {
           >
             <img
               src={pConf.icon || pConf.image}
-              alt={pConf.name}
+              alt={pConfDisplayName}
               style={{
                 width: '100%',
                 height: '100%',
@@ -1087,7 +1163,7 @@ function OpponentSelect() {
                 fontSize: '1.1rem',
               }}
             >
-              {pConf.name}
+              {pConfDisplayName}
             </div>
             <div
               style={{
@@ -1121,7 +1197,7 @@ function OpponentSelect() {
           }}
           onClick={handleCheckPocket}
         >
-          所持カード確認
+          {t('modes:commonMenu.checkOwnedCards')}
         </button>
         <button
           className="btn"
@@ -1133,7 +1209,7 @@ function OpponentSelect() {
           }}
           onClick={handleCheckDeck}
         >
-          デッキ確認
+          {t('modes:commonMenu.checkDeck')}
         </button>
       </div>
 
@@ -1145,76 +1221,81 @@ function OpponentSelect() {
           alignItems: 'center',
         }}
       >
-        {opps.map((e, i) => (
-          <div
-            key={i}
-            className={`dungeon-opponent-card ${e.rarity === 4 ? 'rarity-4-border' : ''}`}
-            onClick={() => handleSelect(i)}
-            style={{
-              background: '#1e293b',
-              border: `2px solid ${getRarityColor(e.rarity)}`,
-              borderRadius: '12px',
-              padding: '15px',
-              width: '100%',
-              maxWidth: '400px',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '15px',
-            }}
-          >
+        {opps.map((e, i) => {
+          const oppDisplayName =
+            getLocalizedLeaderDisplayNameInfo(e, 'default').fullName || e.name;
+          return (
             <div
-              className={e.rarity === 4 ? 'rarity-4-border' : ''}
+              key={i}
+              className={`dungeon-opponent-card ${e.rarity === 4 ? 'rarity-4-border' : ''}`}
+              onClick={() => handleSelect(i)}
               style={{
-                width: '80px',
-                height: '80px',
-                borderRadius: '50%',
-                overflow: 'hidden',
-                border: `3px solid ${getRarityColor(e.rarity)}`,
-                boxShadow: `0 0 10px ${getRarityColor(e.rarity)}`,
+                background: '#1e293b',
+                border: `2px solid ${getRarityColor(e.rarity)}`,
+                borderRadius: '12px',
+                padding: '15px',
+                width: '100%',
+                maxWidth: '400px',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '15px',
               }}
             >
-              <img
-                src={e.image}
-                alt={e.name}
+              <div
+                className={e.rarity === 4 ? 'rarity-4-border' : ''}
                 style={{
-                  width: '100%',
-                  height: '100%',
-                  objectFit: 'cover',
+                  width: '80px',
+                  height: '80px',
                   borderRadius: '50%',
-                }}
-              />
-            </div>
-            <div style={{ textAlign: 'left', flex: 1 }}>
-              <div
-                className={e.rarity === 4 ? 'rarity-4-text' : ''}
-                style={{
-                  fontSize: '1.2rem',
-                  fontWeight: 'bold',
-                  color: getRarityColor(e.rarity),
+                  overflow: 'hidden',
+                  border: `3px solid ${getRarityColor(e.rarity)}`,
+                  boxShadow: `0 0 10px ${getRarityColor(e.rarity)}`,
                 }}
               >
-                {e.name}
+                <img
+                  src={e.image}
+                  alt={oppDisplayName}
+                  style={{
+                    width: '100%',
+                    height: '100%',
+                    objectFit: 'cover',
+                    borderRadius: '50%',
+                  }}
+                />
               </div>
-              <div
-                style={{
-                  fontSize: '0.9rem',
-                  color: '#cbd5e1',
-                  marginTop: '4px',
-                  fontWeight: 'bold',
-                }}
-              >
-                HP: {getEnemyHp(e.rarity)}
+              <div style={{ textAlign: 'left', flex: 1 }}>
+                <div
+                  className={e.rarity === 4 ? 'rarity-4-text' : ''}
+                  style={{
+                    fontSize: '1.2rem',
+                    fontWeight: 'bold',
+                    color: getRarityColor(e.rarity),
+                  }}
+                >
+                  {oppDisplayName}
+                </div>
+                <div
+                  style={{
+                    fontSize: '0.9rem',
+                    color: '#cbd5e1',
+                    marginTop: '4px',
+                    fontWeight: 'bold',
+                  }}
+                >
+                  HP: {getEnemyHp(e.rarity)}
+                </div>
               </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );
 }
 
 function RewardSelect() {
+  const { t } = useI18n();
   const rawConf = GameState.playerConfig || {};
   const charId =
     rawConf.id || rawConf.leaderCardId || rawConf.charId || 'android';
@@ -1238,9 +1319,12 @@ function RewardSelect() {
       console.error(`カードが見つかりません: ${id}`);
       return;
     }
-    showConfirmModal(`${c.name} を獲得しますか？`, () => {
-      selectRewardCard(id);
-    });
+    showConfirmModal(
+      t('modes:dungeon.obtainCardConfirm', { name: getCardName(c) }),
+      () => {
+        selectRewardCard(id);
+      }
+    );
   };
 
   const handleCheckPocket = () => {
@@ -1248,7 +1332,7 @@ function RewardSelect() {
     if (window.showEnemyDeckModal) {
       window.showEnemyDeckModal(
         GameState.dungeonCards,
-        '所持カード確認',
+        t('modes:commonMenu.checkOwnedCards'),
         pConf?.leaderSkill,
         { isPlayerDeck: true }
       );
@@ -1261,13 +1345,21 @@ function RewardSelect() {
       const currentDeck = GameState.playerDeckSelection
         ? GameState.playerDeckSelection.filter(Boolean)
         : GameState.dungeonCards.slice(0, 20);
-      window.showEnemyDeckModal(currentDeck, 'デッキ確認', pConf?.leaderSkill, {
-        isPlayerDeck: true,
-      });
+      window.showEnemyDeckModal(
+        currentDeck,
+        t('modes:commonMenu.checkDeck'),
+        pConf?.leaderSkill,
+        {
+          isPlayerDeck: true,
+        }
+      );
     }
   };
 
   const enemy = GameState.enemyConfig;
+  const enemyDisplayName = enemy
+    ? getLocalizedLeaderDisplayNameInfo(enemy, 'default').fullName || enemy.name
+    : '';
 
   return (
     <div
@@ -1304,12 +1396,12 @@ function RewardSelect() {
           >
             <img
               src={enemy.image}
-              alt={enemy.name}
+              alt={enemyDisplayName}
               style={{ width: '100%', height: '100%', objectFit: 'cover' }}
             />
           </div>
           <div style={{ fontSize: '1.1rem', fontWeight: 'bold' }}>
-            {enemy.name} のデッキ
+            {t('modes:dungeon.enemyDeckTitle', { name: enemyDisplayName })}
           </div>
         </div>
       )}
@@ -1334,7 +1426,7 @@ function RewardSelect() {
           }}
           onClick={handleCheckPocket}
         >
-          所持カード確認
+          {t('modes:commonMenu.checkOwnedCards')}
         </button>
         <button
           className="btn"
@@ -1347,7 +1439,7 @@ function RewardSelect() {
           }}
           onClick={handleCheckDeck}
         >
-          デッキ確認
+          {t('modes:commonMenu.checkDeck')}
         </button>
       </div>
 
@@ -1359,7 +1451,7 @@ function RewardSelect() {
           flexShrink: 0,
         }}
       >
-        倒した相手のデッキから1枚選んで獲得できます。
+        {t('modes:dungeon.rewardPrompt')}
       </p>
 
       <div
@@ -1421,7 +1513,7 @@ function RewardSelect() {
                     whiteSpace: 'nowrap',
                   }}
                 >
-                  {CARD_MASTER.find((c) => c.id === id)?.name}
+                  {getCardName(id)}
                 </div>
               </div>
             );

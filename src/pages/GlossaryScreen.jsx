@@ -1,6 +1,11 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
 
 import ScreenLayout from '../components/common/ScreenLayout.jsx';
+import { useI18n } from '../i18n/index.js';
+import {
+  ensureGlossaryEnLoaded,
+  getLoadedGlossaryEn,
+} from '../i18n/glossaryLoader.js';
 import { GLOSSARY_DATA } from '../utils/constants/glossary.js';
 import { showGalleryMenu } from '../services/uiGallery.js';
 
@@ -63,6 +68,12 @@ function AccordionPanel({ isOpen, children }) {
  * @returns {import('react').ReactElement} 用語集画面
  */
 export default function GlossaryScreen() {
+  const { t, isEn } = useI18n();
+  // 英語版用語集の遅延ロード状態（日本語起動時は一切読み込まない）
+  const [enGlossary, setEnGlossary] = useState(() => getLoadedGlossaryEn());
+  const [isLoadingEn, setIsLoadingEn] = useState(
+    () => isEn && !getLoadedGlossaryEn()
+  );
   // 開いている大項目のインデックスセット
   const [openCategories, setOpenCategories] = useState(new Set());
   // 開いている中項目のキーセット（"カテゴリIndex-用語Index" 形式）
@@ -71,6 +82,32 @@ export default function GlossaryScreen() {
   const headerRefs = useRef({});
   // スクロール用タイマー参照
   const scrollTimerRef = useRef(null);
+
+  useEffect(() => {
+    if (!isEn) {
+      setIsLoadingEn(false);
+      return undefined;
+    }
+    const cached = getLoadedGlossaryEn();
+    if (cached) {
+      setEnGlossary(cached);
+      setIsLoadingEn(false);
+      return undefined;
+    }
+    let cancelled = false;
+    setIsLoadingEn(true);
+    ensureGlossaryEnLoaded().then((data) => {
+      if (cancelled) return;
+      if (data) setEnGlossary(data);
+      setIsLoadingEn(false);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [isEn]);
+
+  const glossaryList =
+    isEn && Array.isArray(enGlossary) ? enGlossary : GLOSSARY_DATA;
 
   /**
    * 保留中の自動スクロールタイマーを安全にキャンセルする
@@ -158,81 +195,94 @@ export default function GlossaryScreen() {
   return (
     <ScreenLayout
       id="screen-glossary"
-      title="用語集"
+      title={t('modes:glossary.title')}
       titleColor="#facc15"
       backgroundImage="background_gallery.webp"
       onBackClick={() => showGalleryMenu?.()}
       backHasBorder={true}
     >
       <div className="glossary-container">
-        {GLOSSARY_DATA.map((category, catIdx) => {
-          const isCatOpen = openCategories.has(catIdx);
-          return (
-            <div key={catIdx} className="glossary-category">
-              {/* 大項目ヘッダー */}
-              <button
-                ref={(el) => {
-                  headerRefs.current[`cat-${catIdx}`] = el;
-                }}
-                className={`glossary-category-header ${isCatOpen ? 'glossary-category-header-active' : ''}`}
-                onClick={() => toggleCategory(catIdx)}
-                aria-expanded={isCatOpen}
-              >
-                <span className="glossary-category-title">
-                  {category.category}
-                </span>
-                <span
-                  className={`glossary-arrow ${isCatOpen ? 'glossary-arrow-open' : ''}`}
+        {isEn && isLoadingEn ? (
+          <div
+            style={{
+              textAlign: 'center',
+              color: '#cbd5e1',
+              padding: '24px 0',
+              fontSize: '0.95rem',
+            }}
+          >
+            Loading...
+          </div>
+        ) : (
+          glossaryList.map((category, catIdx) => {
+            const isCatOpen = openCategories.has(catIdx);
+            return (
+              <div key={catIdx} className="glossary-category">
+                {/* 大項目ヘッダー */}
+                <button
+                  ref={(el) => {
+                    headerRefs.current[`cat-${catIdx}`] = el;
+                  }}
+                  className={`glossary-category-header ${isCatOpen ? 'glossary-category-header-active' : ''}`}
+                  onClick={() => toggleCategory(catIdx)}
+                  aria-expanded={isCatOpen}
                 >
-                  ▶
-                </span>
-              </button>
+                  <span className="glossary-category-title">
+                    {category.category}
+                  </span>
+                  <span
+                    className={`glossary-arrow ${isCatOpen ? 'glossary-arrow-open' : ''}`}
+                  >
+                    ▶
+                  </span>
+                </button>
 
-              {/* 中項目リスト（アニメーション付き） */}
-              <AccordionPanel isOpen={isCatOpen}>
-                <div className="glossary-terms" aria-hidden={!isCatOpen}>
-                  {category.terms.map((term, termIdx) => {
-                    const termKey = `${catIdx}-${termIdx}`;
-                    const isTermOpen = openTerms.has(termKey);
-                    return (
-                      <div
-                        key={termKey}
-                        ref={(el) => {
-                          headerRefs.current[`term-${termKey}`] = el;
-                        }}
-                        className="glossary-term"
-                      >
-                        {/* 中項目ヘッダー */}
-                        <button
-                          className={`glossary-term-header ${isTermOpen ? 'glossary-term-header-active' : ''}`}
-                          onClick={() => toggleTerm(termKey)}
-                          aria-expanded={isTermOpen}
-                          tabIndex={isCatOpen ? 0 : -1}
+                {/* 中項目リスト（アニメーション付き） */}
+                <AccordionPanel isOpen={isCatOpen}>
+                  <div className="glossary-terms" aria-hidden={!isCatOpen}>
+                    {category.terms.map((term, termIdx) => {
+                      const termKey = `${catIdx}-${termIdx}`;
+                      const isTermOpen = openTerms.has(termKey);
+                      return (
+                        <div
+                          key={termKey}
+                          ref={(el) => {
+                            headerRefs.current[`term-${termKey}`] = el;
+                          }}
+                          className="glossary-term"
                         >
-                          <span className="glossary-term-title">
-                            {term.term}
-                          </span>
-                          <span
-                            className={`glossary-arrow glossary-arrow-sm ${isTermOpen ? 'glossary-arrow-open' : ''}`}
+                          {/* 中項目ヘッダー */}
+                          <button
+                            className={`glossary-term-header ${isTermOpen ? 'glossary-term-header-active' : ''}`}
+                            onClick={() => toggleTerm(termKey)}
+                            aria-expanded={isTermOpen}
+                            tabIndex={isCatOpen ? 0 : -1}
                           >
-                            ▶
-                          </span>
-                        </button>
+                            <span className="glossary-term-title">
+                              {term.term}
+                            </span>
+                            <span
+                              className={`glossary-arrow glossary-arrow-sm ${isTermOpen ? 'glossary-arrow-open' : ''}`}
+                            >
+                              ▶
+                            </span>
+                          </button>
 
-                        {/* 説明文（アニメーション付き） */}
-                        <AccordionPanel isOpen={isTermOpen}>
-                          <div className="glossary-description">
-                            {term.description}
-                          </div>
-                        </AccordionPanel>
-                      </div>
-                    );
-                  })}
-                </div>
-              </AccordionPanel>
-            </div>
-          );
-        })}
+                          {/* 説明文（アニメーション付き） */}
+                          <AccordionPanel isOpen={isTermOpen}>
+                            <div className="glossary-description">
+                              {term.description}
+                            </div>
+                          </AccordionPanel>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </AccordionPanel>
+              </div>
+            );
+          })
+        )}
       </div>
     </ScreenLayout>
   );

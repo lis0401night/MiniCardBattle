@@ -8,6 +8,8 @@
 import { useEffect, useState } from 'react';
 import ScreenLayout from '../components/common/ScreenLayout.jsx';
 import { useEasterEgg } from '../hooks/useEasterEgg.js';
+import { useI18n } from '../i18n/index.js';
+import { getBattlePassName } from '../i18n/masterAccessors.js';
 import {
   showCommonPointsAcquisitionModal,
   showIconAcquisitionModal,
@@ -44,11 +46,13 @@ import { SOUNDS } from '../utils/sounds.js';
  * @returns {import('react').ReactElement} バトルパス達成状況画面
  */
 export default function BattlePassProgressScreen() {
+  const { t, isEn } = useI18n();
   // 現在閲覧中のバトルパスID（未設定の場合はvol1）
   const [activePassId, setActivePassId] = useState(
     () => GameState?.activeBattlePassId || 'battle_pass_vol1'
   );
   const passData = getBattlePassById(activePassId) || BATTLE_PASS_MASTER[0];
+  const passDisplayName = getBattlePassName(passData);
 
   const [currentPoints, setCurrentPoints] = useState(() =>
     getBattlePassPoints(activePassId)
@@ -110,9 +114,7 @@ export default function BattlePassProgressScreen() {
     setClaimedLevels(res.claimedLevels);
     setSelectedPassId(getSelectedBattlePassId());
     playSound?.(SOUNDS?.sePowerUp || SOUNDS?.seClick);
-    showAlertModal?.(
-      '【全レベル達成】\nバトルパスの全レベルを達成しました！\n各レベルの「受取」ボタンを押して報酬をお受け取りください。'
-    );
+    showAlertModal?.(t('modes:battlePass.debugUnlockDone'));
   };
 
   /**
@@ -128,7 +130,7 @@ export default function BattlePassProgressScreen() {
     if (!import.meta.env.DEV) return;
 
     showConfirmModal(
-      'デバッグモードを起動してバトルパスの全レベルを達成状態にしますか？',
+      t('modes:battlePass.debugUnlockConfirm'),
       executeUnlockAll
     );
   };
@@ -148,11 +150,34 @@ export default function BattlePassProgressScreen() {
     setSelectedPassId(res.passId);
     setCurrentPoints(res.newPoints);
 
-    showBattlePassSyncModal(
-      passData?.name || 'バトルパス',
-      res.syncedPoints,
-      res.newPoints
-    );
+    showBattlePassSyncModal(passDisplayName, res.syncedPoints, res.newPoints);
+  };
+
+  /**
+   * バトルパス達成レベルの報酬表示ラベルを現在言語で解決する。
+   * 日本語時は正本マスタ（threshold.rewardName）を維持し、英語時は種別・数量に応じて翻訳する。
+   *
+   * @param {Object} threshold - 達成レベル定義オブジェクト
+   * @returns {string} 現在言語の報酬表示名
+   */
+  const getLevelRewardLabel = (threshold) => {
+    if (!isEn) {
+      return threshold.rewardName || t('modes:battlePass.rewardPending');
+    }
+    if (!threshold.rewardType) {
+      return t('modes:battlePass.rewardPending');
+    }
+    if (threshold.rewardType === 'common_points') {
+      return t('modes:battlePass.rewardCommonPoints', {
+        count: threshold.count || 20,
+      });
+    }
+    if (threshold.rewardType === 'shine_ticket') {
+      return t('exchange:shineTicket.name');
+    }
+    return t(`exchange:itemTypes.${threshold.rewardType}`, {
+      defaultValue: threshold.rewardName || t('modes:battlePass.rewardPending'),
+    });
   };
 
   /**
@@ -186,11 +211,12 @@ export default function BattlePassProgressScreen() {
       );
     } else if (threshold.rewardType === 'shine_ticket') {
       showItemAcquisitionModal?.(
-        threshold.rewardDisplayName || 'シャインチケット',
+        t('exchange:shineTicket.name'),
         threshold.count || 1,
         {
-          title: 'バトルパス報酬獲得！',
-          description: 'カード一覧画面からカードをシャイン化できます。',
+          itemType: 'shine_ticket',
+          title: t('modes:battlePass.rewardModalTitle'),
+          description: t('modes:battlePass.rewardShineDesc'),
           iconEmoji: '🎟️',
         }
       );
@@ -198,8 +224,10 @@ export default function BattlePassProgressScreen() {
       showPremiumAcquisitionModal?.(threshold.rewardId);
     } else if (threshold.rewardType === 'common_points') {
       showCommonPointsAcquisitionModal?.(threshold.count || 20, {
-        title: 'バトルパス報酬獲得！',
-        message: `バトルパス報酬として\n共通ポイントを ${threshold.count || 20} Pt 獲得しました！\n共通交換所で様々なアイテムと交換できます。`,
+        title: t('modes:battlePass.rewardModalTitle'),
+        message: t('modes:battlePass.rewardCommonPointsMessage', {
+          count: threshold.count || 20,
+        }),
       });
     }
   };
@@ -217,7 +245,7 @@ export default function BattlePassProgressScreen() {
   return (
     <ScreenLayout
       id="screen-battle-pass-progress"
-      title={`${passData?.name || 'バトルパス'} 達成状況`}
+      title={t('modes:battlePass.progressTitle', { name: passDisplayName })}
       titleColor="#f59e0b"
       titleGlow={true}
       backgroundImage="background_online.webp"
@@ -266,9 +294,13 @@ export default function BattlePassProgressScreen() {
                 cursor: import.meta.env.DEV ? 'pointer' : 'default',
                 userSelect: 'none',
               }}
-              title={import.meta.env.DEV ? '10回タップで全解放' : undefined}
+              title={
+                import.meta.env.DEV
+                  ? t('modes:battlePass.devUnlockTooltip')
+                  : undefined
+              }
             >
-              累計ポイント
+              {t('modes:battlePass.totalPointsLabel')}
             </span>
             <span
               style={{
@@ -316,7 +348,7 @@ export default function BattlePassProgressScreen() {
               textAlign: 'center',
             }}
           >
-            クイックマッチ勝利でポイント獲得（対人: +3Pt / CPU: +1Pt）
+            {t('modes:battlePass.quickMatchHint')}
           </p>
 
           {isUnlocked && (
@@ -333,7 +365,7 @@ export default function BattlePassProgressScreen() {
               }}
             >
               <span style={{ fontSize: '0.8rem', color: '#cbd5e1' }}>
-                未同期レート:{' '}
+                {t('modes:battlePass.unallocatedRating')}{' '}
                 <strong
                   style={{
                     color: unallocatedRating > 0 ? '#facc15' : '#94a3b8',
@@ -351,7 +383,7 @@ export default function BattlePassProgressScreen() {
                     color: '#34d399',
                   }}
                 >
-                  ✓ 現在進行中に設定されています
+                  {t('modes:battlePass.activeStatusText')}
                 </span>
               ) : isCompleted ? (
                 <span
@@ -361,7 +393,7 @@ export default function BattlePassProgressScreen() {
                     color: '#10b981',
                   }}
                 >
-                  全レベル達成済み
+                  {t('modes:battlePass.allClearedText')}
                 </span>
               ) : (
                 <button
@@ -380,7 +412,7 @@ export default function BattlePassProgressScreen() {
                     boxShadow: '0 2px 6px rgba(245, 158, 11, 0.35)',
                   }}
                 >
-                  進行中に設定
+                  {t('modes:battlePass.setActiveButton')}
                 </button>
               )}
             </div>
@@ -412,9 +444,11 @@ export default function BattlePassProgressScreen() {
               padding: '0 4px',
             }}
           >
-            <span>達成レベル</span>
+            <span>{t('modes:battlePass.achievementLevelsTitle')}</span>
             <span style={{ fontSize: '0.8rem', color: '#94a3b8' }}>
-              全 {passData?.levels?.length || 10} 段階
+              {t('modes:battlePass.totalStages', {
+                count: passData?.levels?.length || 10,
+              })}
             </span>
           </div>
 
@@ -473,10 +507,14 @@ export default function BattlePassProgressScreen() {
                         fontSize: '0.95rem',
                       }}
                     >
-                      Lv.{threshold.level}（必要: {threshold.points} Pt）
+                      {t('modes:battlePass.levelRequirement', {
+                        level: threshold.level,
+                        points: threshold.points,
+                      })}
                     </span>
                     <span style={{ fontSize: '0.8rem', color: '#facc15' }}>
-                      報酬: {threshold.rewardName || '準備中'}
+                      {t('modes:commonMenu.rewardLabel')}{' '}
+                      {getLevelRewardLabel(threshold)}
                     </span>
                   </div>
 
@@ -510,8 +548,10 @@ export default function BattlePassProgressScreen() {
                     }}
                   >
                     <span style={{ fontSize: '0.8rem', color: '#94a3b8' }}>
-                      進捗: {Math.min(currentPoints, threshold.points)} /{' '}
-                      {threshold.points} Pt
+                      {t('modes:battlePass.progressShort', {
+                        current: Math.min(currentPoints, threshold.points),
+                        target: threshold.points,
+                      })}
                     </span>
 
                     {threshold.rewardType ? (
@@ -524,7 +564,7 @@ export default function BattlePassProgressScreen() {
                             whiteSpace: 'nowrap',
                           }}
                         >
-                          (取得済)
+                          {t('modes:commonMenu.claimed')}
                         </span>
                       ) : (
                         <button
@@ -547,7 +587,7 @@ export default function BattlePassProgressScreen() {
                               : 'none',
                           }}
                         >
-                          受取
+                          {t('modes:commonMenu.claimShort')}
                         </button>
                       )
                     ) : (
@@ -564,7 +604,9 @@ export default function BattlePassProgressScreen() {
                           border: `1px solid ${isCleared ? '#10b981' : '#475569'}`,
                         }}
                       >
-                        {isCleared ? '達成済み' : '未達成'}
+                        {isCleared
+                          ? t('modes:commonMenu.achieved')
+                          : t('modes:commonMenu.notAchieved')}
                       </span>
                     )}
                   </div>

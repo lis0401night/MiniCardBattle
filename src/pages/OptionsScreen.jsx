@@ -2,7 +2,10 @@ import { useEffect, useState } from 'react';
 
 import BackButton from '../components/BackButton.jsx';
 import CreditModal from '../components/common/CreditModal.jsx';
+import FlagIcon from '../components/common/FlagIcon.jsx';
 import SerialCodeModal from '../components/common/SerialCodeModal.jsx';
+import { useI18n } from '../i18n/index.js';
+import { resolveSerialRewardName } from '../i18n/masterAccessors.js';
 import { saveDeck } from '../services/deck.js';
 import {
   showCardAcquisitionModal,
@@ -56,6 +59,7 @@ function addUnlockedLocalItem(storageKey, rewardId) {
 }
 
 export default function OptionsScreen() {
+  const { t, lang, changeLanguage } = useI18n();
   const [bgmVolume, setBgmVolume] = useState(DEFAULT_SOUND_VOLUME);
   const [seVolume, setSeVolume] = useState(DEFAULT_SOUND_VOLUME);
   const [isBgmMuted, setIsBgmMuted] = useState(false);
@@ -93,7 +97,7 @@ export default function OptionsScreen() {
       const uuid = getOrCreateUUID ? getOrCreateUUID() : null;
       if (!uuid) {
         if (typeof showAlertModal === 'function') {
-          showAlertModal('プレイヤーIDが取得できませんでした。');
+          showAlertModal(t('screens:options.serialErrors.noUuid'));
         }
         return;
       }
@@ -106,7 +110,11 @@ export default function OptionsScreen() {
       if (result && result.success) {
         const rewardId = result.reward;
         const rewardType = result.rewardType || 'premium';
-        const rewardName = result.rewardName || '';
+        const resolvedRewardName = resolveSerialRewardName(
+          rewardType,
+          rewardId,
+          result.rewardName || ''
+        );
 
         if (rewardType === 'premium') {
           if (!GameState.unlockedPremiumCards) {
@@ -168,7 +176,7 @@ export default function OptionsScreen() {
           setSerialVisible(false);
 
           if (typeof showPlaymatAcquisitionModal === 'function') {
-            showPlaymatAcquisitionModal(rewardName, rewardId);
+            showPlaymatAcquisitionModal(resolvedRewardName, rewardId);
           }
         } else if (rewardType === 'skin') {
           const unlockedSkins = addUnlockedLocalItem(
@@ -180,7 +188,7 @@ export default function OptionsScreen() {
           setSerialVisible(false);
 
           if (typeof showSkinAcquisitionModal === 'function') {
-            showSkinAcquisitionModal(rewardName, rewardId);
+            showSkinAcquisitionModal(resolvedRewardName, rewardId);
           }
         } else if (rewardType === 'icon') {
           const unlockedIcons = addUnlockedLocalItem(
@@ -192,28 +200,26 @@ export default function OptionsScreen() {
           setSerialVisible(false);
 
           if (typeof showIconAcquisitionModal === 'function') {
-            showIconAcquisitionModal(rewardName, rewardId);
+            showIconAcquisitionModal(resolvedRewardName, rewardId);
           }
         }
       } else {
         if (typeof showAlertModal === 'function') {
           if (result?.error === 'already_used') {
-            showAlertModal('このシリアルコードはすでに使用されています。');
+            showAlertModal(t('screens:options.serialErrors.alreadyUsed'));
           } else if (result?.error === 'invalid_code') {
-            showAlertModal('無効なシリアルコードです。');
+            showAlertModal(t('screens:options.serialErrors.invalidCode'));
           } else if (result?.error === 'invalid_format') {
-            showAlertModal('シリアルコードの形式が正しくありません。');
+            showAlertModal(t('screens:options.serialErrors.invalidFormat'));
           } else {
-            showAlertModal('シリアルコードの適用に失敗しました。');
+            showAlertModal(t('screens:options.serialErrors.failed'));
           }
         }
       }
     } catch (e) {
       console.error('Serial Code Error:', e);
       if (typeof showAlertModal === 'function') {
-        showAlertModal(
-          '通信エラーが発生しました。インターネット接続を確認してください。'
-        );
+        showAlertModal(t('screens:options.serialErrors.networkError'));
       }
     }
   };
@@ -305,7 +311,7 @@ export default function OptionsScreen() {
         style={{ color: '#facc15', margin: '20px 0', textAlign: 'center' }}
         onClick={() => handleOptionsTitleClick?.()}
       >
-        オプション
+        {t('screens:options.title')}
       </h2>
 
       <div
@@ -339,7 +345,7 @@ export default function OptionsScreen() {
                 fontWeight: 'bold',
               }}
             >
-              音量調整
+              {t('screens:options.volumeSection')}
             </label>
             <button
               className="btn"
@@ -359,7 +365,8 @@ export default function OptionsScreen() {
                 }
               }}
             >
-              <span style={{ fontSize: '0.9rem' }}>🔄</span> サウンド復旧
+              <span style={{ fontSize: '0.9rem' }}>🔄</span>{' '}
+              {t('screens:options.recoverSound')}
             </button>
           </div>
 
@@ -374,9 +381,11 @@ export default function OptionsScreen() {
                 marginBottom: '4px',
               }}
             >
-              <span>BGM 音量</span>
+              <span>{t('screens:options.bgmVolume')}</span>
               <span>
-                {isBgmMuted ? 'ミュート' : `${Math.round(bgmVolume * 100)}%`}
+                {isBgmMuted
+                  ? t('screens:options.mute')
+                  : `${Math.round(bgmVolume * 100)}%`}
               </span>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -424,7 +433,7 @@ export default function OptionsScreen() {
                   onChange={handleBgmMuteChange}
                   style={{ cursor: 'pointer' }}
                 />
-                ミュート
+                {t('screens:options.mute')}
               </label>
             </div>
           </div>
@@ -440,9 +449,11 @@ export default function OptionsScreen() {
                 marginBottom: '4px',
               }}
             >
-              <span>SE 音量</span>
+              <span>{t('screens:options.seVolume')}</span>
               <span>
-                {isSeMuted ? 'ミュート' : `${Math.round(seVolume * 100)}%`}
+                {isSeMuted
+                  ? t('screens:options.mute')
+                  : `${Math.round(seVolume * 100)}%`}
               </span>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -491,10 +502,69 @@ export default function OptionsScreen() {
                   onChange={handleSeMuteChange}
                   style={{ cursor: 'pointer' }}
                 />
-                ミュート
+                {t('screens:options.mute')}
               </label>
             </div>
           </div>
+        </div>
+
+        {/* 言語設定 */}
+        <div
+          style={{
+            borderTop: '1px solid #334155',
+            paddingTop: '20px',
+            marginBottom: '20px',
+          }}
+        >
+          <label
+            style={{
+              display: 'block',
+              marginBottom: '10px',
+              color: '#cbd5e1',
+              fontSize: '0.9rem',
+            }}
+          >
+            {t('language.sectionTitle')}
+          </label>
+          <div className="option-lang-grid">
+            <button
+              type="button"
+              className={`btn option-lang-btn ${lang === 'ja' ? 'is-selected' : ''}`}
+              aria-pressed={lang === 'ja'}
+              aria-label={t('language.ja')}
+              title={t('language.ja')}
+              onClick={() => {
+                playSound?.(SOUNDS?.seClick);
+                changeLanguage('ja');
+              }}
+            >
+              <FlagIcon lang="ja" width={48} height={32} />
+            </button>
+            <button
+              type="button"
+              className={`btn option-lang-btn ${lang === 'en' ? 'is-selected' : ''}`}
+              aria-pressed={lang === 'en'}
+              aria-label={t('language.en')}
+              title={t('language.en')}
+              onClick={() => {
+                playSound?.(SOUNDS?.seClick);
+                changeLanguage('en');
+              }}
+            >
+              <FlagIcon lang="en" width={48} height={32} />
+            </button>
+          </div>
+          <p
+            style={{
+              color: '#94a3b8',
+              fontSize: '0.72rem',
+              marginTop: '8px',
+              textAlign: 'center',
+              lineHeight: '1.4',
+            }}
+          >
+            {t('language.description')}
+          </p>
         </div>
 
         {/* データ管理 */}
@@ -507,7 +577,7 @@ export default function OptionsScreen() {
               fontSize: '0.9rem',
             }}
           >
-            データ管理
+            {t('screens:options.dataSection')}
           </label>
           <div
             style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}
@@ -522,7 +592,7 @@ export default function OptionsScreen() {
               }}
               onClick={() => showSyncDataModal?.()}
             >
-              データ連携
+              {t('screens:options.syncData')}
             </button>
             <button
               className="btn"
@@ -534,7 +604,7 @@ export default function OptionsScreen() {
               }}
               onClick={() => resetGameData?.()}
             >
-              データ削除
+              {t('screens:options.deleteData')}
             </button>
           </div>
           <p
@@ -545,7 +615,7 @@ export default function OptionsScreen() {
               textAlign: 'center',
             }}
           >
-            ※デッキと所持カードが初期化されます
+            {t('screens:options.deleteDataNote')}
           </p>
         </div>
 
@@ -565,7 +635,7 @@ export default function OptionsScreen() {
               fontSize: '0.9rem',
             }}
           >
-            シリアルコード
+            {t('screens:options.serialSection')}
           </label>
           <button
             className="btn"
@@ -578,7 +648,7 @@ export default function OptionsScreen() {
             }}
             onClick={handleOpenSerial}
           >
-            シリアルコード入力
+            {t('screens:options.enterSerial')}
           </button>
         </div>
 
@@ -598,7 +668,7 @@ export default function OptionsScreen() {
               fontSize: '0.9rem',
             }}
           >
-            クレジット
+            {t('screens:options.creditSection')}
           </label>
           <button
             className="btn"
@@ -611,7 +681,7 @@ export default function OptionsScreen() {
             }}
             onClick={handleOpenCredit}
           >
-            クレジットを表示
+            {t('screens:options.showCredit')}
           </button>
         </div>
 
@@ -631,7 +701,7 @@ export default function OptionsScreen() {
               fontSize: '0.9rem',
             }}
           >
-            更新
+            {t('screens:options.updateSection')}
           </label>
           <button
             className="btn"
@@ -643,7 +713,7 @@ export default function OptionsScreen() {
             }}
             onClick={() => reloadGame?.()}
           >
-            更新してタイトルへ
+            {t('screens:options.reloadToTitle')}
           </button>
         </div>
       </div>

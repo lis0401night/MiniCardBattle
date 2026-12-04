@@ -4,6 +4,7 @@ import {
   saveTournamentProgress,
   startTournamentMatch,
 } from '../game/tournament.js';
+import { useI18n } from '../i18n/index.js';
 import { showAlertModal, showConfirmModal } from '../services/uiModals.js';
 import { GameState } from '../state/gameState.js';
 import { SCHOOL_NAMES } from '../utils/constants/eventTournamentDialogues.js';
@@ -47,6 +48,7 @@ const getVX = (r, isRight) => {
  * @returns {JSX.Element} トーナメントブラケット画面要素
  */
 export default function TournamentBracketScreen() {
+  const { t: translate, isEn } = useI18n();
   const [, setRenderCounter] = useState(0);
   // 終了時の「メニューへ戻る」ボタン連打によるポイント二重加算・二重遷移を防止するフラグ
   const isFinishingRef = useRef(false);
@@ -129,7 +131,10 @@ export default function TournamentBracketScreen() {
       }
 
       showAlertModal?.(
-        `トーナメント終了！\n${winCount}勝しました。\n大会ポイントを ${points} Pt 獲得！`,
+        translate('modes:tournament.finishedAlert', {
+          wins: winCount,
+          points,
+        }),
         () => {
           switchScreen?.('screen-tournament-menu');
         }
@@ -140,14 +145,11 @@ export default function TournamentBracketScreen() {
   };
 
   const handleSuspend = () => {
-    showConfirmModal?.(
-      '一旦中断してメインメニューに戻りますか？\n（進捗は自動的に保存されています）',
-      () => {
-        playSound?.(SOUNDS?.seClick);
-        saveTournamentProgress();
-        switchScreen?.('screen-tournament-menu');
-      }
-    );
+    showConfirmModal?.(translate('modes:commonMenu.suspendConfirm'), () => {
+      playSound?.(SOUNDS?.seClick);
+      saveTournamentProgress();
+      switchScreen?.('screen-tournament-menu');
+    });
   };
 
   const lines = [];
@@ -251,6 +253,23 @@ export default function TournamentBracketScreen() {
     }
   }
 
+  /**
+   * 参加者の学園名を現在言語で解決する。
+   *
+   * @param {Object} participant - ブラケット参加者オブジェクト
+   * @returns {string} 現在言語の学園名
+   */
+  const getSchoolLabel = (participant) => {
+    if (!participant || participant.isDummy) {
+      return translate('modes:tournament.otherSchool');
+    }
+    return translate(`modes:tournament.schools.${participant.charId}`, {
+      defaultValue:
+        SCHOOL_NAMES[participant.charId] ||
+        translate('modes:tournament.otherSchool'),
+    });
+  };
+
   // 参加者の名前（枠付き）
   for (let r = 0; r < 1; r++) {
     const participants = t.bracketTree[r] || [];
@@ -280,14 +299,14 @@ export default function TournamentBracketScreen() {
           />
           <text
             x={x + BOX_WIDTH / 2}
-            y={y + 10}
+            y={y + (isEn ? 8 : 10)}
             textAnchor="middle"
-            fontSize="28"
+            fontSize={isEn ? '21' : '28'}
             fill={textColor}
             fontWeight={fontWeight}
-            letterSpacing="1"
+            letterSpacing={isEn ? '0.5' : '1'}
           >
-            {p.isDummy ? 'その他' : SCHOOL_NAMES[p.charId] || 'その他'}
+            {getSchoolLabel(p)}
           </text>
         </g>
       );
@@ -320,24 +339,22 @@ export default function TournamentBracketScreen() {
           x={CHAMPION_X + CHAMPION_WIDTH / 2}
           y={champY - 10}
           textAnchor="middle"
-          fontSize="26"
+          fontSize={isEn ? '22' : '26'}
           fill={textColor}
           fontWeight="bold"
         >
-          👑 優勝
+          {translate('modes:tournament.championTitle')}
         </text>
         <text
           x={CHAMPION_X + CHAMPION_WIDTH / 2}
-          y={champY + 34}
+          y={champY + 32}
           textAnchor="middle"
-          fontSize="30"
+          fontSize={isEn ? '16' : '30'}
           fill={textColor}
           fontWeight="bold"
-          letterSpacing="1"
+          letterSpacing={isEn ? '0.2' : '1'}
         >
-          {champion.isDummy
-            ? 'その他'
-            : SCHOOL_NAMES[champion.charId] || 'その他'}
+          {getSchoolLabel(champion)}
         </text>
       </g>
     );
@@ -358,13 +375,13 @@ export default function TournamentBracketScreen() {
         />
         <text
           x={CHAMPION_X + CHAMPION_WIDTH / 2}
-          y={champY + 12}
+          y={champY + 10}
           textAnchor="middle"
-          fontSize="32"
+          fontSize={isEn ? '26' : '32'}
           fill="#94a3b8"
           fontWeight="bold"
         >
-          優勝
+          {translate('modes:tournament.championLabel')}
         </text>
       </g>
     );
@@ -388,7 +405,7 @@ export default function TournamentBracketScreen() {
           textShadow: '0 0 15px rgba(59, 130, 246, 0.6)',
         }}
       >
-        夢幻の闘技祭
+        {translate('modes:tournament.title')}
       </h2>
 
       {isFinished && t.playerLost && (
@@ -399,7 +416,7 @@ export default function TournamentBracketScreen() {
             marginBottom: '10px',
           }}
         >
-          敗退...
+          {translate('modes:tournament.eliminated')}
         </h3>
       )}
       {isFinished && !t.playerLost && (
@@ -410,7 +427,7 @@ export default function TournamentBracketScreen() {
             marginBottom: '10px',
           }}
         >
-          優勝！
+          {translate('modes:tournament.victory')}
         </h3>
       )}
 
@@ -459,7 +476,9 @@ export default function TournamentBracketScreen() {
           }}
           onClick={handleNext}
         >
-          {isFinished ? 'メニューへ戻る' : `第${currentRound}回戦を開始`}
+          {isFinished
+            ? translate('modes:tournament.backToMenu')
+            : translate('modes:tournament.startRound', { round: currentRound })}
         </button>
         {!isFinished && (
           <button
@@ -473,7 +492,7 @@ export default function TournamentBracketScreen() {
             }}
             onClick={handleSuspend}
           >
-            一時中断
+            {translate('modes:commonMenu.suspend')}
           </button>
         )}
       </div>

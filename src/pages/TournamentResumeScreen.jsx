@@ -5,6 +5,11 @@ import {
   loadTournamentProgress,
   readTournamentSaveData,
 } from '../game/tournament.js';
+import { useI18n } from '../i18n/index.js';
+import {
+  formatPlayerDisplayName,
+  getLocalizedLeaderDisplayNameInfo,
+} from '../i18n/masterAccessors.js';
 import { showAlertModal, showConfirmModal } from '../services/uiModals.js';
 import { GameState } from '../state/gameState.js';
 import { savePointsToServer } from '../utils/apiUtils.js';
@@ -63,6 +68,7 @@ const TOURNAMENT_WIN_POINTS_MAP = [0, 1, 3, 6, 10];
  * @returns {JSX.Element} トーナメント再開画面要素
  */
 export default function TournamentResumeScreen() {
+  const { t } = useI18n();
   // リタイア確定処理の二重実行（連打による大会ポイント二重加算）を防ぐフラグ
   const isRetiringRef = useRef(false);
 
@@ -78,7 +84,7 @@ export default function TournamentResumeScreen() {
   const tState = saveData?.tournament;
   const pConf = useMemo(() => {
     const rawConf = saveData?.playerConfig || {
-      name: DEFAULT_PLAYER_NAME,
+      name: formatPlayerDisplayName(DEFAULT_PLAYER_NAME),
       rarity: 4,
       icon: CHARACTERS.android.icon,
     };
@@ -121,6 +127,9 @@ export default function TournamentResumeScreen() {
   const isChampion = !isPlayerLost && currentRound > TOURNAMENT_FINAL_ROUND;
   const isFinished = isPlayerLost || currentRound > TOURNAMENT_FINAL_ROUND;
 
+  const pConfDisplayName =
+    getLocalizedLeaderDisplayNameInfo(pConf, 'school').fullName || pConf.name;
+
   /**
    * トーナメント進行データを復元し、対戦またはブラケット画面へ遷移する
    * @returns {void}
@@ -137,61 +146,57 @@ export default function TournamentResumeScreen() {
    */
   const handleRestart = () => {
     if (isRetiringRef.current) return;
-    showConfirmModal(
-      '中断データを消去して、最初からやり直します。よろしいですか？\n（勝利数に応じた大会ポイントは獲得できます）',
-      () => {
-        if (isRetiringRef.current) return;
-        isRetiringRef.current = true;
+    showConfirmModal(t('modes:tournament.retireConfirm'), () => {
+      if (isRetiringRef.current) return;
+      isRetiringRef.current = true;
 
-        playSound(SOUNDS.seClick);
-        const winCount = Math.max(0, currentRound - 1);
-        const points =
-          TOURNAMENT_WIN_POINTS_MAP[
-            Math.min(winCount, TOURNAMENT_WIN_POINTS_MAP.length - 1)
-          ] || 0;
-        clearTournamentSave();
-        // トーナメント終了後、通常モードに戻すためGameStateをリセット（ブラケット終了時と統一）
-        GameState.gameMode = 'free';
+      playSound(SOUNDS.seClick);
+      const winCount = Math.max(0, currentRound - 1);
+      const points =
+        TOURNAMENT_WIN_POINTS_MAP[
+          Math.min(winCount, TOURNAMENT_WIN_POINTS_MAP.length - 1)
+        ] || 0;
+      clearTournamentSave();
+      // トーナメント終了後、通常モードに戻すためGameStateをリセット（ブラケット終了時と統一）
+      GameState.gameMode = 'free';
 
-        if (points > 0) {
-          let currentPts =
-            parseInt(localStorage.getItem(TOURNAMENT_POINTS_KEY), 10) || 0;
-          let totalPts =
-            parseInt(localStorage.getItem(TOURNAMENT_TOTAL_POINTS_KEY), 10) ||
-            0;
-          currentPts += points;
-          totalPts += points;
-          try {
-            localStorage.setItem(TOURNAMENT_POINTS_KEY, String(currentPts));
-            localStorage.setItem(TOURNAMENT_TOTAL_POINTS_KEY, String(totalPts));
-          } catch (error) {
-            console.error('大会ポイントのローカル保存に失敗しました:', error);
-            reportStorageFailure('set', TOURNAMENT_POINTS_KEY, {
-              error,
-              reason: 'exception',
-              expected: String(currentPts),
-              screen: 'screen-tournament-resume',
-            });
-          }
-
-          // サーバーに大会ポイントを同期（keepalive: true により画面遷移後も送信を完了）
-          savePointsToServer(
-            'update_tournament_points.php',
-            currentPts,
-            totalPts
-          );
-
-          showAlertModal?.(
-            `リタイアしました。\n${winCount}勝の報酬として、\n大会ポイントを ${points} Pt 獲得！`,
-            () => {
-              switchScreen('screen-tournament-menu');
-            }
-          );
-        } else {
-          switchScreen('screen-tournament-menu');
+      if (points > 0) {
+        let currentPts =
+          parseInt(localStorage.getItem(TOURNAMENT_POINTS_KEY), 10) || 0;
+        let totalPts =
+          parseInt(localStorage.getItem(TOURNAMENT_TOTAL_POINTS_KEY), 10) || 0;
+        currentPts += points;
+        totalPts += points;
+        try {
+          localStorage.setItem(TOURNAMENT_POINTS_KEY, String(currentPts));
+          localStorage.setItem(TOURNAMENT_TOTAL_POINTS_KEY, String(totalPts));
+        } catch (error) {
+          console.error('大会ポイントのローカル保存に失敗しました:', error);
+          reportStorageFailure('set', TOURNAMENT_POINTS_KEY, {
+            error,
+            reason: 'exception',
+            expected: String(currentPts),
+            screen: 'screen-tournament-resume',
+          });
         }
+
+        // サーバーに大会ポイントを同期（keepalive: true により画面遷移後も送信を完了）
+        savePointsToServer(
+          'update_tournament_points.php',
+          currentPts,
+          totalPts
+        );
+
+        showAlertModal?.(
+          t('modes:tournament.retiredAlert', { wins: winCount, points }),
+          () => {
+            switchScreen('screen-tournament-menu');
+          }
+        );
+      } else {
+        switchScreen('screen-tournament-menu');
       }
-    );
+    });
   };
 
   /**
@@ -219,12 +224,17 @@ export default function TournamentResumeScreen() {
         deck = GameState.decks?.[GameState.currentDeckIndex] || null;
       }
       if (deck && deck.cards) {
-        window.showEnemyDeckModal(deck.cards, 'デッキ確認', pConf.leaderSkill, {
-          isPlayerDeck: true,
-          premiumCards: deck.premiumCards || [],
-        });
+        window.showEnemyDeckModal(
+          deck.cards,
+          t('modes:commonMenu.checkDeck'),
+          pConf.leaderSkill,
+          {
+            isPlayerDeck: true,
+            premiumCards: deck.premiumCards || [],
+          }
+        );
       } else {
-        showAlertModal('デッキ情報のプレビューは再開後に可能です。');
+        showAlertModal(t('modes:tournament.deckPreviewUnavailable'));
       }
     }
   };
@@ -254,12 +264,12 @@ export default function TournamentResumeScreen() {
           justifyContent: 'center',
         }}
       >
-        <p style={{ color: '#fff' }}>セーブデータがありません</p>
+        <p style={{ color: '#fff' }}>{t('modes:tournament.noSaveData')}</p>
         <button
           className="btn"
           onClick={() => switchScreen('screen-tournament-menu')}
         >
-          戻る
+          {t('common:actions.back')}
         </button>
       </div>
     );
@@ -286,7 +296,7 @@ export default function TournamentResumeScreen() {
           textShadow: '0 0 15px rgba(59, 130, 246, 0.6)',
         }}
       >
-        夢幻の闘技祭 再開
+        {t('modes:tournament.resumeTitle')}
       </h2>
 
       <div
@@ -301,7 +311,7 @@ export default function TournamentResumeScreen() {
         }}
       >
         <div style={{ fontSize: '1.2rem', marginBottom: '10px' }}>
-          進行状況:{' '}
+          {t('modes:commonMenu.progress')}{' '}
           <span
             style={{
               color: isChampion
@@ -313,10 +323,12 @@ export default function TournamentResumeScreen() {
             }}
           >
             {isChampion
-              ? '👑 優勝！（報酬受取可能）'
+              ? t('modes:tournament.championClaimable')
               : isPlayerLost
-                ? `第 ${Math.min(currentRound, TOURNAMENT_FINAL_ROUND)} 回戦（敗退）`
-                : `第 ${currentRound} 回戦`}
+                ? t('modes:tournament.roundLost', {
+                    round: Math.min(currentRound, TOURNAMENT_FINAL_ROUND),
+                  })
+                : t('modes:tournament.roundCurrent', { round: currentRound })}
           </span>
         </div>
 
@@ -336,7 +348,7 @@ export default function TournamentResumeScreen() {
               fontWeight: 'bold',
             }}
           >
-            現在のリーダー
+            {t('modes:commonMenu.currentLeader')}
           </div>
           <div
             className={pConf.rarity === 4 ? 'rarity-4-border' : ''}
@@ -356,7 +368,7 @@ export default function TournamentResumeScreen() {
               <img
                 src={pConf.icon || pConf.image}
                 className="banner-icon"
-                alt={pConf.name}
+                alt={pConfDisplayName}
               />
               <img
                 src={getIconFramePath(pConf.charId || pConf.id || 'android')}
@@ -373,7 +385,7 @@ export default function TournamentResumeScreen() {
                   fontSize: '1.1rem',
                 }}
               >
-                {pConf.name}
+                {pConfDisplayName}
               </div>
             </div>
           </div>
@@ -391,7 +403,7 @@ export default function TournamentResumeScreen() {
             }}
             onClick={handleCheckDeck}
           >
-            デッキ確認
+            {t('modes:commonMenu.checkDeck')}
           </button>
         </div>
       </div>
@@ -415,7 +427,9 @@ export default function TournamentResumeScreen() {
           }}
           onClick={handleResume}
         >
-          {isFinished ? '結果確認・報酬受取' : '再開する'}
+          {isFinished
+            ? t('modes:tournament.checkResultAndClaim')
+            : t('modes:commonMenu.resume')}
         </button>
         {!isFinished && (
           <button
@@ -423,7 +437,7 @@ export default function TournamentResumeScreen() {
             style={{ width: '220px', background: '#334155', color: '#fff' }}
             onClick={handleRestart}
           >
-            リタイア
+            {t('modes:commonMenu.retire')}
           </button>
         )}
       </div>

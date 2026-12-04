@@ -1,5 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import ScreenLayout from '../components/common/ScreenLayout.jsx';
+import { useI18n } from '../i18n/index.js';
+import {
+  getAchievementDesc,
+  getAchievementTitle,
+  getCharacterName,
+} from '../i18n/masterAccessors.js';
 import { GameState } from '../state/gameState.js';
 
 import {
@@ -43,6 +49,7 @@ const shouldExcludeFromLeaderStats = (charId) => {
 };
 
 export default function AchievementsScreen() {
+  const { t } = useI18n();
   const [clickCount, setClickCount] = useState(0);
   const [statsOpen, setStatsOpen] = useState(false);
 
@@ -169,7 +176,9 @@ export default function AchievementsScreen() {
     } catch (e) {
       console.error('Claim Error:', e);
       if (typeof showAlertModal === 'function') {
-        showAlertModal('実績獲得中にエラーが発生しました: ' + e.message);
+        showAlertModal(
+          t('modes:achievements.claimError', { message: e.message })
+        );
       }
     }
   };
@@ -186,72 +195,67 @@ export default function AchievementsScreen() {
       setClickCount(0);
 
       if (showConfirmModal) {
-        showConfirmModal(
-          'デバッグモードを起動して全ての実績、キャラクター、ステージを解除しますか？',
-          () => {
-            // 1. 実績の全解除
-            if (ACHIEVEMENT_MASTER && achievementData) {
-              ACHIEVEMENT_MASTER.forEach((ach) => {
-                const data = achievementData.achievements[ach.id] || {
-                  progress: 0,
-                  isUnlocked: false,
-                };
-                data.isUnlocked = true;
-                if (
-                  ach.type === 'story_clear' ||
-                  ach.type === 'story_clear_hard'
-                ) {
-                  data.progress = 1;
-                } else {
-                  data.progress = ach.targetValue || 100;
-                }
-                achievementData.achievements[ach.id] = data;
-              });
-            }
-
-            // 2. ボスキャラクターの解放（撃破統計・ストーリークリア統計の付与）
-            if (achievementData && achievementData.stats) {
-              achievementData.stats.voidDefeated = 1;
-              achievementData.stats.succubusDefeated = 1;
-              achievementData.stats.warlockDefeated = 1;
-              achievementData.stats.storyClears =
-                achievementData.stats.storyClears || {};
-              achievementData.stats.storyClears['knight'] = 1; // サタン解放用
-            }
-
-            // 3. 解放制キャラクターおよびステージ（マキナ、アンジェ、ベルカ等）の全解放
-            try {
-              const allUnlockableCharIds = [...UNLOCKABLE_CHARACTER_IDS];
-              const allUnlockableStageIds = [...UNLOCKABLE_STAGE_IDS];
-              localStorage.setItem(
-                'mini_card_battle_unlocked_characters',
-                JSON.stringify(allUnlockableCharIds)
-              );
-              localStorage.setItem(
-                'mini_card_battle_unlocked_stages',
-                JSON.stringify(allUnlockableStageIds)
-              );
-              if (GameState) {
-                GameState.unlockedCharacters = [...allUnlockableCharIds];
-                GameState.unlockedStages = [...allUnlockableStageIds];
+        showConfirmModal(t('modes:achievements.debugConfirm'), () => {
+          // 1. 実績の全解除
+          if (ACHIEVEMENT_MASTER && achievementData) {
+            ACHIEVEMENT_MASTER.forEach((ach) => {
+              const data = achievementData.achievements[ach.id] || {
+                progress: 0,
+                isUnlocked: false,
+              };
+              data.isUnlocked = true;
+              if (
+                ach.type === 'story_clear' ||
+                ach.type === 'story_clear_hard'
+              ) {
+                data.progress = 1;
+              } else {
+                data.progress = ach.targetValue || 100;
               }
-            } catch (e) {
-              console.error(
-                'デバッグモード：キャラクター・ステージ解放中にエラーが発生しました',
-                e
-              );
-            }
-
-            if (typeof saveAchievements === 'function') saveAchievements();
-            updateAchievements(); // リアクティブに再描画
-            if (typeof playSound === 'function' && SOUNDS)
-              playSound(SOUNDS.seSkill);
-            if (typeof showAlertModal === 'function')
-              showAlertModal(
-                'デバッグモード：すべての実績、キャラクター、ステージを解除しました！'
-              );
+              achievementData.achievements[ach.id] = data;
+            });
           }
-        );
+
+          // 2. ボスキャラクターの解放（撃破統計・ストーリークリア統計の付与）
+          if (achievementData && achievementData.stats) {
+            achievementData.stats.voidDefeated = 1;
+            achievementData.stats.succubusDefeated = 1;
+            achievementData.stats.warlockDefeated = 1;
+            achievementData.stats.storyClears =
+              achievementData.stats.storyClears || {};
+            achievementData.stats.storyClears['knight'] = 1; // サタン解放用
+          }
+
+          // 3. 解放制キャラクターおよびステージ（マキナ、アンジェ、ベルカ等）の全解放
+          try {
+            const allUnlockableCharIds = [...UNLOCKABLE_CHARACTER_IDS];
+            const allUnlockableStageIds = [...UNLOCKABLE_STAGE_IDS];
+            localStorage.setItem(
+              'mini_card_battle_unlocked_characters',
+              JSON.stringify(allUnlockableCharIds)
+            );
+            localStorage.setItem(
+              'mini_card_battle_unlocked_stages',
+              JSON.stringify(allUnlockableStageIds)
+            );
+            if (GameState) {
+              GameState.unlockedCharacters = [...allUnlockableCharIds];
+              GameState.unlockedStages = [...allUnlockableStageIds];
+            }
+          } catch (e) {
+            console.error(
+              'デバッグモード：キャラクター・ステージ解放中にエラーが発生しました',
+              e
+            );
+          }
+
+          if (typeof saveAchievements === 'function') saveAchievements();
+          updateAchievements(); // リアクティブに再描画
+          if (typeof playSound === 'function' && SOUNDS)
+            playSound(SOUNDS.seSkill);
+          if (typeof showAlertModal === 'function')
+            showAlertModal(t('modes:achievements.debugDone'));
+        });
       }
     }
   };
@@ -259,7 +263,7 @@ export default function AchievementsScreen() {
   return (
     <ScreenLayout
       id="screen-achievements"
-      title="実績"
+      title={t('modes:achievements.title')}
       titleColor="#facc15"
       backgroundImage="background_gallery.webp"
       onTitleClick={handleTitleClick}
@@ -285,7 +289,7 @@ export default function AchievementsScreen() {
             fontWeight: 'bold',
           }}
         >
-          {statsOpen ? '▼' : '▶'} プレイ統計（リーダー使用率など）
+          {statsOpen ? '▼' : '▶'} {t('modes:achievements.statsHeader')}
         </div>
 
         {statsOpen && (
@@ -308,11 +312,12 @@ export default function AchievementsScreen() {
               }}
             >
               <div>
-                バトル勝利数:{' '}
+                {t('modes:achievements.battleWins')}{' '}
                 <span style={{ color: '#facc15', fontWeight: 'bold' }}>
-                  {stats.freeBattleWins || 0}
-                </span>{' '}
-                回
+                  {t('modes:achievements.battleWinsCount', {
+                    count: stats.freeBattleWins || 0,
+                  })}
+                </span>
               </div>
             </div>
             <div
@@ -323,66 +328,77 @@ export default function AchievementsScreen() {
                 fontSize: '0.95rem',
               }}
             >
-              各リーダー利用率 (合計: {leaderUsage.totalUsage || 0}回)
+              {t('modes:achievements.leaderUsageTitle', {
+                total: leaderUsage.totalUsage || 0,
+              })}
             </div>
             <div
               style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}
             >
-              {leaderUsage.chars?.map((char) => (
-                <div
-                  key={char.id}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '10px',
-                    width: '100%',
-                  }}
-                >
-                  <img
-                    src={char.icon}
+              {leaderUsage.chars?.map((char) => {
+                const localizedCharName =
+                  getCharacterName(char.id) || char.name;
+                return (
+                  <div
+                    key={char.id}
                     style={{
-                      width: '32px',
-                      height: '32px',
-                      borderRadius: '4px',
-                      border: `1px solid ${char.color}`,
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '10px',
+                      width: '100%',
                     }}
-                    alt={char.name}
-                  />
-                  <div style={{ flex: 1 }}>
-                    <div
+                  >
+                    <img
+                      src={char.icon}
                       style={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        fontSize: '0.8rem',
-                        marginBottom: '2px',
-                      }}
-                    >
-                      <span style={{ color: char.color }}>{char.name}</span>
-                      <span style={{ color: '#cbd5e1' }}>
-                        {char.count} 回 ({char.percentage}%)
-                      </span>
-                    </div>
-                    <div
-                      style={{
-                        width: '100%',
-                        height: '8px',
-                        background: '#0f172a',
+                        width: '32px',
+                        height: '32px',
                         borderRadius: '4px',
-                        overflow: 'hidden',
-                        border: '1px solid #334155',
+                        border: `1px solid ${char.color}`,
                       }}
-                    >
+                      alt={localizedCharName}
+                    />
+                    <div style={{ flex: 1 }}>
                       <div
                         style={{
-                          width: `${char.percentage}%`,
-                          height: '100%',
-                          background: char.color,
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          fontSize: '0.8rem',
+                          marginBottom: '2px',
                         }}
-                      ></div>
+                      >
+                        <span style={{ color: char.color }}>
+                          {localizedCharName}
+                        </span>
+                        <span style={{ color: '#cbd5e1' }}>
+                          {t('modes:achievements.usageCount', {
+                            count: char.count,
+                            percentage: char.percentage,
+                          })}
+                        </span>
+                      </div>
+                      <div
+                        style={{
+                          width: '100%',
+                          height: '8px',
+                          background: '#0f172a',
+                          borderRadius: '4px',
+                          overflow: 'hidden',
+                          border: '1px solid #334155',
+                        }}
+                      >
+                        <div
+                          style={{
+                            width: `${char.percentage}%`,
+                            height: '100%',
+                            background: char.color,
+                          }}
+                        ></div>
+                      </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         )}
@@ -468,7 +484,7 @@ export default function AchievementsScreen() {
                     fontSize: '1rem',
                   }}
                 >
-                  {ach.title}
+                  {getAchievementTitle(ach)}
                 </div>
                 <div
                   style={{
@@ -477,7 +493,7 @@ export default function AchievementsScreen() {
                     marginBottom: '8px',
                   }}
                 >
-                  {ach.description}
+                  {getAchievementDesc(ach)}
                 </div>
                 <div
                   style={{
@@ -521,19 +537,21 @@ export default function AchievementsScreen() {
                     {ach.reward ? (
                       <>
                         <span style={{ fontSize: '0.8rem', color: '#facc15' }}>
-                          報酬:{' '}
+                          {t('modes:commonMenu.rewardLabel')}{' '}
                           {ach.reward.type === 'playmat'
-                            ? 'プレイマット'
+                            ? t('exchange:itemTypes.playmat')
                             : ach.reward.type === 'premium'
-                              ? 'プレミアム'
+                              ? t('exchange:itemTypes.premium')
                               : ach.reward.type === 'skin'
-                                ? 'スキン'
+                                ? t('exchange:itemTypes.skin')
                                 : ach.reward.type === 'icon'
-                                  ? 'アイコン'
-                                  : 'カード'}
+                                  ? t('exchange:itemTypes.icon')
+                                  : t('exchange:itemTypes.card')}
                         </span>
                         {savedData.isRewarded ? (
-                          <span style={{ color: '#94a3b8' }}>(取得済)</span>
+                          <span style={{ color: '#94a3b8' }}>
+                            {t('modes:commonMenu.claimed')}
+                          </span>
                         ) : (
                           <button
                             className="btn"
@@ -550,7 +568,7 @@ export default function AchievementsScreen() {
                               if (isUnlocked) handleClaim(ach.id);
                             }}
                           >
-                            受け取る
+                            {t('modes:commonMenu.claim')}
                           </button>
                         )}
                       </>
@@ -564,7 +582,7 @@ export default function AchievementsScreen() {
                             color: '#facc15',
                           }}
                         >
-                          ✨ 達成！ ✨
+                          {t('modes:achievements.achievedSparkle')}
                         </div>
                       )
                     )}

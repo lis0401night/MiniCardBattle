@@ -1,5 +1,12 @@
 import { useEffect, useState } from 'react';
 import BackButton from '../components/BackButton.jsx';
+import { useI18n } from '../i18n/index.js';
+import {
+  getAvatarIconName,
+  getCharacterName,
+  getPlaymatName,
+  getStageName,
+} from '../i18n/masterAccessors.js';
 import { getEventEnemyCharId, safeParseArray } from '../utils/gameUtils.js';
 import { GameState } from '../state/gameState.js';
 import { CHAR_FORTUNE_HANDICAPS } from '../utils/constants/fortuneHandicaps.js';
@@ -94,6 +101,7 @@ const FORTUNE_REWARDS = {
 };
 
 export default function FortuneAchievementScreen() {
+  const { t, isEn } = useI18n();
   const enemyCharId =
     typeof GameState !== 'undefined' && GameState.gameMode
       ? getEventEnemyCharId(GameState.gameMode) || 'automata'
@@ -162,28 +170,28 @@ export default function FortuneAchievementScreen() {
         'mini_card_battle_unlocked_characters',
         enemyCharId,
         showCharacterAcquisitionModal,
-        rewards.charName
+        getCharacterName(enemyCharId) || rewards.charName
       );
     } else if (level === 2) {
       unlockAndShowAcquisition(
         'mini_card_battle_unlocked_stages',
         enemyCharId,
         showStageAcquisitionModal,
-        rewards.stageName
+        getStageName(enemyCharId) || rewards.stageName
       );
     } else if (level === 3) {
       unlockAndShowAcquisition(
         'mini_card_battle_unlocked_icons',
         enemyCharId,
         showIconAcquisitionModal,
-        rewards.shortName
+        getAvatarIconName(enemyCharId) || rewards.shortName
       );
     } else if (level === 4) {
       unlockAndShowAcquisition(
         OWNED_PLAYMATS_KEY,
         enemyCharId,
         showPlaymatAcquisitionModal,
-        rewards.shortName
+        getPlaymatName(enemyCharId) || rewards.shortName
       );
     } else if (level === 5) {
       // プレミアムカードのアンロック処理
@@ -216,12 +224,17 @@ export default function FortuneAchievementScreen() {
     localStorage.setItem(claimedLevelsKey, JSON.stringify(nextClaimed));
   };
 
+  /**
+   * 達成レベルに応じた報酬種別ラベルを取得する
+   * @param {number} lv - 達成レベル（1～5）
+   * @returns {string} 現在言語の報酬種別名
+   */
   const getRewardName = (lv) => {
-    if (lv === 1) return 'キャラクター';
-    if (lv === 2) return 'ステージ';
-    if (lv === 3) return 'アイコン';
-    if (lv === 4) return 'プレイマット';
-    if (lv === 5) return 'プレミアム';
+    if (lv === 1) return t('exchange:itemTypes.character');
+    if (lv === 2) return t('exchange:itemTypes.stage');
+    if (lv === 3) return t('exchange:itemTypes.icon');
+    if (lv === 4) return t('exchange:itemTypes.playmat');
+    if (lv === 5) return t('exchange:itemTypes.premium');
     return '';
   };
 
@@ -257,7 +270,7 @@ export default function FortuneAchievementScreen() {
           flexShrink: 0,
         }}
       >
-        達成状況
+        {t('modes:fortune.achievementTitle')}
       </h2>
 
       {/* 2つの独立したスクロール領域（高さを等分し、それぞれでスクロール可能） */}
@@ -299,7 +312,7 @@ export default function FortuneAchievementScreen() {
               flexShrink: 0,
             }}
           >
-            特級目標
+            {t('modes:fortune.handicapTitle')}
           </div>
           <div
             style={{
@@ -338,7 +351,9 @@ export default function FortuneAchievementScreen() {
                         fontSize: '0.95rem',
                       }}
                     >
-                      {item.name}
+                      {t(`modes:fortune.handicaps.${item.id}`, {
+                        defaultValue: item.name,
+                      })}
                     </span>
                   </div>
                   <div
@@ -359,7 +374,9 @@ export default function FortuneAchievementScreen() {
                       whiteSpace: 'nowrap',
                     }}
                   >
-                    {isCleared ? '達成済み' : '未達成'}
+                    {isCleared
+                      ? t('modes:commonMenu.achieved')
+                      : t('modes:commonMenu.notAchieved')}
                   </span>
                 </div>
               );
@@ -395,7 +412,7 @@ export default function FortuneAchievementScreen() {
               flexShrink: 0,
             }}
           >
-            <span>達成レベル</span>
+            <span>{t('modes:fortune.achievementLevelTitle')}</span>
             <span
               style={{
                 fontSize: '1.2rem',
@@ -416,7 +433,7 @@ export default function FortuneAchievementScreen() {
               paddingRight: '4px',
             }}
           >
-            {FORTUNE_GRADE_THRESHOLDS.filter((t) => t.level !== 0).map(
+            {FORTUNE_GRADE_THRESHOLDS.filter((tItem) => tItem.level !== 0).map(
               (threshold) => {
                 const isCleared = clearedData.maxGradeLevel >= threshold.level;
                 const percentage = isCleared ? 100 : 0;
@@ -456,10 +473,13 @@ export default function FortuneAchievementScreen() {
                           fontSize: '0.95rem',
                         }}
                       >
-                        Lv.{threshold.level} ({threshold.min}～{threshold.max})
+                        Lv.{threshold.level} ({threshold.min}
+                        {isEn ? '-' : '～'}
+                        {threshold.max})
                       </span>
                       <span style={{ fontSize: '0.8rem', color: '#facc15' }}>
-                        報酬: {getRewardName(threshold.level)}
+                        {t('modes:commonMenu.rewardLabel')}{' '}
+                        {getRewardName(threshold.level)}
                       </span>
                     </div>
 
@@ -505,7 +525,7 @@ export default function FortuneAchievementScreen() {
                             whiteSpace: 'nowrap',
                           }}
                         >
-                          (取得済)
+                          {t('modes:commonMenu.claimed')}
                         </span>
                       ) : (
                         <button
@@ -525,7 +545,7 @@ export default function FortuneAchievementScreen() {
                             isCleared && handleClaimReward(threshold.level)
                           }
                         >
-                          受け取る
+                          {t('modes:commonMenu.claim')}
                         </button>
                       )}
                     </div>

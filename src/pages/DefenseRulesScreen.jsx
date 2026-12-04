@@ -1,15 +1,19 @@
 import ScreenLayout from '../components/common/ScreenLayout.jsx';
+import { useI18n } from '../i18n/index.js';
 
 /**
- * 防衛戦ルール説明画面
- * 共通コンポーネント ScreenLayout を適用してリファクタリングを完了。
+ * 防衛戦ルール説明画面コンポーネント。
+ *
+ * @returns {import('react').ReactElement} 防衛戦ルール画面
  */
 export default function DefenseRulesScreen() {
+  const { t } = useI18n('rules');
+
   return (
     <ScreenLayout
       id="screen-defense-rules"
       backgroundImage="background_defense.webp"
-      title="ルール"
+      title={t('rules:common.title')}
       titleColor="#10b981"
       titleGlow={true}
       backTo="screen-defense-menu"
@@ -17,18 +21,14 @@ export default function DefenseRulesScreen() {
     >
       <div className="rule-box">
         <ul>
-          <li>他のプレイヤーのデッキと戦うモードです。</li>
-          <li>
-            自分の「防衛デッキ」を登録すると、他のプレイヤーの攻撃対象になります。
-          </li>
-          <li>防衛に成功すると、防衛ポイントを3獲得できます。</li>
-          <li>
-            攻撃に成功すると、相手の強さに応じて防衛ポイントを獲得できます。
-          </li>
+          <li>{t('rules:defense.item1')}</li>
+          <li>{t('rules:defense.item2')}</li>
+          <li>{t('rules:defense.item3')}</li>
+          <li>{t('rules:defense.item4')}</li>
           <li
             style={{ color: '#fb7185', marginTop: '10px', listStyle: 'none' }}
           >
-            <b>※防衛戦のバトルではカードを獲得できません。</b>
+            <b>{t('rules:defense.note')}</b>
           </li>
         </ul>
       </div>

@@ -3,12 +3,14 @@ import { useEffect } from 'react';
 import MenuButton from '../components/common/MenuButton.jsx';
 import ScreenLayout from '../components/common/ScreenLayout.jsx';
 import { initBattleDungeon } from '../game/battleDungeon.js';
+import { useI18n } from '../i18n/index.js';
 import { showDungeonRules, showEventMenu } from '../services/uiMainCore.js';
 import { showAlertModal } from '../services/uiModals.js';
 import { GameState } from '../state/gameState.js';
 import { switchScreen } from '../utils/gameUtils.js';
 
 export default function DungeonMenuScreen() {
+  const { t } = useI18n();
   useEffect(() => {
     GameState.gameMode = 'battle_dungeon_menu';
   }, []);
@@ -30,30 +32,38 @@ export default function DungeonMenuScreen() {
     <ScreenLayout
       id="screen-dungeon-menu"
       backgroundImage="background_challenge.webp"
-      title="試練の宮殿"
+      title={t('modes:dungeon.title')}
       titleColor="#c084fc"
       titleGlow={true}
       onBackClick={() => showEventMenu?.()}
     >
       <div className="menu-button-container">
         <MenuButton
-          label="ルール"
+          label={t('modes:commonMenu.rules')}
           variant="yellow"
           onClick={() =>
             showDungeonRules
               ? showDungeonRules()
-              : showAlertModal('ルールは準備中です')
+              : showAlertModal(t('modes:commonMenu.rulesComingSoon'))
           }
         />
         <MenuButton
-          label="ランキング"
+          label={t('modes:commonMenu.ranking')}
           variant="blue"
           onClick={() => switchScreen('screen-challenge-ranking')}
         />
-        <MenuButton label="挑戦" variant="red" onClick={handleChallengeClick} />
-        <MenuButton label="開放" variant="purple" onClick={handleUnlockClick} />
         <MenuButton
-          label="交換所"
+          label={t('modes:commonMenu.challenge')}
+          variant="red"
+          onClick={handleChallengeClick}
+        />
+        <MenuButton
+          label={t('modes:dungeon.unlockMenu')}
+          variant="purple"
+          onClick={handleUnlockClick}
+        />
+        <MenuButton
+          label={t('modes:commonMenu.exchange')}
           variant="orange"
           onClick={handleExchangeClick}
         />

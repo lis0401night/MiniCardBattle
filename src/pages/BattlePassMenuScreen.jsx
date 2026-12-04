@@ -8,6 +8,11 @@
 import { useEffect, useState } from 'react';
 import ScreenLayout from '../components/common/ScreenLayout.jsx';
 import MenuButton from '../components/common/MenuButton.jsx';
+import { useI18n } from '../i18n/index.js';
+import {
+  getBattlePassDesc,
+  getBattlePassName,
+} from '../i18n/masterAccessors.js';
 import {
   getUnlockedBattlePasses,
   getBattlePassPoints,
@@ -35,6 +40,7 @@ import { SOUNDS } from '../utils/sounds.js';
  * @returns {import('react').ReactElement} バトルパスメニュー画面
  */
 export default function BattlePassMenuScreen() {
+  const { t } = useI18n();
   const [unlockedPassIds, setUnlockedPassIds] = useState(() =>
     getUnlockedBattlePasses()
   );
@@ -110,7 +116,7 @@ export default function BattlePassMenuScreen() {
     setRefreshCount((prev) => prev + 1);
 
     showBattlePassSyncModal(
-      pass.name || 'バトルパス',
+      getBattlePassName(pass),
       res.syncedPoints,
       res.newPoints
     );
@@ -137,7 +143,7 @@ export default function BattlePassMenuScreen() {
   return (
     <ScreenLayout
       id="screen-battle-pass-menu"
-      title="バトルパス"
+      title={t('modes:battlePass.title')}
       titleColor="#f59e0b"
       titleGlow={true}
       backgroundImage="background_online.webp"
@@ -166,9 +172,9 @@ export default function BattlePassMenuScreen() {
             lineHeight: 1.4,
           }}
         >
-          クイックマッチで勝利してレートを貯め、進行中のパスへ同期しましょう！
+          {t('modes:battlePass.menuSubtitleLine1')}
           <br />
-          （対人戦: +3Pt / CPU戦: +1Pt・レート上限: {maxRatingCap}Pt）
+          {t('modes:battlePass.menuSubtitleLine2', { max: maxRatingCap })}
         </p>
 
         {/* クイックマッチレート＆未同期レートサマリー */}
@@ -188,13 +194,13 @@ export default function BattlePassMenuScreen() {
           }}
         >
           <div style={{ fontSize: '0.85rem', color: '#cbd5e1' }}>
-            現在のレート:{' '}
+            {t('modes:battlePass.currentRating')}{' '}
             <span style={{ color: '#38bdf8', fontWeight: 'bold' }}>
               {quickRating} / {maxRatingCap} Pt
             </span>
           </div>
           <div style={{ fontSize: '0.85rem', color: '#cbd5e1' }}>
-            未同期レート:{' '}
+            {t('modes:battlePass.unallocatedRating')}{' '}
             <span
               style={{
                 color: unallocatedRating > 0 ? '#facc15' : '#94a3b8',
@@ -230,7 +236,7 @@ export default function BattlePassMenuScreen() {
                 fontWeight: 'bold',
               }}
             >
-              解放済みのバトルパスはありません
+              {t('modes:battlePass.noneUnlockedTitle')}
             </div>
             <p
               style={{
@@ -240,13 +246,13 @@ export default function BattlePassMenuScreen() {
                 margin: 0,
               }}
             >
-              共通交換所でバトルパスを獲得し、「進行中に設定」すると
+              {t('modes:battlePass.noneUnlockedLine1')}
               <br />
-              レートを同期して報酬を獲得できるようになります。
+              {t('modes:battlePass.noneUnlockedLine2')}
             </p>
             <div style={{ marginTop: '8px' }}>
               <MenuButton
-                label="共通交換所へ"
+                label={t('modes:battlePass.goToCommonExchange')}
                 variant="yellow"
                 onClick={handleGoToExchange}
               />
@@ -262,6 +268,8 @@ export default function BattlePassMenuScreen() {
             }}
           >
             {unlockedList.map((pass) => {
+              const passName = getBattlePassName(pass);
+              const passDesc = getBattlePassDesc(pass);
               const currentPoints = getBattlePassPoints(pass.id);
               const maxPoints = pass.maxPoints || 150;
               const isCompleted = currentPoints >= maxPoints;
@@ -317,7 +325,7 @@ export default function BattlePassMenuScreen() {
                     {pass.thumbUrl ? (
                       <img
                         src={appendVersionQuery(pass.thumbUrl)}
-                        alt={pass.name}
+                        alt={passName}
                         style={{
                           width: '48px',
                           height: '48px',
@@ -355,7 +363,7 @@ export default function BattlePassMenuScreen() {
                             color: '#fbbf24',
                           }}
                         >
-                          {pass.name}
+                          {passName}
                         </span>
                         {isSelected && (
                           <span
@@ -370,7 +378,7 @@ export default function BattlePassMenuScreen() {
                               whiteSpace: 'nowrap',
                             }}
                           >
-                            進行中
+                            {t('modes:battlePass.activeBadge')}
                           </span>
                         )}
                         {claimableCount > 0 && (
@@ -386,7 +394,9 @@ export default function BattlePassMenuScreen() {
                               whiteSpace: 'nowrap',
                             }}
                           >
-                            未受取 {claimableCount}
+                            {t('modes:battlePass.unclaimedBadge', {
+                              count: claimableCount,
+                            })}
                           </span>
                         )}
                       </div>
@@ -397,7 +407,7 @@ export default function BattlePassMenuScreen() {
                           lineHeight: 1.3,
                         }}
                       >
-                        {pass.description}
+                        {passDesc}
                       </div>
                     </div>
                     <div
@@ -413,7 +423,7 @@ export default function BattlePassMenuScreen() {
                         flexShrink: 0,
                       }}
                     >
-                      達成状況 &gt;
+                      {t('modes:battlePass.viewProgress')}
                     </div>
                   </div>
 
@@ -427,7 +437,9 @@ export default function BattlePassMenuScreen() {
                       marginBottom: '4px',
                     }}
                   >
-                    <span style={{ color: '#cbd5e1' }}>進捗状況</span>
+                    <span style={{ color: '#cbd5e1' }}>
+                      {t('modes:battlePass.progressLabel')}
+                    </span>
                     <span style={{ color: '#facc15', fontWeight: 'bold' }}>
                       {currentPoints} / {maxPoints} Pt ({percentage}%)
                     </span>
@@ -472,7 +484,7 @@ export default function BattlePassMenuScreen() {
                           color: '#34d399',
                         }}
                       >
-                        ✓ 現在進行中に設定されています
+                        {t('modes:battlePass.activeStatusText')}
                       </span>
                     ) : isCompleted ? (
                       <span
@@ -482,7 +494,7 @@ export default function BattlePassMenuScreen() {
                           color: '#10b981',
                         }}
                       >
-                        全レベル達成済み
+                        {t('modes:battlePass.allClearedText')}
                       </span>
                     ) : (
                       <button
@@ -502,7 +514,7 @@ export default function BattlePassMenuScreen() {
                           boxShadow: '0 2px 6px rgba(245, 158, 11, 0.35)',
                         }}
                       >
-                        進行中に設定
+                        {t('modes:battlePass.setActiveButton')}
                       </button>
                     )}
                   </div>
@@ -519,7 +531,7 @@ export default function BattlePassMenuScreen() {
               }}
             >
               <MenuButton
-                label="共通交換所へ"
+                label={t('modes:battlePass.goToCommonExchange')}
                 variant="yellow"
                 onClick={handleGoToExchange}
               />

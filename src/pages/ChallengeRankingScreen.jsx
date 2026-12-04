@@ -1,6 +1,8 @@
 import RankingScreen from '../components/common/RankingScreen.jsx';
+import { useI18n } from '../i18n/index.js';
 
 export default function ChallengeRankingScreen() {
+  const { t } = useI18n();
   return (
     <RankingScreen
       id="screen-challenge-ranking"
@@ -9,16 +11,16 @@ export default function ChallengeRankingScreen() {
       backTo="screen-dungeon-menu"
       tabs={[
         {
-          label: '総試練ポイント',
+          label: t('modes:dungeon.rankingTotalPoints'),
           pointField: 'challenge_total_points',
           fallbackPointField: 'challenge_points',
           unit: 'Pt',
         },
         {
-          label: '最高到達階',
+          label: t('modes:dungeon.rankingMaxFloor'),
           pointField: 'challenge_max_streak',
           fallbackPointField: 'challenge_max_streak',
-          unit: '階',
+          unit: t('modes:dungeon.rankingFloorUnit'),
         },
       ]}
     />

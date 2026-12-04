@@ -1,15 +1,19 @@
 import ScreenLayout from '../components/common/ScreenLayout.jsx';
+import { useI18n } from '../i18n/index.js';
 
 /**
- * 試練の宮殿ルール説明画面
- * 共通コンポーネント ScreenLayout を適用してリファクタリングを完了。
+ * 試練の宮殿ルール説明画面コンポーネント。
+ *
+ * @returns {import('react').ReactElement} 試練の宮殿ルール画面
  */
 export default function DungeonRulesScreen() {
+  const { t } = useI18n('rules');
+
   return (
     <ScreenLayout
       id="screen-dungeon-rules"
       backgroundImage="background_challenge.webp"
-      title="ルール"
+      title={t('rules:common.title')}
       titleColor="#c084fc"
       titleGlow={true}
       backTo="screen-dungeon-menu"
@@ -17,21 +21,15 @@ export default function DungeonRulesScreen() {
     >
       <div className="rule-box">
         <ul>
-          <li>
-            あらかじめ用意された専用デッキを使い、次々と現れる敵を倒しながらどこまで進めるかを競うモードです。
-          </li>
-          <li>10階層ごとに強力なボスキャラクターが登場します。</li>
-          <li>
-            バトル終了後、減ったHPは回復せずにそのまま次の戦闘へ持ち越されます。
-          </li>
-          <li>勝利すると対戦相手のデッキから1枚カードを獲得します。</li>
-          <li>
-            HPが0になると挑戦終了です。階層に応じて、試練ポイントを獲得できます。
-          </li>
+          <li>{t('rules:dungeon.item1')}</li>
+          <li>{t('rules:dungeon.item2')}</li>
+          <li>{t('rules:dungeon.item3')}</li>
+          <li>{t('rules:dungeon.item4')}</li>
+          <li>{t('rules:dungeon.item5')}</li>
           <li
             style={{ color: '#fb7185', marginTop: '10px', listStyle: 'none' }}
           >
-            <b>※試練の宮殿のバトルではカードを獲得できません。</b>
+            <b>{t('rules:dungeon.note')}</b>
           </li>
         </ul>
       </div>

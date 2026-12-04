@@ -1,5 +1,7 @@
 import BackButton from '../components/BackButton.jsx';
 import EventIcon from '../components/common/EventIcon.jsx';
+import { useI18n } from '../i18n/index.js';
+import { getLocalizedLeaderDisplayNameInfo } from '../i18n/masterAccessors.js';
 import { selectHighDifficultyTarget } from '../services/uiMainCore.js';
 import {
   CHARACTERS,
@@ -23,6 +25,7 @@ import {
  * @returns {JSX.Element} 高難易度選択画面
  */
 export default function HighDifficultyScreen() {
+  const { t, isEn } = useI18n();
   const clearedData = loadHighDifficultyClearedData();
 
   // サタンを先頭に表示するため、satanを優先ソート
@@ -47,7 +50,7 @@ export default function HighDifficultyScreen() {
           textAlign: 'center',
         }}
       >
-        高難易度
+        {t('modes:highDifficulty.title')}
       </h2>
 
       <div
@@ -63,6 +66,12 @@ export default function HighDifficultyScreen() {
       >
         {highEventChars.map((char) => {
           const eventConf = char.event_high;
+          const displayName = isEn
+            ? char.id === 'satan'
+              ? t('modes:highDifficulty.satanHighName')
+              : getLocalizedLeaderDisplayNameInfo(char, 'high').fullName ||
+                eventConf.name
+            : eventConf.name;
           const iconSrc =
             eventConf.id === 'satan_high'
               ? char.icon
@@ -88,11 +97,22 @@ export default function HighDifficultyScreen() {
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
+                  gap: '8px',
                   width: '100%',
                 }}
               >
-                <div style={{ display: 'flex', alignItems: 'center' }}>
-                  <div className="banner-icon-wrapper">
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    flex: 1,
+                    minWidth: 0,
+                  }}
+                >
+                  <div
+                    className="banner-icon-wrapper"
+                    style={{ flexShrink: 0 }}
+                  >
                     <EventIcon
                       src={iconSrc}
                       fallbackSrc={char.icon}
@@ -111,9 +131,19 @@ export default function HighDifficultyScreen() {
                   </div>
                   <span
                     className="banner-text"
-                    style={{ color: char.color || '#fff' }}
+                    style={{
+                      color: char.color || '#fff',
+                      textAlign: 'left',
+                      ...(isEn
+                        ? {
+                            fontSize: '0.92rem',
+                            lineHeight: 1.2,
+                            letterSpacing: '0.2px',
+                          }
+                        : {}),
+                    }}
                   >
-                    {eventConf.name}
+                    {displayName}
                   </span>
                 </div>
                 <div
@@ -122,6 +152,8 @@ export default function HighDifficultyScreen() {
                     fontWeight: 'bold',
                     fontSize: '0.9rem',
                     marginRight: '5px',
+                    flexShrink: 0,
+                    whiteSpace: 'nowrap',
                   }}
                 >
                   Win +{winPoints}

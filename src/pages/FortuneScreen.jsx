@@ -1,5 +1,7 @@
 import BackButton from '../components/BackButton.jsx';
 import EventIcon from '../components/common/EventIcon.jsx';
+import { useI18n } from '../i18n/index.js';
+import { getCharacterName } from '../i18n/masterAccessors.js';
 import { selectFortuneTarget } from '../services/uiMainCore.js';
 import {
   CHARACTERS,
@@ -30,6 +32,7 @@ const getFortuneRank = (id) => {
  * @returns {JSX.Element} 運命の邂逅選択画面
  */
 export default function FortuneScreen() {
+  const { t, isEn } = useI18n();
   const fortuneEventChars = Object.values(CHARACTERS)
     .filter((c) => c.event_fortune)
     .sort((a, b) => getFortuneRank(a.id) - getFortuneRank(b.id));
@@ -51,7 +54,7 @@ export default function FortuneScreen() {
           textAlign: 'center',
         }}
       >
-        運命の邂逅
+        {t('modes:fortune.title')}
       </h2>
 
       <div
@@ -67,6 +70,9 @@ export default function FortuneScreen() {
       >
         {fortuneEventChars.map((char) => {
           const eventConf = char.event_fortune;
+          const displayName = isEn
+            ? getCharacterName(char.id) || eventConf.name
+            : eventConf.name;
           return (
             <button
               key={eventConf.id}
@@ -98,7 +104,7 @@ export default function FortuneScreen() {
                 className="banner-text"
                 style={{ color: char.color || '#fff' }}
               >
-                {eventConf.name}
+                {displayName}
               </span>
             </button>
           );

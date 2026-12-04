@@ -1,14 +1,19 @@
 import ScreenLayout from '../components/common/ScreenLayout.jsx';
+import { useI18n } from '../i18n/index.js';
 
 /**
- * 運命の邂逅ルール説明画面
+ * 運命の邂逅ルール説明画面コンポーネント。
+ *
+ * @returns {import('react').ReactElement} 運命の邂逅ルール画面
  */
 export default function FortuneRulesScreen() {
+  const { t } = useI18n('rules');
+
   return (
     <ScreenLayout
       id="screen-fortune-rules"
       backgroundImage="background_fortune01.webp"
-      title="ルール"
+      title={t('rules:common.title')}
       titleColor="#f97316"
       titleGlow={true}
       backTo="screen-fortune-menu"
@@ -16,17 +21,13 @@ export default function FortuneRulesScreen() {
     >
       <div className="rule-box">
         <ul>
-          <li>特別な対戦相手と戦うモードです。</li>
-          <li>
-            様々な制限（特級目標）を有効にして勝利することで、運命ポイントを獲得できます。
-          </li>
-          <li>
-            有効にした「合計目標値」に応じて、限定の報酬を受け取ることができます。
-          </li>
+          <li>{t('rules:fortune.item1')}</li>
+          <li>{t('rules:fortune.item2')}</li>
+          <li>{t('rules:fortune.item3')}</li>
           <li
             style={{ color: '#fb7185', marginTop: '10px', listStyle: 'none' }}
           >
-            <b>※運命の邂逅のバトルではカードを獲得できません。</b>
+            <b>{t('rules:fortune.note')}</b>
           </li>
         </ul>
       </div>
