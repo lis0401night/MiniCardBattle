@@ -1,0 +1,61 @@
+{
+  "preBattleLine": "Insolent fools blocking Lord Satan's path... I shall make you my slaves!",
+  "dialogue": {
+    "intro": {
+      "android": "A scrap-iron doll not fit to lick Lord Satan's boots—I'll smash you to pieces!",
+      "dragon": "Daring to aim at Lord Satan with such cheap flames? Know your place, little lizard!",
+      "knight": "Strike down Lord Satan? Don't make me laugh. I'll enslave you, noble conviction and all!",
+      "cthulhu": "You wretch daring to covet Lord Satan's noble soul. My charm will send you straight back to the abyss!",
+      "elf": "Fool who draws a bow against Lord Satan. Perhaps I'll have you pull that silver bowstring for me instead?",
+      "cleric": "God's proxy? Lord Satan's absolute might is my only god. I'll burn away both you and your false faith!",
+      "devilhunter": "You dare talk of hunting Lord Satan? Know your place. I'll lock you inside your own coffin!",
+      "witch": "A witch who toys with time? I'll teach you that all causality is meaningless before Lord Satan!",
+      "oni": "Lord Satan is a merciful master. Before me, however, that oni power of yours is nothing more than a toy!",
+      "priest": "A thousand-year relic daring to bar Lord Satan's way! I'll strip off those bandages and reduce you to dust!",
+      "valkyria": "A valkyrie of Agnica? Before Lord Satan, a heavenly girl is no better than a crawling insect! I'll pluck those tiny wings right off!",
+      "knight_assassin": "Oh my, a killer with such icy eyes. Give up that dreadful job and become my adorable servant instead, won't you?",
+      "cleric_empress": "Hehehe, if it isn't the pure High Pontiff of the Central Church! Melting that composed face in sweet pleasure will make the finest spectacle!",
+      "daughter": "Princess Belka...?! How did the tower's seal... No, even if you are Lord Satan's own daughter, I will not allow you to disrupt the castle's order!",
+      "default": "Insolent fools blocking Lord Satan's path... I shall make you my slaves!"
+    },
+    "win": {
+      "android": "Hehe, a brand-new scrap toy for Lord Satan.",
+      "dragon": "Know-nothing little lizard—go serve as firewood for Lord Satan's hearth!",
+      "knight": "A proud holy knight, now my obedient slave. Hehe, I wonder if Lord Satan will be pleased.",
+      "cthulhu": "Madness is powerless before my love. All who oppose Lord Satan belong in the cage of subjugation!",
+      "elf": "Now, devote whatever memories you have left to Lord Satan.",
+      "cleric": "Oh, how I'd love to show Lord Satan that pathetic face. What a marvelous spectacle!",
+      "devilhunter": "Hehe, looks like that coffin was meant for you after all. Be a good girl and go to sleep.",
+      "witch": "Even stopping time can never break the absolute bond between Lord Satan and me!",
+      "oni": "Even oni power can only kneel before my allure. Come, bow down to me!",
+      "priest": "My love has shattered even an ancient curse. Now, serve me for eternity!",
+      "valkyria": "A heavenly brat playing at being an elite, dropping to her knees before Lord Satan's glory... What a sublime view!",
+      "knight_assassin": "Hehehe, once caught, even a ruthless assassin is just an adorable little kitten.",
+      "cleric_empress": "Aha, even a saint is only human in the end! Toss aside those tiresome duties and become my loyal pet!",
+      "daughter": "You've taken your mischief too far, Princess. Behave yourself back in the tower until Lord Satan returns!",
+      "default": "Hehe, I've made myself useful to Lord Satan. Now kneel!"
+    },
+    "lose": {
+      "android": "Lord Satan... Forgive me... How could I...!",
+      "dragon": "My charm didn't work...?! Lord Satan...!",
+      "knight": "To fail as Lord Satan's shield... Guh...!",
+      "cthulhu": "My love for Lord Satan is... being corroded... No...!",
+      "elf": "This arrow... piercing me, Lord Satan's very shield...!",
+      "cleric": "Lord Satan alone is absolute... I will never... believe in any god...!",
+      "devilhunter": "Bested by a mere devil hunter... Lord Satan... please flee...!",
+      "witch": "Time is rewinding... My memories with Lord Satan are fading... No...!",
+      "oni": "Me, Queen of Servitude, beaten by a mere oni...! Lord Satan... forgive my disgrace...!",
+      "priest": "This ancient curse... dares to bind even my love for Lord Satan...?!",
+      "valkyria": "Flames from those crimson wings... scorching me, Lord Satan's shield...! Unforgivable...!",
+      "knight_assassin": "Kyaaah?! Untouched by my charming gaze and going straight for my throat in an instant... Lord Satan...!",
+      "cleric_empress": "No... Purifying starlight too blinding—my mist of charm is scattering... Lord Satan...!",
+      "daughter": "Guh...! Such ferocious mana... Only now do I truly grasp why Lord Satan sealed you in that tower...!",
+      "default": "Impossible... For me, guardian of Lord Satan's throne, to fall...!"
+    },
+    "damage": {
+      "small": ["Ow!", "Is that all...!"],
+      "big": ["How dare you!", "Lord Satan...!"]
+    },
+    "skill": "Now prostrate yourself before my charm and become my slave!"
+  }
+}

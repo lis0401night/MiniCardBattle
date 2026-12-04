@@ -1,0 +1,602 @@
+{
+  "default": {
+    "preBattleLine": "You dare stand in my path?",
+    "dialogue": {
+      "intro": {
+        "default": "...Begone."
+      },
+      "win": {
+        "default": "...How frail."
+      },
+      "lose": {
+        "default": "...Do not think... this is the end..."
+      },
+      "damage": {
+        "small": ["Guh...", "Tch..."],
+        "big": ["Grrgh...!", "Impressive...!"]
+      },
+      "skill": "Behold this power!",
+      "ending": []
+    }
+  },
+  "monster": {
+    "preBattleLine": "Grrrrr...",
+    "dialogue": {
+      "intro": {
+        "default": "...You... prey?"
+      },
+      "win": {
+        "default": "...Tch. Barely a bite."
+      },
+      "lose": {
+        "default": "...Must... flee..."
+      },
+      "damage": {
+        "small": ["Grahh!", "Kshaa!"],
+        "big": ["Gyaaaah!", "Groooar!"]
+      },
+      "skill": "Take... this... power!",
+      "ending": []
+    }
+  },
+  "beast": {
+    "preBattleLine": "Graaah! Got my prey cornered!",
+    "dialogue": {
+      "intro": {
+        "default": "Let me teach you the law of the wild."
+      },
+      "win": {
+        "default": "Survival of the fittest. Simple as that."
+      },
+      "lose": {
+        "default": "Bested... by a mere human...?"
+      },
+      "damage": {
+        "small": ["Grrl!", "Feisty..."],
+        "big": ["Nrgh!", "Grooah!"]
+      },
+      "skill": "Hear the roar of the wild!",
+      "ending": []
+    }
+  },
+  "wolf": {
+    "preBattleLine": "The moonlight cries out for your blood.",
+    "dialogue": {
+      "intro": {
+        "default": "Do not think you can outrun the wolf's fangs."
+      },
+      "win": {
+        "default": "Silence falls once more..."
+      },
+      "lose": {
+        "default": "The moon... fades..."
+      },
+      "damage": {
+        "small": ["Grrr...", "Not yet!"],
+        "big": ["*Whimper*...!", "Yelp!"]
+      },
+      "skill": "The midnight hunt begins!",
+      "ending": []
+    }
+  },
+  "dragon": {
+    "preBattleLine": "Are you prepared to be scorched by a dragon's breath?",
+    "dialogue": {
+      "intro": {
+        "default": "Become fuel for my flames."
+      },
+      "win": {
+        "default": "Not even ashes remain."
+      },
+      "lose": {
+        "default": "My pride... shattered...?"
+      },
+      "damage": {
+        "small": ["Insolent.", "You stir my fire."],
+        "big": ["Groooah!", "Ghhk...!"]
+      },
+      "skill": "Reduce all creation to ash!",
+      "ending": []
+    }
+  },
+  "lizard": {
+    "preBattleLine": "My cold scales crave battle.",
+    "dialogue": {
+      "intro": {
+        "default": "Taste the might of the ancients firsthand."
+      },
+      "win": {
+        "default": "Become rust upon my claws."
+      },
+      "lose": {
+        "default": "Time to shed my skin... and start anew..."
+      },
+      "damage": {
+        "small": ["Hsssh!", "Tough one..."],
+        "big": ["Grrgh!", "Gshaaah!"]
+      },
+      "skill": "Awaken, primal instinct!",
+      "ending": []
+    }
+  },
+  "snake": {
+    "preBattleLine": "Hssss... The scent of prey...",
+    "dialogue": {
+      "intro": {
+        "default": "Don't think you can escape... Hsss."
+      },
+      "win": {
+        "default": "...I'll swallow you whole."
+      },
+      "lose": {
+        "default": "Hsssh! My scales...!"
+      },
+      "damage": {
+        "small": ["Hsss!", "Kchk!"],
+        "big": ["Hssaaah!", "Skreeeh!"]
+      },
+      "skill": "Writhe in deadly venom!",
+      "ending": []
+    }
+  },
+  "bird": {
+    "preBattleLine": "Didn't notice eyes watching from above?",
+    "dialogue": {
+      "intro": {
+        "default": "I'll shred you with blades of wind."
+      },
+      "win": {
+        "default": "I simply soar proudly above the earth."
+      },
+      "lose": {
+        "default": "My wings... are broken..."
+      },
+      "damage": {
+        "small": ["Khh!", "Good reach..."],
+        "big": ["Skreee!", "Kraaah!"]
+      },
+      "skill": "Soar forth, wings of the storm!",
+      "ending": []
+    }
+  },
+  "insect": {
+    "preBattleLine": "...Skitter, skitter... A venomous stinger awaits you.",
+    "dialogue": {
+      "intro": {
+        "default": "Become part of my hive."
+      },
+      "win": {
+        "default": "...Nutrients acquired."
+      },
+      "lose": {
+        "default": "...My shell... is cracking..."
+      },
+      "damage": {
+        "small": ["Kchk!", "...Ghk."],
+        "big": ["Kshaaa!", "Chkk-krrk!"]
+      },
+      "skill": "Fall into an inescapable snare!",
+      "ending": []
+    }
+  },
+  "horse": {
+    "preBattleLine": "The thunder of hooves comes to herald your doom.",
+    "dialogue": {
+      "intro": {
+        "default": "Can you withstand this charge?!"
+      },
+      "win": {
+        "default": "I simply gallop across the battlefield."
+      },
+      "lose": {
+        "default": "Unhorsed... am I..."
+      },
+      "damage": {
+        "small": ["Won't stop!", "*Snort*!"],
+        "big": ["Neeeigh!", "Ghhk!"]
+      },
+      "skill": "Trample them beneath my hooves!",
+      "ending": []
+    }
+  },
+  "sea": {
+    "preBattleLine": "Blub, blub... I'll drag you to the bottom of the sea.",
+    "dialogue": {
+      "intro": {
+        "default": "Let's see... how long you can hold your breath?"
+      },
+      "win": {
+        "default": "...Claimed by the sea."
+      },
+      "lose": {
+        "default": "...Fading... into the waves..."
+      },
+      "damage": {
+        "small": ["My water...", "Glub!"],
+        "big": ["Blub-blub!", "Grrglub!"]
+      },
+      "skill": "Taste the terror of the deep!",
+      "ending": []
+    }
+  },
+  "human_male_normal": {
+    "preBattleLine": "Sorry, pal, but I can't let you pass.",
+    "dialogue": {
+      "intro": {
+        "default": "Don't expect me to hold back."
+      },
+      "win": {
+        "default": "Just doing my job. Nothing personal."
+      },
+      "lose": {
+        "default": "Well, I'll be... Total defeat."
+      },
+      "damage": {
+        "small": ["Whoa, close!", "Nice move!"],
+        "big": ["Whoa!", "Gwaaaah!"]
+      },
+      "skill": "Here's my trump card!",
+      "ending": []
+    }
+  },
+  "human_male_ikemen": {
+    "preBattleLine": "I've been waiting for a challenger like you.",
+    "dialogue": {
+      "intro": {
+        "default": "Allow me to show you a truly exquisite duel."
+      },
+      "win": {
+        "default": "A difference in sheer brilliance, wouldn't you say?"
+      },
+      "lose": {
+        "default": "Heh, you win. Splendidly played."
+      },
+      "damage": {
+        "small": ["How rough.", "Thrilling!"],
+        "big": ["Ghh...!", "Quite skilled...!"]
+      },
+      "skill": "Kneel before supreme radiance!",
+      "ending": []
+    }
+  },
+  "human_male_warrior": {
+    "preBattleLine": "I'll whip you into shape. Brace yourself!",
+    "dialogue": {
+      "intro": {
+        "default": "Remind me of the heat of battle once more!"
+      },
+      "win": {
+        "default": "Looks like you still need more training."
+      },
+      "lose": {
+        "default": "Fine skill indeed. ...I leave the rest to you."
+      },
+      "damage": {
+        "small": ["Not enough!", "Hahaha!"],
+        "big": ["Nrgh!", "Ghhk...!"]
+      },
+      "skill": "All troops, chaaarge!",
+      "ending": []
+    }
+  },
+  "human_male_trickstar": {
+    "preBattleLine": "Now then, let the grandest showtime begin!",
+    "dialogue": {
+      "intro": {
+        "default": "No tricks, no gimmicks—just pure despair."
+      },
+      "win": {
+        "default": "Oops, taking your bow already?"
+      },
+      "lose": {
+        "default": "Well now... an unexpected illusion..."
+      },
+      "damage": {
+        "small": ["Whoa there!", "Close call!"],
+        "big": ["Gwah!", "Ow, ow, ow!"]
+      },
+      "skill": "Now for my finest magic trick!",
+      "ending": []
+    }
+  },
+  "human_male_old": {
+    "preBattleLine": "*Cough*... Don't push yourself too hard, youngster.",
+    "dialogue": {
+      "intro": {
+        "default": "Let me show you what wisdom earned with age looks like."
+      },
+      "win": {
+        "default": "Hoh-hoh! Still not losing to you young'uns yet."
+      },
+      "lose": {
+        "default": "*Cough*, *cough*... Guess I can't beat old age..."
+      },
+      "damage": {
+        "small": ["Spirited!", "Hoh!"],
+        "big": ["Oww-oww...!", "My back...!"]
+      },
+      "skill": "Never underestimate a lifetime of experience!",
+      "ending": []
+    }
+  },
+  "human_female_cool": {
+    "preBattleLine": "You're a century too early to step ahead of me.",
+    "dialogue": {
+      "intro": {
+        "default": "I'll let you fall in splendor. You should be grateful."
+      },
+      "win": {
+        "default": "Lacking in skill. Come back when you're ready."
+      },
+      "lose": {
+        "default": "My, what a surprise. You're rather entertaining."
+      },
+      "damage": {
+        "small": ["How rude.", "Not half bad."],
+        "big": ["Oh my!", "Khh...!"]
+      },
+      "skill": "Time to drop the curtain on my stage!",
+      "ending": []
+    }
+  },
+  "human_female_cute": {
+    "preBattleLine": "Do you really think you can beat me?",
+    "dialogue": {
+      "intro": {
+        "default": "I'm going to give it my all, so get ready!"
+      },
+      "win": {
+        "default": "I'm so glad I won! Ehehe."
+      },
+      "lose": {
+        "default": "I lost... That's so frustrating."
+      },
+      "damage": {
+        "small": ["So mean!", "I won't lose!"],
+        "big": ["Oww!", "Kyaaah!"]
+      },
+      "skill": "Take my very best miracle!",
+      "ending": []
+    }
+  },
+  "human_female_normal": {
+    "preBattleLine": "Don't let your guard down. I'm not holding back!",
+    "dialogue": {
+      "intro": {
+        "default": "If you stand in my way, I'm coming at you full force!"
+      },
+      "win": {
+        "default": "Phew, somehow pulled off a win."
+      },
+      "lose": {
+        "default": "I lost... Guess I still need more training."
+      },
+      "damage": {
+        "small": ["Ow!", "Nice hit!"],
+        "big": ["Aaah!", "Kyaaah!"]
+      },
+      "skill": "Try this on for size!",
+      "ending": []
+    }
+  },
+  "human_female_fighter": {
+    "preBattleLine": "No holding back. Come at me with everything you've got!",
+    "dialogue": {
+      "intro": {
+        "default": "Come on—let's settle this head-on!"
+      },
+      "win": {
+        "default": "Clean point! Guess my fighting spirit got through!"
+      },
+      "lose": {
+        "default": "Guh... What a clean strike..."
+      },
+      "damage": {
+        "small": ["Felt nothing!", "Too shallow!"],
+        "big": ["Gah...!", "Tch, you're tough...!"]
+      },
+      "skill": "I'll finish it with this!",
+      "ending": []
+    }
+  },
+  "human_female_assassin": {
+    "preBattleLine": "...",
+    "dialogue": {
+      "intro": {
+        "default": "...No blind spots left."
+      },
+      "win": {
+        "default": "...Mission complete."
+      },
+      "lose": {
+        "default": "...Back to the shadows..."
+      },
+      "damage": {
+        "small": ["...!", "Shallow..."],
+        "big": ["(Silent agony)", "Ghh...!"]
+      },
+      "skill": "...Piercing the vitals.",
+      "ending": []
+    }
+  },
+  "human_female_sexy": {
+    "preBattleLine": "Hehe, staring at me like that makes me blush.",
+    "dialogue": {
+      "intro": {
+        "default": "'Be gentle'... Oh, I wouldn't dream of asking that."
+      },
+      "win": {
+        "default": "Oh, finished already? How boring."
+      },
+      "lose": {
+        "default": "Aaah... Such a rough touch..."
+      },
+      "damage": {
+        "small": ["Hey now!", "That stings!"],
+        "big": ["Oh, stop!", "Aaah...!"]
+      },
+      "skill": "A bewitching gift, just for you!",
+      "ending": []
+    }
+  },
+  "devil": {
+    "preBattleLine": "Your soul smells positively divine...!",
+    "dialogue": {
+      "intro": {
+        "default": "I can't wait to watch you drown in despair!"
+      },
+      "win": {
+        "default": "Gyahaha! I'll be taking that soul!"
+      },
+      "lose": {
+        "default": "Mark my words... I'll be waiting at the bottom of hell...!"
+      },
+      "damage": {
+        "small": ["Oh, nice!", "Hit me harder!"],
+        "big": ["Guh!", "Gyaaaah!"]
+      },
+      "skill": "Straight to the bottom of the pit!",
+      "ending": []
+    }
+  },
+  "undead": {
+    "preBattleLine": "I bring an invitation to the cold underworld.",
+    "dialogue": {
+      "intro": {
+        "default": "You crave the peace of death too, do you not?"
+      },
+      "win": {
+        "default": "Now you are one of us, forever."
+      },
+      "lose": {
+        "default": "Back to my long slumber, then..."
+      },
+      "damage": {
+        "small": ["Futile...", "My body..."],
+        "big": ["Aaaah...!", "Groooh...!"]
+      },
+      "skill": "Hear the wailing of the dead!",
+      "ending": []
+    }
+  },
+  "stone": {
+    "preBattleLine": "An unbreakable wall denies your passage.",
+    "dialogue": {
+      "intro": {
+        "default": "Can you endure the weight of silence?"
+      },
+      "win": {
+        "default": "No change. Elimination complete."
+      },
+      "lose": {
+        "default": "...Erosion... That too is fate."
+      },
+      "damage": {
+        "small": ["Unshaken.", "...Nngh."],
+        "big": ["Krak!", "Crrrack...!"]
+      },
+      "skill": "Face the wrath of the ley lines.",
+      "ending": []
+    }
+  },
+  "machine_old": {
+    "preBattleLine": "[WARNING] Intruder detected. Transitioning immediately to elimination phase.",
+    "dialogue": {
+      "intro": {
+        "default": "[OUTPUT 40%] Combat protocol... initiated."
+      },
+      "win": {
+        "default": "...Loss of target life signs confirmed."
+      },
+      "lose": {
+        "default": "System... shutting down..."
+      },
+      "damage": {
+        "small": ["Error averted.", "Repairing..."],
+        "big": ["Bzzzt!", "Alert: Damage rising!"]
+      },
+      "skill": "Activating Emergency Overdrive!",
+      "ending": []
+    }
+  },
+  "machine_new": {
+    "preBattleLine": "Let me carve cutting-edge specs into your obsolete brain.",
+    "dialogue": {
+      "intro": {
+        "default": "Calculations complete. Your win rate is 0.02%."
+      },
+      "win": {
+        "default": "Just as projected. An efficient battle."
+      },
+      "lose": {
+        "default": "An incomprehensible bug... Patch required..."
+      },
+      "damage": {
+        "small": ["Uncalculated.", "Shields low."],
+        "big": ["Tch!", "Critical damage!"]
+      },
+      "skill": "Firing Omni-Dimensional Optimized Laser!",
+      "ending": []
+    }
+  },
+  "giant": {
+    "preBattleLine": "I'll squash you flat, you little ant!",
+    "dialogue": {
+      "intro": {
+        "default": "Gwahaha! Blown away by my size?!"
+      },
+      "win": {
+        "default": "Now THAT is the difference in raw power!"
+      },
+      "lose": {
+        "default": "Toppled by a puny pest... The mountain falls..."
+      },
+      "damage": {
+        "small": ["Pesky fly!", "Didn't hurt!"],
+        "big": ["Nwoooah!", "Grooah!"]
+      },
+      "skill": "A blow to shake heaven and earth!",
+      "ending": []
+    }
+  },
+  "sword": {
+    "preBattleLine": "There is nothing my blade cannot sever.",
+    "dialogue": {
+      "intro": {
+        "default": "A futile struggle. Learn that with your own flesh."
+      },
+      "win": {
+        "default": "One flash. Nothing more to say."
+      },
+      "lose": {
+        "default": "A splendid stroke. No further words are needed."
+      },
+      "damage": {
+        "small": ["Hmm...", "Fine form."],
+        "big": ["Naive... yet heavy!", "Guh...!"]
+      },
+      "skill": "Witness the pinnacle of swordsmanship!",
+      "ending": []
+    }
+  },
+  "magic": {
+    "preBattleLine": "Mana flowing through the earth, heed my call.",
+    "dialogue": {
+      "intro": {
+        "default": "Taste the depths of arcane sorcery firsthand."
+      },
+      "win": {
+        "default": "Hmph, just as I calculated."
+      },
+      "lose": {
+        "default": "My spell formula... collapsed...?"
+      },
+      "damage": {
+        "small": ["My mana...", "Khh!"],
+        "big": ["Kyah!", "Aaaah!"]
+      },
+      "skill": "Hidden arcane power, be unleashed!",
+      "ending": []
+    }
+  }
+}

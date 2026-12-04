@@ -1,0 +1,149 @@
+{
+  "targetLabels": {
+    "self": "Self",
+    "token": "Token",
+    "special": "Special",
+    "unique": "Unique",
+    "uniqueFormat": "Unique/{{label}}"
+  },
+  "cardDetail": {
+    "noSkills": "No Skills",
+    "clickToReveal": "Click to reveal card",
+    "obtainMethodLabel": "How to Obtain:",
+    "keywordCardsModalTitle": "\"{{keyword}}\" Cards",
+    "skillCardsModalTitle": "Cards with \"{{skill}}\"",
+    "unknownSkill": "Unknown",
+    "backToParent": "← Back to Card",
+    "backShort": "⬅ Back",
+    "close": "Close",
+    "shineOn": "🌟 Shine ON",
+    "shineOff": "🌟 Shine OFF",
+    "premiumOn": "✨ Premium ON",
+    "premiumOff": "✨ Premium OFF",
+    "equipTitle": "Equipped: {{name}}",
+    "noMatchingCards": "No matching cards found."
+  },
+  "obtain": {
+    "initial": "Starter Card",
+    "exchange_defense": "Exchange (Defense)",
+    "exchange_challenge": "Exchange (Palace of Trials)",
+    "exchange_tournament": "Exchange (Tournament)",
+    "exchange_fortune": "Exchange (Fateful Encounter)",
+    "exchange_high": "Exchange (High Difficulty)",
+    "achievement": "Achievement",
+    "token": "Token (Placed by Skill)",
+    "gacha": "Card Pack / Other",
+    "tutorialFormat": "{{charName}} (Tutorial)",
+    "difficultyFormat": "{{charName}} ({{difficulty}})",
+    "packFormat": "Pack ({{packName}})",
+    "difficulty": {
+      "easy": "Easy",
+      "normal": "Normal",
+      "hard": "Hard",
+      "high": "Extreme"
+    },
+    "packs": {
+      "1": "Vol.01: Beginning"
+    }
+  },
+  "cosmetics": {
+    "defaultIcon": "Default",
+    "packDescDefault": "An expansion pack containing {{count}} different cards."
+  },
+  "filter": {
+    "title": "Filter Cards",
+    "cardName": "Card Name",
+    "cardNamePlaceholder": "Search by card name...",
+    "ownership": "Ownership",
+    "ownershipOwned": "Owned Only",
+    "ownershipAll": "Include Unowned",
+    "ownershipThreeOrLess": "3 or Fewer",
+    "ownershipThreeOrLessFormat": "{{max}} or Fewer",
+    "rarity": "Rarity",
+    "power": "Power",
+    "skillsLabel": "Skills (Click twice to exclude)",
+    "reset": "Reset",
+    "apply": "Apply",
+    "noMatch": "No cards match your filter criteria."
+  },
+  "sort": {
+    "title": "Sort Cards",
+    "rarityAsc": "Rarity (Low to High)",
+    "rarityDesc": "Rarity (High to Low)",
+    "powerAsc": "Power (Low to High)",
+    "powerDesc": "Power (High to Low)"
+  },
+  "deckEditor": {
+    "banned": "Banned"
+  },
+  "skillCategories": {
+    "active": "Active Skills (On Summon)",
+    "passive": "Passive Skills (Ongoing / Combat)",
+    "trigger": "Trigger Skills (Special Timing)",
+    "constraint": "Constraint Skills (Summon Rules)"
+  },
+  "skillGroups": {
+    "ダメージ": "Damage",
+    "リーダーダメージ": "Leader Damage",
+    "回復": "Healing",
+    "SP": "SP",
+    "召喚": "Summon",
+    "配置": "Place",
+    "パワー上昇": "Power Boost",
+    "能力・状態付与：味方": "Buffs & Status: Ally",
+    "能力・状態付与：敵": "Debuffs & Status: Enemy",
+    "能力・状態付与：全体": "Global Effects",
+    "手札・山札操作": "Hand & Deck Manipulation",
+    "行動変化・特殊": "Special Actions",
+    "破壊": "Destruction",
+    "選択・命令・覇道": "Choice / Force / Supremacy",
+    "デメリット": "Drawbacks",
+    "戦闘補正": "Combat Modifiers",
+    "戦闘時・撃破時": "On Hit / On Kill",
+    "破壊時": "On Destroy",
+    "ターン開始時": "Start of Turn",
+    "肩代わり": "Damage Redirection",
+    "耐性": "Resistance",
+    "盤面影響": "Board Auras",
+    "その他": "Other",
+    "配置制約": "Summon Restrictions"
+  },
+  "leaderSkillModal": {
+    "noSkill": "No Leader Skill available.",
+    "enemyNoSkill": "Enemy has no Leader Skill.",
+    "passiveActive": "Passive Skill (Always Active)",
+    "ready": "Ready to activate!",
+    "readyToActivate": "Ready! (SP Cost: {{cost}})",
+    "blockedNoDeck": "Cannot activate (No cards in deck)",
+    "blockedNoLane": "Cannot activate (No available lanes to summon)",
+    "notReadyWait": "Cannot activate (Only on your turn while idle)",
+    "notReadyTurn": "Unavailable (Only usable on your turn while idle)",
+    "insufficientSp": "Not enough SP (Current: {{current}} / Required: {{cost}})",
+    "spRemaining": "{{remaining}} more SP needed",
+    "enemyReadyWarning": "Ready to activate! Watch out!",
+    "enemyStatus": "Enemy Leader Skill (Cost: {{cost}} SP / Current: {{current}} SP)",
+    "enemyPassive": "Enemy Passive Skill (Always Active)",
+    "fallbackName": "Skill",
+    "headerBadge": "[Leader Skill]",
+    "costFormat": "(SP Cost: {{cost}})",
+    "use": "Activate",
+    "activate": "Activate",
+    "close": "Close"
+  },
+  "battleGuide": {
+    "discardExact_one": "Select {{count}} card to discard",
+    "discardExact_other": "Select {{count}} cards to discard",
+    "discardUpTo_one": "Select up to {{count}} card to discard",
+    "discardUpTo_other": "Select up to {{count}} cards to discard",
+    "mulliganExact_one": "{{turnOrder}}: Select {{count}} card to redraw",
+    "mulliganExact_other": "{{turnOrder}}: Select {{count}} cards to redraw",
+    "mulliganUpTo_one": "{{turnOrder}}: Select up to {{count}} card to redraw",
+    "mulliganUpTo_other": "{{turnOrder}}: Select up to {{count}} cards to redraw",
+    "defaultPlacement": "Select a lane to place",
+    "selectEnemy_one": "Select {{count}} enemy card",
+    "selectEnemy_other": "Select {{count}} enemy cards",
+    "selectAlly_one": "Select {{count}} allied card",
+    "selectAlly_other": "Select {{count}} allied cards",
+    "invokeSelect": "Invoke: Select cards from your hand or board to discard (Total Power: {{power}})"
+  }
+}

@@ -1,0 +1,112 @@
+{
+  "preBattleLine": "Alright, time to get to work.",
+  "mirrorIntro": "Facing your own past? That's third-rate nonsense. I'll end this quick with a bullet.",
+  "dialogue": {
+    "intro": {
+      "android": "Heartless scrap metal. It's a waste of ammo, but I'll clean you up.",
+      "dragon": "One big lizard. Think my revolver can punch through those scales?",
+      "knight": "Playtime for your justice games is over, Sir Knight.",
+      "cthulhu": "I'll overwrite your madness with the smell of gunpowder.",
+      "elf": "A lost little elf. Take a nice, long nap inside my coffin.",
+      "cleric": "Smells like a phony god to me. I trust my gun way more.",
+      "satan": "So you're the Demon Lord. Let me escort that soul to the VIP seat in my coffin.",
+      "witch": "Stopping time won't help. My bullets shoot straight through causality.",
+      "oni": "An oni onmyoji, huh? Wanna test what's faster—your talismans or my bullets?",
+      "priest": "Boss of the mummies, huh? Sorry, but my bullets work just fine on dried-up relics thousands of years old.",
+      "automata": "A rogue doll... Those eyes look angry about something. I'll hear your story afterward.",
+      "default": "Lucky you... My coffin just happens to have a vacancy today.",
+      "void": "A silent knight, huh? If you've got nothing to say, I'll let my bullets ring loud and clear off that armor.",
+      "succubus": "Viola, the Demon Lord's confidante. You can rethink that haughty attitude from inside my coffin.",
+      "warlock": "The 'Legendary Great Sage' who vanished a century ago is my mark today? I'm collecting a hefty bounty for this hunt!",
+      "valkyria": "A heavenly valkyrie. Talking big like an elite, yet you reek of a rookie. Not that I'll go easy on you.",
+      "knight_assassin": "The Guild's ace assassin. We're both pros who hunt marks, so I won't hold back in a match.",
+      "cleric_empress": "Huh, the High Pontiff of the Central Church. Unlike that fanatic down south, you seem reasonable—still, I won't go easy in a fight.",
+      "daughter": "Satan's little legacy, huh? I'm no rookie who'd fall for that breezy tone... Your eyes are nastier than your father's."
+    },
+    "win": {
+      "android": "Just a pile of scrap. Guess I'll send it to recycling.",
+      "dragon": "Great... Singed my jacket a bit.",
+      "knight": "All armor and wide open. Way too naive.",
+      "cthulhu": "I don't mind seafood, but I'll pass on you.",
+      "elf": "Sleep tight. Go look for your past in your dreams.",
+      "cleric": "Didn't even have time to pray, huh? Poor thing.",
+      "satan": "The Demon Lord's soul... One top-shelf trophy added to my collection.",
+      "witch": "Make too much noise and I'm stuffing you in the coffin. Sit still.",
+      "oni": "Pulling a trigger's faster than tossing paper slips.",
+      "priest": "Now you can sleep in peace. Goodnight, mummy princess.",
+      "automata": "With that kind of strength, try stepping outside the city.\nIt's a big world out there. You'll find a place where you belong.",
+      "default": "Not even a speck of dust left behind... That's how I do my job.",
+      "void": "An empty suit of armor would make a pretty neat spare for my coffin.",
+      "succubus": "Playtime's over, Your Majesty. How's the coffin feel?",
+      "warlock": "Hunt complete! Historic sage or not, turn against humanity and my custom magic rounds punch right through you.",
+      "valkyria": "Elite, huh...? Give that tough-girl act another ten years of practice.",
+      "knight_assassin": "Your blades were as sharp as the rumors said. ...Looks like my bullet was a split second faster, though.",
+      "cleric_empress": "Looks like Your Holiness is worn out. I'll spare you the coffin, so go get some rest today.",
+      "daughter": "Still a little green to be swinging your dad's scythe around. Run on back to the Demon Realm."
+    },
+    "lose": {
+      "android": "Just 'cause you're a chunk of iron... This is absurd...!",
+      "dragon": "Hot...! Nobody told me about this...!",
+      "knight": "So that's a knight's swordsmanship... I underestimated you...!",
+      "cthulhu": "What the hell is this... My mind's... eroding...!",
+      "elf": "That arrow... Where from...? Too fast...!",
+      "cleric": "Wait, it wasn't a scam...?! You've gotta be kidding me...!",
+      "satan": "So this is the Demon Lord's power... My bullets don't even scratch him...",
+      "witch": "My bullets... froze midair?! What's going on...?!",
+      "oni": "My gun's... sealed shut...! Tch, what a pain of a spell...!",
+      "priest": "Tch... A curse wrapped around my gun... Can't pull the trigger...!",
+      "automata": "Tch... My bullets can't punch through that armor... Ridiculously tough...!",
+      "default": "Out of ammo...?! Damn it...!",
+      "void": "My bullets are... getting sucked into the void... Tch, troublesome trick...",
+      "succubus": "My trigger hand... is shaking... Tch, charm magic...!",
+      "warlock": "Tch, so this is the dark longevity magic fueled by sacrifices and Satan's mana... My bullets won't go through...!",
+      "valkyria": "Tch... Flames from her wings melting my bullets... Nobody warned me about that...!",
+      "knight_assassin": "Tch... Hit my vitals before I could even aim. True to the Guild's finest assassin...",
+      "cleric_empress": "Tch... Guess you're no mere figurehead. The power of a true saint... You got me.",
+      "daughter": "Tch... Slicing through space along with my bullets... A devil hunter's worst nightmare of a quarry...!"
+    },
+    "damage": {
+      "small": ["Tch...!", "Shallow!"],
+      "big": ["Guh...!", "Not bad."]
+    },
+    "skill": "Rise and shine...! Time to work for me!"
+  },
+  "skins": {
+    "summer": {
+      "dialogue": {
+        "intro": "Demons even crawl out at beach resorts, huh? Fine by me—I'll earn enough to cover my vacation tab.",
+        "win": "The sea breeze isn't bad at all. Now, maybe I'll spend the bounty on a cocktail.",
+        "lose": "Aw man, my pricey swimsuit is ruined. Today's job is a total loss.",
+        "damage": {
+          "small": ["Tch...!", "Too shallow."],
+          "big": ["Guh...!", "I'm billing you for the swimsuit!"]
+        },
+        "skill": "Under the roar of the waves, I'll send you straight to hell!"
+      }
+    },
+    "school": {
+      "dialogue": {
+        "intro": "Picking a fight with me? You've got a death wish. Too late to regret it now—I'll beat you black and blue!",
+        "win": "All bark and no bite. Now, maybe I'll go grab something sweet.",
+        "lose": "Aw man, my brand-new uniform is trashed. Today's brawl is a total loss.",
+        "damage": {
+          "small": ["Ngh!", "Not bad!"],
+          "big": ["Ow, dammit!", "Don't underestimate me!"]
+        },
+        "skill": "Brace yourself! I'm gonna teach you a proper lesson!"
+      }
+    },
+    "devilhunter_high": {
+      "dialogue": {
+        "intro": "Full throttle... Tearing right through the ruined city. Anyone in my way gets run flat.",
+        "win": "The finish line's already in sight. All that's left is to floor the gas.",
+        "lose": "Guh... My engine seized up... I refuse to accept an ending like this...!",
+        "damage": {
+          "small": ["Tch...!", "I'm not slowing down."],
+          "big": ["Guh...!", "My engine...!"]
+        },
+        "skill": "Living or dead, you're all coffin-bound! Overdrive!!"
+      }
+    }
+  }
+}

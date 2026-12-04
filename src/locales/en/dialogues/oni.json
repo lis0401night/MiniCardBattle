@@ -1,0 +1,112 @@
+{
+  "preBattleLine": "What my eyes behold is foul miasma that must be bound.",
+  "mirrorIntro": "An illusion in the mirror... No, could you be my true self...?",
+  "dialogue": {
+    "intro": {
+      "android": "A clockwork doll, I see. Even without a soul, if impurity dwells within, I shall purify it.",
+      "dragon": "The untamed might of a dragon... Before the devastation spreads, I shall quell it.",
+      "knight": "Such an unwavering light... Pray the oni within me does not lose control.",
+      "cthulhu": "An unfathomable, wicked presence... I shall seal it shut with my strongest binding art!",
+      "elf": "Wandering child of the forest... If only my talismans could at least illuminate your path.",
+      "cleric": "That foul aura cloaked in a god's name... You are far more tainted than an oni like me.",
+      "devilhunter": "A coffin binding the souls of the dead... I shall purify them so they may rest in peace.",
+      "witch": "Twisting time is blasphemy against natural order. Disturb causality further, and I will seal you.",
+      "satan": "King of the Demon Realm...! You are the root of all this. Upon my blood and arts, I shall seal you here!",
+      "priest": "Such intense miasma of death... A worthy foe to exorcise. Here I come!",
+      "automata": "Grudges dwelling inside an iron frame... Allow me to put them to rest. En garde!",
+      "default": "Taste the binding curse of my bloodline.",
+      "void": "The power of the void that reduces all to nothing... Yet with my onmyoji talismans, I shall seal away even that void!",
+      "succubus": "Queen of the succubi who steals hearts with lewd sorcery. I shall sever that intense miasma with my talismans!",
+      "warlock": "The legendary Great Sage Balthazar from the ancient records. For clinging to twisted life through innocent sacrifices, my White Fox barrier shall purify you!",
+      "valkyria": "A valkyrie of Agnica, I see. The flames in your wings are formidable indeed... yet your eagerness runs ahead of you.",
+      "knight_assassin": "A honed, freezing killing intent without a trace of hesitation...! The oni within me is screaming a warning...!",
+      "cleric_empress": "What crystal-clear astral spirit... A pure grace utterly unlike the southern clergy. I humbly accept this match!",
+      "daughter": "Such an ominous, bottomless miasma... Princess of the Demon Lord's bloodline, disturb this mortal realm and my talismans shall bind you!"
+    },
+    "win": {
+      "android": "Spell array complete. Clockwork doll, rest in silence.",
+      "dragon": "Those raging flames are now sealed by my talismans.",
+      "knight": "Your conviction is admirable. Still, please cool your head a little.",
+      "cthulhu": "The gate to the abyss is sealed under layers of talismans. It shall never meddle with this world again.",
+      "elf": "May peace await you wherever your path leads.",
+      "cleric": "Cleric fallen to dark heresy—repent for your sins within the sealed grounds.",
+      "devilhunter": "Those pitiful souls have been set free. May you find peace as well.",
+      "witch": "The flow of time has returned to normal. Please take a moment to rest.",
+      "satan": "Demon Lord Satan—sealing complete. I will never allow you to threaten this realm again!",
+      "priest": "Be purified, be cleansed... Ancient soul, return to where you belong.",
+      "automata": "Soul of iron... Rest in peace.",
+      "default": "Pitiful soul... May you find tranquility.",
+      "void": "Even the waves of the void are bound beneath layers of my talismans.",
+      "succubus": "Your wicked arts of charm are now sealed away.",
+      "warlock": "The twisted mana sustained by stolen sacrifices has been dispersed and purified by my onmyoji talismans.",
+      "valkyria": "Heavenly envoy, your flames are splendid. Yet while you cannot tell true strength from bluster... you remain immature.",
+      "knight_assassin": "A ruthless strike—magnificent. Razor-thin... Had my array formed a breath later, I would have fallen.",
+      "cleric_empress": "Your pure starlight has calmed even the oni blood within me. My deepest thanks for a fine match.",
+      "daughter": "I will let you shatter no more barriers. Withdraw quietly to the Demon Realm; I will not permit your rampage here."
+    },
+    "lose": {
+      "android": "Unerring precision... Not even a moment to weave a seal...!",
+      "dragon": "My talismans... burned to ash...! My arts won't hold...!",
+      "knight": "What a crushing blow... My barrier is shattering...",
+      "cthulhu": "Overwhelming madness that defies my talismans... Ah, the oni within me is resonating...!",
+      "elf": "A curse reflection...?! No, an arrow of pure mana... I can't block it!",
+      "cleric": "To lose in the depth of curses... So this is the power of darkness...!",
+      "devilhunter": "An unseen bullet... My barrier went up a split second too late...!",
+      "witch": "Rewound... to the moment before my spell activated...?!",
+      "satan": "The Demon Lord's despair...! Crushing right over my sealing arts... Gah...!",
+      "priest": "My talismans are turning to sand...! Is this the curse of the royal tombs...?!",
+      "automata": "Mechanical resonance... shattering my talismans...!",
+      "default": "Ah... The oni within me is about to awaken...!",
+      "void": "My talismans... are being drawn into the void and vanishing into mist...!",
+      "succubus": "My head is burning...! Will my oni blood truly bow to charm sorcery...?!",
+      "warlock": "What a sinister wave of darkness...! My barrier can't withstand that twisted life mana...!",
+      "valkyria": "Agnica's sacred flames... fierce enough to incinerate my talismans... Such firepower at her age... Terrifying...!",
+      "knight_assassin": "Her presence... vanished completely...! Deceiving even an oni's instincts...!",
+      "cleric_empress": "Before the laws of the stars, my sealing array quietly unravels... Magnificent power...",
+      "daughter": "She severed the barrier along with space itself using that great scythe...?! What a terrifying girl...!"
+    },
+    "damage": {
+      "small": ["Hah...!", "Not yet!"],
+      "big": ["Guh...!", "My talismans!"]
+    },
+    "skill": "Swiftly, by sacred decree! Wicked one, be bound in body and soul!"
+  },
+  "skins": {
+    "summer": {
+      "dialogue": {
+        "intro": "The presence of water calms the raging oni blood inside me, just a little. ...Still, I will not hold back!",
+        "win": "My reflection upon the water's mirror... Do I look a little more human?",
+        "lose": "Ah... My cooled blood is starting to boil again...!",
+        "damage": {
+          "small": ["Hah...!", "Not yet!"],
+          "big": ["Guh...!", "My blood... is boiling...!"]
+        },
+        "skill": "Cool spirits of water! Purify my oni power and strike down the foe!"
+      }
+    },
+    "school": {
+      "dialogue": {
+        "intro": "As a disciplinary prefect, I cannot overlook rulebreakers like you. I shall remove you by force!",
+        "win": "A messy uniform reflects a messy mind... Good, nothing out of order on me.",
+        "lose": "Ah... The tie I just straightened has come undone again...!",
+        "damage": {
+          "small": ["Guh!", "Is that all?!"],
+          "big": ["Not yet!", "That's a rule violation!"]
+        },
+        "skill": "Student Handbook, Article 3! Anyone who disrupts public morals faces strict punishment!"
+      }
+    },
+    "oni_high": {
+      "dialogue": {
+        "intro": "My blood... I can't hold it back...! Ahahaha! I'll shatter everything and devour you whole...!",
+        "win": "Not enough... Still not enough...! More blood...!",
+        "lose": "Ah... The oni power is... fading away... What have I done...",
+        "damage": {
+          "small": ["Ahaha...!", "The pain... feels so good...!"],
+          "big": ["Guh...!", "My blood... is running wild...!"]
+        },
+        "skill": "Night Parade of Demons...! Let the accursed banquet of blood begin! Ahahaha!"
+      }
+    }
+  }
+}

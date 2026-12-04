@@ -1,0 +1,148 @@
+{
+  "preBattleLine": "Upon my blade, I swear victory!",
+  "mirrorIntro": "My own shadow... Do I still harbor doubt? Even so, I cannot stop here!",
+  "dialogue": {
+    "intro": {
+      "android": "A magitech automaton... I will not let my guard down!",
+      "dragon": "Spawn of dragons, I shall show no mercy!",
+      "cthulhu": "Spawn of an outer god! My holy blade shall purify you!",
+      "elf": "A guardian of the forest... Forgive me, but I must ask you to clear the way.",
+      "cleric": "Are you... truly a member of the clergy? I sense a sinister aura about you.",
+      "satan": "Demon Lord...! Here and now I strike you down to restore peace to the world!",
+      "devilhunter": "Sealing the souls of the dead is heresy! My holy blade shall pass judgment!",
+      "witch": "A witch who commands time... Yet nothing can halt my advance!",
+      "oni": "Both oni blood and onmyoji arts... Even so, my holy blade shall not waver!",
+      "priest": "I respect your loyalty to the ancient king. Yet we, too, have a duty we cannot yield!",
+      "automata": "An autonomous doll. The will burning in those eyes... I dare not underestimate you.",
+      "default": "By my sword, let us cross blades with honor!",
+      "void": "An all-consuming power of the void radiates from that black armor... Yet it shall never swallow the light of my blade!",
+      "succubus": "Viola, confidante of the Demon Lord! Your foul arts that bewitch and enslave hearts—my blade shall sever them!",
+      "warlock": "Why would the legendary sage once hailed as the Kingdom's guardian become the master of a bloodthirsty cult?! On my honor as a knight, I will strike you down!",
+      "valkyria": "A valkyrie of Agnica. As an envoy of heaven, I shall meet your strength head-on—though isn't that confidence of yours a bit excessive?",
+      "knight_assassin": "Lady Leda, the Guild Assassin. Though we walk in light and shadow, we both protect the people. I shall face your honed blades head-on with my holy sword!",
+      "cleric_empress": "Your Holiness Astrea, High Pontiff of the Central Church...! To face you personally on the battlefield is the highest honor. In the name of the Royal Knights, I give my all!",
+      "daughter": "Belka, daughter of Demon Lord Satan...! I will never overlook the sinister bloodlust hidden behind your playful words!"
+    },
+    "win": {
+      "android": "Splendid swordsmanship.",
+      "dragon": "Have you learned your lesson now?",
+      "cthulhu": "Before the light, all evil perishes!",
+      "elf": "Swift as the wind... That was perilously close.",
+      "cleric": "False faith holds no power against my sword!",
+      "satan": "At last, our long-held wish is fulfilled! Victory belongs to my blade!",
+      "devilhunter": "Poor souls... May you finally rest in peace.",
+      "witch": "Even if time stands still, my conviction cannot be broken!",
+      "oni": "Magnificent sealing arts. Yet my stride cannot be stopped!",
+      "priest": "An admirable defense. I shall never forget your devotion.",
+      "automata": "We must guide the people, not rule them through fear. I will prove it—come, walk alongside us!",
+      "default": "A splendid match. Your tactics were admirable as well.",
+      "void": "Light has cleaved the void's darkness and claimed victory!",
+      "succubus": "Your arts of seduction are powerless before noble conviction!",
+      "warlock": "Fallen hero drowned in wicked sorcery... Rest before my holy blade along with your sins.",
+      "valkyria": "Envoy of heaven, temper yourself further. Confidence and true strength do not always align.",
+      "knight_assassin": "Razor-sharp precision indeed. Yet the weight of the convictions we defend gave my holy blade the edge.",
+      "cleric_empress": "Truly worthy of Your Holiness Astrea—such pure, sacred starlight. Please take care to rest well.",
+      "daughter": "No matter how sharp a scythe may rend dimensions, it can never sever my sacred vow to protect the people and my allies!"
+    },
+    "lose": {
+      "android": "I cannot read her movements...",
+      "dragon": "A dragon's might is too overwhelming...",
+      "cthulhu": "My sanity... is slipping away...!",
+      "elf": "An unseen arrow... When did she even loose it...?",
+      "cleric": "Is this... truly the power a cleric wields...?!",
+      "satan": "The world... is falling... into darkness...",
+      "devilhunter": "What terrifying bullets... To pierce even this armor...!",
+      "witch": "With time itself stopped... can my sword not even reach...?",
+      "oni": "The power of those talismans... My body won't move...! So this is an oni onmyoji...!",
+      "priest": "Such an impregnable wall... Can my blade truly not get through...?!",
+      "automata": "An iron march... Like an unstoppable tempest...!",
+      "default": "Guh... A tactical blunder on my part. I concede defeat.",
+      "void": "The light is being pulled into the void... Guh...!",
+      "succubus": "For me to kneel before demonic sorcery... Lord... Satan...? No, I must not...!",
+      "warlock": "That I, shield of the Kingdom, should fall before such twisted sorcery...!",
+      "valkyria": "Such crimson flames...! Does heaven's might truly surpass even my holy sword...?!",
+      "knight_assassin": "She closed the distance without a sound... Lady Leda, magnificent skill...",
+      "cleric_empress": "What pure, piercing judgment of the stars...! Truly worthy of the one who stands atop the Central Church...",
+      "daughter": "She cleaved space right through my shield...?! Is this the power of the Demon Lord's bloodline...?!"
+    },
+    "damage": {
+      "small": ["Guh!", "Not yet...!"],
+      "big": ["Ghhk...!", "My oath will never break!"]
+    },
+    "skill": "All units, charge! Light, grant us the blessing of victory!!"
+  },
+  "skins": {
+    "summer": {
+      "dialogue": {
+        "intro": "I dressed lightly for a coastal assignment, yet this too is proper training. En garde!",
+        "win": "Victory to the sound of rolling waves isn't half bad!",
+        "lose": "Guh... The shifting sand by the surf cost me my footing...!",
+        "damage": {
+          "small": ["Guh!", "Not yet...!"],
+          "big": ["Ghhk...!", "The waves threw off my stance...!"]
+        },
+        "skill": "Radiant sunlight, become my blade! Shatter them!!"
+      }
+    },
+    "school": {
+      "dialogue": {
+        "intro": "If you're picking a fight, I won't hold back. On the pride of the Kendo Club, face me squarely!",
+        "win": "The fruit of daily training! Know your own inexperience!",
+        "lose": "Guh... My footwork was too shallow... A clean point to you...!",
+        "damage": {
+          "small": ["Guh!", "Too naive!"],
+          "big": ["That won't faze me!", "Quite skilled!"]
+        },
+        "skill": "The sword is the soul! One full-hearted strike to sever all hesitation!!"
+      }
+    },
+    "knight_high": {
+      "dialogue": {
+        "intro": "I cast aside the light long ago... With this demon blade's darkness, I shall paint everything black!",
+        "win": "Sink into despair and fade away... Hehehe...",
+        "lose": "To think even I... was swallowed by the demon blade's darkness...!",
+        "damage": {
+          "small": ["Hmph...!", "Futile against darkness...!"],
+          "big": ["Ghhk...!", "The demon blade... is trembling...!"]
+        },
+        "skill": "Demon blade, consume all! Rise as a dark host and follow me!"
+      }
+    },
+    "assassin": {
+      "preBattleLine": "...Target confirmed. Eliminating now.",
+      "mirrorIntro": "...Two shadows. Which one is the true assassin... I'll stop your breath to find out.",
+      "dialogue": {
+        "preBattleLine": "...Target confirmed. Eliminating now.",
+        "mirrorIntro": "...Two shadows. Which one is the true assassin... I'll stop your breath to find out.",
+        "intro": {
+          "android": "...An iron doll. Even without a heart... you still have vitals.",
+          "dragon": "...Noisy lizard. Slit the throat, and no flames will come out.",
+          "knight": "...Holy Knight. A flawless stance... yet my blade will still reach.",
+          "cthulhu": "...An eerie presence. I'll take your head... abyss and all.",
+          "elf": "...A quiet archer. Once I close the distance... it's my win.",
+          "cleric": "...Fanatic prayers. I'll end this... before you finish praying.",
+          "devilhunter": "...A heavy coffin. Dead weight has... no place in assassination.",
+          "witch": "...A witch of time. I'll pierce your throat... before you chant.",
+          "oni": "...Oni blood. I'll sever it... before it runs wild.",
+          "priest": "...Guardian of the tomb. Back to eternal slumber with you.",
+          "automata": "...Cold iron eyes. I'll drive my blade... between the joints.",
+          "valkyria": "...A flying bird. Clip those wings... and you're just another mark.",
+          "satan": "...The Demon Lord. Take your head... and the bounty skyrockets.",
+          "void": "...Knight of the Void. Even if it's hollow inside... I'll cut the armor's seams.",
+          "succubus": "...Charm magic. I have neither... emotion nor distraction.",
+          "warlock": "...Ghost of a Great Sage. Just killing a dead man... a second time.",
+          "cleric_empress": "...High Pontiff of the Central Church. No matter how holy your light... none escape the shadows.",
+          "daughter": "...The Demon Lord's daughter. Beneath that light tone lurks bloodlust darker than your father's... I'll take your head before you rend space.",
+          "default": "...Target confirmed. ...Time to work."
+        },
+        "win": "...Mission complete. ...Target silence confirmed.",
+        "lose": "...My blade didn't reach... ...Withdrawing.",
+        "damage": {
+          "small": ["...Shallow.", "...A scratch."],
+          "big": ["...Tch.", "...Missed the kill?"]
+        },
+        "skill": "...Shadows, become my blades. ...No escape."
+      }
+    }
+  }
+}

@@ -1,0 +1,112 @@
+{
+  "preBattleLine": "Hehehe, welcome to the abyss...",
+  "mirrorIntro": "Oh my, a reflection of myself? How droll. Do you wish to be swallowed as well?",
+  "dialogue": {
+    "intro": {
+      "android": "An emotionless little doll... How terribly dull.",
+      "dragon": "I simply cannot stand reptiles.",
+      "knight": "Such pointless conviction...",
+      "elf": "Oh my, a lost little elf. Shall I swallow you whole—memories and all?",
+      "cleric": "Hehe, a fellow devotee? Though your god looks far nastier than mine.",
+      "satan": "Oh, the king of the Demon Realm? Care to see whose abyss runs deeper?",
+      "devilhunter": "Hehe, what a lovely coffin. Pity you can't bring it to the bottom of the abyss.",
+      "witch": "A girl leaping through time... Hehe, the abyss knows no concept of time, dear.",
+      "oni": "Oh my, afraid of the oni inside you? Surrender to the abyss and you'll feel so much lighter.",
+      "priest": "Eternal slumber? Hehehe, how wonderfully profane! Let me use those mummies for my research!",
+      "automata": "Oh my, a doll with emotions? I do so look forward to the moment you break.",
+      "default": "Hehehe... Are you prepared to touch the laws of the abyss?",
+      "void": "Oh, an empty little knight with nothing inside. Yield all to the abyss, and you can become an even lovelier \"void\"!",
+      "succubus": "My, the Queen of Succubi preaching love. I wonder whose devotion runs deeper—yours, or my abyssal love?",
+      "warlock": "Well now, the sage who touched madness a century ago and fell to darkness. Let my abyss drink down your bloodstained sorcery.",
+      "valkyria": "Oh, a messenger from heaven? Hehehe, putting on elite airs... yet your feathers look barely grown in!",
+      "knight_assassin": "Ufufu... An assassin lurking in the Guild's shadows. Creeping close to snuff out lives... what a charming hobby.",
+      "cleric_empress": "Oh my, the High Pontiff of the Central Church? Behind that saintly smile hides such very human exhaustion. Come rest peacefully in the abyss.",
+      "daughter": "My, my, the Demon Lord's adorable little princess. I wonder how that innocently cruel smile will twist once I sink it into the abyss?"
+    },
+    "win": {
+      "android": "Oh dear, it broke.",
+      "dragon": "Sink down to the dark bottom of the sea.",
+      "knight": "That face twisted in madness—positively exquisite.",
+      "elf": "Wandering the abyss in search of a lost past... The finest tragedy.",
+      "cleric": "Hehehe, those robes dyed the color of despair... They suit you wonderfully.",
+      "satan": "Hehehe, the look of despair on a Demon Lord's face... Simply the finest delicacy.",
+      "devilhunter": "Come now, let's sink into the abyss together—coffin and all!",
+      "witch": "Enjoy spending eternity at the bottom of the abyss.",
+      "oni": "Seals are utterly useless. The abyss has gladly devoured the oni inside you as well.",
+      "priest": "Still moving even in death... What fascinating biology. Now then, time for dissection!",
+      "automata": "Hehe, even tears of iron sink into the abyss.",
+      "default": "Ahahaha! Your sanity meter is completely empty, dear!",
+      "void": "I stuffed that hollow suit of armor to the brim with abyssal darkness.",
+      "succubus": "At the bottom of the abyss, even your love is nothing more than dust.",
+      "warlock": "Hehehe... That filthy life sustained by countless sacrifices couldn't endure my fathomless dark.",
+      "valkyria": "Hehehe, the moment a little fledgling of heaven plunges into the abyss... the sweetest despair.",
+      "knight_assassin": "Ufufu... No matter how deep you hide in shadow, it cannot rival the abyss. Come along with me...",
+      "cleric_empress": "Hehehe, forget all those tiresome duties and enjoy an eternal vacation at the bottom of the abyss!",
+      "daughter": "Hehehe, even a dimension-cleaving scythe is just a toy before a bottomless abyss."
+    },
+    "lose": {
+      "android": "Reason... logic... is eroding me...!",
+      "dragon": "Too hot—my sea is going to evaporate...!",
+      "knight": "That blinding light is such an eyesore...!",
+      "elf": "An arrow... piercing the abyss itself...?!",
+      "cleric": "That malediction... could it run even deeper than mine?!",
+      "satan": "The abyss... is being overwritten...",
+      "devilhunter": "Those deafening gunshots... My head is splitting open...!",
+      "witch": "My abyss... is being rewound... through time...?!",
+      "oni": "These talismans... binding the abyss itself...?! Ia, Ia...!",
+      "priest": "Ohhh... So this is an ancient curse... Even my madness is being swallowed...!",
+      "automata": "The grudge of machines... corroding my abyss...!",
+      "default": "Ia! Ia! ...To think I could be repelled...",
+      "void": "Reducing even my abyss to absolute nothingness...?!",
+      "succubus": "Such absolute devotion to Lord Satan... sweeping away my abyss...?!",
+      "warlock": "This darkness... fathomless madness that deceives even a Demon Lord... My abyss is being consumed...?!",
+      "valkyria": "Those crimson wings... shining bright enough to light up the abyss...! How irritating...!",
+      "knight_assassin": "Oh my...? A cold blade at my throat... Hehe, you really are fast...",
+      "cleric_empress": "Starlight... illuminating the abyssal dark...! What an intolerably pure radiance...!",
+      "daughter": "Oh my... Slicing space right through my abyssal darkness... What a terribly rough young lady...!"
+    },
+    "damage": {
+      "small": ["Hehehe...", "Ahhn!"],
+      "big": ["Ouch, that hurts!", "How rude!"]
+    },
+    "skill": "Hehehe... Let the power of the abyss drive everything mad."
+  },
+  "skins": {
+    "summer": {
+      "dialogue": {
+        "intro": "Ufufu, sunlight is nice enough, yet the pitch-black ocean depths suit me best. Care to swim deep with me?",
+        "win": "What a pity. It seems you couldn't withstand the deep-sea pressure.",
+        "lose": "Oh dear... The sun is so fierce I might evaporate before sinking to the depths...",
+        "damage": {
+          "small": ["Oh my...?", "Hehe... Just a sea breeze."],
+          "big": ["Kyah...!", "The sunlight... is blinding...!"]
+        },
+        "skill": "Madness surging from the ocean floor... Shall we drown together?"
+      }
+    },
+    "school": {
+      "dialogue": {
+        "intro": "Ufufu... How bold of you to interrupt club activities. Mind being the test subject for our curse ritual?",
+        "win": "What a pity. You couldn't handle the other side after all.",
+        "lose": "Oh dear... My horoscope did rank dead last today. I'll quietly excuse myself...",
+        "damage": {
+          "small": ["Oh my, oh my.", "Ufufu, that stings."],
+          "big": ["Goodness...", "What a naughty student."]
+        },
+        "skill": "The Curse of the Seven School Mysteries... Care to go mad together?"
+      }
+    },
+    "cthulhu_high": {
+      "dialogue": {
+        "intro": "The throne of the Demon Castle... surprisingly comfortable. Have you come to become a cornerstone of the abyss as well? Hehehe...",
+        "win": "Ahahaha! None can stand against the abyss! I shall swallow everything whole!",
+        "lose": "That I... should be dragged down from the throne...?! Impossible...!",
+        "damage": {
+          "small": ["Hehehe...", "The throne will not waver."],
+          "big": ["That hurts...!", "Would you kindly not interrupt?"]
+        },
+        "skill": "Gates of the Outer Realm, open! Pour all despair and madness upon this land!"
+      }
+    }
+  }
+}

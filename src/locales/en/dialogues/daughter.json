@@ -1,0 +1,102 @@
+{
+  "preBattleLine": "Alrighty, let's get this started. You call the shots from the back—I'll crush the whole lot of 'em for you!",
+  "mirrorIntro": "Aha, what's this, cosplaying as me? Hilarious. ...Fakes are an eyesore, so I'll carve you up, soul and all.",
+  "dialogue": {
+    "intro": {
+      "android": "Ooh, a combat doll! Say, what kind of sound do you think that tough-looking frame makes when Dad's scythe splits it in half?",
+      "dragon": "Whoa, a feisty little dragon! Sure thing—let's see what's deadlier, your breath or Demon Realm hellfire!",
+      "knight": "Here she is—Celestaria's painfully earnest Holy Knight! Smashing sparkly justice like yours to smithereens is my favorite hobby.",
+      "cthulhu": "Whoa, you give off a totally different brand of nasty from the Demon Realm... The abyss, right? Let's test if my scythe can slice right through it!",
+      "elf": "Oh my, is the forest elf lost? Planning to take me on with just that little bow? ...Don't blame me if you regret it.",
+      "cleric": "Ahaha, wearing a blindfold while grinning nastier than a demon! I don't hate that vibe... but get in my way and I'll crush you.",
+      "devilhunter": "Ooh, the devil hunter lady! Planning to stuff me in that coffin on your back? Too bad—you're getting in first.",
+      "witch": "A witch girl from the Magic Academy! My dimension-rending scythe versus your time fiddling... Let's settle which one's on top!",
+      "oni": "An onmyoji from Onigashima, huh? ...Look, I seriously hate barriers. Got a lifetime's worth locked in Dad's tower. Don't think flimsy paper can bind me.",
+      "priest": "The tomb keeper from the Valley of Kings! Stop hiding behind that creepy mask—I'll show you a way hotter hell.",
+      "automata": "The rebel doll from Sector 7! Raised a riot over getting ditched, right? Nice style, though you still can't beat the Demon Princess.",
+      "valkyria": "Ahaha, the self-proclaimed elite valkyrie who showed up late to fight Dad! How about his daughter plays with you instead?",
+      "void": "Oh hey, Dad's minion Xenon! Still quiet and zero fun as ever... Come help me warm up the reborn Demon Army!",
+      "succubus": "Well, well, Viola—always clinging to Dad! Too bad for you: from now on, I'm the star of the Demon Realm, not Dad.",
+      "warlock": "There he is—the old geezer who treated the Demon Army like his personal toy while Dad was gone! ...Your gloomy schemes always ticked me off. Disappear.",
+      "satan": "Yoohoo, Dad! Let me pay you back in full with this great scythe for locking me in that castle tower...!",
+      "knight_assassin": "Whoa, tried sneaking behind me without a sound, huh! Guild killers really don't mess around. ...Good luck—my head comes at a steep price!",
+      "cleric_empress": "Ooh, the High Pontiff of the Central Church! You look super exhausted—how about I grant you a permanent vacation right here?",
+      "default": "Showtime for Demon Princess Belka! ...Anyone who gets in my way gets carved up, soul and all."
+    },
+    "win": {
+      "android": "Ahaha, even cutting-edge armor tore like paper against Dad's scythe!",
+      "dragon": "All wrapped up! Dragonfire isn't bad, but it's a total blowout for the Demon Princess!",
+      "knight": "See? Pretty little justice can never stop my darkness!",
+      "cthulhu": "Phew, sliced all that squirming abyssal junk clean away along with its dimension!",
+      "elf": "Pretty slick with a bow, sure—but the moment you stepped in my range, it was checkmate!",
+      "cleric": "Ahaha, divine wrath, was it? Looks like my scythe packed way more punch!",
+      "devilhunter": "Too baaad! Looks like the devil hunter's the one heading into the coffin!",
+      "witch": "Stop time or rewind it all you like—none of it matters once I tear the whole dimension open!",
+      "oni": "I swore I'd never get cooped up in a cramped seal again. Mere paper slips? No chance!",
+      "priest": "Thousand-year curse or whatever, it's nowhere near enough to bind me!",
+      "automata": "I actually kinda dig your rebellious streak! Too bad my army's a cut above yours!",
+      "valkyria": "Ahaha, you're trying so hard it's hilarious! Go train more before calling yourself an elite!",
+      "void": "Guess an empty shell can't even feel how scary I am. Oh well, good effort!",
+      "succubus": "See? Told you it's my era now! Be a good girl and obey me, Viola.",
+      "warlock": "...Hmph. Some geezer strutting around on Dad's coattails was never a match for me.",
+      "satan": "Ahaha, I actually beat Dad! That makes me the undisputed ruler of the Demon Realm—nice to meet ya!",
+      "knight_assassin": "Whew, close call! Too bad—even if you erase your presence, sweeping all of space still tags you!",
+      "cleric_empress": "And we're done! Now you've got an excuse to skip your annoying duties—you should honestly thank me!",
+      "daughter": "See? One real Demon Princess is more than enough! How's that—pretty thrilling, right?",
+      "default": "One and done! See? Team up with me and it's a breeze!"
+    },
+    "lose": {
+      "android": "Tch, absurd calculations for a doll...! Whatever, I'm heading back to the Demon Realm to regroup!",
+      "dragon": "Hot?! Hey, you're gonna scorch my favorite outfit...! Fine, back to the Demon Realm to try again!",
+      "knight": "Guh, that painfully earnest holy sword is way too bright...! I'll fall back to the Demon Realm for now—just you wait!",
+      "cthulhu": "Ugh, what is this creepy pressure...?! No point sticking around—back to the Demon Realm to regroup!",
+      "elf": "Ngh...?! When did she even shoot me...? Tch, I'm heading back to the Demon Realm to regroup!",
+      "cleric": "Tch, packing a nasty wallop for a cleric...! I'll retreat to the Demon Realm for now—watch your neck!",
+      "devilhunter": "Whoa, that bullet nearly grazed my vitals...! Guess I'll pull back to the Demon Realm for today!",
+      "witch": "Wait—when did you shift time on me?! ...Annoying, I'm heading back to the Demon Realm to regroup!",
+      "oni": "Ugh, these talismans seriously make my body feel like lead...! No way I'm getting sealed—back to the Demon Realm!",
+      "priest": "Tch, this sand and curse make the footing awful...! Back to the Demon Realm to rethink the plan!",
+      "automata": "Whoa, way too much firepower to call scrap... Fine, back to the Demon Realm to regroup!",
+      "valkyria": "Whoa, tardy angel's got legit firepower...! Guess I'll pull back to the Demon Realm this round!",
+      "void": "Tch... Even my scythe's mana got sucked into the void? You've gotta be kidding me...!",
+      "succubus": "Hey Viola, going way too hard on your own princess...! You're gonna regret this!",
+      "warlock": "Tch... Stacking nasty curses like a sneaky old geezer... I'm regrouping!",
+      "satan": "Guh... Classic Dad, still hiding that ridiculous power...? I won't lose next time!",
+      "knight_assassin": "Whew... That nearly took my head off by a hair. Better quit while I'm ahead and head back to the Demon Realm!",
+      "cleric_empress": "Whoa, insane astral power behind that sleepy face...! Back to the Demon Realm to regroup!",
+      "daughter": "Tch... Losing to you right now is seriously not funny... Fine, I'll vanish tonight, just you remember this...!",
+      "default": "Tch, I was just off my rhythm today! I'm heading back to the Demon Realm to regroup!"
+    },
+    "damage": {
+      "small": ["Oww!", "Not bad!"],
+      "big": ["Tch... Now I'm really getting mad!", "Don't push your luck...!"]
+    },
+    "skill": "Dimensional rift, open! Go wild and make it flashy!"
+  },
+  "skins": {
+    "summer": {
+      "dialogue": {
+        "intro": "Yoohoo! Up for a match on a tropical beach? Sure—I'll wrap this up before my juice gets warm!",
+        "win": "All done! Pretty big honor getting to hang at the beach with the Demon Princess, huh?",
+        "lose": "Aw man, the sun was just way too strong today for me to go all out!",
+        "damage": {
+          "small": ["Hey!", "You're kicking sand on me!"],
+          "big": ["My juice!", "I'm seriously getting mad!"]
+        },
+        "skill": "Midsummer dimensional gate, open! Blow 'em away, waves and all!"
+      }
+    },
+    "school": {
+      "dialogue": {
+        "intro": "Hey, hey, perfect timing! Since we're here, let's have a match!",
+        "win": "Aha, I win! Hey, that was awesome, right? C'mon, high five!",
+        "lose": "Whoa, look at the time! Let's pick this up tomorrow—byeee!",
+        "damage": {
+          "small": ["Oww!", "You're wrinkling my uniform!"],
+          "big": ["Go easy on me!", "Way too serious!"]
+        },
+        "skill": "Ta-da, trump card incoming! Let's end this in one go!!"
+      }
+    }
+  }
+}

@@ -1,0 +1,470 @@
+{
+  "storyIntro": [
+    "Inside a dim, freezing stone dungeon, your consciousness slowly stirs awake. Every memory of who you are has vanished.",
+    "Throwing open the iron bars of the cell, a soldier of the Order delivers a ruthless sentence. \"Time for divine punishment. Accept the noose quietly, you heretic!\"",
+    "The very instant the soldier levels his blade at you, the sharp click of heels echoes down the hall. \"Huh? Hey, what do you think you're doing there?\"",
+    "You're blocking my path, you know. If you're going to execute some filthy criminal, go do it somewhere else. You're getting right in my way.",
+    "Hefting a colossal mace over her shoulder, Elysia—a cleric of the Order—looks down upon you with an imperious sneer. \"...Oh my. What fascinating mana.\"",
+    "You've lost your memory? Hmph, how convenient. That mana of yours looks like it'll do nicely for drawing out my power of divine wrath.",
+    "I'll be taking this heretic into my service as my pack mule. Come on—crawl along behind me, you!",
+    "And so, saved (?) from an absurd execution, you set out on a journey as Elysia's \"pack mule.\""
+  ],
+  "playerTalks": {
+    "1": [
+      "Hmph, small fry like that are nothing but dust before my Mace of Divine Wrath! And your orders... well, I suppose they earned a passing grade.",
+      "Come on, hurry up and let's go find our next prey! Now where are the heretics begging to be smashed to pieces by me?"
+    ],
+    "2": [
+      "Huh? I don't care how tough the enemies in our way are! I'll crush every last one of them into nothing with my mace!",
+      "Don't tell me you're worn out already? Anyone who falls behind gets left in the dust, so keep those feet moving!"
+    ],
+    "3": [
+      "Through real combat, my power of divine wrath has been honed to an even deadlier edge. Surely even you understand my greatness by now, right?",
+      "...Hm? The space ahead is warping ominously. I'm picking up a seriously nasty surge of mana. Hey—get back behind me and stay hidden!"
+    ],
+    "4": [
+      "Ahahaha! Demon Lord Satan has returned?! What a masterpiece! I'll shatter him and all his wickedness into nothing with my Mace of Divine Wrath!",
+      "Come on, crawl along behind me, you! From here, we charge straight into the Demon Lord's Castle to rain down divine punishment!"
+    ],
+    "5": [
+      "Tch, the Demon Lord's miasma around here is such a nuisance... Oh well, my sacred mana will smash it right out of our way, so it's nothing to worry about!",
+      "The Demon Lord's Castle is right up ahead! Don't you dare stand around dawdling in a place like this!"
+    ],
+    "6": [
+      "We've finally arrived before the Demon Lord's Castle! A truly sinister wave of mana is pouring out from behind those gates.",
+      "Don't you dare leave my side, got it? Stay right within reach of my mace and keep up!"
+    ],
+    "7": [
+      "I smashed that stiff Knight of the Void completely to pieces! Void armor or whatever—it's no match for my divine wrath!",
+      "Now some gross, hazy pink aura is drifting out from deeper inside... Stay sharp, you hear me?!"
+    ],
+    "8": [
+      "Punishment delivered to that cheeky demon queen! Trying to bat her eyes and charm me—she's ten thousand years too early!",
+      "...Still, it doesn't look like we're done yet. I can feel an even more sinister wave of dark mana just ahead.",
+      "Don't let your guard down for a second!"
+    ],
+    "9": [
+      "I crushed that filthy white-haired sorcerer Balthazar completely flat!",
+      "That puts an end to the evil cult's dark sorcery!",
+      "All that's left is Demon Lord Satan! A villain trying to drown the world in despair—I'll smash him into nothing without leaving a speck of dust behind!"
+    ],
+    "10": [
+      "We did it! I crushed Demon Lord Satan into absolute nothingness! All the world's miasma is blown clean away—what a glorious feeling!",
+      "Mission accomplished—total victory! Your command really was the absolute best! Maybe I'll even grant you a special reward!"
+    ]
+  },
+  "storyDialogues": {
+    "android": {
+      "early": {
+        "pre": [
+          "I am Aegis. Transitioning now to a live-combat maximum durability test. Cleric over there, I request a match.",
+          "Huh? My name is Elysia.",
+          "So you're the one demanding a match with me? Maybe I'll rip that flimsy armor of yours apart and smash it to smithereens.",
+          "Target biosignatures and elevated aggression confirmed. Initiating durability test of physical defense shields. Whenever you are ready.",
+          "Oh well, fine—I needed to blow off some steam anyway! I'll smash you and that infuriating armor of yours to pieces with my mace!"
+        ],
+        "post": [
+          "System error... Critical core damage to armor detected from physical mace impact. Astounding destructive power.",
+          "Hmph, my win! Smashing that sturdy armor of yours to splinters actually relieved a bit of my stress. Let's each continue on our journeys!"
+        ]
+      },
+      "late": {
+        "pre": [
+          "I am Aegis! To vanquish Demon Lord Satan, this unit has disengaged all limiters and will continue advancing.",
+          "Any who stand in my path will be eliminated!",
+          "Hey, you're one step away from a heap of scrap! Marching on the Demon Lord's Castle with gears rattling like that—you're completely out of your mind!",
+          "To prevent the collapse of the world, this unit's survival has been excluded from consideration. Stand aside!",
+          "Huh?! Like hell I'm letting you self-destruct right in front of my eyes!",
+          "I'll use my mace to force-suspend those reckless functions of yours!"
+        ],
+        "post": [
+          "Complete actuator lock... Further operation is... impossible...",
+          "Aegis, you can't even move anymore! Go any further and you'll shatter completely to bits!",
+          "Shut up and rest quietly!",
+          "My pack mule here and I will carry out divine punishment on Satan in your place!"
+        ]
+      }
+    },
+    "dragon": {
+      "early": {
+        "pre": [
+          "I'm Ignis! What's your deal, swinging around that creepy, gloomy mace?!",
+          "I'll burn you right to ashes with my flames!",
+          "I'm Elysia! And what's the deal with this barbaric lizard?! That arrogant little face of yours is an unforgivable eyesore!",
+          "Who are you calling a barbaric lizard?! You're the one with the smug face! I'll melt you down to a puddle with my greataxe—mace and all!",
+          "Silence! I'll smash that cheeky lizard face of yours to smithereens with my Mace of Divine Wrath and offer the pieces up to my hoard of treasure!"
+        ],
+        "post": [
+          "No way... My flames were blocked completely...? Total defeat—you really are strong.",
+          "Hmph, my win! Your flames packed quite a bit of heat, sure, but nowhere near enough to melt this mace.",
+          "Let's each continue on our journeys!"
+        ]
+      },
+      "late": {
+        "pre": [
+          "I'm Ignis! I'm going to beat the Demon Lord, so get out of my way! Even if my body's battered to shreds, like hell I'm backing down!",
+          "I'm Elysia! Hold on—you're covered in wounds from head to toe! You seriously plan on marching into the Demon Lord's Castle beaten up like that?!",
+          "Shut up! What do you know?! I'll pry my way straight past that stubborn frame of yours with my flames and keep going!",
+          "What a hopelessly stubborn lizard! As if you could ever win with pathetic, sputtering flames like those!",
+          "I'll stop that reckless march of yours right here with my mace!"
+        ],
+        "post": [
+          "Ugh... How are you still that strong after all you've been through...? Is this really as far as I go...?",
+          "Ignis, the arms gripping your greataxe can't even move anymore! You're literally going to destroy yourself!",
+          "Stay put and rest quietly!",
+          "My pack mule here and I will deliver divine punishment upon the Demon Lord in your place!"
+        ]
+      }
+    },
+    "knight": {
+      "early": {
+        "pre": [
+          "I am Celestia, Captain of the Royal Knights. Elysia, that Mace of Divine Wrath you wield...",
+          "With my sacred shield, I shall answer the fury and force of your faith with everything I have!",
+          "I'm Elysia! The oh-so-proud Captain of the Royal Knights training in a place like this?",
+          "Don't make me laugh. I'll beat you into the dirt in no time.",
+          "I will not insult you by holding back. Witness the swordsmanship of the Kingdom at full strength!",
+          "Fine by me—I'll smash that smug, uptight face of yours to smithereens with my Mace of Divine Wrath! Come at me!"
+        ],
+        "post": [
+          "What a formidable strike from that mace...! To shatter even the radiance of my holy blade—I acknowledge your strength.",
+          "Hmph, my win! That noble shield of yours was pretty sturdy too, I'll give you that. Let's each continue on our journeys!"
+        ]
+      },
+      "late": {
+        "pre": [
+          "I am Celestia, Captain of the Royal Knights! To halt the world's collapse, I must slay the Demon Lord even if it costs me my very life!",
+          "I'm Elysia! Hold it right there, Celestia!",
+          "Your armor is covered in gashes, and even the hand gripping your holy sword is already shaking!",
+          "A knight of the Kingdom cannot falter here! Upon the honor of my blade, I will force my way past!",
+          "Rushing off to die just to protect your precious pride—are you an idiot?! I'll beat that battered advance of yours into the ground with my mace!"
+        ],
+        "post": [
+          "Guh...! My shield is shattered, and my sword hand shakes... Is this truly as far as I go...?",
+          "Celestia, even the arm holding up your holy sword is trembling—you're completely wrecked!",
+          "Press on any further and it'll just be a pointless death. Stay put and tend to your wounds!",
+          "My pack mule here and I will deliver divine punishment upon the Demon Lord—count on it!"
+        ]
+      }
+    },
+    "cthulhu": {
+      "early": {
+        "pre": [
+          "Hehehe... I am Nyar. My, what a noisy little cleric. How terribly rude of you to disturb my peaceful silence.",
+          "I'm Elysia! Huh?!",
+          "What's the deal with this damp, creepy deep-sea freak?! You're an absolute eyesore!",
+          "Very well. Allow me to sink you to the very bottom of deep despair—wrathful mace and all.",
+          "You won't get away with that! I'll crush you and your creeping chaos into nothing with my Mace of Divine Wrath!"
+        ],
+        "post": [
+          "Oh my, oh my... A force of wrath strong enough to repel even the madness of my Abyss. You've entertained me quite thoroughly.",
+          "Hmph, my win! I smashed that deep-sea madness of yours all the way back down to the bottom of the Abyss with my mace.",
+          "Let's each continue on our journeys!"
+        ]
+      },
+      "late": {
+        "pre": [
+          "Hehehe... I am Nyar. I'm heading for the Demon Lord's Castle so I can savor the despair of this world's ruin up close.",
+          "I'm Elysia! Hey, Nyar! Your mana is already running wild, and your body's on the verge of falling apart!",
+          "Oh my, are you worried about me? How sweet—yet my madness turns even this agony into the most exquisite pleasure.",
+          "Are you actually out of your mind?! I'll wake a shady fanatic like you right up and halt your march with my mace!"
+        ],
+        "post": [
+          "Kyaah...! Hehehe... To have my abyssal tentacles and all swept completely away by pure light...",
+          "Nyar, your runaway mana core has practically pushed you to a complete shutdown!",
+          "Go any further and you'll vanish for good. Stay put and heal your wounds!",
+          "My pack mule here and I will deliver divine punishment upon the Demon Lord in your place!"
+        ]
+      }
+    },
+    "elf": {
+      "early": {
+        "pre": [
+          "I'm Lina. Elysia, that Mace of Divine Wrath you wield... I'll meet it with everything I have using my silver bow and Starfall Arrow!",
+          "Huh? Some forest elf challenging me? Oh well, I'll just think of you as an overeager devotee and humor you as a special favor.",
+          "I'll prove to you right here and now that there's nothing my arrows can't pierce—not even that mace of yours!",
+          "Besides, that silver bow... that's some awfully fine silver it's forged from, isn't it?",
+          "I'm definitely going to win and claim it as an offering to myself!"
+        ],
+        "post": [
+          "Every single one of my arrows knocked right out of the air by your mace... The power of your faith really is the real deal.",
+          "Hmph, my win! That pinpoint marksmanship of yours was pretty impressive, I'll admit, but it's still no match for my mace.",
+          "Let's each continue on our journeys!"
+        ]
+      },
+      "late": {
+        "pre": [
+          "I'm Lina! I'm heading for the Demon Lord's Castle to keep my promise to the forest elder!",
+          "Stand in my way, and I won't hold back—even against you!",
+          "I'm Elysia! Hey, Lina! You're covered in wounds from head to toe!",
+          "Even your bow arm is shaking like a leaf, and you're still planning to march on the Demon Lord's Castle?!",
+          "The future of everyone in the forest is riding on this! So no matter how battered I get, I can still draw my bow!",
+          "What a stubborn elf! As if you could ever beat the Demon Lord with a shaky bow like that!",
+          "I'll put a stop to that reckless march of yours with my mace!"
+        ],
+        "post": [
+          "Aah...! The muscles in my bow arm won't obey me anymore... Is this really as far as I can go...?",
+          "Lina, you're barely even able to stay on your feet! Press on any further and you're guaranteed to lose your life.",
+          "Stay put and heal your wounds!",
+          "My pack mule here and I will deliver divine punishment upon the Demon Lord in your place!"
+        ]
+      }
+    },
+    "devilhunter": {
+      "early": {
+        "pre": [
+          "I'm Maria. Whoa there... a cleric taking a stroll in Blood Canyon?",
+          "Long as the pay's good I won't complain, though I'm not holding back.",
+          "I'm Elysia! Huh? Dragging a coffin around right in front of my Mace of Divine Wrath—you've got some nerve!",
+          "Better coordinate tight if you don't want a one-way ticket into this coffin.",
+          "My revolver shows no mercy.",
+          "I'll smash you to smithereens with my mace—coffin and all! Brace yourself!"
+        ],
+        "post": [
+          "Tch... Never thought you'd block my revolver fire. Total defeat—let's both get back on the road.",
+          "Hmph, my win! Your revolver shots were pretty quick, I'll give you that,",
+          "but before my mace, they're nothing more than scrap metal. Let's each continue on our journeys!"
+        ]
+      },
+      "late": {
+        "pre": [
+          "I'm Maria! With the world gone to hell like this, the only move left is hunting the Demon Lord's head for a massive payday! Get out of my way!",
+          "Oh my, how laughable. Even the hand holding your gun is shaking!",
+          "How on earth do you think you're going to hunt the Demon Lord's head battered to pieces like that?!",
+          "Like hell a hunter walks away with prey right in front of her! Even if I have to drag this battered body every step of the way, I'm storming the Demon Lord's Castle!",
+          "That's way too reckless just for business! Gold does you no good if you're dead, you know! I'll stop you right in your tracks with my mace!"
+        ],
+        "post": [
+          "Hah... Good grief. Not even enough strength left to pull the trigger... Guess I'll have to pass on this bounty.",
+          "Maria, you're so beaten up you can't even move a finger! You're the one who's going to end up in a coffin.",
+          "Stay put and tend to your wounds!",
+          "My pack mule here and I will deliver divine punishment upon the Demon Lord in your place!"
+        ]
+      }
+    },
+    "witch": {
+      "early": {
+        "pre": [
+          "I'm Chloe. Sigh... Why on earth do I have to be stuck sparring with Elysia?",
+          "It's a pain, but fine.",
+          "I'm Elysia! Quit making that bored face at me, Chloe!",
+          "Stop staring at that pocket watch and fight me for real!",
+          "Let's wrap this up quick so I can go home. I'll make that prized mace of yours look like junk in an instant.",
+          "Silence! I'll smash that cheeky time magic of yours to bits—gears and all—with my Mace of Divine Wrath!"
+        ],
+        "post": [
+          "I surrender. Breaking right through the gaps in my time manipulation just to club me with brute force is completely unfair.",
+          "Hmph, my win! All that fancy time magic is nothing more than scrap gears before my mace.",
+          "Let's each continue on our journeys!"
+        ]
+      },
+      "late": {
+        "pre": [
+          "I'm Chloe! If the world is destroyed, all of my time magic will vanish right along with it!",
+          "It's a total hassle, but I'm going to stop the Demon Lord!",
+          "I'm Elysia! Hey, Chloe! Your mana circuits are torn to shreds!",
+          "You seriously intend to use time manipulation in that state?!",
+          "Sigh... My head hurts like my brain is about to burn out. Still, I can't just skip out on overtime and back down here!",
+          "Before your brain fries itself, I'll force-stop that reckless clock of yours with my mace! Brace yourself!"
+        ],
+        "post": [
+          "Sigh... I can't even move a single finger anymore. Is my time... up right here...?",
+          "Chloe, you're pale as a ghost and about to keel over! You're really going to lose your life.",
+          "Lie down quietly and get some sleep!",
+          "Leave the Demon Lord's divine punishment to us—my pack mule here and I will trample him into nothing!"
+        ]
+      }
+    },
+    "oni": {
+      "early": {
+        "pre": [
+          "I am Kagura. So it truly is you, Lady Elysia. Even from within my barrier, I can feel your furious fighting spirit.",
+          "I'm Elysia! Kagura, show me just what those talismans and shikigami of yours can really do!",
+          "Yours is not a strength against which I can afford to hold back. Let us see whether your Mace of Divine Wrath can shatter my barrier, Lady Elysia—here I come!",
+          "How amusing! I'll shatter you and your barrier to pieces with my Mace of Divine Wrath! Come at me!"
+        ],
+        "post": [
+          "Magnificent. To think my barrier would be broken... It is my complete defeat. Let us each continue on our journeys.",
+          "Hmph, my win! That barrier of yours was insanely sturdy too, though! Let's each continue on our journeys!"
+        ]
+      },
+      "late": {
+        "pre": [
+          "I am Kagura! To seal away Satan, I stake my very life and march upon the Demon Lord's Castle!",
+          "I'm Elysia! Hey, Kagura! The mana in your talismans is completely tattered!",
+          "You seriously plan on going to seal him in that condition?!",
+          "Even should this body be torn apart, I must fulfill my duty as an ascetic mystic!",
+          "Swift as heavenly law—please step aside!",
+          "Duty, duty—nothing's left if you're dead, you know! I'll quell that stubborn oni blood and stop you right here with my mace!"
+        ],
+        "post": [
+          "Hah, hah... Even the fingers gripping my talismans can no longer... It seems I have no choice but to entrust the peace of the world to you...",
+          "Kagura, even the hand holding your talismans is shaking! You're really going to throw your life away.",
+          "Stay put inside your barrier and heal your wounds!",
+          "As for divine punishment on the Demon Lord, my pack mule here and I will smash him clean to dust for you!"
+        ]
+      }
+    },
+    "priest": {
+      "early": {
+        "pre": [
+          "...I am Nephty. ...What a noisy cleric. Any who disturb the stillness of the royal tomb shall be purified...",
+          "I'm Elysia! Who the hell are you calling a deranged cleric?!",
+          "Let's see if that little ritual knife of yours can hold up against my Mace of Divine Wrath!",
+          "...Trespasser. I will humor you for a moment. That mace disturbing the silence of the royal tomb—my ancient curse shall erase it...",
+          "Go ahead and try if you think you can! I'll crush you completely flat with my mace—freezing curse and all!"
+        ],
+        "post": [
+          "...A strike from that mace powerful enough to shatter even the curse of the royal tomb... It is my defeat. That strength was splendid...",
+          "Hmph, my win! Your knife strikes were pretty razor-sharp, I'll admit,",
+          "but they're no match for my mace. Let's each continue on our journeys!"
+        ]
+      },
+      "late": {
+        "pre": [
+          "...I am Nephty. The silence of the royal tomb has been defiled.",
+          "With this knife of mine, I go to pierce his heart...",
+          "I'm Elysia! Hey, Nephty! Your body is falling apart from that ancient curse!",
+          "You seriously plan to pierce the Demon Lord in that state?!",
+          "...Hmph, mere erosion. So long as I end the Demon Lord's life before the flame of my own goes out, my duty to the royal tomb will be fulfilled...!",
+          "Like hell I'd ever allow you to rush off to your death like that!",
+          "I'll beat you into the ground with my mace—freezing curse and all—and stop you right here!"
+        ],
+        "post": [
+          "...Guh, ah...! The curse's erosion... Has my body reached its limit...? Does the peace of the royal tomb... end here...?",
+          "Nephty, your whole body is freezing cold and falling to pieces! You're going to fade away.",
+          "Stay put and heal your wounds!",
+          "As for divine punishment on the Demon Lord, my pack mule here and I will beat him flat without fail!"
+        ]
+      }
+    },
+    "cleric": {
+      "early": {
+        "pre": [
+          "I'm Elysia! Oh my, you've got the exact same face as me. What a cheeky little face...",
+          "I'll smash you to smithereens with my Mace of Divine Wrath, fake and all!",
+          "What nonsense are you spouting?! I'm the real Elysia, the Fanatic Cleric!",
+          "I'll shatter you and that cheap knockoff mace of yours to pieces with the real thing!",
+          "I'll give you a thorough punishment right here and teach you which of us is the true chosen beloved by God!",
+          "That's my line! I'll crack that smug head of yours wide open with my Mace of Divine Wrath!"
+        ],
+        "post": [
+          "Huh?! How could I... lose...?! What a splendid mace strike...!",
+          "Hmph, my win! Your mace packed one hell of a punch too, though! Let's each continue on our journeys!"
+        ]
+      },
+      "late": {
+        "pre": [
+          "The miasma of the unsealed Demon Lord's Castle... I am Elysia!",
+          "I'm marching in to crush Satan flat with my Mace of Divine Wrath for daring to threaten my fortune!",
+          "Hey, Elysia! You're covered in wounds—you don't even have the strength left to grip your mace!",
+          "You seriously plan to challenge the Demon Lord battered to pieces like that?!",
+          "Upon my pride as a member of the clergy, I can't back down here! Get out of my way!",
+          "Don't talk crazy! Precisely because you're me, I will never let you throw your life away so recklessly!",
+          "I'll stop you by force!"
+        ],
+        "post": [
+          "Hah, hah...! Why the hell do I have to run out of strength in a place like this...?! Damn it!",
+          "Elysia, you don't even have the strength left to hold up your mace! You're really going to destroy yourself.",
+          "Stay put and heal your wounds!",
+          "My pack mule here and I will deliver divine punishment upon the Demon Lord in your place!"
+        ]
+      }
+    },
+    "shadow": {
+      "early": {
+        "pre": [
+          "...",
+          "W-What is that vile presence rising up over there...?! Some creepy shadow wielding the exact same mace as me just appeared!",
+          "...",
+          "Not a single word, huh... Don't think some fake of me can ever beat real divine wrath! I'll smash you and that creepy shadow to splinters!"
+        ],
+        "post": [
+          "...",
+          "That's the end of you, my shadow! Don't ever let a fake of me show its face again!",
+          "G-Gwaaah...! Kukuku... Do not celebrate so soon. I am merely a remnant of Demon Lord Satan's mana—a 'servant incarnation' given form by his dark will...!",
+          "Huh?! The Demon Lord?! You mean some wicked incarnation was impersonating me?!",
+          "Demon Lord Satan has already achieved his true resurrection, and in the deepest sanctum of the Demon Lord's Castle, he stands ready to plunge all the world into the darkness of despair and nothingness...!"
+        ]
+      }
+    },
+    "void": {
+      "late": {
+        "pre": [
+          "... (Xenon, Knight of the Void. Cold, will-less eyes lock straight onto your souls.)",
+          "What's with that creepy, spiky black-and-purple armor?! Get out of my way!",
+          "... (In utter silence, he raises his greatsword of the void, unleashing an absolute killing intent that warps the space around him.)",
+          "What a creepy demon—won't even speak! I'll smash you to pieces with my mace—cold scrap iron and all—and clear you right out!"
+        ],
+        "post": [
+          "... (The jet-black armor crumbles away, vanishing into the depths of the void...)",
+          "Hmph, my win! Here I wondered how tough the Demon Lord's watchdog would be, and my mace knocked him out in no time!"
+        ]
+      }
+    },
+    "succubus": {
+      "late": {
+        "pre": [
+          "Hehe, I am Viola, Queen of Servitude. To think such a feisty, adorable little cleric would wander this deep into the Demon Lord's Castle.",
+          "Care to submit to me and savor a taste of sweet ruin?",
+          "Like hell I'd ever submit to you! I can't stand a shameless, half-dressed, cheeky demon like you!",
+          "My, my, what a sassy little mouth. I'll bind you tight in my demonic shackles—prized mace and all—and pamper you thoroughly.",
+          "I'll smash you and that disgusting pink miasma to smithereens and teach you a lesson with my Mace of Divine Wrath! Brace yourself!"
+        ],
+        "post": [
+          "Kyaaaah! How could I possibly lose...?! Lord Satan...!",
+          "Hmph, my win! Before my mace, those demonic chains of yours are nothing more than flimsy scrap wire!"
+        ]
+      }
+    },
+    "warlock": {
+      "late": {
+        "pre": [
+          "Heh heh heh... I am Balthazar—once hailed as the Great Sage, and now master of the Dark Cult.",
+          "Even the Demon Lord's power is merely a tool to fulfill my ambitions. Fools who dare obstruct me—I shall reduce you to dust.",
+          "Wait... That name and mana—you're Great Sage Balthazar from a hundred years ago, the one recorded in the Church's forbidden texts?!",
+          "To think the legendary Great Sage sank so low as to rule an evil cult, clinging to life by offering up innocent sacrifices!",
+          "You heretical cleric. Only by devouring the lives of sacrifices and claiming even the Demon Lord's mighty mana can ultimate sorcery be perfected. I shall sink you into eternal despair—false faith and all.",
+          "Great Sage or not, I show zero mercy to a monster who clings to life by feasting on others! I'll punish you by smashing you to pieces with my Mace of Divine Wrath! Brace yourself!"
+        ],
+        "post": [
+          "I-Impossible...! I, who harnessed even the Demon Lord's mana and offered countless sacrifices, defeated by an insolent little brat like you... Unthinkable...!",
+          "Fwahaha! My win! I'll turn that bloodstained sorcerer's staff into firewood with my mace too! Come on—onward to the Throne Room!"
+        ]
+      }
+    },
+    "satan": {
+      "late": {
+        "pre": [
+          "Fwahaha! I am Demon Lord Satan! Sovereign who shall plunge all the world into the darkness of despair and nothingness!",
+          "So you're Demon Lord Satan!",
+          "Sorry to keep you waiting—we're here to settle this!",
+          "Do a fragile mortal and an arrogant cleric truly believe they can defy my power of despair?! My flames shall incinerate you in an instant!",
+          "Don't you dare underestimate the power of divine wrath! I'll shatter those flames of despair into nothing without leaving a speck of dust with my Mace of Divine Wrath!",
+          "Here we go—keep up, you!"
+        ],
+        "post": [
+          "G-Groooaaah...! I am to perish...?! I, Demon Lord Satan...?!",
+          "We did it! Total victory is ours! Demon Lord Satan threatened the whole world, and I struck him down for good with my mace!"
+        ]
+      }
+    }
+  },
+  "storyEnding": [
+    "A torrent of light unleashed by the Mace of Divine Wrath pierces straight through Demon Lord Satan, and the avatar of despair shatters into pieces with a final, agonizing roar.",
+    "The swirling pitch-black miasma disperses in the blink of an eye, and stillness returns to the Demon Lord's Castle.",
+    "Ahahaha! We did it! I crushed Demon Lord Satan completely into nothing!",
+    "Look—the miasma is vanishing right before our eyes!",
+    "My arms are completely sore from swinging this mace so much... Hmph, not a bad kind of ache, though. Fighting all the way through alongside you was worth every swing.",
+    "...Huh? What's with that look? I'm not crying because I'm moved or anything, okay?! I just got something in my eye, that's all.",
+    "Now hold your head high—it's time for our triumphant return. ...Heh, doing business with you really was the absolute best."
+  ],
+  "storyRomanticTalk": [
+    "...Hey, you. Even now that the fighting's over, don't you ever think I'll let you break the contract between us.",
+    "Keep right on serving by my side from now on.",
+    "...Huh? Wipe that happy grin off your face. I-It's not like I'm saying this because I'd get lonely or anything... okay?",
+    "It's just... whenever I'm right beside you, this mace strikes heavier and harder than ever before. Nobody else will ever do.",
+    "So... remain in my thrall for the rest of your life. This Mace of Divine Wrath, and every last piece of this heart...",
+    "I'm offering them all up to you—and to you alone."
+  ]
+}

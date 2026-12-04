@@ -1,0 +1,98 @@
+{
+  "annihilation": {
+    "name": "Annihilation Ray"
+  },
+  "dragon_summon": {
+    "name": "Dragon Lord's Descent"
+  },
+  "holy_march": {
+    "name": "Holy March"
+  },
+  "death_target": {
+    "name": "Mark of Death"
+  },
+  "abyss_ritual": {
+    "name": "Abyssal Ritual"
+  },
+  "targeted_destruction": {
+    "name": "Starfall Arrow"
+  },
+  "god_flame": {
+    "name": "Divine Flame Judgment"
+  },
+  "astral_order": {
+    "name": "Astral Order"
+  },
+  "devilhunter_resurrect": {
+    "name": "Unseal the Coffin"
+  },
+  "time_stop": {
+    "name": "Grasp of Causality"
+  },
+  "seal_lanes": {
+    "name": "Kyukyu Nyoritsuryo"
+  },
+  "tomb_guard": {
+    "name": "Curse of the Royal Tomb"
+  },
+  "void_purge": {
+    "name": "Law of Zero"
+  },
+  "viola_domination": {
+    "name": "Brand of Servitude"
+  },
+  "warlock_place_daemons": {
+    "name": "Rite of the Demon Feast"
+  },
+  "satan_avatar": {
+    "name": "Avatar of the Demon Lord"
+  },
+  "iron_march": {
+    "name": "Iron March"
+  },
+  "valkyria_guard": {
+    "name": "Valkyrie's Grace"
+  },
+  "daemon_call": {
+    "name": "Dimension Slash"
+  },
+  "android_high_volley": {
+    "name": "Full Salvo"
+  },
+  "dragon_high_ritual": {
+    "name": "Scorching Prelude"
+  },
+  "evil_march": {
+    "name": "Dark Legion"
+  },
+  "otherworld_gate": {
+    "name": "Otherworld Gate"
+  },
+  "elf_polarbear_combo": {
+    "name": "Coordinated Strike"
+  },
+  "condemnation": {
+    "name": "Guillotine Cross"
+  },
+  "overdrive": {
+    "name": "Overdrive"
+  },
+  "world_reconstruct": {
+    "name": "World Reconstruction"
+  },
+  "night_parade": {
+    "name": "Hyakki Yagyo"
+  },
+  "death_judgment": {
+    "name": "Judgment of the Dead"
+  },
+  "last_battalion": {
+    "name": "Last Battalion"
+  },
+  "ragnarok": {
+    "name": "Ragnarok"
+  },
+  "demonic_call": {
+    "name": "Pandemonium Call"
+  }
+}

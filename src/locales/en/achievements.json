@@ -1,0 +1,390 @@
+{
+  "tutorial_clear_2": {
+    "title": "Novice's Wisdom",
+    "description": "Clear 2 different Tutorials"
+  },
+  "tutorial_clear_4": {
+    "title": "Guidepost of Inquiry",
+    "description": "Clear 4 different Tutorials"
+  },
+  "tutorial_clear_6": {
+    "title": "Tactical Mastery",
+    "description": "Clear 6 different Tutorials"
+  },
+  "tutorial_clear_8": {
+    "title": "Laws of All Things",
+    "description": "Clear 8 different Tutorials"
+  },
+  "tutorial_clear_all": {
+    "title": "Radiant Guidance",
+    "description": "Clear all Tutorials"
+  },
+  "story_android": {
+    "title": "Return of the Automaton",
+    "description": "Clear Aegis's Story"
+  },
+  "story_android_hard": {
+    "title": "Optimal Emotion",
+    "description": "Clear Aegis's Story (Hard)"
+  },
+  "story_dragon": {
+    "title": "Dragon Princess's Triumph",
+    "description": "Clear Ignis's Story"
+  },
+  "story_dragon_hard": {
+    "title": "Ashes of the Inferno",
+    "description": "Clear Ignis's Story (Hard)"
+  },
+  "story_knight": {
+    "title": "Oath of Light",
+    "description": "Clear Celestia's Story"
+  },
+  "story_knight_hard": {
+    "title": "Silver Vow of Light",
+    "description": "Clear Celestia's Story (Hard)"
+  },
+  "story_cthulhu": {
+    "title": "Call of the Abyss",
+    "description": "Clear Nyar's Story"
+  },
+  "story_cthulhu_hard": {
+    "title": "Endless Abyss",
+    "description": "Clear Nyar's Story (Hard)"
+  },
+  "story_elf": {
+    "title": "Beyond Lost Memories",
+    "description": "Clear Lina's Story"
+  },
+  "story_elf_hard": {
+    "title": "Silver Arrow of Truth",
+    "description": "Clear Lina's Story (Hard)"
+  },
+  "story_cleric": {
+    "title": "False Salvation",
+    "description": "Clear Elysia's Story"
+  },
+  "story_cleric_hard": {
+    "title": "Saint of Depravity",
+    "description": "Clear Elysia's Story (Hard)"
+  },
+  "story_devilhunter": {
+    "title": "Way of the Trade",
+    "description": "Clear Maria's Story"
+  },
+  "story_devilhunter_hard": {
+    "title": "Oversized Coffin",
+    "description": "Clear Maria's Story (Hard)"
+  },
+  "story_witch": {
+    "title": "Witch's Caprice",
+    "description": "Clear Chloe's Story"
+  },
+  "story_witch_hard": {
+    "title": "At Causality's End",
+    "description": "Clear Chloe's Story (Hard)"
+  },
+  "story_oni": {
+    "title": "Ghostfire of Onigashima",
+    "description": "Clear Kagura's Story"
+  },
+  "story_oni_hard": {
+    "title": "Oni of Rashomon",
+    "description": "Clear Kagura's Story (Hard)"
+  },
+  "story_priest": {
+    "title": "Millennium Slumber",
+    "description": "Clear Nephty's Story"
+  },
+  "story_priest_hard": {
+    "title": "Royal Tomb Guardian",
+    "description": "Clear Nephty's Story (Hard)"
+  },
+  "unique_story_2": {
+    "title": "Expanding World",
+    "description": "Clear Story Mode with 2 different characters"
+  },
+  "unique_story_4": {
+    "title": "Woven Bonds",
+    "description": "Clear Story Mode with 4 different characters"
+  },
+  "unique_story_6": {
+    "title": "Veteran Commander",
+    "description": "Clear Story Mode with 6 different characters"
+  },
+  "unique_story_8": {
+    "title": "King of Heroes",
+    "description": "Clear Story Mode with 8 different characters"
+  },
+  "unique_story_hard_2": {
+    "title": "First Step to the Summit",
+    "description": "Clear Story Mode (Hard) with 2 different characters"
+  },
+  "unique_story_hard_4": {
+    "title": "Beyond Countless Trials",
+    "description": "Clear Story Mode (Hard) with 4 different characters"
+  },
+  "unique_story_hard_6": {
+    "title": "Path to Legend",
+    "description": "Clear Story Mode (Hard) with 6 different characters"
+  },
+  "unique_story_hard_8": {
+    "title": "Guide of Heroes",
+    "description": "Clear Story Mode (Hard) with 8 different characters"
+  },
+  "collect_10": {
+    "title": "Apprentice Collector",
+    "description": "Collect 20 different cards"
+  },
+  "collect_20": {
+    "title": "Master Collector",
+    "description": "Collect 40 different cards"
+  },
+  "collect_30": {
+    "title": "Seeker of Truth",
+    "description": "Collect 60 different cards"
+  },
+  "collect_40": {
+    "title": "Catalog of Souls",
+    "description": "Collect 80 different cards"
+  },
+  "free_win_10": {
+    "title": "Rookie Fighter",
+    "description": "Win 10 battles in total"
+  },
+  "free_win_20": {
+    "title": "Formidable Contender",
+    "description": "Win 20 battles in total"
+  },
+  "free_win_30": {
+    "title": "Battle-Hardened",
+    "description": "Win 30 battles in total"
+  },
+  "free_win_40": {
+    "title": "Arena Champion",
+    "description": "Win 40 battles in total"
+  },
+  "event_satan_clear": {
+    "title": "Resurrected Demon Lord",
+    "description": "Defeat Satan in High Difficulty"
+  },
+  "event_satan_clear_icon": {
+    "title": "Portrait of the Demon Lord",
+    "description": "Defeat Satan in High Difficulty"
+  },
+  "event_android_high_clear_skin": {
+    "title": "Pinnacle of Machina",
+    "description": "Defeat Aegis in High Difficulty"
+  },
+  "event_android_high_clear_pm": {
+    "title": "Battlefield of Steel",
+    "description": "Defeat Aegis in High Difficulty"
+  },
+  "event_android_high_clear_icon": {
+    "title": "Portrait of Artifice",
+    "description": "Defeat Aegis in High Difficulty"
+  },
+  "event_dragon_high_clear_skin": {
+    "title": "Champion of the Desert Feast",
+    "description": "Defeat Ignis in High Difficulty"
+  },
+  "event_dragon_high_clear_pm": {
+    "title": "Arena of Burning Sands",
+    "description": "Defeat Ignis in High Difficulty"
+  },
+  "event_dragon_high_clear_icon": {
+    "title": "Crest of the Flame Dragon",
+    "description": "Defeat Ignis in High Difficulty"
+  },
+  "event_knight_high_clear_skin": {
+    "title": "Curse of the Demon Blade",
+    "description": "Defeat Celestia in High Difficulty"
+  },
+  "event_knight_high_clear_pm": {
+    "title": "Canyon of Blood",
+    "description": "Defeat Celestia in High Difficulty"
+  },
+  "event_knight_high_clear_icon": {
+    "title": "Crest of the Demon Blade",
+    "description": "Defeat Celestia in High Difficulty"
+  },
+  "event_cthulhu_high_clear_skin": {
+    "title": "Conqueror of the Demon Realm",
+    "description": "Defeat Nyar in High Difficulty"
+  },
+  "event_cthulhu_high_clear_pm": {
+    "title": "Throne of the Abyss",
+    "description": "Defeat Nyar in High Difficulty"
+  },
+  "event_cthulhu_high_clear_icon": {
+    "title": "Seal of the Abyss",
+    "description": "Defeat Nyar in High Difficulty"
+  },
+  "event_elf_high_clear_skin": {
+    "title": "Lina & Wojtek",
+    "description": "Defeat Lina in High Difficulty"
+  },
+  "event_elf_high_clear_pm": {
+    "title": "Lostrail Forest",
+    "description": "Defeat Lina in High Difficulty"
+  },
+  "event_elf_high_clear_icon": {
+    "title": "Mark of the Wanderer",
+    "description": "Defeat Lina in High Difficulty"
+  },
+  "event_cleric_high_clear_skin": {
+    "title": "Executioner of Condemnation",
+    "description": "Defeat Elysia in High Difficulty"
+  },
+  "event_cleric_high_clear_pm": {
+    "title": "Altar of Condemnation",
+    "description": "Defeat Elysia in High Difficulty"
+  },
+  "event_cleric_high_clear_icon": {
+    "title": "Brand of Condemnation",
+    "description": "Defeat Elysia in High Difficulty"
+  },
+  "event_devilhunter_high_clear_skin": {
+    "title": "Maria, Ghost Rider",
+    "description": "Defeat Maria in High Difficulty"
+  },
+  "event_devilhunter_high_clear_pm": {
+    "title": "Ruined City Racetrack",
+    "description": "Defeat Maria in High Difficulty"
+  },
+  "event_devilhunter_high_clear_icon": {
+    "title": "Crest of the Coffin",
+    "description": "Defeat Maria in High Difficulty"
+  },
+  "event_witch_high_clear_skin": {
+    "title": "Chloe, Spacetime Seeker",
+    "description": "Defeat Chloe in High Difficulty"
+  },
+  "event_witch_high_clear_pm": {
+    "title": "Rift in Spacetime",
+    "description": "Defeat Chloe in High Difficulty"
+  },
+  "event_witch_high_clear_icon": {
+    "title": "Sigil of the Chronowitch",
+    "description": "Defeat Chloe in High Difficulty"
+  },
+  "event_oni_high_clear_skin": {
+    "title": "Crimson Moon Berserker",
+    "description": "Defeat Kagura in High Difficulty"
+  },
+  "event_oni_high_clear_pm": {
+    "title": "Onigashima",
+    "description": "Defeat Kagura in High Difficulty"
+  },
+  "event_oni_high_clear_icon": {
+    "title": "Crest of the Crimson Moon",
+    "description": "Defeat Kagura in High Difficulty"
+  },
+  "event_priest_high_clear_skin": {
+    "title": "Memories of a Past Life",
+    "description": "Defeat Nephty in High Difficulty"
+  },
+  "event_priest_high_clear_pm": {
+    "title": "Mausoleum of the Dead",
+    "description": "Defeat Nephty in High Difficulty"
+  },
+  "event_priest_high_clear_icon": {
+    "title": "Seal of the Royal Tomb",
+    "description": "Defeat Nephty in High Difficulty"
+  },
+  "defense_win_10": {
+    "title": "Fair and Square",
+    "description": "Win 10 Defense battles in total"
+  },
+  "defense_win_20": {
+    "title": "Brawler",
+    "description": "Win 20 Defense battles in total"
+  },
+  "defense_win_30": {
+    "title": "Fortress Guardian",
+    "description": "Win 30 Defense battles in total"
+  },
+  "defense_win_40": {
+    "title": "Impregnable",
+    "description": "Win 40 Defense battles in total"
+  },
+  "dungeon_reach_10": {
+    "title": "Gateway to the Labyrinth",
+    "description": "Reach Floor 10 in the Palace of Trials"
+  },
+  "dungeon_reach_20": {
+    "title": "Start of the Trial",
+    "description": "Reach Floor 20 in the Palace of Trials"
+  },
+  "dungeon_reach_30": {
+    "title": "Abyssal Explorer",
+    "description": "Reach Floor 30 in the Palace of Trials"
+  },
+  "dungeon_reach_40": {
+    "title": "Ruler of the Palace",
+    "description": "Reach Floor 40 in the Palace of Trials"
+  },
+  "tournament_round_1": {
+    "title": "Opening Bell",
+    "description": "Win Round 1 in the Grand Tournament"
+  },
+  "tournament_round_2": {
+    "title": "Rising Fighting Spirit",
+    "description": "Win Round 2 in the Grand Tournament"
+  },
+  "tournament_round_3": {
+    "title": "Road to the Finals",
+    "description": "Win Round 3 in the Grand Tournament"
+  },
+  "tournament_round_4": {
+    "title": "Grand Tournament Victor",
+    "description": "Win the Finals in the Grand Tournament"
+  },
+  "fortune_total_cost_5": {
+    "title": "Sprout of Fate",
+    "description": "Achieve a Total Objective Value of 5 with any character in Fateful Encounter"
+  },
+  "fortune_total_cost_10": {
+    "title": "Seeker of Fate",
+    "description": "Achieve a Total Objective Value of 10 with any character in Fateful Encounter"
+  },
+  "fortune_total_cost_15": {
+    "title": "Forger of Fate",
+    "description": "Achieve a Total Objective Value of 15 with any character in Fateful Encounter"
+  },
+  "fortune_total_cost_20": {
+    "title": "Master of Fate",
+    "description": "Achieve a Total Objective Value of 20 with any character in Fateful Encounter"
+  },
+  "quick_win_10": {
+    "title": "Lightning Fast",
+    "description": "Win 10 Quick Matches in total"
+  },
+  "quick_win_20": {
+    "title": "Tempestuous Rush",
+    "description": "Win 20 Quick Matches in total"
+  },
+  "quick_win_30": {
+    "title": "Godspeed Fighter",
+    "description": "Win 30 Quick Matches in total"
+  },
+  "quick_win_40": {
+    "title": "Thunderbolt Fury",
+    "description": "Win 40 Quick Matches in total"
+  },
+  "total_unlock_5": {
+    "title": "First Footstep",
+    "description": "Unlock 5 achievements in total"
+  },
+  "total_unlock_10": {
+    "title": "Proven Deeds",
+    "description": "Unlock 10 achievements in total"
+  },
+  "total_unlock_15": {
+    "title": "Storied Exploits",
+    "description": "Unlock 15 achievements in total"
+  },
+  "total_unlock_20": {
+    "title": "Weaver of Myth",
+    "description": "Unlock 20 achievements in total"
+  }
+}

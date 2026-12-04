@@ -1,0 +1,112 @@
+{
+  "preBattleLine": "...None shall pass beyond this point.",
+  "mirrorIntro": "...A mirrored phantom...? Or a manifestation of my own curse...?",
+  "dialogue": {
+    "intro": {
+      "android": "An iron soldier... A heartless doll holds no right to enter the royal tomb...",
+      "dragon": "Daughter of dragon blood... I shall parch both you and your fiery blood in this desert...",
+      "knight": "A knight's pride is mere grains of sand before a millennium of history...",
+      "cthulhu": "Fool enthralled by madness... The abyss you seek lies at the bottom of this tomb...",
+      "elf": "Why does a child of the forest walk the desert...? The breath of life has no place here...",
+      "cleric": "Servant of a false god... Carve the majesty of the true king into your flesh...",
+      "devilhunter": "Silver bullets are mere child's play before our undying host...",
+      "witch": "Witch of time... None can halt the eternity etched into the royal tomb...",
+      "satan": "Demon Lord... The prophesied hour has come... Here, I sink you into the hell of sand...",
+      "oni": "Eastern mystic... I will not let your deceitful slips disturb the king's slumber...",
+      "automata": "...An iron doll, screaming... I must stop you...",
+      "default": "...I show no mercy to any who disturb my king's slumber...",
+      "void": "...Wordless knight. Your cold void resembles the tomb's silence... Yet you shall not pass.",
+      "succubus": "...Queen of the succubi. Your lewd allure is powerless before the tomb's curse... Sink into the sand.",
+      "warlock": "Balthazar... The Great Sage who should have died a century ago. Your twisted soul sustained by Satan's mana and countless sacrifices—I seal you in my tomb for eternity.",
+      "valkyria": "...Heavenly girl. Let the silence of the royal tomb shut that noisy mouth of yours...",
+      "knight_assassin": "...Neither tomb raider nor mere trespasser... A shadow that quietly reaps lives... I eliminate you before you set foot in the tomb...",
+      "cleric_empress": "...Central High Pontiff who worships the stars. No matter how noble a saint you are... disturb the king's rest and you shall not pass...",
+      "daughter": "...Daughter of the Demon Lord's blood. Beneath that flippant smile churns madness deeper than Satan's... You will not take a single step near the tomb..."
+    },
+    "win": {
+      "android": "Scrap iron belongs buried beneath the sand...",
+      "dragon": "Even dragonfire is fated to burn out before the royal curse...",
+      "knight": "Turn to desert sand alongside that shattered blade...",
+      "cthulhu": "Madness cannot rival the silence of death. Sleep in the eternal depths...",
+      "elf": "It seems you could not endure the desert's dryness...",
+      "cleric": "No dark god can match the royal curse...",
+      "devilhunter": "Your bullets have already rusted away...",
+      "witch": "Even the flow of time is meaningless in this desert...",
+      "satan": "Even the Demon Lord's flames are powerless before prophecy...",
+      "oni": "Eastern arts could not fathom the depth of this curse...",
+      "automata": "...Rest in peace... You need grieve no longer...",
+      "default": "...I shall continue to guard my king's slumber...",
+      "void": "...Even the Knight of the Void belongs sleeping quietly beneath the sand...",
+      "succubus": "...Your chains of allure have rusted away under the royal curse...",
+      "warlock": "...Complete elimination achieved. Balthazar, you and your bloodstained sorcery are sealed in eternal darkness by the tomb's curse.",
+      "valkyria": "...A fledgling of heaven buried in sand. Nothing more...",
+      "knight_assassin": "...Quiet shadow, sleep eternally beneath the sand. The peace of the tomb remains unshaken.",
+      "cleric_empress": "...Starlight from above never reaches this deep underground vault... Take your leave...",
+      "daughter": "...Not even the power to rend dimensions can escape a thousand-year curse... Return to the depths of the Demon Realm..."
+    },
+    "lose": {
+      "android": "Miscalculation... The tomb's curse does not affect a machine...!",
+      "dragon": "Dragonfire is burning away a millennium of curses...!",
+      "knight": "That unyielding conviction... It cleaves even the desert storm...!",
+      "cthulhu": "Incomprehensible madness... Swallowing even the royal curse...!",
+      "elf": "Pure mana... cleansing the curse away...",
+      "cleric": "Darkness this deep... corroding even the tomb's curse...!",
+      "devilhunter": "Bullets that pierce even a curse...! I fell short...!",
+      "witch": "Time reversed... erasing the royal curse completely...!",
+      "satan": "So this is the Demon Lord's might...! Can the prophecy... not be fulfilled...?!",
+      "oni": "Fierce warding power...! A thousand-year curse is unraveling...!",
+      "automata": "...Iron grudges... echoing even against the royal curse...",
+      "default": "...Forgive me, my king. My strength was not enough...",
+      "void": "...Even the royal curse is swallowed whole by the void... Impossible...",
+      "succubus": "...My body is burning... My loyalty to the king is being overwritten by your love... No...",
+      "warlock": "Stolen life mana pushing back my seal of death...? The tomb's silence is being torn apart...",
+      "valkyria": "...Those flames. Burning away even the tomb's curse... Heaven's power is not to be taken lightly...",
+      "knight_assassin": "...A soundless blade piercing the heart... So this is the power of a living shadow...",
+      "cleric_empress": "...Astral radiance recorded even in ancient astronomy... Purifying even the royal curse...",
+      "daughter": "...Severing the curse along with space itself... So this is the sealed Demon Princess's power..."
+    },
+    "damage": {
+      "small": ["...Ngh!", "...Too weak."],
+      "big": ["...Guh...!", "The king's curse will not yield..."]
+    },
+    "skill": "...You who disturb eternal slumber, sink into the king's curse!"
+  },
+  "skins": {
+    "summer": {
+      "dialogue": {
+        "intro": "...The sea. Endless blue water, unlike the desert... Do intruders swim here too...?",
+        "win": "...Swept away by cold water... Sink quietly...",
+        "lose": "...Waterlogged sand... is heavy...",
+        "damage": {
+          "small": ["...Ngh!", "...Cold."],
+          "big": ["...Guh...!", "...Sink into... the sea..."]
+        },
+        "skill": "...Silence of the seabed. Be swallowed by the waves...!"
+      }
+    },
+    "school": {
+      "dialogue": {
+        "intro": "...If you block my path, I eliminate you. ...I have assignments I must finish...",
+        "win": "...It is done... Sleep quietly...",
+        "lose": "...My calculations slipped slightly... Retreating...",
+        "damage": {
+          "small": ["...Ngh", "...Shallow"],
+          "big": ["...Ineffective", "..."]
+        },
+        "skill": "...In my way. ...Step aside...!"
+      }
+    },
+    "priest_high": {
+      "dialogue": {
+        "intro": "...I remember now. Memories of betrayal... everything. I am the Queen—who served her people, only to be ruined by her own retainers...",
+        "win": "...Judgment has been passed. Sleep eternally beneath the sand as well...",
+        "lose": "...Memories of my past life... slipping away once more...",
+        "damage": {
+          "small": ["...Ngh!", "Not yet..."],
+          "big": ["...Guh...!", "...Dare you mock... the Queen?"]
+        },
+        "skill": "...By the Queen's absolute authority, I judge every traitor. Receive the Judgment of the Dead!"
+      }
+    }
+  }
+}

@@ -1,0 +1,1088 @@
+{
+  "token_assassin": {
+    "name": "Assassin"
+  },
+  "token_knight": {
+    "name": "Knight"
+  },
+  "token_dragon": {
+    "name": "Dragon"
+  },
+  "token_ignis": {
+    "name": "Ignis"
+  },
+  "token_satan": {
+    "name": "Avatar of Satan"
+  },
+  "token_clone": {
+    "name": "Clone"
+  },
+  "token_reinforce": {
+    "name": "Reinforcement"
+  },
+  "token_legs": {
+    "name": "Tentacle"
+  },
+  "token_void": {
+    "name": "Void"
+  },
+  "token_ent": {
+    "name": "Ent"
+  },
+  "token_statue": {
+    "name": "Stone Statue"
+  },
+  "token_drone": {
+    "name": "Drone"
+  },
+  "token_golem": {
+    "name": "Golem"
+  },
+  "token_phoenix": {
+    "name": "Phoenix"
+  },
+  "token_soul": {
+    "name": "Wisp"
+  },
+  "token_gearC": {
+    "name": "Prometheus, Machine God"
+  },
+  "token_reinforceddrone": {
+    "name": "Reinforced Drone"
+  },
+  "token_polarbear": {
+    "name": "Wojtek"
+  },
+  "token_daemon": {
+    "name": "Demon"
+  },
+  "token_angel": {
+    "name": "Angel"
+  },
+  "token_whitewolf": {
+    "name": "White Wolf"
+  },
+  "token_skeleton": {
+    "name": "Skeleton"
+  },
+  "token_automata": {
+    "name": "Automaton"
+  },
+  "token_thebeast": {
+    "name": "The Beast"
+  },
+  "mercenary": {
+    "name": "Mercenary"
+  },
+  "minotaur": {
+    "name": "Minotaur Mercenary"
+  },
+  "mercenaryleader": {
+    "name": "Mercenary Captain"
+  },
+  "mercenarycamp": {
+    "name": "Mercenary Camp"
+  },
+  "fireatronach": {
+    "name": "Fire Elemental"
+  },
+  "iceatronach": {
+    "name": "Ice Elemental"
+  },
+  "windatronach": {
+    "name": "Wind Elemental"
+  },
+  "lightningatronach": {
+    "name": "Lightning Elemental"
+  },
+  "elementalburst": {
+    "name": "Elemental Burst"
+  },
+  "elementalguide": {
+    "name": "Elemental Guide"
+  },
+  "golem": {
+    "name": "Marble Golem"
+  },
+  "clone": {
+    "name": "Mirror Warrior"
+  },
+  "sniper": {
+    "name": "Forest Archer"
+  },
+  "falcon": {
+    "name": "Swooping Falcon"
+  },
+  "cleric": {
+    "name": "Novice Cleric"
+  },
+  "diviner": {
+    "name": "Astral Diviner"
+  },
+  "dinosaur": {
+    "name": "Ancient Greatlizard"
+  },
+  "cheetah": {
+    "name": "Lightning Cheetah"
+  },
+  "scorpion": {
+    "name": "Black Scorpion"
+  },
+  "wall": {
+    "name": "Castle Wall"
+  },
+  "leech": {
+    "name": "Giant Leech"
+  },
+  "fighter": {
+    "name": "Arena Rookie"
+  },
+  "tortoise": {
+    "name": "Iron Tortoise"
+  },
+  "spider": {
+    "name": "Spider"
+  },
+  "airship": {
+    "name": "Machinia Salvage Ship"
+  },
+  "hedgehog": {
+    "name": "Bristling Hedgehog"
+  },
+  "bandit": {
+    "name": "Bandit"
+  },
+  "snake": {
+    "name": "Venomous Cobra"
+  },
+  "butcher": {
+    "name": "Greataxe Executioner"
+  },
+  "crenellatedwall": {
+    "name": "Militia Archers"
+  },
+  "whiterider": {
+    "name": "Apostle of Conquest"
+  },
+  "redrider": {
+    "name": "Apostle of War"
+  },
+  "blackrider": {
+    "name": "Apostle of Famine"
+  },
+  "palerider": {
+    "name": "Apostle of Death"
+  },
+  "gearA": {
+    "name": "Strike Gear"
+  },
+  "gearB": {
+    "name": "Ground Gear"
+  },
+  "tank": {
+    "name": "Autonomous Tank"
+  },
+  "scientist": {
+    "name": "Century's Genius Scientist"
+  },
+  "avenger": {
+    "name": "Dragonkin Avenger"
+  },
+  "wurm": {
+    "name": "Civilization Eater"
+  },
+  "rocktitan": {
+    "name": "Rock Titan"
+  },
+  "hellkite": {
+    "name": "Hellkite Lord"
+  },
+  "darkpaladin": {
+    "name": "Dark Paladin"
+  },
+  "elite": {
+    "name": "Elite Guild Fencer"
+  },
+  "guildmaster": {
+    "name": "Guildmaster"
+  },
+  "duelist": {
+    "name": "Bloodstained Duelist"
+  },
+  "starfish": {
+    "name": "Emissary from the Old World"
+  },
+  "trapezohedron": {
+    "name": "Trapezohedron"
+  },
+  "shoggoth": {
+    "name": "Writhing Ooze"
+  },
+  "cthulhu": {
+    "name": "The Great Ruler"
+  },
+  "piper": {
+    "name": "Satyr Piper"
+  },
+  "cuchulainn": {
+    "name": "Cursed Lancer of Memories"
+  },
+  "rampage": {
+    "name": "Rampage"
+  },
+  "elfking": {
+    "name": "Elven King"
+  },
+  "father": {
+    "name": "Silver-Bullet Priest"
+  },
+  "punishment": {
+    "name": "Divine Punishment"
+  },
+  "spirit": {
+    "name": "Brother of Oath"
+  },
+  "goddess": {
+    "name": "Goddess of Victory"
+  },
+  "dragonzombie": {
+    "name": "Stitched Pseudo-Dragon"
+  },
+  "grimreaper": {
+    "name": "Grim Reaper"
+  },
+  "puppeteer": {
+    "name": "Wandering Puppeteer"
+  },
+  "doll": {
+    "name": "Mistress of the Dollhouse"
+  },
+  "student": {
+    "name": "Diligent Exchange Student"
+  },
+  "archmage": {
+    "name": "Heretic Archmage"
+  },
+  "philosopher": {
+    "name": "Philosopher's Stone"
+  },
+  "gorgon": {
+    "name": "Hero of the Mystic Eye"
+  },
+  "kunoichi": {
+    "name": "Twin-Fang Assassin"
+  },
+  "benkei": {
+    "name": "Sword-Hunting Champion"
+  },
+  "orochi": {
+    "name": "Nemesis of the Gods"
+  },
+  "seimei": {
+    "name": "Heaven-Eyed Onmyoji"
+  },
+  "highwayman": {
+    "name": "Treacherous Partner"
+  },
+  "sphinx": {
+    "name": "Riddlemaster"
+  },
+  "uroboros": {
+    "name": "Silver Circle"
+  },
+  "cleopatra": {
+    "name": "Last Queen"
+  },
+  "fallenangel": {
+    "name": "Black-Winged Battle Angel"
+  },
+  "elementalmaster": {
+    "name": "Master of Elements"
+  },
+  "combination": {
+    "name": "Combination"
+  },
+  "light": {
+    "name": "Pure Light"
+  },
+  "baldanders": {
+    "name": "Baldanders"
+  },
+  "shuffler": {
+    "name": "Shuffler"
+  },
+  "crown": {
+    "name": "Clown"
+  },
+  "scarecrow": {
+    "name": "Cursed Scarecrow"
+  },
+  "invader": {
+    "name": "Invader from Beyond"
+  },
+  "dicejuggler": {
+    "name": "Dice Juggler"
+  },
+  "jason": {
+    "name": "Ominous Killer"
+  },
+  "homunculus": {
+    "name": "Homunculus Experiment"
+  },
+  "bell": {
+    "name": "Funeral Bell"
+  },
+  "hangedman": {
+    "name": "Trick Hanger"
+  },
+  "cyborgninja": {
+    "name": "Lightblade Pursuer"
+  },
+  "booster": {
+    "name": "Eagle Booster"
+  },
+  "hacker": {
+    "name": "Future City Hacker"
+  },
+  "cyberdragon": {
+    "name": "Prototype Dragoon"
+  },
+  "catoblepas": {
+    "name": "Miasma Catoblepas"
+  },
+  "dragoon": {
+    "name": "Dragoon of Supremacy"
+  },
+  "phoenix": {
+    "name": "Phoenix of Calad"
+  },
+  "dragon": {
+    "name": "Fire Dragon"
+  },
+  "admiral": {
+    "name": "Merciless Admiral"
+  },
+  "assassin": {
+    "name": "Guild Assassin"
+  },
+  "kingslayer": {
+    "name": "Kingslayer"
+  },
+  "champion": {
+    "name": "Arena Champion"
+  },
+  "octopus": {
+    "name": "Deep-Sea Monster"
+  },
+  "hound": {
+    "name": "Shard Hound"
+  },
+  "horseshoecrab": {
+    "name": "Ancient Horseshoe Crab"
+  },
+  "oldgod": {
+    "name": "Old God"
+  },
+  "highelf": {
+    "name": "Lostrail Elite Patrol"
+  },
+  "thief": {
+    "name": "Guild Lockpicker"
+  },
+  "caller": {
+    "name": "Mystic Harpist"
+  },
+  "wolf": {
+    "name": "Midnight Hunter"
+  },
+  "fire": {
+    "name": "Purifying Flame"
+  },
+  "punisher": {
+    "name": "Punisher"
+  },
+  "carousel": {
+    "name": "Carousel"
+  },
+  "empress": {
+    "name": "Arbiter of the Azure"
+  },
+  "vampire": {
+    "name": "King of Thirst"
+  },
+  "graverobber": {
+    "name": "Elegant Graverobber"
+  },
+  "beast": {
+    "name": "Beast of the Ruined Church"
+  },
+  "collector": {
+    "name": "Head Collector"
+  },
+  "book": {
+    "name": "Forbidden Index"
+  },
+  "witch": {
+    "name": "Witch of the Dark Forest"
+  },
+  "basilisk": {
+    "name": "Basilisk"
+  },
+  "djinn": {
+    "name": "Djinn of Wishes"
+  },
+  "fox": {
+    "name": "Soul-Eating Fox"
+  },
+  "tomoe": {
+    "name": "War Princess"
+  },
+  "kasha": {
+    "name": "Twin-Wheel Flame Dragon"
+  },
+  "shogun": {
+    "name": "Grand Shogun of Dawn"
+  },
+  "stormpriest": {
+    "name": "Storm Priest"
+  },
+  "goldship": {
+    "name": "Sun Ship"
+  },
+  "jackalpriest": {
+    "name": "Jackal Priest"
+  },
+  "pharaoh": {
+    "name": "Immortal Pharaoh"
+  },
+  "daemon": {
+    "name": "Demon Realm Vanguard"
+  },
+  "juggernaut": {
+    "name": "Juggernaut"
+  },
+  "great": {
+    "name": "Forgotten Hero"
+  },
+  "voidwalker": {
+    "name": "Voidwalker"
+  },
+  "succubus": {
+    "name": "Scythe Succubus"
+  },
+  "samael": {
+    "name": "Whispering Serpent"
+  },
+  "spy": {
+    "name": "Demon Spy"
+  },
+  "dread": {
+    "name": "Harbinger of Dread"
+  },
+  "bahamut": {
+    "name": "Doomsday Twin-Headed Dragon"
+  },
+  "darkgeneral": {
+    "name": "Azure-Flame Dark General"
+  },
+  "motorcycle": {
+    "name": "\"Night Runner\""
+  },
+  "agent": {
+    "name": "Revolutionary Agent"
+  },
+  "valkyria": {
+    "name": "Scorching Valkyrie"
+  },
+  "gungnir": {
+    "name": "\"Giantslayer\""
+  },
+  "eater": {
+    "name": "World Eater"
+  },
+  "archdaemon": {
+    "name": "Hellfire Demon Lord"
+  },
+  "gaston": {
+    "name": "Arrogant Musketeer"
+  },
+  "rosenberg": {
+    "name": "Rosenberg"
+  },
+  "badwolf": {
+    "name": "Phantom Wolf"
+  },
+  "redhood": {
+    "name": "Red Hood"
+  },
+  "queen": {
+    "name": "Queen of Jealousy"
+  },
+  "snowwhite": {
+    "name": "Snow White"
+  },
+  "threebears": {
+    "name": "Wild Bear Bandits"
+  },
+  "goldilocks": {
+    "name": "Goldenlocks"
+  },
+  "factory": {
+    "name": "Factory"
+  },
+  "enlisteddragon": {
+    "name": "Enlisted Dragon"
+  },
+  "gammaray": {
+    "name": "Evil-Eye Ghost"
+  },
+  "deadleaves": {
+    "name": "Deadleaf Shaman"
+  },
+  "angelpray": {
+    "name": "Gospel of White Wings"
+  },
+  "ghoul": {
+    "name": "Fallen Inquisitor"
+  },
+  "omnipotent": {
+    "name": "Omniscient Wizard"
+  },
+  "yasha": {
+    "name": "Black Yasha"
+  },
+  "falconpriest": {
+    "name": "Falcon Priest"
+  },
+  "prototype": {
+    "name": "Revolutionary Prototype"
+  },
+  "thor": {
+    "name": "God of Thunder"
+  },
+  "archangel": {
+    "name": "Reborn Archangel"
+  },
+  "catastrophe": {
+    "name": "Great Cataclysm"
+  },
+  "hameln": {
+    "name": "Eerie Piper"
+  },
+  "bigeye": {
+    "name": "Cyclops Mk-II"
+  },
+  "scavenger": {
+    "name": "Scavenger"
+  },
+  "dreadnought": {
+    "name": "Dragon Dreadnought"
+  },
+  "cop": {
+    "name": "Border Enforcer"
+  },
+  "armsuits": {
+    "name": "Powered Exoskeleton"
+  },
+  "gladiator": {
+    "name": "Underground Ring Fighter"
+  },
+  "dragonewt": {
+    "name": "Dragonkin Cavalry"
+  },
+  "egg": {
+    "name": "Dragon Egg"
+  },
+  "babydragon": {
+    "name": "Dragon Hatchling"
+  },
+  "wyvern": {
+    "name": "Pack Wyvern"
+  },
+  "berserker": {
+    "name": "Berserker"
+  },
+  "drake": {
+    "name": "Burning Sands Drake"
+  },
+  "horse": {
+    "name": "Celestarian Charger"
+  },
+  "crusher": {
+    "name": "Mighty-Armed Destroyer"
+  },
+  "elephant": {
+    "name": "Siege Elephant"
+  },
+  "sergeant": {
+    "name": "Iron-Blooded Instructor"
+  },
+  "lion": {
+    "name": "Royal Lion"
+  },
+  "seaslug": {
+    "name": "Blue Dragon"
+  },
+  "prince": {
+    "name": "Prince of the Stars"
+  },
+  "shark": {
+    "name": "Megalodon"
+  },
+  "sahagin": {
+    "name": "Abyss Guardian"
+  },
+  "parasite": {
+    "name": "Uninvited Visitor"
+  },
+  "ghostship": {
+    "name": "Ghost Ship of Phantomport"
+  },
+  "splite": {
+    "name": "Sprite Adventurer"
+  },
+  "bird": {
+    "name": "Verdant Guide Bird"
+  },
+  "shaman": {
+    "name": "Oak-Clan Shaman"
+  },
+  "centaur": {
+    "name": "Veldor Hunter"
+  },
+  "darkelf": {
+    "name": "Dungeon Seeker"
+  },
+  "ranger": {
+    "name": "Rune-Tracing Ranger"
+  },
+  "demolisher": {
+    "name": "Demolisher"
+  },
+  "pegasus": {
+    "name": "Holy Pegasus"
+  },
+  "doom": {
+    "name": "Doom"
+  },
+  "acolyte": {
+    "name": "Celestial Acolyte"
+  },
+  "angelstatue": {
+    "name": "Angel Statue"
+  },
+  "monk": {
+    "name": "Guardian of Dawn"
+  },
+  "bat": {
+    "name": "Vampire Bat"
+  },
+  "cook": {
+    "name": "Dread Head Chef"
+  },
+  "specter": {
+    "name": "Soul Tax Collector"
+  },
+  "plaguedoctor": {
+    "name": "Crow-Feather Doctor"
+  },
+  "servant": {
+    "name": "Vampire Servant"
+  },
+  "undeadking": {
+    "name": "Ruined Kingdom's Death Lord"
+  },
+  "cat": {
+    "name": "Pantry Sneak Thief"
+  },
+  "iceblast": {
+    "name": "Ice Blast"
+  },
+  "ring": {
+    "name": "Ring of Wishes"
+  },
+  "battlemage": {
+    "name": "Guild Battlemage"
+  },
+  "gargoyle": {
+    "name": "Gargoyle"
+  },
+  "wizard": {
+    "name": "Academy Grand Wizard"
+  },
+  "gashadokuro": {
+    "name": "Gashadokuro"
+  },
+  "samurai": {
+    "name": "Mountain Pass Manslayer"
+  },
+  "yukionna": {
+    "name": "Maiden of Thin Ice"
+  },
+  "muramasa": {
+    "name": "Nameless Cursed Blade"
+  },
+  "biwa": {
+    "name": "Blind Eerie Monk"
+  },
+  "nurikabe": {
+    "name": "Looming Giant Face"
+  },
+  "camel": {
+    "name": "Pack Camel"
+  },
+  "manticore": {
+    "name": "Steel Manticore"
+  },
+  "kitepriest": {
+    "name": "Kite Priestess"
+  },
+  "griffin": {
+    "name": "Griffin"
+  },
+  "snakepriest": {
+    "name": "Snake Priestess"
+  },
+  "sentinel": {
+    "name": "Golden Sentinel"
+  },
+  "daemonarmor": {
+    "name": "Demon Armor"
+  },
+  "killermachine": {
+    "name": "Slaughter Walker"
+  },
+  "bountyhunter": {
+    "name": "Bounty Hunter"
+  },
+  "blackknight": {
+    "name": "Black Knight"
+  },
+  "voiddog": {
+    "name": "Predator of the Void"
+  },
+  "traveler": {
+    "name": "Exiled Traveler"
+  },
+  "goat": {
+    "name": "Scapegoat"
+  },
+  "alraune": {
+    "name": "Thorn Fairy"
+  },
+  "shatter": {
+    "name": "Mind Shatter"
+  },
+  "incubus": {
+    "name": "Nobleman of the Night"
+  },
+  "skeletondefender": {
+    "name": "Skeleton Warrior"
+  },
+  "minion": {
+    "name": "Servant of the Demon Lord"
+  },
+  "priestess": {
+    "name": "Priestess of the Sacrament"
+  },
+  "skeletonlord": {
+    "name": "Skeleton Lord"
+  },
+  "dealer": {
+    "name": "Devil Dealer"
+  },
+  "cavalry": {
+    "name": "Vanguard of the Purgatory Marquis"
+  },
+  "warlock": {
+    "name": "Torturer of Purgatory"
+  },
+  "wendigo": {
+    "name": "Evil Ghost of the Blizzard"
+  },
+  "employee": {
+    "name": "Diligent Servant"
+  },
+  "detective": {
+    "name": "Vengeful Investigator"
+  },
+  "berserkir": {
+    "name": "Devotee of Agnica"
+  },
+  "mjolnir": {
+    "name": "Hammer of the Thunder God"
+  },
+  "monument": {
+    "name": "Evil-Sealing Wedge"
+  },
+  "colossus": {
+    "name": "Colossus of the Hero"
+  },
+  "laser": {
+    "name": "Air Support"
+  },
+  "gunship": {
+    "name": "Assault Gunship"
+  },
+  "royalguard": {
+    "name": "Imperial Royal Guard"
+  },
+  "lightning": {
+    "name": "Lightning Strike"
+  },
+  "shielder": {
+    "name": "Alamos Shieldbearer"
+  },
+  "ameba": {
+    "name": "Luminous Amoeba"
+  },
+  "marimo": {
+    "name": "Glowing Marimo"
+  },
+  "gorilla": {
+    "name": "Gorilla Chieftain"
+  },
+  "rage": {
+    "name": "Rage"
+  },
+  "warriormonk": {
+    "name": "Guardian of Afterglow"
+  },
+  "goblet": {
+    "name": "Holy Goblet"
+  },
+  "ghost": {
+    "name": "Hunter's Ghost"
+  },
+  "lantern": {
+    "name": "Soul Guidepost"
+  },
+  "oblivious": {
+    "name": "Oblivion Mage"
+  },
+  "countermagic": {
+    "name": "Countermagic"
+  },
+  "kappa": {
+    "name": "Surface Infiltrator"
+  },
+  "tomb": {
+    "name": "Head Mound of Grudges"
+  },
+  "jackal": {
+    "name": "Howling Jackal"
+  },
+  "predator": {
+    "name": "Crocodile"
+  },
+  "raid": {
+    "name": "Security Bureau Raid"
+  },
+  "sisters": {
+    "name": "Sisters"
+  },
+  "maiden": {
+    "name": "Priestess of the Sacred Flame"
+  },
+  "gleipnir": {
+    "name": "Magma Chains"
+  },
+  "tombrobber": {
+    "name": "Unlucky Tomb Raider"
+  },
+  "orthrus": {
+    "name": "Scorched-Earth Pioneer"
+  },
+  "firstlight": {
+    "name": "First Light"
+  },
+  "mimic": {
+    "name": "Mimic"
+  },
+  "mantis": {
+    "name": "Old-Model Mantis"
+  },
+  "titan": {
+    "name": "Old-Model Titan"
+  },
+  "cyberman": {
+    "name": "Riot Keeper"
+  },
+  "mechanic": {
+    "name": "Duct-Town Mechanic"
+  },
+  "lizardman": {
+    "name": "Dragonkin Scout"
+  },
+  "goblin": {
+    "name": "Goblin Commander"
+  },
+  "twister": {
+    "name": "Tornado"
+  },
+  "dancer": {
+    "name": "Alluring Dancer"
+  },
+  "commander": {
+    "name": "Frontline Commander"
+  },
+  "nobleknight": {
+    "name": "Knight with Squire"
+  },
+  "lightpaladin": {
+    "name": "Light Paladin"
+  },
+  "hero": {
+    "name": "Young Hero"
+  },
+  "jellyfish": {
+    "name": "Glowing Jellyfish"
+  },
+  "fish": {
+    "name": "Wall of Fish"
+  },
+  "eye": {
+    "name": "Awakening of the Void"
+  },
+  "slime": {
+    "name": "Creeping Slime"
+  },
+  "bard": {
+    "name": "Cheerful Singer"
+  },
+  "charger": {
+    "name": "Rainbow Hummingbird"
+  },
+  "pray": {
+    "name": "Prayer of the Forest"
+  },
+  "bear": {
+    "name": "Terror of the Forest"
+  },
+  "incinerator": {
+    "name": "Incinerator"
+  },
+  "instructor": {
+    "name": "Zealous Instructor"
+  },
+  "flak": {
+    "name": "Mithril Flak Cannon"
+  },
+  "charity": {
+    "name": "Charity"
+  },
+  "shade": {
+    "name": "Grave Ghost"
+  },
+  "prisoner": {
+    "name": "Iron-Masked Jailbreaker"
+  },
+  "franken": {
+    "name": "Monster of Oldhaven"
+  },
+  "necromancer": {
+    "name": "Apostate of Vis Gard"
+  },
+  "beginnermagic": {
+    "name": "Novice Magic"
+  },
+  "shapeshifter": {
+    "name": "Shapeshifting Mage"
+  },
+  "dragonfire": {
+    "name": "Dragonfire"
+  },
+  "mage": {
+    "name": "Novice Spread Mage"
+  },
+  "ninja": {
+    "name": "Ninja"
+  },
+  "ogre": {
+    "name": "Oni"
+  },
+  "tengu": {
+    "name": "Martial Arts Master"
+  },
+  "omyouji": {
+    "name": "Jet-Black Exorcist"
+  },
+  "vulture": {
+    "name": "Carrion Scavenger"
+  },
+  "drifter": {
+    "name": "Ashland Drifter"
+  },
+  "treasurehunter": {
+    "name": "Ashland Adventurer"
+  },
+  "mummy": {
+    "name": "Royal Tomb Warden"
+  },
+  "voidbraver": {
+    "name": "Hollow Braver"
+  },
+  "voidcleric": {
+    "name": "Hollow Cleric"
+  },
+  "voidsniper": {
+    "name": "Hollow Sniper"
+  },
+  "voidcommander": {
+    "name": "Hollow Commander"
+  },
+  "harpy": {
+    "name": "Raging Harpy"
+  },
+  "curtain": {
+    "name": "Blood Curtain"
+  },
+  "siren": {
+    "name": "Bewitching Songstress"
+  },
+  "baphomet": {
+    "name": "Lord of the Sabbath"
+  },
+  "skeleton": {
+    "name": "Skeleton Soldier"
+  },
+  "enchanter": {
+    "name": "Dark Enchanter"
+  },
+  "cultist": {
+    "name": "Purple-Smoke Cultist"
+  },
+  "metalworker": {
+    "name": "Cult Artisan"
+  },
+  "largemouth": {
+    "name": "Flesh-Tearing Maw"
+  },
+  "fly": {
+    "name": "Swarm of Corpse Flies"
+  },
+  "hand": {
+    "name": "Demon Hand"
+  },
+  "devil": {
+    "name": "Hellish Arsonist"
+  },
+  "liberator": {
+    "name": "Revolutionary Liberator"
+  },
+  "scrapper": {
+    "name": "Rampaging Scrapper"
+  },
+  "dwarf": {
+    "name": "Master Blacksmith"
+  },
+  "fenrir": {
+    "name": "Flame Direwolf"
+  },
+  "follower": {
+    "name": "Cult Remnant"
+  },
+  "adventchampion": {
+    "name": "Champion of the Abyss"
+  }
+}

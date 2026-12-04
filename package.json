@@ -1,7 +1,7 @@
 {
   "name": "mini-card-battle",
   "private": true,
-  "version": "0.6.4",
+  "version": "0.7.0",
   "type": "module",
   "scripts": {
     "sync-version": "node sync_version.js && node scripts/generate_card_thumbnails.js && node scripts/compress_audio_all.js",
@@ -11,6 +11,8 @@
     "format": "node scripts/convert_assets_to_webp.js && node scripts/generate_card_thumbnails.js && node scripts/compress_audio_all.js && eslint --fix . && prettier --write .",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
+    "i18n:check": "node scripts/check_i18n.js",
+    "i18n:sync": "node scripts/generate_en_master_locales.js && node scripts/check_i18n.js",
     "review:cr": "node scripts/coderabbit_workflow.js review",
     "review:findings": "node scripts/coderabbit_workflow.js review --findings-only",
     "review:verify": "node scripts/coderabbit_workflow.js verify"
@@ -20,11 +22,13 @@
     "axios": "^1.20.0",
     "dompurify": "^3.4.13",
     "firebase": "^12.17.1",
+    "i18next": "^27.2.10",
     "pica": "^10.0.3",
     "pngjs": "^7.0.0",
     "puppeteer": "^25.8.0",
     "react": "^19.2.8",
-    "react-dom": "^19.2.8"
+    "react-dom": "^19.2.8",
+    "react-i18next": "^18.0.3"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",

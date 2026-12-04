@@ -1,0 +1,394 @@
+{
+  "none": {
+    "name": "Normal"
+  },
+  "quick": {
+    "name": "Haste"
+  },
+  "deadly": {
+    "name": "Deadly"
+  },
+  "double_strike": {
+    "name": "Double Strike",
+    "badge": "2x Hit"
+  },
+  "pierce": {
+    "name": "Pierce"
+  },
+  "cleave": {
+    "name": "Cleave"
+  },
+  "snipe": {
+    "name": "Snipe"
+  },
+  "spread": {
+    "name": "Spread"
+  },
+  "artillery": {
+    "name": "Barrage"
+  },
+  "decree": {
+    "name": "Decree"
+  },
+  "intercept": {
+    "name": "Intercept",
+    "badge": "Interc"
+  },
+  "berserk": {
+    "name": "Berserk",
+    "badge": "Bsrk"
+  },
+  "brutal": {
+    "name": "Brutal"
+  },
+  "explode": {
+    "name": "Detonate",
+    "badge": "Deton"
+  },
+  "fate": {
+    "name": "Fate"
+  },
+  "absorb": {
+    "name": "Drain"
+  },
+  "heal": {
+    "name": "Heal"
+  },
+  "sacrifice": {
+    "name": "Sacrifice",
+    "badge": "Sacr"
+  },
+  "contract": {
+    "name": "Pact"
+  },
+  "toxic": {
+    "name": "Venom"
+  },
+  "defender": {
+    "name": "Defender",
+    "badge": "Defend"
+  },
+  "sturdy": {
+    "name": "Sturdy"
+  },
+  "guardian": {
+    "name": "Guardian",
+    "badge": "Guard"
+  },
+  "substitute": {
+    "name": "Scapegoat",
+    "badge": "Decoy"
+  },
+  "reflect": {
+    "name": "Reflect"
+  },
+  "possession": {
+    "name": "Possess"
+  },
+  "immune": {
+    "name": "Immune"
+  },
+  "dodge": {
+    "name": "Dodge"
+  },
+  "stealth": {
+    "name": "Stealth",
+    "badge": "Stlh"
+  },
+  "protection": {
+    "name": "Protect"
+  },
+  "phase": {
+    "name": "Phase"
+  },
+  "bind": {
+    "name": "Bind"
+  },
+  "freeze": {
+    "name": "Freeze"
+  },
+  "standby": {
+    "name": "Standby",
+    "badge": "Stby"
+  },
+  "startup": {
+    "name": "Ignite"
+  },
+  "unleash": {
+    "name": "Unleash"
+  },
+  "move": {
+    "name": "Shift"
+  },
+  "teleport": {
+    "name": "Teleport",
+    "badge": "Telep"
+  },
+  "seal": {
+    "name": "Seal"
+  },
+  "dominate": {
+    "name": "Dominate",
+    "badge": "Domin"
+  },
+  "buff": {
+    "name": "Boost"
+  },
+  "support": {
+    "name": "Support",
+    "badge": "Supp"
+  },
+  "inspire": {
+    "name": "Inspire",
+    "badge": "Insp"
+  },
+  "bless": {
+    "name": "Bless"
+  },
+  "growth": {
+    "name": "Growth",
+    "badge": "Grow"
+  },
+  "soul_bind": {
+    "name": "Soulbind",
+    "badge": "S.Bind"
+  },
+  "retaliate": {
+    "name": "Vengeance",
+    "badge": "Venge"
+  },
+  "lone_wolf": {
+    "name": "Lone Wolf",
+    "badge": "Solo"
+  },
+  "hero": {
+    "name": "Heroic"
+  },
+  "adversity": {
+    "name": "Adversity",
+    "badge": "Advers"
+  },
+  "portent": {
+    "name": "Portent"
+  },
+  "invade": {
+    "name": "Invade"
+  },
+  "replicate": {
+    "name": "Replicate",
+    "badge": "Replic"
+  },
+  "double_power": {
+    "name": "Double"
+  },
+  "decay": {
+    "name": "Decay"
+  },
+  "metamorph": {
+    "name": "Transform",
+    "badge": "Transf"
+  },
+  "petrify": {
+    "name": "Petrify"
+  },
+  "silence": {
+    "name": "Silence"
+  },
+  "oblivion": {
+    "name": "Oblivion",
+    "badge": "Obliv"
+  },
+  "grant": {
+    "name": "Grant",
+    "badge": "Give"
+  },
+  "all_forms": {
+    "name": "Omniform",
+    "badge": "Omni"
+  },
+  "summon": {
+    "name": "Summon"
+  },
+  "assemble": {
+    "name": "Assemble",
+    "badge": "Assem"
+  },
+  "call": {
+    "name": "Rally"
+  },
+  "invoke": {
+    "name": "Invoke"
+  },
+  "trigger": {
+    "name": "Trigger"
+  },
+  "madness": {
+    "name": "Madness"
+  },
+  "reanimate": {
+    "name": "Reanimate",
+    "badge": "Reanim"
+  },
+  "forge": {
+    "name": "Forge"
+  },
+  "resurrect": {
+    "name": "Resurrect",
+    "badge": "Revive"
+  },
+  "puppet": {
+    "name": "Puppet"
+  },
+  "clone": {
+    "name": "Clone"
+  },
+  "split": {
+    "name": "Split"
+  },
+  "servant": {
+    "name": "Servant",
+    "badge": "Serv"
+  },
+  "ambush": {
+    "name": "Ambush"
+  },
+  "awake": {
+    "name": "Awaken"
+  },
+  "awake_legendary": {
+    "name": "Awaken (Legendary)",
+    "badge": "Awk(L)"
+  },
+  "equip": {
+    "name": "Equip"
+  },
+  "arm_self": {
+    "name": "Arm"
+  },
+  "dispel": {
+    "name": "Dispel"
+  },
+  "union": {
+    "name": "Union"
+  },
+  "reinforce": {
+    "name": "Reinforce",
+    "badge": "Reinf"
+  },
+  "legendary": {
+    "name": "Legendary",
+    "badge": "Legend"
+  },
+  "takeover": {
+    "name": "Tribute"
+  },
+  "challenge": {
+    "name": "Challenge",
+    "badge": "Chall"
+  },
+  "apex": {
+    "name": "Apex"
+  },
+  "advent": {
+    "name": "Advent",
+    "badge": "Adv"
+  },
+  "supremacy": {
+    "name": "Supremacy",
+    "badge": "Suprem"
+  },
+  "crush": {
+    "name": "Crush"
+  },
+  "treason": {
+    "name": "Treason"
+  },
+  "cull": {
+    "name": "Cull"
+  },
+  "execute": {
+    "name": "Execute",
+    "badge": "Exec"
+  },
+  "draw": {
+    "name": "Draw"
+  },
+  "explore": {
+    "name": "Explore"
+  },
+  "salvage": {
+    "name": "Salvage",
+    "badge": "Salv"
+  },
+  "shuffle": {
+    "name": "Shuffle"
+  },
+  "samsara": {
+    "name": "Samsara"
+  },
+  "morph": {
+    "name": "Morph"
+  },
+  "extort": {
+    "name": "Extort"
+  },
+  "convert": {
+    "name": "Convert",
+    "badge": "Conv"
+  },
+  "loss": {
+    "name": "Loss"
+  },
+  "burial": {
+    "name": "Burial"
+  },
+  "recurse": {
+    "name": "Recurse",
+    "badge": "Recr"
+  },
+  "charge": {
+    "name": "Charge"
+  },
+  "spend": {
+    "name": "Spend"
+  },
+  "hack": {
+    "name": "Hack"
+  },
+  "leap": {
+    "name": "Time Leap",
+    "badge": "Leap"
+  },
+  "choice": {
+    "name": "Choice"
+  },
+  "force": {
+    "name": "Force"
+  },
+  "grave_keeper": {
+    "name": "Gravekeeper",
+    "badge": "Gravekp"
+  },
+  "miasma": {
+    "name": "Miasma"
+  },
+  "reverse": {
+    "name": "Reverse"
+  },
+  "buff_void": {
+    "name": "Void Boost",
+    "badge": "V.Buf"
+  },
+  "snipe_void": {
+    "name": "Void Snipe",
+    "badge": "V.Snp"
+  },
+  "heal_void": {
+    "name": "Void Heal",
+    "badge": "V.Hl"
+  },
+  "support_void": {
+    "name": "Void Support",
+    "badge": "V.Supp"
+  }
+}

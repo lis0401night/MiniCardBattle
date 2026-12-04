@@ -1,0 +1,225 @@
+[
+  {
+    "category": "Core Terms",
+    "terms": [
+      {
+        "term": "Continent of Eldora",
+        "description": "A vast continent said to have been raised from the primordial sea by ancient gods.\nTo the north stretch evergreen forests crowned with eternal snow; at the center, fertile plains flourish as the breadbasket of the Kingdom of Celestaria; and to the south, scorching deserts and volcanic ranges extend without end.\nCountless races built their own civilizations here, rising and falling across the ages—until the Great Cataclysm three years ago reshaped the continent overnight.\nUnknown cities and otherworldly islands appeared through dimensional rifts while hordes of monsters overran the land. With the old order shattered, people cling to sword and sorcery just to make it from one day to the next."
+      },
+      {
+        "term": "The Great Cataclysm",
+        "description": "An unprecedented disaster that struck the world three years ago without warning.\nFor seven days and seven nights the sky burned the color of blood, countless fissures tore across the earth, and fragments of alien dimensions were grafted onto the Continent of Eldora.\nThe sudden arrival of Sector 7, the transposition of Onigashima, and the reappearance of dragons long thought extinct—all were anomalies wrought by the Great Cataclysm.\nAt the same time, the boundary with the Demon Realm weakened, and monsters poured through gates opening across the land.\nAs national armies grew exhausted, demand for the Guild's adventurer system exploded.\nThe cause of the Great Cataclysm remains unknown, and those who seek its truth are said to be swallowed by abyssal darkness, never to return."
+      },
+      {
+        "term": "The Demon Realm",
+        "description": "An alien realm beyond the gates that suddenly opened across the world, where mortal laws hold no sway.\nAbove a boundless sea of blood float landmasses of pitch-black meteoric iron, while nameless stars trace erratic orbits across a violet-indigo sky.\nEven time refuses to flow evenly here; a stay that feels like a single day can span several years in the mortal world.\nSince ancient times, this realm has been ruled by Demon Lord Satan, wielder of the power to reduce all things to nothing. At present, however, Satan lies in deep slumber, leaving the throne vacant.\nSince the Great Cataclysm, the barrier between the Demon Realm and the mortal world has grown thin, allowing monsters to stream relentlessly through the gates."
+      }
+    ]
+  },
+  {
+    "category": "Nations, Regions & Factions",
+    "terms": [
+      {
+        "term": "Kingdom of Celestaria",
+        "description": "The largest and mightiest kingdom on the Continent of Eldora, spanning the lush central plains.\nCentered on the Royal Capital of Celestaria, fortified cities dot its territory as keystones of defense.\nCenturies ago, under a conquering king, Celestaria annexed neighboring states one after another, even marching into the volcanic strongholds of dragonkind to drive them to extinction. It also clashed repeatedly with the eastern Clockwork Nation of Machinia.\nThough the current king pursues reconciliation, the turmoil of the Great Cataclysm, rising tensions with the southern Gardeen Empire, and the return of the vanished Machinia from across dimensions as 'Sector 7' have cast the shadow of war over the kingdom once more.\nThe sacred blades of its knights are still hailed as the continent's strongest force—yet no one can say where those blades will point next."
+      },
+      {
+        "term": "Royal Knights",
+        "description": "The elite military order that stands as the pride of the Kingdom of Celestaria.\nWielding holy blades and sacred blessings, its knights are celebrated as the continent's greatest fighting force, bound to the supreme duty of defending the realm and upholding order.\nLed today by Captain Celestia, the Holy Knight, the order continues to stand as a shield for the people amid the chaos following the Great Cataclysm.\nYet behind that radiant legacy lies a darker chapter: centuries ago during the era of conquest, it was this very order that spearheaded the extermination of the dragons, leaving an indelible stain of blood upon its history."
+      },
+      {
+        "term": "The Arena",
+        "description": "A colossal stone amphitheater built in the Royal Capital of Celestaria.\nA grand monument to the kingdom's prestige, it can seat tens of thousands of spectators.\nOfficial tournaments sanctioned by the crown are held regularly here, drawing adventurers, knights, and fierce warriors from across the continent to vie for martial supremacy.\nChampions receive royal titles of honor and immense rewards, their names echoing far and wide across Eldora.\nHeroes who rise from the Arena become idols to the people, inspiring countless youths to take up the sword.\nFilled with roaring crowds, the stone stadium is at once a stage of dreams and glory and a crucible where warriors test their very limits."
+      },
+      {
+        "term": "The Guild",
+        "description": "A mutual-aid organization of adventurers centered in the Kingdom of Celestaria, with branches spanning the Continent of Eldora.\nBefore the Great Cataclysm it was merely a modest mercenary brokerage, but surging monster outbreaks and exhausted national armies caused its role and scale to expand dramatically.\nAdventurers accept commissions at local branches for tasks ranging from monster subjugation and ruin exploration to VIP escorts.\nPay scales with danger, yet only a handful have ever completed the most perilous S-rank commissions—because the vast majority never return alive."
+      },
+      {
+        "term": "The Church",
+        "description": "A religious authority with followers throughout the Continent of Eldora, though its doctrines are deeply fractured by region with no single unified creed.\nHeadquartered near Celestaria, the Central Church reveres the motion of the stars and preaches gentle teachings.\nBy contrast, the Southern Church is infamous for ruthless inquisitions, burning dissenters and magic users at the stake without mercy.\nThe Eastern Church worships divine idols and preserves its own esoteric rites.\nEvery denomination equally abhors the undead and demons, holding their eradication as a sacred duty.\nRivalries between sects run deep, and bloodshed in the name of faith is far from uncommon."
+      },
+      {
+        "term": "Gardeen Empire",
+        "description": "A militaristic empire dominating the deserts and lava plateaus of the southern continent.\nForged under a fierce culture venerating iron and flame, its mighty legions—especially warriors capable of draconic transformation—boast some of the continent's finest combat strength.\nHaving mastered arcane arts that transform their very bodies into dragons, these gifted warriors can overturn the tide of battle in an instant.\nLongtime rivals of the Kingdom of Celestaria across numerous historical wars, they are rumored to be eyeing the chaos after the Great Cataclysm for a chance to expand.\nHardened by scorching wastelands, their troops fight with ferocious morale, and the imperial capital's walls display enemy commanders' helms taken in past wars of conquest."
+      },
+      {
+        "term": "Ashland",
+        "description": "A vast desert expanse stretching across the southern Continent of Eldora.\nVolcanic ash falls ceaselessly from nearby volcanoes, leaving the sky perpetually hazy and the land buried in ash and sand.\nBy day, blistering heatwaves scorch the earth; by night, freezing gales howl across the dunes.\nEven so, hardy creatures adapted to this harsh realm survive here, alongside nomadic tribes clinging to scarce springs.\nIn the southeastern volcanic region lie the ruins of the ancient city of Agnica, while the northwestern crags hide the ancient royal necropolis known as the Valley of Kings. Treasure-seeking adventurers never stop coming, yet vanishingly few return."
+      },
+      {
+        "term": "Agnica",
+        "description": "The remnants of an ancient city buried deep beneath Ashland.\nThousands of years ago, a civilization worshipping a mighty god of fire flourished here, only to perish in a single night when the very volcano they revered erupted catastrophically.\nSwallowed by lava, the city became a natural tomb where temples, ritual vessels, and sacred relics blessed by the fire god still slumber beneath scorching stone.\nMost who attempt excavation lose their lives to toxic subterranean gases and the awakened ancient guardians."
+      },
+      {
+        "term": "Valley of Kings",
+        "description": "A rocky canyon region in northwestern Ashland, directly opposite the volcanic territories.\nTowering subterranean tombs rise here, built millennia ago by ancient royal pharaohs in pursuit of incorruptible flesh and eternal wealth.\nAfter ages of unbroken silence, an anomaly struck the deepest chambers following the Great Cataclysm three years ago.\nPharaohs and priests awakened from thousand-year slumbers as an undying host, continuing to guard the tombs with royal curses.\nTrespassers are buried without exception; virtually no one who sets foot in the Valley of Kings has ever come back alive."
+      },
+      {
+        "term": "Calad Mountains",
+        "description": "A blistering volcanic range towering beyond Ashland.\nChains of active volcanoes constantly reshape the terrain through frequent eruptions and rivers of magma.\nWith skies perpetually dimmed by ash and air thick with sulfur, few dare to tread its slopes.\nSince the Great Cataclysm, however, repeated sightings of dragons—long believed extinct—have been reported from these peaks, prompting the Guild to maintain its highest alert level."
+      },
+      {
+        "term": "Francesca",
+        "description": "A tropical resort lining the southern coast of the Continent of Eldora.\nFamed as a sunlit paradise where warm sea breezes gently brush the shore, its pristine beaches and luxury lodgings draw adventurers and nobles alike on vacation.\nIt also features the 'Palace of Trials,' an arena where visitors test their mettle against one another in fierce daily bouts.\nThough weary fighters come seeking brief respite from battle, beneath its cheerful skies, seasoned warriors rarely stay idle for long."
+      },
+      {
+        "term": "Magic Academy",
+        "description": "The premier institution of arcane education, rising among misty mountains in northwestern Eldora.\nWith over a thousand years of history, it gathers talented students from across the continent to study and advance sorcery.\nWhile many graduates go on to serve as Guild mages or royal court sorcerers, not a few are expelled for dabbling in forbidden arts.\nNecromancy in particular is the gravest taboo; anyone caught studying or practicing it faces immediate expulsion and the sealing of their mana.\nYet the fact that Great Sage Balthazar—once the Academy's pinnacle—cast himself into darkness a century ago still leaves a lingering shadow over these halls."
+      },
+      {
+        "term": "Veldor",
+        "description": "An ancient primeval forest stretching across northern Eldora.\nTangled, towering old-growth trees blot out the sky as if rejecting human intrusion.\nDeep within its depths lie scattered ruins of ancient civilizations, inhabited by countless nameless elementals and monsters.\nElven tribes are rumored to maintain hidden settlements somewhere inside the woods, though their locations remain closely guarded secrets."
+      },
+      {
+        "term": "Lostrail",
+        "description": "A vast, uncharted wilderness extending even farther north beyond Veldor.\nIts outer reaches are temperate primeval woodlands lush with greenery—the ancestral homeland of elven tribes. Yet the deeper one ventures, the more sharply temperatures plunge, until the innermost expanse becomes a frozen realm locked in eternal snow.\nKnown as the 'Forest of Bewilderment,' magnetic anomalies and elemental illusions utterly shatter an intruder's sense of direction.\nSome claim to have heard faint singing amid howling blizzards, though whether it offers an elemental's guidance or a lure to death remains unknown."
+      },
+      {
+        "term": "Ruined Capital of Elysion",
+        "description": "A sprawling expanse of ruined cities across western Eldora.\nOnce a glorious royal capital governing the continent's western half, most of it collapsed in the wake of the Great Cataclysm, turning it into a den of outlaws and monsters.\nBandits roost in crumbling palace corridors while cultists conduct forbidden rites beneath shattered temples.\nEven so, persistent rumors of bygone treasures buried beneath the rubble continue to draw reckless adventurers and grave robbers alike."
+      },
+      {
+        "term": "Oldhaven",
+        "description": "A former capital situated within the Ruined Capital of Elysion region.\nOnce bustling with wealth as a western trade hub, it descended into lawlessness after the Great Cataclysm and is now an underworld overrun by bounty hunters and criminals.\nNo law exists here; order is enforced by violence. Tavern wagers are paid in blood, and bodies from alley duels cool before sundown.\nYet this city holds a 'freedom' found nowhere else—at least for those strong enough to stay alive."
+      },
+      {
+        "term": "Vis Gard",
+        "description": "A gloomy frontier town on the outskirts of the Ruined Capital of Elysion.\nApostates banished from the Magic Academy for researching necromancy drifted here, gradually turning it into an infamous hub of dark sorcery.\nBlasphemous rites play out day and night inside decaying chapels, and low moans echo from its graveyards every evening.\nChurch inquisitors and Guild task forces have repeatedly attempted to purge the town, yet its labyrinthine sewers and the necromancers' cunning defenses have thwarted complete subjugation."
+      },
+      {
+        "term": "Clockwork Nation of Machinia",
+        "description": "A mechanized civilization that once stood in eastern Eldora.\nFusing gears, steam, and unique magitech into formidable industrial might, it waged prolonged wars against the Kingdom of Celestaria over resources and territory.\nDuring the chaos of the Great Cataclysm, however, a futuristic metropolis called 'Sector 7' suddenly appeared in its place, while Machinia itself vanished into the cracks of history.\nInvestigations suggest Sector 7 is Machinia's future form from centuries ahead, transposed across dimensions—yet all means to verify that claim have been lost."
+      },
+      {
+        "term": "Sector 7",
+        "description": "An ultra-futuristic metropolis that suddenly materialized in eastern Eldora during the Great Cataclysm.\nIt is believed to be the Clockwork Nation of Machinia displaced across dimensions from several centuries in the future.\nIn the neon-lit upper wards live the wealthy, surrounded by cutting-edge android technology and pervasive information-control networks.\nBelow, sunless lower wards rot into slums crowded with the impoverished and undocumented migrants.\nBitter animosity with the Kingdom of Celestaria lingers from Machinia's era, leaving diplomatic ties completely severed. Border zones enforce ruthless immigration crackdowns, eliminating violators without mercy."
+      },
+      {
+        "term": "The Revolutionaries",
+        "description": "An anti-government underground organization stirring within the lower wards of Sector 7.\nResisting the upper ruling class's severe inequality and oppression, they plot to topple the regime.\nMost members hail from the lower slums, though some are said to be upper-ward citizens awakened to revolutionary ideals.\nOperating entirely in secrecy, their movements rarely reach ordinary citizens' ears.\nYet the weapons they have quietly stockpiled and their desperate resolve may one day shake the city of steel to its very foundations."
+      },
+      {
+        "term": "Onigashima",
+        "description": "An otherworldly island that suddenly appeared in the eastern sea off Eldora during the Great Cataclysm.\nPopulated by yokai and samurai utterly unfamiliar to Eldora's inhabitants, it nurtures its own distinct culture and martial traditions.\nThough believed to have crossed dimensions from another world, even the islanders do not grasp how it happened, leaving the land mired in turmoil and strife.\nYokai and samurai factions clash relentlessly for supremacy in bloody battles day and night.\nOutside contact is exceedingly difficult, as spiritual barriers surrounding the island keep voyagers at bay."
+      },
+      {
+        "term": "The Abyss",
+        "description": "An unfathomable stretch of ocean lying beyond the misty seas northwest of Eldora.\nIts seafloor drops to immeasurable depths, forming a pitch-black domain untouched by any ray of light.\nOld sailors' lore warns that 'those who approach the Abyss hear something calling from the ocean floor,' and countless ships have vanished without a trace in these waters.\nThough unknown ecosystems and ancient ruins are rumored to lie below, every survey expedition's records have abruptly cut off under inexplicable circumstances."
+      },
+      {
+        "term": "Demon Lord's Castle",
+        "description": "A jet-black citadel presiding at the heart of the Demon Realm.\nRaised atop a crag of meteoric iron jutting from a sea of blood, its ramparts are ceaselessly illuminated by violet-indigo lightning.\nCountless monsters swarm its halls, with Demon Lord Satan's throne seated in its innermost sanctum.\nMighty barriers encircle the fortress, forbidding any from even approaching without the Demon Lord's leave.\nSince the Great Cataclysm, reports claim miasma from the castle has begun leaking into the mortal world—and no one knows what waits beyond the gates."
+      },
+      {
+        "term": "Demon Army",
+        "description": "The host of the Demon Realm marshaled under Demon Lord Satan's banner.\nFrom high-ranking archdemons to lesser fiends, it commands countless monstrous minions.\nWith Demon Lord Satan currently locked in deep slumber, however, the throne stands empty.\nFilling that void, high officer Balthazar—Dark Overlord—exercises de facto command over the army.\nFlanked by close lieutenants such as Viola, Queen of Servitude, and Xenon, Knight of the Void, its strength is whispered to be capable of destroying the world.\nOminous prophecies warn that the Demon Lord's resurrection draws near, confronting the world with an unprecedented threat."
+      },
+      {
+        "term": "Void Legion",
+        "description": "An army born from the power of nothingness under the command of Xenon, Knight of the Void.\nComposed of eerie soldiers devoid of mortal hearts or life, they trample battlefields in blind obedience to their commander.\nIncorporeal shadow warriors and suits of armor animated by black magic march forward in haunting silence.\nAppearing along borderlands as the Demon Army's vanguard, they mercilessly drag all who oppose them into the void."
+      },
+      {
+        "term": "Dark Cult",
+        "description": "A newly emerged sinister cult reported operating in secret across the land since around the Great Cataclysm.\nWhile its full doctrine and ultimate goals remain shrouded in mystery, it has been confirmed to practice forbidden dark sorcery and blood sacrifices.\nIts adherents operate in the shadows while deftly evading both the Church and the Guild, making it extraordinarily difficult even to identify them.\nA powerful sorcerer is rumored to pull the strings behind it, yet no one who uncovered that truth has ever lived to tell the tale.\nThough thought distinct from the necromancers gathering in Elysion's Vis Gard, the boundary between the two grows blurrier by the day."
+      }
+    ]
+  },
+  {
+    "category": "Races & Species",
+    "terms": [
+      {
+        "term": "Humans",
+        "description": "The most widespread race across the Continent of Eldora.\nIndividually weaker than other species, they nonetheless achieved continental hegemony through remarkable adaptability, rapid growth, and boundless ambition.\nWhile they built kingdoms, organized armies, and systematized magic as bearers of civilization, their history is equally a chronicle of conquest and destruction.\nIt was humans who drove dragons to extinction, pushed elves deep into the forests, and forced demi-humans to the fringes.\nEven after the Great Cataclysm they act as the continent's dominant race, yet the ground beneath their feet has unmistakably begun to tremble."
+      },
+      {
+        "term": "Elves",
+        "description": "A long-lived race whose lifespans span thousands of years.\nSlender and fair of form, they possess an innate gift for wielding mana.\nThey once maintained settlements across the continent in harmony with nature, but rapid human expansion narrowed their territory until they withdrew deep into the northern forests of Veldor and Lostrail.\nDiverse tribes dwell within those woods—hunters, scholars devoted to ancient magic, and fierce wardens who drive away intruders.\nNot all elves stay hidden, however; a small number blend into human society to take Guild commissions, or leave their homelands to wander alone on journeys of adventure."
+      },
+      {
+        "term": "Dwarves",
+        "description": "A stout, sturdy race dwelling in mountain ranges and deep subterranean mineral veins across the continent.\nUnrivaled in smithing and mining, dwarf-forged arms and armor are prized across every nation as the finest quality in the land.\nStubborn and taciturn, they are proud beings who would sooner die than break an oath once sworn.\nSince the Great Cataclysm, however, they have sealed themselves inside their underground fortress cities, rarely appearing on the surface.\nCutting off all outside contact beyond minimal trade, they leave the surface world guessing at what transpires below.\nTheir excavated tunnels form a vast subterranean network beneath the continent—so sprawling that not even the dwarves themselves know its full extent."
+      },
+      {
+        "term": "Dragonkin",
+        "description": "A humanoid race bearing the blood of dragons.\nThough similar in silhouette to humans, tough scaled skin, slit pupils, and physical prowess far beyond mortal limits mark them at a glance as something other than human.\nThey once coexisted with true dragons, forming tribes along the Calad Mountains and the fringes of Ashland.\nWhen dragons were hunted to extinction, many dragonkin suffered persecution as well, yet they endured as hardy desert folk—carrying their bloodline forward today as mercenaries for the Gardeen Empire and nomadic tribes across the land."
+      },
+      {
+        "term": "Dragons",
+        "description": "Legendary creatures combining keen intellect with overwhelming might, who once ruled the skies of Eldora.\nSaid to understand speech, command magic, and live for over a millennium.\nCenturies ago, they were systematically hunted during the Kingdom of Celestaria's age of conquest and declared officially extinct.\nYet since the Great Cataclysm three years ago, repeated sightings deep within the Calad Mountains have stirred fresh whispers of their return.\nWhether survivors remained hidden all along or the Great Cataclysm somehow revived them remains shrouded in mystery."
+      },
+      {
+        "term": "Drakes / Wyverns",
+        "description": "Lesser draconic kin closely related to true dragons.\nThough lacking a true dragon's high intellect and arcane mastery, they are ferocious predators that soar on wide wings and tear prey apart with powerful bodies.\nDrakes primarily inhabit Ashland's scorching dunes, gliding through blistering sandstorms to hunt.\nWyverns nest among sheer mountain crags, diving from steep cliffs to ambush travelers and livestock.\nFollowing the extinction of true dragons, they became the continent's apex aerial predators, with rising populations reported since the Great Cataclysm."
+      },
+      {
+        "term": "Beastfolk",
+        "description": "A humanoid race bearing pronounced animal traits—wolves, bears, hawks, cats, and many other forms.\nMost live in tribal communities across frontier forests and plains, making them a rare sight in human cities.\nSome intellectually curious individuals attend the Magic Academy as exchange students, providing one of the few bridges to human society.\nTheir senses far surpass those of humans; individuals with keen scent and hearing are highly prized as Guild scouts and trackers.\nAfter the Great Cataclysm drove many tribes from monster-overrun homelands, the number of beastfolk entering human towns has risen steadily."
+      },
+      {
+        "term": "Centaurs",
+        "description": "A proud half-human, half-horse race with a human torso and an equine lower body.\nRoaming the northern primeval forest of Veldor and surrounding grasslands as nomads, they excel at mounted archery.\nWhile laws vary by tribe, all share a deep reverence for martial honor and disdain cowardly tactics.\nKnown across Veldor as master hunters, their blinding speed and pinpoint marksmanship outmatch even royal cavalry.\nThough occasionally hired as mercenaries to guard Celestaria's frontiers, they swear fealty to no nation—cherishing above all the freedom to gallop like the wind across the plains."
+      },
+      {
+        "term": "Minotaurs",
+        "description": "A towering, heavily muscled race bearing the heads of bulls.\nTheir tremendous physical strength can shatter castle walls, and a single warrior can scatter dozens of soldiers on the battlefield.\nIndividuals of high intellect are rare, so most earn their keep as mercenaries or arena gladiators.\nFiercely loyal to coin, they will fight for any master so long as proper payment is delivered.\nBreak a promise to one, however, and their fury turns ruthlessly upon their own employer."
+      },
+      {
+        "term": "Satyrs",
+        "description": "A race with human upper bodies and goatlike lower limbs.\nDwelling in forests and meadows, they are known for a cheerful disposition and a love of music and revelry.\nMagic weaves through the notes of their flutes, able to sway listeners' emotions or lull them into slumber.\nSeemingly harmless at a glance, they can turn dangerous when angered—luring offenders deep into the woods with bewitching melodies so they never return.\nCertain satyrs possess high enough intellect to teach musical magic at the Magic Academy."
+      },
+      {
+        "term": "Orcs",
+        "description": "A warlike race forming tribes across wastelands and mountain ranges.\nClad in thick muscle and wielding crude yet brutal weapons, they stand as a symbol of dread to humanity.\nMany live purely for combat; berserk warriors who lose themselves to fury grow numb even to pain and rampage without stopping, earning particular terror among adventurers.\nFar from mindless, they maintain tribal hierarchies and unique shamanic traditions, though they strongly favor raiding over diplomacy.\nSince the Great Cataclysm, raids on human settlements have surged as tribes seek to reclaim lost hunting grounds."
+      },
+      {
+        "term": "Goblins",
+        "description": "A diminutive race armed with sharp fangs and sly cunning.\nWeak individually, their astonishing reproduction rate and sheer strength in numbers make them dangerous to underestimate.\nNesting in caves and ruins, they ambush nearby travelers and villages to plunder supplies.\nWith ecological balances shattered after the Great Cataclysm, goblin numbers exploded, making them one of the most frequent subjugation requests adventurers receive across Eldora.\nA clever few even speak human tongues to bargain—though trusting them is another matter entirely."
+      },
+      {
+        "term": "Androids",
+        "description": "Artificial lifeforms crafted in human likeness.\nCreated through advanced magitech or mechanical engineering, their roles span everything from combat units to domestic attendants.\nLatest models built with Sector 7's technology are crafted so intricately that they cannot be told apart from humans by sight alone.\nYet units assembled from dissected human flesh also exist, raising grim ethical questions.\nWhether an android possesses emotion varies by unit, and cases of self-aware dolls rising in rebellion have been documented."
+      },
+      {
+        "term": "Elementals",
+        "description": "Spiritual entities permeating both the natural world and the Demon Realm.\nGoverning elemental forces such as fire, water, wind, earth, and lightning, they normally remain unseen while maintaining the world's equilibrium.\nIn areas saturated with dense mana they can manifest physical forms, and some are bound into service by human mages.\nTheir temperaments vary sharply by element: fire elementals are fierce and destructive, water elementals calm yet capricious, and wind elementals free-spirited and elusive."
+      },
+      {
+        "term": "Fairies",
+        "description": "Tiny magical creatures inhabiting nature-rich groves, springs, and flower meadows.\nSmall enough to rest in a human palm, they manipulate motes of light, nurture plant growth, and converse with elementals.\nTimid and shy by nature, sightings are exceedingly rare—though on occasion an unusually curious fairy leaves the woods to journey alongside adventurers.\nLong sharing a symbiotic bond with elves, fairies can sometimes be glimpsed dancing like sparks of light among the trees of Veldor."
+      },
+      {
+        "term": "Mythical Beasts",
+        "description": "A collective term for supernatural beasts celebrated in myth and folklore.\nIconic examples include the undying Phoenix reborn from flame, the Griffin combining an eagle's front with a lion's body, and the winged steed Pegasus.\nAll harbor immense arcane power that sets them worlds apart from ordinary animals.\nWild mythical beasts dwell only in remote sanctuaries and mana-rich lands, making sightings vanishingly rare.\nAncient records tell of human mages binding them as familiars, yet forging a pact with a mythical beast is said to demand a price staking the caster's very life."
+      },
+      {
+        "term": "Undead",
+        "description": "Immortal beings that linger in the mortal realm even after death.\nZombies, skeletons, mummies, and more—their forms vary according to the decay of their remains.\nWhile some arise spontaneously, most are wretched puppets forcibly reanimated through necromancy.\nExceedingly few retain memories of life; the vast majority are hollow shells driven solely by a master's commands or an endless hunger for the living.\nThe Church condemns the undead as blasphemy and treats their purification as its highest mission."
+      },
+      {
+        "term": "Wraiths",
+        "description": "Incorporeal, spectral undead devoid of physical bodies.\nVirtually immune to physical blows, they possess the terrifying power to drain life force from anyone they touch.\nBelieved to form from those who died harboring fierce grudges or lingering regrets, many remain bound to locations tied to their living memories.\nTheir threat ranges from minor apparitions haunting graveyards and ruins to high-ranking specters capable of reaping souls directly.\nOnly holy magic or silver weapons can strike them effectively, making deep knowledge and skill essential to exorcise them."
+      },
+      {
+        "term": "Vampires",
+        "description": "Cursed immortals who sustain eternal life by drinking the blood of others.\nWielding superhuman physical prowess, hypnosis, and dark sorcery, high-ranking vampires blend seamlessly into human society as nobles and magnates pulling strings from the shadows.\nWeak to sunlight and drawn to night, they turn those they bite into subservient thralls—though individuals of iron will can sometimes resist their sway.\nVampires have long been rumored around the Ruined Capital of Elysion; anyone careless enough to walk Oldhaven's streets alone at night should be prepared never to see sunrise again."
+      },
+      {
+        "term": "Dream Demons",
+        "description": "A breed of Demon Realm fiends taking the form of captivating men and women—males known as incubi, and females as succubi.\nUsing bewitching magic to manipulate mortal minds, they slip into dreams to siphon away vitality.\nVictims who fall to their arts waste away in bliss until their very souls are claimed, leaving empty husks behind.\nFrom infiltrators lurking inside human society to battle-ready fiends wielding weapons to reap souls outright, their forms and danger vary widely.\nNever mistake them for mere avatars of pleasure—high-ranking dream demons can completely enslave mortal minds, and history even records high officials of state discovered under their control."
+      },
+      {
+        "term": "Demons",
+        "description": "A broad term for monstrous entities native to the Demon Realm.\nThey span every conceivable form, from impish lesser fiends to archdemons capable of triggering cataclysms.\nAll possess formidable mana and combat prowess, invading the mortal world to sow chaos and ruin.\nBefore the Great Cataclysm the gates remained sealed, yet the weakened boundary has caused their appearances to skyrocket.\nSome demons strike pacts with humans, granting power in exchange for a price—though not a single mortal in history has ever come out ahead in such a bargain."
+      },
+      {
+        "term": "Yokai",
+        "description": "Beings completely unknown to this world that arrived on Eldora alongside Onigashima's dimensional transposition.\nOni, tengu, kappa, yuki-onna, and countless others—their sheer variety defies Eldora's existing taxonomies.\nDrawing upon spiritual energy, they are controlled and countered through a distinct mystic discipline called onmyoji arts.\nSome yokai possess keen intellect and culture, forming their own societies on Onigashima, yet ferocious individuals are plentiful as well.\nThe Magic Academy treats yokai research as an urgent priority, though most of their nature remains wrapped in mystery."
+      },
+      {
+        "term": "Anomalies",
+        "description": "A catch-all term for beings of human silhouette possessing abilities or aberrant traits far beyond ordinary norms.\nTheir origins vary widely—subjects of arcane experiments, victims warped by curses, or individuals mutated by otherworldly influences.\nMany appear indistinguishable from ordinary humans at a glance, allowing them to operate covertly within cities.\nDocumented cases include individuals who warp space and matter like stage magic, spread illusions behind mad grins, freely shift their form, or toy with fate through dice and cards."
+      }
+    ]
+  }
+]

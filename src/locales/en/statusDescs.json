@@ -1,0 +1,12 @@
+{
+  "valkyria_guard_no_turns": "Takes no damage from any source and cannot be destroyed.",
+  "valkyria_guard_one": "For {{count}} turn, takes no damage from any source and cannot be destroyed.",
+  "valkyria_guard_other": "For {{count}} turns, takes no damage from any source and cannot be destroyed.",
+  "invincible_one": "For {{count}} turn, takes no combat damage.",
+  "invincible_other": "For {{count}} turns, takes no combat damage.",
+  "stun_one": "For {{count}} turn, cannot attack and cannot deal damage to enemy cards or the enemy leader.",
+  "stun_other": "For {{count}} turns, cannot attack and cannot deal damage to enemy cards or the enemy leader.",
+  "cant_attack_one": "Cannot attack for {{count}} turn.",
+  "cant_attack_other": "Cannot attack for {{count}} turns.",
+  "corrosion": "Start of Turn: -{{val}} Power."
+}

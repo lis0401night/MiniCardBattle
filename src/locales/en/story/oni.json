@@ -1,0 +1,482 @@
+{
+  "storyIntro": [
+    "Deep within an ancient barrier shrine wrapped in stillness, your consciousness slowly awakens.",
+    "Even the memory of why you are here has been lost to you.",
+    "All that surrounds you are cold stone flagstones and the faint glow of white talismans...",
+    "In the dim depths of the shrine stands a young maiden clad in crimson-and-white shrine maiden robes, poised with quiet dignity.",
+    "A White Fox nestles close behind her, while 'onmyoji talismans' shed a pale light between her slender fingertips.",
+    "...Are you awake? I am truly relieved to see you unharmed.",
+    "Before I knew it, I too found myself within this shrine, bewildered by the disturbance in its barrier.",
+    "...Oh? From your soul, a warm mana is flowing into my White Fox and my talismans, filling them with pure vitality.",
+    "So this is proof of the unbreakable pact forged between us.",
+    "If you will guide me, then by these talismans and my White Fox barrier, I vow to banish every evil that stands before us!",
+    "Come now—there is nothing to fear. Please, follow closely behind me.",
+    "Swiftly, by sacred decree! Let us banish the wickedness ahead and set forth from this shrine.",
+    "The White Fox lets out a clear, high cry, and the barrier talismans flutter skyward upon the wind.",
+    "Your first step out of the tranquil shrine heralds the beginning of a journey to restore harmony to the world."
+  ],
+  "playerTalks": {
+    "1": [
+      "Phew... That sparring match concluded safely. Thanks to your precise guidance, my talismans banished the foul energy without a moment's hesitation.",
+      "Let us proceed to our next investigation site. Please watch your step as we continue onward."
+    ],
+    "2": [
+      "With the oni blood slumbering within me and my onmyoji arts, no evil shall ever breach our barrier.",
+      "Are you feeling fatigued at all? Should you ever need to rest, please tell me at once without hesitation."
+    ],
+    "3": [
+      "With every battle we fight, I can feel my White Fox shikigami and my onmyoji arts ascending toward an even deeper harmony.",
+      "...Wait. The space ahead is warping ominously, and miasma is spilling forth. Quickly—stay behind me!"
+    ],
+    "4": [
+      "Demon Lord Satan's full resurrection... It is the gravest calamity threatening the harmony of the world. Yet with the power of my White Fox and my talismans, we shall not falter.",
+      "Come, let us depart. We shall march upon the Demon Lord's Castle, the very root of all evil. Swiftly, by sacred decree! I shall banish the darkness!"
+    ],
+    "5": [
+      "The miasma saturating this land is fierce, yet I swear to protect you within my White Fox barrier.",
+      "We must hasten our march toward the Demon Lord's Castle. The harmony of the world rests upon this very step we take."
+    ],
+    "6": [
+      "At last we have arrived before the gates of the Demon Lord's Castle. A maelstrom of miasma fit to blot out the heavens... A fortress befitting the very root of all evil.",
+      "Beyond this threshold lies true mortal peril. Never leave my side—place your trust in me and follow closely. Now, we press inside!"
+    ],
+    "7": [
+      "I have confirmed the vanquishing of Sir Xenon, Knight of the Void. The underworldly energy filling the First Corridor has been completely shut down.",
+      "However, from deeper within, I sense an unsettling, cloyingly seductive aura of mana. Please, prepare yourself at once for the next battle!"
+    ],
+    "8": [
+      "I have confirmed the complete expulsion of Viola, Queen of Servitude. Her waves of mental interference have been neutralized, and your mind remains clear and unharmed.",
+      "Yet from still deeper within, ruthless, wicked waves of dark sorcery drift toward us.",
+      "Please keep your guard up as we brace for the next battle!"
+    ],
+    "9": [
+      "Swiftly, by sacred decree! I have utterly purified the dark magic of Lord Balthazar, Dark Overlord!",
+      "Not even the ruler of the evil cult stood a chance before my White Fox and talisman barrier.",
+      "The only blazing presence remaining is Demon Lord Satan, waiting in the innermost sanctum. To save all the world, let us advance into the final battle."
+    ],
+    "10": [
+      "At last, we have vanquished Demon Lord Satan! The black miasma that shrouded the skies is clearing away, and radiant light is filling the world...",
+      "A splendid victory! To have found so peerless a pact-bearer as you is the greatest pride of my life. You have my deepest gratitude!"
+    ]
+  },
+  "storyDialogues": {
+    "android": {
+      "early": {
+        "pre": [
+          "I am Aegis. Transitioning to a live-combat maximum durability test. Onmyoji, I request a match.",
+          "I am Kagura. The power of the oni slumbering deep within me could run wild at any moment... Do you truly wish to test it?",
+          "Measuring thermal output of target's oni-blood energy. Initiating physical-versus-magic barrier test. Whenever you are ready.",
+          "This is not a power I can easily hold back.",
+          "Do you truly believe that cold armor of yours can withstand this tempestuous might, Lady Aegis?"
+        ],
+        "post": [
+          "System error... Core barrier damage detected from the surging waves of oni blood. Most impressive spellcraft.",
+          "Magnificent, Lady Aegis. Your armor proved remarkably stalwart.",
+          "Your resolve in never flinching before the might of an oni earns my deepest admiration. Let us each continue on our journey."
+        ]
+      },
+      "late": {
+        "pre": [
+          "I am Aegis! To vanquish Demon Lord Satan, this unit has disengaged all limiters and will continue advancing.",
+          "Any who stand in my path will be eliminated!",
+          "Wait, Lady Aegis! Smoke is rising from your drive circuits, and your armor has already reached its breaking point!",
+          "To prevent the collapse of the world, this unit's survival has been excluded from consideration. Stand aside!",
+          "Sacrificing yourself merely to fulfill your duty goes against the harmony of the world!",
+          "With my talismans, allow me to quell your reckless march!"
+        ],
+        "post": [
+          "Complete actuator lock... Further operation is... impossible...",
+          "Lady Aegis, you can scarcely even sustain power any longer.",
+          "Press on any further and you will shatter beyond recovery. Please, power down your systems here and devote yourself to self-repair.",
+          "We swear we shall see the Demon Lord's defeat through in your stead."
+        ]
+      }
+    },
+    "dragon": {
+      "early": {
+        "pre": [
+          "I'm Ignis! What's with you clutching a bunch of paper slips like that?! I'll roast you to a crisp with my dragon greataxe and flames!",
+          "So it truly is you, Lady Ignis. Even from within my barrier, I could feel your irrepressibly fierce fighting spirit.",
+          "Oh yeah?! You seriously think those little talismans and that shikigami of yours",
+          "can block my prized greataxe and dragonfire?!",
+          "Yours is not a strength against which I can hold back—yet with my onmyoji barrier,",
+          "I shall meet those scorching flames head-on!"
+        ],
+        "post": [
+          "No way... You blocked my flames completely...? I give up—you're seriously strong.",
+          "Magnificent, Lady Ignis. Your sheer heat nearly shattered my barrier—you have my deepest admiration.",
+          "Let us each continue on our journey."
+        ]
+      },
+      "late": {
+        "pre": [
+          "I'm Ignis! I'm off to take down the Demon Lord, so get out of my way! Even if I'm battered to pieces, like hell I'm backing down!",
+          "Wait, Lady Ignis! You are covered in wounds from head to toe—you scarcely have the strength left to grip your greataxe!",
+          "Marching on the Demon Lord's Castle in such a state is sheer recklessness!",
+          "Shut up! What do you know?! I'll pry my way straight past that stubborn frame of yours with my flames and keep going!",
+          "Your resolve is noble indeed, yet I cannot allow you to march toward a needless death.",
+          "With my talismans, allow me to halt your advance!"
+        ],
+        "post": [
+          "Ugh... How are you still that strong after all you've been through...? Is this really the end of the line for me...?",
+          "Lady Ignis, even the arms holding your greataxe can barely move anymore.",
+          "Should you press any further, you will surely lose your life.",
+          "Please, remain quietly here within my barrier and tend to your wounds.",
+          "We swear we shall vanquish the Demon Lord without fail."
+        ]
+      }
+    },
+    "knight": {
+      "early": {
+        "pre": [
+          "I am Captain Celestia of the Royal Knights. Kagura, those onmyoji talismans and the presence of your shikigami... I sense a splendid power meant to banish evil!",
+          "I am Kagura. So it truly is you, Lady Celestia. Even from within my barrier, I can feel your noble, reassuring fighting spirit.",
+          "I will not insult you by holding back. With the light of my holy sword, let me challenge your barrier with all my might!",
+          "I am honored. Noble knight representing the Kingdom, allow me to test with all my skill how far my onmyoji talismans can reach against you!"
+        ],
+        "post": [
+          "A splendid barrier, Kagura. The mastery of your spellcraft was truly remarkable. Let us each continue on our journey.",
+          "The radiance of your holy sword was truly magnificent, Lady Celestia. Let us each continue our journey toward ever greater heights!"
+        ]
+      },
+      "late": {
+        "pre": [
+          "I am Captain Celestia of the Royal Knights! To halt the collapse of the world, I must slay the Demon Lord even should my life run out!",
+          "Wait, Lady Celestia! Your armor is scarred and battered, and the hand gripping your holy sword is already trembling!",
+          "Why push yourself to such reckless extremes?!",
+          "A knight of the Kingdom cannot stop here! Upon the honor of my blade, I will force my way past!",
+          "Rushing toward death merely to uphold your pride violates the harmony of the world.",
+          "With my spellcraft, allow me to bring your reckless advance to a halt!"
+        ],
+        "post": [
+          "Guh...! My shield is shattered, and the hand gripping my sword shakes... Is this truly as far as I go...?",
+          "Lady Celestia, even the arm supporting your holy sword will not stop trembling, and your body is battered from head to toe.",
+          "Should you press any further, you will surely lose your life.",
+          "Please, remain quietly here within my barrier and tend to your wounds.",
+          "We swear we shall vanquish Demon Lord Satan without fail."
+        ]
+      }
+    },
+    "cthulhu": {
+      "early": {
+        "pre": [
+          "Hehehe... I am Nyar.",
+          "Oh my, a shrine maiden clutching her talismans with such an earnest look... That admirable devotion makes me positively ache to break it.",
+          "I am Kagura. Lady Nyar, that abyssal power you wield... it harbors an unnatural madness.",
+          "My talismans stand firmly on guard against your darkness.",
+          "How delightful. Allow me to sink you to the very bottom of despair—talismans and all.",
+          "This is not a power against which I can hold back. With my onmyoji barrier, I shall utterly purify the madness of your abyss!"
+        ],
+        "post": [
+          "Oh my, oh my... A quiet will strong enough to repel even the madness of my abyss. You have entertained me thoroughly.",
+          "The match is concluded. The darkness of your abyss was fearsome indeed, Lady Nyar. I am relieved to have turned back such wicked madness."
+        ]
+      },
+      "late": {
+        "pre": [
+          "Hehehe... I am Nyar. I am on my way to the Demon Lord's Castle so that I may savor the despair of this world's ruin up close.",
+          "Wait, Lady Nyar! Your mana is already running wild, and your very body is on the verge of collapse!",
+          "Why do you insist on pressing forward in such a state?!",
+          "Oh my, are you worried about me? Yet my madness turns even this agony into the most exquisite pleasure.",
+          "I cannot condone such deranged thoughts. To keep you from unraveling, allow me to halt your steps with my spellcraft!"
+        ],
+        "post": [
+          "Kyaah...! Hehehe... To think my abyssal tendrils and all would be swept clean away by pure light...",
+          "Lady Nyar, your mana core is running wild, pushing your entire body to the brink of complete collapse.",
+          "Should you press any further, your very existence will surely vanish.",
+          "Please, remain quietly here within my barrier and tend to your wounds.",
+          "We swear we shall pacify the Demon Lord once and for all."
+        ]
+      }
+    },
+    "elf": {
+      "early": {
+        "pre": [
+          "I'm Lina. Kagura, those talismans of yours and your White Fox spellcraft...",
+          "With my silver bow and Starfall Arrow, I'll take them on with everything I've got!",
+          "I am Kagura. Lady Lina, the sharpness of your archery is truly admirable. I gladly accept your challenge.",
+          "I'll prove right here and now that there's nothing my arrows can't pierce!",
+          "Then I, Kagura, shall face you with all the power of my onmyoji talismans, Lady Lina!"
+        ],
+        "post": [
+          "Every single one of my arrows knocked right out of the air by your barrier... The strength of your faith is the real deal.",
+          "Magnificent, Lady Lina. Your archery nearly shattered my barrier—I am deeply impressed.",
+          "Let us each continue on our journey."
+        ]
+      },
+      "late": {
+        "pre": [
+          "I'm Lina! To save the world and keep my promise to the forest elder, I'm going to the Demon Lord's Castle!",
+          "Stand in my way, and I won't hold back—not even against you!",
+          "Wait, Lady Lina! You are covered in wounds from head to toe, and even the arm that draws your bow is shaking uncontrollably!",
+          "Why push yourself so recklessly?!",
+          "The future of everyone in the forest is riding on this! No matter how battered I get, I can still draw my bow!",
+          "The resolve of the forest folk is noble, yet I will not permit a needless death!",
+          "With my spellcraft, allow me to halt your reckless march!"
+        ],
+        "post": [
+          "Aah...! The muscles in my bow arm won't listen anymore... Is this really as far as I can go...?",
+          "Lady Lina, you have not even the strength left in your arms to draw your bow; merely remaining upright is past your limit.",
+          "Should you press any further, you will surely lose your life.",
+          "Please, remain quietly here within my barrier and tend to your wounds.",
+          "We swear we shall vanquish the Demon Lord without fail."
+        ]
+      }
+    },
+    "cleric": {
+      "early": {
+        "pre": [
+          "Huh? I'm Elysia. What's the deal with this uptight onmyoji?! That smug, serious face of yours is such an eyesore—I can't stand it!",
+          "I am Kagura. So it truly is you, Lady Elysia. Even from within my barrier, I could feel your wrathful fighting spirit.",
+          "Go on, show me what those talismans and shikigami are really worth! I'll smash you to smithereens with my mace—barrier and all!",
+          "How intriguing! Allow me to meet that prized mace of yours head-on with my onmyoji talismans and White Fox barrier!"
+        ],
+        "post": [
+          "Huh?! Impossible! How could my Mace of Divine Wrath be repelled by flimsy paper talismans like those...?!",
+          "Your Mace of Divine Wrath struck with tremendous force, Lady Elysia. Let us each continue on our journey."
+        ]
+      },
+      "late": {
+        "pre": [
+          "I'm Elysia! I'm off to crush Satan flat with my Mace of Divine Wrath for daring to threaten my fortune!",
+          "Get in my way, and I'll wipe the two of you out first!",
+          "Wait, Lady Elysia! You are ravaged by miasma and can scarcely even stand straight!",
+          "Huh?! As if I'd ever lose to a little miasma! Step aside right now, onmyoji!",
+          "A member of the clergy, yet utterly heedless of her own ruin!",
+          "To preserve your life, allow me to quell this recklessness with my talismans!"
+        ],
+        "post": [
+          "Hah, hah...! Why do I have to run out of strength in a place like this...?! Damn it!",
+          "Lady Elysia, you have not even the strength left to support your mace, and mana corruption has left you utterly battered.",
+          "Should you press any further, you will surely lose your life.",
+          "Please, remain quietly here within my barrier and tend to your wounds.",
+          "We swear we shall vanquish Demon Lord Satan without fail."
+        ]
+      }
+    },
+    "devilhunter": {
+      "early": {
+        "pre": [
+          "I'm Maria. Out training with talismans and a White Fox? Long as the pay's good I won't complain, though my revolver won't hold back.",
+          "I am Kagura. Lady Maria, the power within your firearm and coffin speaks of an extraordinary battle-honed edge.",
+          "Allow me to be your opponent.",
+          "Better coordinate tight if you don't want a one-way ticket into my coffin. My revolver shows no mercy.",
+          "With my onmyoji barrier, I shall turn aside every last bullet you fire. Come—let us begin."
+        ],
+        "post": [
+          "Tch... Never thought you'd block my revolver fire. Total defeat on my end. Let's both get back on the road.",
+          "Your marksmanship was truly splendid, Lady Maria. Let us each continue on our journey!"
+        ]
+      },
+      "late": {
+        "pre": [
+          "I'm Maria! If I don't hunt the Demon Lord's head for a massive payday, none of this is worth the trouble! Step aside!",
+          "Wait, Lady Maria! You are covered in wounds from head to toe, and the hand gripping your gun is already trembling!",
+          "Like hell a hunter walks away with prey right in front of her! I'll drag this battered body all the way into the Demon Lord's Castle if I have to!",
+          "I respect your pride as a professional hunter, yet I will not allow a reckless death!",
+          "With my barrier, allow me to bar your advance!"
+        ],
+        "post": [
+          "Hah... Good grief. Not even enough strength left to pull the trigger... Guess I'll have to pass on this bounty.",
+          "Lady Maria, you have not even the strength left in your finger to squeeze the trigger, and exhaustion has robbed your body of all movement.",
+          "Should you press any further, you will surely lose your life.",
+          "Please, remain quietly here within my barrier and tend to your wounds.",
+          "We swear we shall vanquish Demon Lord Satan in your stead."
+        ]
+      }
+    },
+    "witch": {
+      "early": {
+        "pre": [
+          "I'm Chloe. Sigh... Why on earth do I have to spar with Miss Kagura in a place like this?",
+          "I am Kagura. Please do not look so bored, Lady Chloe—allow me to set your time magic right with my talismans.",
+          "Let's wrap this up quick so I can go home. I'll make those prized talismans of yours look like scraps of junk in an instant.",
+          "I shall answer you with all the might of my onmyoji arts. Come—let us face each other fairly."
+        ],
+        "post": [
+          "I surrender. Slipping straight through the gaps in my time manipulation is completely unfair. Let's each continue on our journey.",
+          "Your time magic was truly remarkable, Lady Chloe. Let us each continue on our journey."
+        ]
+      },
+      "late": {
+        "pre": [
+          "I'm Chloe! If the world is destroyed, all of my time magic will vanish along with it!",
+          "It's a huge pain, but I'm going to stop the Demon Lord!",
+          "Wait, Lady Chloe! Your mana circuits are already torn to shreds from the toll of rewinding time so excessively!",
+          "Sigh... My head aches like my brain is about to burn out. Even so, I can't just skip out on overtime and back down now!",
+          "Pressing onward under a strain fierce enough to sear your mind violates the harmony of the world!",
+          "With my spellcraft, allow me to bring your clock to a halt right here!"
+        ],
+        "post": [
+          "Sigh... I can't even move a single finger anymore. Is my time... up right here...?",
+          "Lady Chloe, even the last dregs of your mana are spent, and you are at the very edge of losing consciousness.",
+          "Should you press any further, you will surely lose your life.",
+          "Please, remain quietly here within my barrier and tend to your wounds.",
+          "We swear we shall vanquish the Demon Lord in your stead."
+        ]
+      }
+    },
+    "priest": {
+      "early": {
+        "pre": [
+          "...I am Nephty. ...I sense the presence of yin and yang. Another intruder disturbing the stillness of the royal tomb? I shall purify you...",
+          "I am Kagura. Lady Nephty, that ancient curse you command, and the keen edge of your ritual dagger...",
+          "Allow me to test them against my talismans.",
+          "...Intruder. I will humor you briefly. That fighting spirit disturbing the stillness of the royal tomb—I shall erase it with my ancient curse...",
+          "With my onmyoji arts that banish evil, I shall utterly purify that ancient curse! Come—let us begin."
+        ],
+        "post": [
+          "...Talismans sharp enough to purify even the curse of the royal tomb... I concede defeat. Your arts were splendid...",
+          "The keen precision of your dagger was truly magnificent, Lady Nephty. Let us each continue on our journey."
+        ]
+      },
+      "late": {
+        "pre": [
+          "...I am Nephty. The Demon Lord's awakening has violated the silence of the royal tomb.",
+          "With this dagger of mine, I go to pierce his heart...",
+          "Wait, Lady Nephty! That cold body of yours is completely ravaged by your runaway ancient curse!",
+          "...Hmph, mere erosion. So long as I end the Demon Lord before the flame of my life goes out, my duty to the royal tomb will be fulfilled...!",
+          "A duty built upon accepting your own death is something the harmony of the world can never condone!",
+          "To preserve your life, allow me to restrain you with my talismans—ancient curse and all!"
+        ],
+        "post": [
+          "...Guh, ah...! The curse's erosion... Has my body reached its limit...? Does the peace of the royal tomb... end here...?",
+          "Lady Nephty, your pulse has grown dangerously faint, and merely remaining upright is past your limit.",
+          "Should you press any further, you will surely lose your life.",
+          "Please, remain quietly here within my barrier and tend to your wounds.",
+          "We swear we shall utterly purify Demon Lord Satan once and for all."
+        ]
+      }
+    },
+    "oni": {
+      "early": {
+        "pre": [
+          "I am Kagura. To overcome my own self and attain true harmony,",
+          "I humbly challenge you to a match with my onmyoji talismans!",
+          "I too am Kagura, the Oni-Blooded Onmyoji. I gladly accept this trial to overcome my own shadow.",
+          "Allow me to face you with everything I have.",
+          "No restraint is needed. Let us settle right here whose onmyoji talismans and shikigami embody true harmony!",
+          "Gladly. Allow me to show you the full resolve of a true onmyoji! Come—let us begin!"
+        ],
+        "post": [
+          "Magnificent. To think my barrier would be broken... It is my complete defeat. Let us each continue on our journey.",
+          "The keen precision of your talismans was truly splendid as well. Let us each continue our journey toward ever greater heights!"
+        ]
+      },
+      "late": {
+        "pre": [
+          "I am Kagura! To seal away Satan, who threatens the harmony of the world,",
+          "I must stake my very life and march into the depths of the Demon Lord's Castle!",
+          "Wait, Kagura! You are already covered in wounds from head to toe, and even the arm holding your talismans is shaking uncontrollably!",
+          "Why press onward so recklessly?!",
+          "Even if this body is torn asunder, I shall fulfill my duty as an ascetic mystic! Swiftly, by sacred decree! Please, step aside!",
+          "Precisely because you are my own self, I will stop you from dying in vain with everything I have! With my talismans, allow me to halt your march!"
+        ],
+        "post": [
+          "Hah, hah... Even the fingers gripping my talismans can no longer... It seems I have no choice but to entrust the peace of the world to you...",
+          "Even the mana needed to weave your talismans is spent, and your body is battered from head to toe.",
+          "Should you press any further, you will surely lose your life.",
+          "Please, remain quietly here within my barrier and tend to your wounds.",
+          "We swear we shall see Satan's vanquishing through without fail."
+        ]
+      }
+    },
+    "shadow": {
+      "early": {
+        "pre": [
+          "...",
+          "Wh-what is that ominous miasma drifting from ahead?! An eerie shadow bearing the exact same mana signature as my own has appeared!",
+          "...",
+          "A voiceless incarnation of evil, then... Yet my onmyoji talismans shall never yield to a mere shadow! I shall exorcise you!"
+        ],
+        "post": [
+          "...",
+          "This is the end, my shadow. Return to the depths of the mirror from whence you came.",
+          "G-ghaaah...! Kukuku... Rejoice not so soon. I am merely a remnant of Demon Lord Satan's mana—a 'servant incarnation' given form by his dark will...!",
+          "What sinister, baleful gloom...! Did you say an incarnation of the Demon Lord...?!",
+          "Demon Lord Satan has already awakened in full, and in the deepest sanctum of the Demon Lord's Castle, he stands ready to plunge all the world into the darkness of despair and nothingness...!"
+        ]
+      }
+    },
+    "void": {
+      "late": {
+        "pre": [
+          "...(Xenon, Knight of the Void. His cold, hollow eyes lock onto your souls.)",
+          "So you are Sir Xenon, Knight of the Void.",
+          "That overwhelming, underworldly bloodlust radiating from you... My onmyoji talismans shall surely purify it!",
+          "...(His spiked black-violet armor creaks ominously as cold, inorganic void mana surges to its peak.)",
+          "Mindless automaton—to save all the world from the darkness of despair and nothingness, I shall banish you utterly right here!"
+        ],
+        "post": [
+          "...(The pitch-black armor crumbles apart and fades into the depths of the void...)",
+          "Battle concluded. I have confirmed Sir Xenon's vanquishing. The First Corridor is secured—let us press deeper within."
+        ]
+      }
+    },
+    "succubus": {
+      "late": {
+        "pre": [
+          "Hehe, I am Viola, Queen of Servitude. To think such an adorable little shrine maiden would wander this deep into the Demon Lord's Castle.",
+          "Care to submit to me and savor a sweet, blissful ruin?",
+          "Viola, Queen of Allure!",
+          "Fiend who binds mortals in bewitching demonic chains—my White Fox barrier shall never suffer your shackles to endure!",
+          "My, my, what a cheeky mouth. I'll bind you tight in my demonic chains—prized talismans and all—and pamper you thoroughly.",
+          "No wicked power of allure can ever bind the pure soul of a devout mystic!",
+          "With my talismans, I shall banish both you and your shackles alike!"
+        ],
+        "post": [
+          "Kyaaaah! How could I... lose...?! Lord Satan...!",
+          "Battle concluded. Lady Viola's demonic chains have shattered to dust. Let us proceed deeper within."
+        ]
+      }
+    },
+    "warlock": {
+      "late": {
+        "pre": [
+          "Heh heh heh... I am Balthazar—once hailed as the Great Sage, and now master of the Dark Cult.",
+          "Even the Demon Lord's power is merely a tool to fulfill my ambitions. Fools who dare obstruct me—I shall reduce you to dust.",
+          "Wait... That form and stagnant mana—could you be the legendary Great Sage Balthazar, said to have fallen into darkness during the calamity a century ago?!",
+          "A twisted life sustained by wicked sorcery and the stolen lives of countless sacrifices... My onmyoji talismans shall never overlook such sin!",
+          "Impudent little shrine maiden. The flesh and blood of sacrifices—and even the Demon Lord's mana—shall feed my ambition. I will stain your pristine faith in filth with my dark sorcery and leave you to perish in despair!",
+          "No matter how great a sage you once were, if you dwell in the darkness of a wicked cult, then by my White Fox barrier and onmyoji talismans, I shall purify you here and now!"
+        ],
+        "post": [
+          "I-impossible...! I, who harnessed even the Demon Lord's mana and offered up countless sacrifices, defeated by the mere talismans of a little girl like you...?!",
+          "Battle concluded. Lord Balthazar's dark magic has completely dispersed. Come, let us advance to the Demon Lord's throne!"
+        ]
+      }
+    },
+    "satan": {
+      "late": {
+        "pre": [
+          "Fwahaha! I am Demon Lord Satan! Sovereign who shall plunge all the world into the darkness of despair and nothingness!",
+          "Demon Lord Satan, who seeks to drown the world in despair—",
+          "with the power of my onmyoji talismans and shikigami, I shall surely purify and banish your ambitions!",
+          "Do a fragile mortal and a sanctimonious shrine maiden truly believe they can defy my power of despair?! I shall incinerate you in an instant with my flames!",
+          "No matter what darkness stands before me, the pure light of my talismans shall never be extinguished!",
+          "Come, let us strike! Here and now, we banish the wicked Demon Lord forever!"
+        ],
+        "post": [
+          "G-groooaaah...! I am... perishing...?! I, Demon Lord Satan...?!",
+          "Splendidly done! Demon Lord Satan has fallen! Harmony has returned to the world, and true peace is reborn at last!"
+        ]
+      }
+    }
+  },
+  "storyEnding": [
+    "A torrent of light that shakes heaven and earth pierces straight through Demon Lord Satan, and the embodiment of despair crumbles away with an agonizing final roar.",
+    "The swirling pitch-black miasma disperses in an instant, returning a hushed stillness to the Demon Lord's Castle.",
+    "At last... At last we have vanquished Demon Lord Satan.",
+    "The black miasma that veiled the skies is lifting, and gentle, radiant light pours down upon the earth... Even my White Fox cries out in quiet relief.",
+    "The hands that wove my spellcraft are still trembling... Yet this is not the tremor of fear, but of pure joy.",
+    "To have found such a pact-bearer in you, and to have restored harmony to the world together... As an onmyoji, I could ask for no greater pride.",
+    "From the bottom of my heart, you have my deepest gratitude. Come—let us hold our heads high and return in triumph."
+  ],
+  "storyRomanticTalk": [
+    "...Even though our battle with Satan has ended, the talisman of our pact binding you and me shall never fade away.",
+    "As for undoing it... I could never allow such a thing. Please, remain by my side from this day forward.",
+    "...Hehe. When you look at me with such surprise, I cannot help but feel a little shy.",
+    "For an onmyoji to voice so selfish a wish... that is something I allow myself only before you.",
+    "My talismans, my White Fox, and every last part of this oni-blooded soul of mine... I devote them all to you—and to you alone—for all eternity."
+  ]
+}

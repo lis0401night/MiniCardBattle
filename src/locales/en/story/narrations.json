@@ -1,0 +1,119 @@
+{
+  "1": {
+    "pre": [
+      "Before you as you wander, a single figure appears—",
+      "That strange encounter quietly sets the wheels of fate in motion."
+    ],
+    "post": [
+      "Overcoming an unexpected first clash, you and your companion come to recognize each other's strength.",
+      "Across a vast world swept by gentle winds, the journey of the two quietly continues."
+    ]
+  },
+  "2": {
+    "pre": [
+      "The Blood Canyon, where eerie crimson cliffs tower overhead.",
+      "An overwhelming fighting spirit rising from the ravine blocks the pair's path.",
+      "The formidable warrior barring the way smiles fearlessly, as if flaunting their might."
+    ],
+    "post": [
+      "The fighting spirit that echoed through the canyon quietly fades away.",
+      "Through fierce battle, a faint bud of trust beyond words begins to take root between you and your companion."
+    ]
+  },
+  "3": {
+    "pre": [
+      "A sprawling, lush primeval forest.",
+      "Ahead along the sun-dappled path, another skilled traveler appears, journeying to hone their craft.",
+      "A spirited bout to sharpen each other's arts now begins."
+    ],
+    "post": [
+      "Amid the refreshing forest breeze, the combatants praise each other's efforts and part ways on bright terms.",
+      "Yet moments later, the surrounding space begins to warp ominously as an unsettling presence closes in..."
+    ]
+  },
+  "4": {
+    "pre": [
+      "The Inverted Singularity, where the very colors of space reverse.",
+      "Standing directly ahead is a being wearing your exact likeness and the very same mana.",
+      "It was 'your own shadow,' reflected from the abyss of your soul."
+    ],
+    "post": [
+      "After a fierce struggle, the shadow dissolves into pitch-black miasma and vanishes into the air.",
+      "The true quest to vanquish the threat—with the fate of the world at stake—now begins."
+    ]
+  },
+  "5": {
+    "pre": [
+      "Following the omen of Demon Lord Satan's resurrection, the two race across desolate lands corrupted by miasma.",
+      "Along the road, however, a fierce warrior clad in tragic resolve—likewise seeking to slay Satan—blocks their way."
+    ],
+    "post": [
+      "After an all-out clash of sheer willpower, your companion narrowly claims victory.",
+      "To keep the wounded challenger from marching into the deadly perils ahead,",
+      "your companion declares, 'We will take it from here,' leaving them to recover before pressing onward."
+    ]
+  },
+  "6": {
+    "pre": [
+      "The final checkpoint along the advance, with the Demon Lord's Castle looming just ahead.",
+      "Just as they reach the gate, another warrior who shares the same vow to vanquish Satan—",
+      "yet refuses to yield a single step—stands in their path."
+    ],
+    "post": [
+      "After a harrowing duel to the brink of exhaustion, your companion barely prevails.",
+      "Paying the battered rival the highest respect, they leave them behind to stand watch.",
+      "And at last—you arrive before the gates of the 'Demon Lord's Castle,' shrouded in sinister miasma.",
+      null,
+      "A colossal citadel towers overhead, piercing the very heavens.",
+      "From beyond the gate, waves of unprecedented, overwhelming mana surge outward.",
+      "The decisive assault that will seal the fate of the world begins now."
+    ]
+  },
+  "7": {
+    "pre": [
+      "The First Corridor of the Demon Lord's Castle, ruled by eerie silence.",
+      "Space itself pulses and warps as a lightless arena of nothingness unfolds.",
+      "Clad in ripples of the void and rejecting all life, 'Xenon, Knight of the Void' stands in silent wait."
+    ],
+    "post": [
+      "The waves of the void disperse, and the absolute nothingness filling the corridor fades away.",
+      "Yet deeper down the hall, an even more eerie, seductive aura of 'subjugation' drifts forth as if beckoning the two."
+    ]
+  },
+  "8": {
+    "pre": [
+      "The antechamber before the Throne Room, heavy with bewitching rose scent and crimson-pink miasma.",
+      "Wearing an alluring smile and whispering fanatical devotion to Satan stands 'Viola, Queen of Servitude.'",
+      "Her eyes gleam, eager to bind the intruders' souls."
+    ],
+    "post": [
+      "The chains of absolute subjugation shatter to pieces, and Viola's bewitching cry melts into silence.",
+      "Yet right before the Throne Room awaits 'Balthazar, Dark Overlord,' radiating an even viler wave of arcane power."
+    ]
+  },
+  "9": {
+    "pre": [
+      "The final barrier before the Throne Room.",
+      "Balthazar, master of the evil cult and Satan's trusted right hand,",
+      "raises a ruthless barrier of dark sorcery to bar the pair's advance."
+    ],
+    "post": [
+      "The wicked sorcery dissipates into mist, and Balthazar falls silent in disbelief at his defeat.",
+      "Every one of Satan's lieutenants has now fallen.",
+      "Only one foe remains: 'Satan, the Demon Lord,' waiting within the Throne Room.",
+      "The curtain rises on the final battle for the fate of the world."
+    ]
+  },
+  "10": {
+    "pre": [
+      "The innermost sanctum of the Demon Lord's Castle—the Throne Room, swirling with despair.",
+      "Clad in a shroud of dreadful darkness, 'Satan, the Demon Lord' rises quietly from his throne.",
+      "Absolute despair and terror are unleashed to reduce all of creation to nothing."
+    ],
+    "post": [
+      "A torrent of light shakes heaven and earth to pierce the Demon Lord, shattering the avatar of despair amid a final roar.",
+      "The choking miasma vanishes into the sky as radiant light pours down to illuminate the Throne Room.",
+      "Thus Demon Lord Satan fell, restoring true peace—and the dazzling light forged by the two—to the world."
+    ]
+  }
+}

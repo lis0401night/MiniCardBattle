@@ -1,0 +1,185 @@
+{
+  "commonOpening": [
+    "A southern paradise bathed in dazzling sunlight—the beach of Francesca.\nA gentle sea breeze brushes your cheek as the calm rhythm of the waves fills your ears.",
+    "At the hotel where you're staying, you overhear an intriguing rumor.\n—They say this resort has an arena where visitors can test their mettle against one another."
+  ],
+  "characterClosing": "You step into the arena shimmering with heat haze.\n—What manner of challengers await you beyond its gates?",
+  "cardLeaderStray": "Yet somewhere along the way, you get separated from Aegis and the others in the crowd.\nJust as you stand there alone at a loss—an unexpected voice calls out to you.",
+  "cardLeaderClosing": "Spurred onward by this unexpected encounter, you head for the arena.\nReuniting with Aegis and the others—surely, it lies just beyond this battle.",
+  "characterLines": {
+    "android": [
+      "Master, arena scan complete.\nMultiple hostile signatures detected. Assessing this environment as optimal for combat trials.",
+      "All sensors nominal. Shifting battle protocol to standby.\n—Ready to deploy on your command."
+    ],
+    "dragon": [
+      "Oh, a test of strength? Sounds fun!\nI'll char every last one of them to a crisp with my flames!",
+      "Come on, let's get moving!\nWe don't have time to lounge around on the beach!"
+    ],
+    "knight": [
+      "A test of skill... As a knight, I have no reason to turn down a challenge.\nUpon my blade, I shall face it fairly and honorably.",
+      "Resort or not, I will not pass up an opportunity to hone my martial craft.\n—Come, let us go. I shall answer every challenger with my full might."
+    ],
+    "knight_assassin": [
+      "...An arena. ...Multiple targets.",
+      "...No wasted words. ...I eliminate them all."
+    ],
+    "cthulhu": [
+      "Ufufu... A test of skill, you say?\nPeeking in on mortals vying for supremacy sounds positively delightful.",
+      "I was just growing weary of such a dull vacation.\nCome now—shall we go scatter the terror of the abyss together?"
+    ],
+    "elf": [
+      "A test of skill... We only stopped by along our journey,\nbut testing my strength a little might not be such a bad idea.",
+      "Listening to the sound of the waves makes me feel like I'm on the verge of remembering something.\n—Let's go. Surely, the answer lies just ahead."
+    ],
+    "cleric": [
+      "Oh my, a test of strength?\nWhat a marvelous chance to pass judgment on a crowd of heretics! Ahahaha!",
+      "I'll display God's majesty right in the middle of my vacation.\n—Be grateful, for I shall judge them personally!"
+    ],
+    "cleric_empress": [
+      "Oh my, an arena for testing one's mettle? The stars' guidance truly brings lively encounters sometimes.\nHere I am on vacation after slipping away from my Central Church duties, and I never imagined I'd end up doing field work on holiday too...",
+      "Hehe, if you wish to go, I will gladly accompany you.\nAfter all, it sounds like a far better change of pace than staring down a mountain of approval forms in the cathedral office."
+    ],
+    "devilhunter": [
+      "A test of skill, huh... Even at a resort, business is business.\nNo demons around doesn't mean I'm letting my aim get rusty.",
+      "There's no bounty on it, sure, but it'll kill some boredom.\nCome on, let's go. Let's wrap this up quick."
+    ],
+    "witch": [
+      "Sigh... A test of skill? In this heat? What a hassle.\nWell, the sooner we finish, the sooner we can head back somewhere cool... Let's go, I guess.",
+      "If you really want to go, Senpai, I suppose I have no choice.\n...Make it quick, okay? I really don't want to get a sunburn."
+    ],
+    "oni": [
+      "A test of skill... My oni blood stirs ever so slightly.\nThis may be a fine opportunity to test my control over this power.",
+      "The sea breeze gently calms my restless blood.\n—Let us go. I shall show you the true sharpness of my arts."
+    ],
+    "priest": [
+      "...A test of strength.\n...If there is something here to protect... then I fight.",
+      "...A different wind from the desert. Yet... if foes stand ahead, it makes no difference.\n...Let us go."
+    ],
+    "automata": [
+      "A test of strength...? Now that sounds fun.\nI'll show those humans what my sisters and I are really capable of.",
+      "Even discarded scrap iron has its pride.\n—Come on, let's go. I'll crush every last one of them."
+    ]
+  },
+  "cardLeaderLines": {
+    "default": [
+      "...You... fighter too?\n...Then... we go together.",
+      "...Arena... strong foes... wait there.\n...I show... my strength."
+    ],
+    "monster": [
+      "Grrrr... You... pack?\n...Together... we hunt prey.",
+      "...Smell... strong prey.\nGood hunt... coming... Let's go."
+    ],
+    "beast": [
+      "Graaaah! You're not from this pack, are ya?\n...Whatever. More bodies make for a better hunt. Follow me.",
+      "The law of the jungle holds in the arena too.\nDon't drag me down. —Move out."
+    ],
+    "wolf": [
+      "...Guided by the moon, perhaps? You look lost too.\nI do not care for packs... yet tonight alone, we hunt together.",
+      "I hear the prey in the arena are formidable.\n—All the more reason to sharpen our fangs. Come."
+    ],
+    "dragon": [
+      "Insignificant mortal, why do you wander alone?\n...Hmph, amusing. I shall grant you the honor of fighting beside my flames.",
+      "Follow me. A dragon's breath reduces all to ash.\n—You need only stand behind me and bear witness."
+    ],
+    "lizard": [
+      "My cold scales... sense the scent of battle.\nHave you come to test your mettle as well? Then let us unleash ancient might together.",
+      "My reptilian blood boils. This arena makes a fine hunting ground.\n—I shall swing my claws and fangs to my heart's content."
+    ],
+    "snake": [
+      "Hissss... The scent of stray prey separated from its pack.\n...Relax. I won't devour you now. Come with me to the arena...",
+      "I'll let the prey in the arena taste my venomous fangs.\nHissss... As for you, try making yourself useful as bait..."
+    ],
+    "bird": [
+      "I saw you from up above. Lost sight of your companions, didn't you?\n...How inconvenient it must be to crawl on the ground. Come—I'll guide you to the arena.",
+      "Blades of wind slice cleanest against earthbound prey.\nCome on. —Leave the aerial support to me."
+    ],
+    "insect": [
+      "...Skitter, skitter... So you wandered into this nest too.\nThe only way out lies beyond the arena. ...We go together.",
+      "The silk of my web never lets prey escape.\n...The foes in the arena will be no different. ...Skitter, skitter... Come."
+    ],
+    "horse": [
+      "Didn't you hear the thunder of my hooves?\nIf you're stuck standing around alone, hop on my back—I'll give you a ride!",
+      "Let's gallop straight into the arena!\nAnything fool enough to stand in front of my hooves gets trampled flat!"
+    ],
+    "sea": [
+      "Blub, blub... Land dwellers drift away from their shoals so easily.\n...Very well. I shall lead you to the arena.",
+      "At the bottom of the arena waits the terror of the deep.\n...Can you hold your breath long enough? Blub, blub..."
+    ],
+    "human_male_normal": [
+      "...Whoa there, all by yourself? Got separated from your friends?\nI was actually just heading to the arena myself. Want to tag along?",
+      "Don't worry, I know how to handle myself in a fight.\nJust relax and let's take it easy out there."
+    ],
+    "human_male_ikemen": [
+      "Lost on such a lovely beach—what a playful twist of fate.\nWon't you come with me? I'll prepare a stage worthy of you.",
+      "In the arena, winning with grace and elegance is my style.\n—Allow me to show you that brilliance firsthand."
+    ],
+    "human_male_warrior": [
+      "Hey! What're you spacing out there for?!\nHeading to the arena to test your mettle, aren't ya? Come with me—I'll whip you into shape!",
+      "Some lessons you can only learn in the thick of battle.\nNow brace yourself! I'm not holding back!"
+    ],
+    "human_male_trickstar": [
+      "Well, well, a lost guest! Today's your lucky day!\nThis master illusionist will escort you straight to the finest show in town!",
+      "The arena is the ultimate stage—the crowd will be glued to our every move.\nCome on, let's go! It's showtime!"
+    ],
+    "human_male_old": [
+      "Cough... Oh my, youngster. Got separated from your companions, did you?\nI've got plenty of time on my hands myself. Care to test our mettle together?",
+      "You might laugh and think an old man has no business fighting, but...\nCough... Age brings wisdom you can't beat. Hoh-hoh."
+    ],
+    "human_female_cool": [
+      "...Oh my. Wandering around all by yourself? How pathetic.\nI suppose I have no choice but to bring you along. —Be grateful.",
+      "Just don't slow me down inside the arena.\nI'll cut them down in grand style, so stay back and watch."
+    ],
+    "human_female_cute": [
+      "Oh! Are you lost too? So am I!\nWould you like to head to the arena together? I'm a little nervous going all by myself...",
+      "I'll give it everything I've got, so please fight alongside me!\nIf the two of us stick together, I'm sure we'll be just fine!"
+    ],
+    "human_female_normal": [
+      "Hey, are you heading to the arena too?\nTwo is way better than one, right? Come on, let's go together!",
+      "I'm not holding back—I'm going all out!\n—So you better give it everything you've got too!"
+    ],
+    "human_female_fighter": [
+      "Heading for the arena as well, I see. You've got a sharp, determined look in your eyes.\n—If you're willing, let's watch each other's backs. Come with me!",
+      "No matter how fierce the opponent, my fists and fighting spirit will never break.\nNow let's march straight ahead and claim victory head-on!"
+    ],
+    "human_female_assassin": [
+      "...\n...Follow me. ...The arena is this way.",
+      "...No needless chatter.\n...Fight, and you'll understand."
+    ],
+    "human_female_sexy": [
+      "Hehe, all alone in a place like this? You poor thing.\n—Say, won't you come with me? I'll take you somewhere terribly fun.",
+      "Inside the arena, my charm is my deadliest weapon.\nI'll make a captive of you too... Hehe."
+    ],
+    "devil": [
+      "Gyahaha! Look at that helpless little face all on your own!\nRelax, I ain't gonna eat ya. ...Let's go tear up the arena together!",
+      "Watching folks sink into despair is my favorite pastime!\nI'll have enough fun for the both of us! Gyahaha!"
+    ],
+    "undead": [
+      "...Traveler of the underworld. Are you too a wandering soul?\n—Come with me. A place of rest awaits within the arena.",
+      "It is on the field of battle that the border between the living and the dead grows blurred.\n...Fear not. I am by your side."
+    ],
+    "stone": [
+      "...Even unmoving stone... holds a will.\n...Come together. Show... unbreakable might.",
+      "...Crushing silence. ...That is my weapon.\n...In the arena... I prove it."
+    ],
+    "machine_old": [
+      "[DETECTED] Lost human confirmed. Activating navigation mode.\n—Guiding route to the arena. Please accompany this unit.",
+      "[OUTPUT 40%] Transitioning combat protocols to standby.\nExecuting target escort mission... in parallel."
+    ],
+    "machine_new": [
+      "Calculation complete: Your probability of reaching the arena alone is 12.3%.\nHow inefficient. —I'll guide you there. Be grateful.",
+      "Team up with me, and our win rate jumps to 94.7%.\nAllow me to demonstrate next-gen performance."
+    ],
+    "giant": [
+      "Guhahaha! Look at this little ant wandering off all lost!\nSquashing you can wait—first, let's go raise hell in the arena!",
+      "Shocked by my size? Hah, get used to it!\nOnce we hit the arena, I'll laugh even louder! Guhahaha!"
+    ],
+    "sword": [
+      "...My blade sensed the aura of battle.\nAre you too one who seeks to hone your edge? —Let us walk together.",
+      "The arena is a worthy trial to test the sharpness of my swordsmanship.\n—There is nothing I cannot sever. Steel yourself accordingly."
+    ],
+    "magic": [
+      "Oh my, it seems the earth's mana has brought an unfamiliar traveler my way.\nI'll escort you to the arena. —Allow me to show you my sorcery.",
+      "Everything unfolding just as calculated—that is how I fight.\nNow, become part of my spell formula as well. Heh."
+    ]
+  }
+}

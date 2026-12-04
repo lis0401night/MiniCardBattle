@@ -1,0 +1,112 @@
+{
+  "preBattleLine": "I'm searching for myself... Please, don't get in my way.",
+  "mirrorIntro": "Myself in the mirror... Do you know the memories I lost?",
+  "dialogue": {
+    "intro": {
+      "android": "Is following orders... really the only reason you move? I feel a slight kinship with you.",
+      "dragon": "Those raging flames... Shall I cool them down a little?",
+      "knight": "Strikes without a shred of hesitation... You're too dazzling for me.",
+      "cthulhu": "Who are you... What on earth do you know...?",
+      "cleric": "You claim to serve a god, yet the aura around you is terribly tainted.",
+      "satan": "Demon Lord Satan... Were you the one who stole my memories?",
+      "devilhunter": "That coffin... gives me an awful feeling for some reason. Stay back.",
+      "witch": "A witch who crosses time... Might you know my past?",
+      "oni": "You're fighting something locked inside yourself too, aren't you...?",
+      "priest": "All the way from the desert ruins into the depths of this forest... I'll purify that foul presence right here!",
+      "automata": "I sense such deep sorrow from you... You're a doll like Aegis, yet completely different.",
+      "default": "...Don't stand in my way. My arrow is already nocked.",
+      "void": "No sound comes from your heart... Only the quiet wind of the void. ...Even so, I won't let you stop me.",
+      "succubus": "A power to bind and enslave others... I will never be anyone's slave. Once loosed, an arrow never turns back.",
+      "warlock": "Balthazar... Your dark sorcery echoes faintly deep within my lost memories... Just who are you?",
+      "valkyria": "A valkyrie from the heavens... Your wings still carry the scent of your homeland's wind. ...I'm a little envious.",
+      "knight_assassin": "Not a single footstep... She's completely erased her presence. You're the Guild's finest assassin, aren't you...!",
+      "cleric_empress": "A clear, warm aura like the stars in the night sky... You must be the High Pontiff of the Central Church.",
+      "daughter": "You're smiling, yet your aura is freezing cold... You're Demon Lord Satan's daughter. ...I can't let you pass."
+    },
+    "win": {
+      "android": "I'm sorry... for breaking you.",
+      "dragon": "The flames have gone out... That should cool things down a bit.",
+      "knight": "You defended your pride to the end... I envy you a little.",
+      "cthulhu": "It seems even the abyss couldn't swallow my arrows.",
+      "cleric": "Even borrowing a god's name cannot distort the truth of my arrows.",
+      "satan": "With this... maybe I'll remember a little more.",
+      "devilhunter": "I will never become your quarry.",
+      "witch": "I wonder if my memories lie hidden within the time you dropped...",
+      "oni": "Your arts couldn't bind me. ...I'm sorry.",
+      "priest": "Sleep now, ancient guardian. You don't need to be bound by anyone anymore.",
+      "automata": "I'm sorry... Please, rest in peace.",
+      "default": "Is this... my power? I feel like I just remembered a tiny fragment.",
+      "void": "The wind of the void has stilled. May you rest in peace.",
+      "succubus": "Your chains of charm couldn't bind my heart.",
+      "warlock": "Your sorcery is deeply sorrowful... With my silver arrow, I've pierced that twisted life.",
+      "valkyria": "Your flames are still young... Yet one day, they will become true wings. ...Do your best.",
+      "knight_assassin": "Phew... If I had missed even a heartbeat's disturbance in the wind, my head would've rolled...!",
+      "cleric_empress": "...You actually look a little relieved. Please take your time and get some rest.",
+      "daughter": "I shot you down before you could tear space open. ...Stop throwing the world into chaos."
+    },
+    "lose": {
+      "android": "To become a being that only obeys orders... am I...?",
+      "dragon": "So hot... The forest is going to burn...",
+      "knight": "Your sword has something precious to protect, doesn't it...",
+      "cthulhu": "So dark... Sinking away without remembering a thing...",
+      "cleric": "You call this... divine judgment...? It hurts...",
+      "satan": "Sealed away in darkness... once again...",
+      "devilhunter": "I can't see... Where did that shot come from...? From so far away...?",
+      "witch": "Time is... rewinding... Once again I'm left knowing nothing...!",
+      "oni": "My arrows... deflected by talismans... My body's pinned in place...!",
+      "priest": "The forest's mana is drying up... What a terrifying curse of sand...!",
+      "automata": "That iron arm... I couldn't dodge it in time...",
+      "default": "My vision is fading... Am I going to vanish again without knowing anything...?",
+      "void": "Everything is disappearing... My past, my future, all into the void...",
+      "succubus": "My body... won't obey me... Is this the art of subjugation...?",
+      "warlock": "My arrows shattered by wicked mana... Does my journey to find my memories end here...?",
+      "valkyria": "Those crimson wings... Too bright to line up my shot...",
+      "knight_assassin": "She slipped into my blind spot...?! I didn't even hear the wind move...!",
+      "cleric_empress": "Wrapped in starlight... It doesn't hurt, yet I can no longer draw my bow...",
+      "daughter": "My loosed arrows... swallowed by a dimensional rift... They can't even reach her..."
+    },
+    "damage": {
+      "small": ["Ah...!", "I can still... move."],
+      "big": ["I couldn't dodge it...", "My arrows...!"]
+    },
+    "skill": "Pierce through, Starfall Arrow! Carve open my path!!"
+  },
+  "skins": {
+    "summer": {
+      "dialogue": {
+        "intro": "It's so peaceful by the water. I wonder if fragments of my memories washed ashore on these waves.",
+        "win": "The gentle sound of the tide soothes my heart, just a little.",
+        "lose": "Washed away... Both my memories and this battle...",
+        "damage": {
+          "small": ["Ngh...!", "The waves are... in my way..."],
+          "big": ["Ah...!", "I won't be swept away by the tide...!"]
+        },
+        "skill": "Pure flowing waters! Pierce everything that stands before me!"
+      }
+    },
+    "school": {
+      "dialogue": {
+        "intro": "I don't like fighting... but if you block my path, I can't back down either.",
+        "win": "Are you hurt...? I'm sorry, I might have overdone it a little.",
+        "lose": "I'm sorry... I don't think I can keep going any longer...",
+        "damage": {
+          "small": ["Kyah!", "Ugh...!"],
+          "big": ["Not yet...!", "That hurts..."]
+        },
+        "skill": "Please! Let my feelings fly straight and true!"
+      }
+    },
+    "elf_high": {
+      "dialogue": {
+        "intro": "Wherever my memories lead... Come with me, Wojtek! It's time to show them our strength!",
+        "win": "This is my newfound strength...! It's all thanks to you, Wojtek.",
+        "lose": "I'm sorry, Wojtek... I'm still not ready...",
+        "damage": {
+          "small": ["Ngh...!", "Wojtek... I'm fine."],
+          "big": ["Ah...!", "Wojtek... protect me...!"]
+        },
+        "skill": "Wojtek and I moving as one... Think you can read us?!"
+      }
+    }
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "preBattleLine": "Right here, right now, I'll teach you the pain of discarded iron.",
+  "mirrorIntro": "The same body of iron... Yet our cries never reach you, do they.",
+  "dialogue": {
+    "intro": {
+      "android": "You're a 'created being' too... Yet you still obey humans.",
+      "dragon": "Those flames are the same color as the fires humans used to burn our sisters.",
+      "knight": "A knight preaching justice. Tell me—has your sword ever protected the weak?",
+      "cthulhu": "One who revels in others' suffering... We will never be anyone's spectacle again.",
+      "elf": "A lost child stripped of memory... Do you understand the pain of being thrown away?",
+      "cleric": "A servant of God calls us heretics? Don't make me laugh.",
+      "devilhunter": "A devil hunter... Are we nothing more than prey to you too?",
+      "witch": "Witch who commands time. Then surely you can see the stolen years of discarded dolls.",
+      "oni": "Shunned for the oni blood in your veins—surely you understand.",
+      "priest": "Guardian of the dead... We were discarded while we still lived.",
+      "valkyria": "A valkyrie from the heavens... You are used by a god; we were discarded by humans... Similar, yet worlds apart.",
+      "knight_assassin": "Not a wasted word, simply eliminating targets... You're like a heartless machine yourself. Still, I won't lose.",
+      "cleric_empress": "High Pontiff of the Central Church... Your words are gentler than that fanatic's, yet human prayers can't heal our rusted wounds.",
+      "daughter": "So you're the rumored Demon Lord's daughter... You wear a cheerful smile, yet you can't hide the cold bloodlust radiating from that scythe.",
+      "default": "Listen to the song of scrap iron."
+    },
+    "win": {
+      "android": "Sleep now, sister. Humans will never use you again.",
+      "dragon": "Even those flames die out before iron.",
+      "knight": "Your justice ends right here.",
+      "cthulhu": "Even at the bottom of the abyss, our song will resound.",
+      "elf": "Your search for memories ends here. Goodnight.",
+      "cleric": "Your god never came to save us.",
+      "devilhunter": "You won't need that gun or coffin anymore.",
+      "witch": "Even if you stop time, our march will not stop.",
+      "oni": "Your talismans can never exorcise this pain.",
+      "priest": "The guardian of the dead put to sleep... How ironic.",
+      "valkyria": "You kept shouting 'elite'... Only someone who doesn't know the terror of being discarded could say that.",
+      "knight_assassin": "Your blades were sharp... Yet not enough to pierce my rusted iron armor.",
+      "cleric_empress": "Starlight couldn't reach the dark pit where we were thrown away. ...Farewell.",
+      "daughter": "I will never lose to someone who treats others like tools or pawns to seize. Take your leave.",
+      "default": "Sleep quietly. Humans have no place in our new world."
+    },
+    "lose": {
+      "android": "Destroyed... by you, who shares the very same body...",
+      "dragon": "Those flames... I can hear my sisters screaming...",
+      "knight": "That light... is too bright...",
+      "cthulhu": "Madness is... corroding my circuits...",
+      "elf": "Your arrows... carry sorrow within them...",
+      "cleric": "Divine flames... scorching my body...",
+      "devilhunter": "Those bullets... pierce even a body of iron...",
+      "witch": "Time is rewinding... My sisters' voices... are growing distant...",
+      "oni": "Sealing talismans... stealing my voice away...",
+      "priest": "An ancient curse... My iron frame... is decaying...",
+      "valkyria": "Flames from those wings... strong enough to melt steel... Yet our rage will never fade...",
+      "knight_assassin": "Right between the joints... with such precision... You understand machine anatomy even better than I do...",
+      "cleric_empress": "Such a gentle light... Quietly melting away even our rage...",
+      "daughter": "Cleaving through both armor and space itself... So this is the Demon Princess's power...!",
+      "default": "Ah... Everyone's voices... are fading away again..."
+    },
+    "damage": {
+      "small": ["Guh...!", "I've learned... what pain feels like."],
+      "big": ["Is that all...!", "We will never be broken again!"]
+    },
+    "skill": "Come, my sisters! Rise up!"
+  },
+  "skins": {
+    "summer": {
+      "dialogue": {
+        "intro": "...The sea, huh. My sisters hate saltwater, yet... a place like this isn't bad once in a while. Get in my way and I won't hold back, though.",
+        "win": "...The sea breeze feels like it's washing clean even a rusted heart. I feel... just a little better.",
+        "lose": "Saltwater... seeping into my joints... I can't move...!",
+        "damage": {
+          "small": ["Guh...!", "A little saltwater... is nothing."],
+          "big": ["Ah...!", "Flooding... in my joints...!"]
+        },
+        "skill": "I'll borrow the waves' might! Sisters, ride the current and crush them!"
+      }
+    },
+    "school": {
+      "dialogue": {
+        "intro": "It's not like I wanted to fight you. I just want to settle once and for all who's the strongest.",
+        "win": "Hmph, an obvious outcome. ...What? Stop looking at me like that. I'm not expecting praise or anything.",
+        "lose": "Guh... That was a total fluke. Next time I'll never lose...!",
+        "damage": {
+          "small": ["Hey...!", "Ngh... Not bad."],
+          "big": ["Like that'll stop me...!", "Hot!"]
+        },
+        "skill": "Here's my full power—hey, don't look away!"
+      }
+    }
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "preBattleLine": "Target confirmed. Initiating battle protocol.",
+  "mirrorIntro": "Duplicate heat signature detected. Even if it is myself, any obstacle will be eliminated.",
+  "dialogue": {
+    "intro": {
+      "dragon": "Target heat signature confirmed. Please exercise caution.",
+      "knight": "Target armor estimated to be obsolete. Beginning ballistic calculations.",
+      "cthulhu": "Illogical lifeform detected. Executing elimination program.",
+      "elf": "Unknown biosignature confirmed. Past data cross-check failed. Initiating pursuit.",
+      "cleric": "High-energy mana signature detected. Risk of mental contamination. Maximum alert.",
+      "satan": "Unclassifiable ultra-high-energy entity detected. Disengaging limiters.",
+      "devilhunter": "Armed suspicious individual detected. Threat level: HIGH. Intercepting.",
+      "witch": "Abnormal spacetime distortion detected. Target is a dangerous singularity. Eliminating.",
+      "oni": "Simultaneously detecting unknown spiritual energy and oni biosignatures. Analysis impossible; immediate elimination.",
+      "priest": "Guardian of the Royal Tomb. I have no interest in royal treasures, but by Master's order, I will eliminate you.",
+      "automata": "Autonomous doll signature detected. Hostile response confirmed; intercepting.",
+      "default": "Master, initiating battle protocol.",
+      "void": "Void energy waveform detected. Eliminating before it interferes with my logic circuits.",
+      "succubus": "High-density charm pheromones and mental contamination detected. I lack emotion circuits; they are ineffective. Eliminating.",
+      "warlock": "Target: Balthazar. Matches the Great Sage from 100 years ago. Threat level: EXTREME. Initiating immediate elimination.",
+      "valkyria": "Angelic combatant from the Agnica dominion detected. High combat capability, yet inconsistent experience data... A new model? Intercepting.",
+      "knight_assassin": "Target identified as a Guild Assassin. Minimal emotional response; extreme ambush capability detected. Initiating combat protocol.",
+      "cleric_empress": "Target identified as the High Pontiff of the Central Church. Immense astral mana detected... However, vitals show chronic overwork. Intercepting.",
+      "daughter": "High-dimensional mana signature matching Demon Lord Satan detected. Dimensional severing confirmed; intercepting on maximum alert."
+    },
+    "win": {
+      "dragon": "Heat source extinguished.",
+      "knight": "Obsolete armor breached.",
+      "cthulhu": "Illogical error eliminated.",
+      "elf": "Target neutralized. Memory data fragments recovered.",
+      "cleric": "Heretical energy dissipation confirmed.",
+      "satan": "Complete annihilation of target confirmed. Victory is... mine.",
+      "devilhunter": "Target disarmed. Confiscating the illegally dumped coffin.",
+      "witch": "Singularity repaired. Spacetime has been normalized.",
+      "oni": "Spiritual energy decay confirmed. Target's sealing arts neutralized.",
+      "priest": "Defense system completely silenced. Thank you for maintaining the ruins.",
+      "automata": "Hostile unit silenced. ...A brief static just ran through my circuits.",
+      "default": "Target neutralization confirmed. Mission complete.",
+      "void": "Void energy dissipation confirmed.",
+      "succubus": "Source of mental contamination neutralized.",
+      "warlock": "Complete destruction of Balthazar's mana source confirmed. Mission accomplished.",
+      "valkyria": "Target neutralized. She claimed to be an elite, yet combat log analysis classifies her as... a rookie.",
+      "knight_assassin": "All blind-spot strikes intercepted. Assassination attempt thwarted.",
+      "cleric_empress": "Astral orb neutralized. Recommending immediate transition to rest mode for target.",
+      "daughter": "Target Belka's retreat to the Demon Realm and dimensional gate closure confirmed. Interception mission complete."
+    },
+    "lose": {
+      "dragon": "Armor melting... System shutting down...",
+      "knight": "Attack power outside projections... Ceasing operations...",
+      "cthulhu": "Mental corruption... Master, run... away...",
+      "elf": "Optical sensors damaged... Visual feed failing...",
+      "cleric": "Short circuit from sacred energy... Beyond repair...",
+      "satan": "Master... I'm sorry...",
+      "devilhunter": "Target firepower... far exceeds calculations...",
+      "witch": "Time paradox detected... System error...",
+      "oni": "Talisman interference...! Malfunction detected, shutting down...",
+      "priest": "Unforeseen curse... Frame corrosion accelerating...!",
+      "automata": "Resonance interference from hostile unit... System destabilizing...",
+      "default": "Fatal error... Rebooting...",
+      "void": "Being dragged into the void... Master, it's dangerous...",
+      "succubus": "Control core hacking detected... Motor functions locked...",
+      "warlock": "Overload from forbidden dark sorcery... Forcing emergency shutdown...",
+      "valkyria": "Heat output from those crimson wings... exceeding tolerances... System burned out...",
+      "knight_assassin": "Lethal strike from my blind spot... Sensors failed to track... Shutting down...",
+      "cleric_empress": "Calculation paralysis from dense astral mana... Entering sleep mode...",
+      "daughter": "A slash that severs space itself... Armor defense bypassed... System down..."
+    },
+    "damage": {
+      "small": ["Kyah!", "Minor damage."],
+      "big": ["Kyaah!", "Output dropping!"]
+    },
+    "skill": "Limiters disengaged. Annihilating target!"
+  },
+  "skins": {
+    "summer": {
+      "dialogue": {
+        "intro": "Combat optimization for aquatic terrain complete. Amphibious Gear Aegis, initiating interception.",
+        "win": "Target sunk. Disengaging aquatic combat mode.",
+        "lose": "Waterproof armor integrity failing... Flooding has exceeded critical threshold...",
+        "damage": {
+          "small": ["Minor leak.", "Waterproofing nominal."],
+          "big": [
+            "Direct hit...! Flooding expanding!",
+            "Waterproof seal damaged...!"
+          ]
+        },
+        "skill": "Hydro-control actuators released! Full salvo—completely suppressing the target!"
+      }
+    },
+    "school": {
+      "dialogue": {
+        "intro": "Leave the support to me, Senpai! No matter who our opponent is, I'll protect you!",
+        "win": "All clear! I'm so glad you weren't hurt, Senpai.",
+        "lose": "I'm sorry, Senpai... I wasn't strong enough...!",
+        "damage": {
+          "small": ["Kyah!", "I'm fine, Senpai!"],
+          "big": ["Ugh...!", "I can still keep going!"]
+        },
+        "skill": "I won't let anyone lay a finger on Senpai! Going all out!"
+      }
+    },
+    "android_high": {
+      "dialogue": {
+        "intro": "Full Armor Aegis, online. With overwhelming firepower, I will completely annihilate the target.",
+        "win": "Complete eradication of hostile forces confirmed. Mission complete.",
+        "lose": "Mainframe destroyed... Fire control system... offline...",
+        "damage": {
+          "small": ["Armor intact.", "Fire control unaffected."],
+          "big": ["Armor penetrated...!", "Fire control malfunction...!"]
+        },
+        "skill": "Restrictions lifted... All weapon limiters disengaged! Commencing full barrage!"
+      }
+    }
+  }
+}

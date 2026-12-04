@@ -1,0 +1,488 @@
+{
+  "narrations": {
+    "announcerName": "Tournament Announcer",
+    "introNarrations": [
+      "Before you realize it, you are standing somewhere completely unfamiliar.",
+      "Modern buildings tower all around, and the passersby look strangely sleek and polished.\nHave you wandered into another world—or is this all just a dream...?",
+      "Hurried along by a girl bearing a striking resemblance to someone you know,\nyou find yourself swept away in confusion toward the tournament venue..."
+    ],
+    "introFallback": ["...", "Come on, let's take on the tournament."],
+    "venueNarration": "You arrive at the tournament venue.\nThe massive arena pulses with the electric energy of competitors gathered from across the country.",
+    "venueFallback": ["We've arrived at the venue.", "Let's give it our all."],
+    "postMatchFallback": ["We won!"],
+    "postBattleAnnounce": {
+      "1": [
+        "Round 1 is decided!",
+        "What a dazzling victory for {{winnerSchool}}! Can they carry this momentum into the next match?!"
+      ],
+      "2": [
+        "The Quarterfinals are decided!",
+        "{{winnerSchool}} advances to the Final Four! What an incredible match!"
+      ],
+      "3": [
+        "The Semifinals are decided—!",
+        "{{winnerSchool}} is heading to the Finals!! Just one step away from the championship!!"
+      ],
+      "default": [
+        "Match over!",
+        "What a phenomenal performance from {{winnerSchool}}!"
+      ]
+    },
+    "winAnnouncer": "It's all over—!!\nRight here, right now, a new champion is crowned!!",
+    "winNarration": "Thunderous cheers erupt, shaking the entire arena.",
+    "winFallback": [
+      "We did it—we're the champions!",
+      "Thank you so much for cheering us on!"
+    ],
+    "rounds": {
+      "1": "Round 1",
+      "2": "Quarterfinals",
+      "3": "Semifinals",
+      "4": "Finals",
+      "default": "Round {{round}}"
+    },
+    "preMatchAnnounce": {
+      "1": [
+        "And now, {{roundText}} begins!\nLet's see what kind of showdown unfolds right before our eyes!",
+        "First up, representing {{playerSchool}}!",
+        "And their opponent—{{enemySchool}}!",
+        "Both competitors, take your positions... Battle Start!"
+      ],
+      "2": [
+        "Up next, it's the {{roundText}}!\nFrom here on out, expect the level of play to climb even higher!",
+        "Riding a wave of momentum, it's {{playerSchool}}! Can anyone stop their hot streak?!",
+        "Standing ready to challenge them—{{enemySchool}}!",
+        "All right, players, are you ready... Battle Start!"
+      ],
+      "3": [
+        "At last, we've reached the {{roundText}}!\nThe tension inside the arena has skyrocketed in an instant!",
+        "Fighting their way all the way here—{{playerSchool}}! The Finals stage is right within reach!",
+        "Standing in their path—{{enemySchool}}! They won't yield an inch either!",
+        "With a ticket to the Finals on the line... Battle Start!!"
+      ],
+      "4": [
+        "It's finally time for the {{roundText}}!!\nThe hype in this arena has hit an all-time high!!",
+        "Battling their way through fierce rivals—{{playerSchool}}!!",
+        "And {{enemySchool}}!! Both schools have fought tooth and nail without giving an inch!",
+        "Who will claim the crown of champion... Battle Start!!!"
+      ],
+      "default": [
+        "{{roundText}} is now underway!",
+        "In this corner, {{playerSchool}}!",
+        "Facing them—{{enemySchool}}!",
+        "Both competitors, take your positions... Battle Start!"
+      ]
+    },
+    "preMatchFallbackEnemy": "Come—let's have a fair fight!",
+    "preMatchFallbackPlayer": "I won't lose!"
+  },
+  "characterDialogues": {
+    "android": {
+      "intro": [
+        "Senpai, the national tournament is finally here! We've been fine-tuning our deck for this day all along, after all.",
+        "Let's aim for the championship and give it our all together!"
+      ],
+      "venue": [
+        "What incredible energy... You can really tell this is the national tournament venue.",
+        "Don't worry, though—I'll support you every step of the way!"
+      ],
+      "postMatch": {
+        "1": [
+          "Congratulations on clearing the opening match! Your plays were flawless, Senpai!",
+          "Let's keep this momentum going and win our way straight through the next one too!"
+        ],
+        "2": [
+          "We breezed right through the second round too! I'd expect nothing less from you, Senpai!",
+          "Still, we can't let our guard down. Our next opponent is bound to be even stronger!"
+        ],
+        "3": [
+          "We made it past the Semifinals too... You're amazing, Senpai!",
+          "Next up is finally the Finals... Let's give it everything we've got! I'll back you up with all my might!"
+        ],
+        "default": [
+          "We won, Senpai!",
+          "Let's do our best in the next match too!"
+        ]
+      },
+      "win": [
+        "Every match is over... Senpai, we did it! We're the champions!",
+        "Getting to witness this moment right by your side, Senpai... It truly makes me so happy!"
+      ]
+    },
+    "dragon": {
+      "intro": [
+        "The national card game tournament is finally here! We're gonna go full-throttle aggressive—just like my guitar!",
+        "You'd better keep up with my beat too, got it?!"
+      ],
+      "venue": [
+        "Whoa, look at this massive crowd! This place is even hotter than a live club!",
+        "C'mon, let's put on the greatest jam session they've ever seen!"
+      ],
+      "postMatch": {
+        "1": [
+          "Ahaha! They couldn't keep up with our rhythm at all!",
+          "We're blasting straight to the top from here! Let's get hyped!"
+        ],
+        "2": [
+          "That opponent actually had some spine, sure, but nobody beats my ear-splitting beat!",
+          "The real show starts now! Time to crank the volume even higher!"
+        ],
+        "3": [
+          "Nailed it! Next stop: the Finals!",
+          "I'm pumped beyond belief right now! Let's ride this wave straight to the title!"
+        ],
+        "default": [
+          "Yeah! Piece of cake!",
+          "Let's bring the house down on the next stage too!"
+        ]
+      },
+      "win": [
+        "We did it!! We're the champions!!",
+        "Jamming with you was the absolute best! Tonight's after-party goes 'til dawn!"
+      ]
+    },
+    "knight": {
+      "intro": [
+        "At last, the national tournament... Not only in kendo, I shall reach the summit of card games as well!",
+        "Now is the time to show the fruits of our intense training together. Come—let us fight fair and square!"
+      ],
+      "venue": [
+        "Such razor-sharp fighting spirit it stills the very air... No, wait—it's just a card game tournament hall.",
+        "Still, in both martial arts and cards, mind, technique, and body are paramount. Steel your focus!"
+      ],
+      "postMatch": {
+        "1": [
+          "First point to us! A splendid victory.",
+          "We shall meet our next opponent with everything we have. Do not let your guard slip!"
+        ],
+        "2": [
+          "Superb form. Let us pay due respect to our opponent's valiant effort as well.",
+          "Yet from here begins the true test. Let us sharpen our blade keener still."
+        ],
+        "3": [
+          "Magnificent... That bout resonated with the very spirit of my kendo.",
+          "The path to the Finals stands open. Let us fight honorably and give our utmost to the very end!"
+        ],
+        "default": [
+          "Match decided!",
+          "All that remains is to meet the next challenger at full strength!"
+        ]
+      },
+      "win": [
+        "At long last, we stand at the pinnacle of the entire nation...!",
+        "This victory is the union of your strategy and my daily discipline. You have my deepest gratitude!"
+      ]
+    },
+    "cthulhu": {
+      "intro": [
+        "Ufufu... Tournament day is finally here. That guaranteed-victory curse ritual I dug up in the back of the clubroom... I can hardly wait to test it.",
+        "Come now, shall we cast our opponents into the depths of despair together?"
+      ],
+      "venue": [
+        "Oh my, what a lively venue. All this fervent energy... practically begs to be woven into a curse.",
+        "I wonder if we'll find an opponent worthy of being my test subject?"
+      ],
+      "postMatch": {
+        "1": [
+          "Ufufu... It seems the ritual worked like a charm. That was over in a blink.",
+          "Isn't there anyone stronger around here? I'm already looking forward to our next test subject."
+        ],
+        "2": [
+          "What a delightful expression they made... A face twisted in the dread of defeat—I don't dislike that at all.",
+          "Let's bestow an even more potent curse upon our next opponent."
+        ],
+        "3": [
+          "And with that, we're in the Finals. The power of the Seven School Mysteries has barely even begun to show.",
+          "For the final ritual... I've prepared my grandest one yet. Do look forward to it, won't you?"
+        ],
+        "default": [
+          "Oh my, surrendering already?",
+          "Let's go find our next prey."
+        ]
+      },
+      "win": [
+        "Champions... Ufufu, our utter and complete triumph. The ritual was a roaring success.",
+        "I'll even name you Vice President of the Occult Research Club. Feel honored, won't you?"
+      ]
+    },
+    "elf": {
+      "intro": [
+        "It's such a big tournament... The animals back at school are cheering us on while holding down the fort, too.",
+        "As long as I'm with you, I'm sure we can achieve something wonderful."
+      ],
+      "venue": [
+        "So this is the venue. There are so many people... It might even be livelier than a zoo.",
+        "Still, let's move forward without hesitation. Take a nice deep breath, okay?"
+      ],
+      "postMatch": {
+        "1": [
+          "I'm relieved we won our opening match safely. I hope our opponent wasn't crying...",
+          "We still have a long way to go, but... let's take it one step at a time."
+        ],
+        "2": [
+          "I feel like our opponents are gradually getting stronger...",
+          "We'll be fine, though. Let's hop right through as lightly as a little rabbit!"
+        ],
+        "3": [
+          "I can hardly believe we've made it this far...",
+          "Just a little more... Let's do our very best together right to the end!"
+        ],
+        "default": [
+          "I'm so glad we won.",
+          "Let's take a quick breather, then give our next match our best too."
+        ]
+      },
+      "win": [
+        "We really did it—we actually won the championship...!",
+        "It's all thanks to how hard we practiced together. Once we get back, I'll have to tell all the animals the good news!"
+      ]
+    },
+    "cleric": {
+      "intro": [
+        "Don't you dare get carried away just because it's a tournament! The time has come to show the entire nation the fruits of my special instruction.",
+        "If you so much as think about losing in the first round... you already know what awaits you, don't you?"
+      ],
+      "venue": [
+        "Every last competitor here looks wonderfully fun to torment—ahem, to educate...",
+        "I'll whip every single one of them into shape myself!"
+      ],
+      "postMatch": {
+        "1": [
+          "Only the expected outcome. Someone trained under my personal guidance could hardly lose.",
+          "Let's make our next opponent feel the full weight of my curriculum too!"
+        ],
+        "2": [
+          "Our opponent's plays were hopelessly soft. An effortless victory!",
+          "The next one should put up a bit more of a fight, though. Slip up and I won't forgive you."
+        ],
+        "3": [
+          "And now even the Semifinals are behind us.",
+          "Now that we've come this far, I'll accept nothing less than the championship! Don't lose focus for a second!"
+        ],
+        "default": ["Well, not half bad.", "Stay sharp for the next match too!"]
+      },
+      "win": [
+        "Splendid! We schooled every last opponent and claimed the championship!",
+        "Nobody knows how hard you worked better than I do. Just for today, I'll grant you a special exemption from homework!"
+      ]
+    },
+    "devilhunter": {
+      "intro": [
+        "A card tournament, huh... Don't get the wrong idea—I'm only tagging along because the prize money's good.",
+        "Drag me down and I won't hesitate to knock some sense into you."
+      ],
+      "venue": [
+        "Way too many people in here—it's getting on my nerves...",
+        "Let's hurry up, wipe the floor with everyone, grab the cash, and head home."
+      ],
+      "postMatch": {
+        "1": [
+          "Yeah, about what I figured. So easy I'm practically yawning.",
+          "Move it, on to the next one. I hate wasting time."
+        ],
+        "2": [
+          "Finally ran into someone with a bit of grit. Still nowhere near my league, though.",
+          "Barely broke a sweat. I'll serve the next chump the exact same beating."
+        ],
+        "3": [
+          "Hmph, guess the competition actually gets decent once you climb this far.",
+          "Finals up next? Let's wrap this up fast and collect our payout."
+        ],
+        "default": [
+          "Yeah, yeah, we won.",
+          "Next up, next up. Let's get this over with already."
+        ]
+      },
+      "win": [
+        "Champions... Huh, guess you're not half bad yourself.",
+        "A deal's a deal—we split the prize money fifty-fifty. You're treating me on the way home, though."
+      ]
+    },
+    "witch": {
+      "intro": [
+        "Sigh... Why do I have to enter a tournament with you anyway, Senpai?",
+        "Can't we just lose quick and go play video games at your place instead...?"
+      ],
+      "venue": [
+        "It's packed and way too loud... I already wanna go home.",
+        "C'mon, let's just wing it and wrap this up fast."
+      ],
+      "postMatch": {
+        "1": [
+          "Wait, we actually won? ...Well, I guess they were weak enough to beat on autopilot.",
+          "Let's just head home already... Wait, there's more?"
+        ],
+        "2": [
+          "Sigh... This thing still isn't over? What a pain...",
+          "...Well, since we've come this far, I guess I'll half-heartedly stick it out to the end with you."
+        ],
+        "3": [
+          "There's STILL another round?! This is seriously such a drag...!",
+          "...Still, after dragging myself all the way here... losing now would actually tick me off."
+        ],
+        "default": [
+          "Sigh... I'm exhausted.",
+          "I just want this to end already..."
+        ]
+      },
+      "win": [
+        "Finally... it's finally over! I couldn't care less about winning the title.",
+        "Freedom at last! Come on, we're heading straight home—not a second to lose!"
+      ]
+    },
+    "oni": {
+      "intro": [
+        "Even in a card game tournament, rules and manners are absolute!",
+        "Anyone caught cheating or stalling will face strict disciplinary action by my own hand!"
+      ],
+      "venue": [
+        "No running in the hall! Take your trash home with you! ...Honestly, public order is in complete shambles.",
+        "Now then—let us compete fairly and squarely!"
+      ],
+      "postMatch": {
+        "1": [
+          "A messy uniform reflects a messy mind! You could see the hesitation right in their plays, too.",
+          "In our next match as well, we shall compete in the spirit of fair play!"
+        ],
+        "2": [
+          "Their manners were commendable, yet still no match for mine.",
+          "This tournament is a prime opportunity to restore proper discipline. Onward to the next match at full strength!"
+        ],
+        "3": [
+          "Justice always prevails! We have cleared the Semifinals as well!",
+          "The stage of the Finals... Let us put on a match worthy of serving as an example to every school!"
+        ],
+        "default": [
+          "Let us not grow complacent in the next match either.",
+          "Uphold the rules, and fight fair and square!"
+        ]
+      },
+      "win": [
+        "An exemplary performance! Claiming the championship while upholding every last rule fills me with pride!",
+        "As a member of the Disciplinary Committee, it has been an honor fighting alongside you."
+      ]
+    },
+    "priest": {
+      "intro": [
+        "...A tournament... Japanese card games are fascinating...",
+        "...Understood. I will simply do what I can..."
+      ],
+      "venue": [
+        "...So many people... A little suffocating...",
+        "...Still, with you here... I am fine..."
+      ],
+      "postMatch": {
+        "1": [
+          "...We won... Japanese players are strong...",
+          "...Even so... I will not lose yet..."
+        ],
+        "2": [
+          "...These card combos... so much to learn...",
+          "...Next match too, I will try my best... with you..."
+        ],
+        "3": [
+          "...One more win... and then the Finals...",
+          "...I refuse... to lose..."
+        ],
+        "default": ["...It is over...", "...Moving on..."]
+      },
+      "win": [
+        "...Champions... We really won...?",
+        "...Thank you. Japanese card games were... truly fun..."
+      ]
+    },
+    "automata": {
+      "intro": [
+        "I heard you're entering the card game tournament! Well, I signed up right alongside you!",
+        "...What's with that clueless look? I'm the one who gets to beat you, so I won't allow you to lose to anyone else."
+      ],
+      "venue": [
+        "There really are this many people here... Unlike the machines in the lab, humans are so noisy.",
+        "...Though I guess I don't completely hate this energy. ...Did you hear that? I was just talking to myself."
+      ],
+      "postMatch": {
+        "1": [
+          "Hmph, about what I expected. Not bad for a first opponent.",
+          "Your plays? ...Passable, I suppose. That wasn't a compliment, okay?"
+        ],
+        "2": [
+          "Finally someone with a bit of bite. Still well within my calculations, though.",
+          "...Our coordination feels like it's starting to click, just a tiny bit. ...No, must be my imagination. Definitely my imagination."
+        ],
+        "3": [
+          "Once you get this far, even our opponents' deckbuilds are fairly logical.",
+          "Just one step from the Finals... If we lose here, I'll never be able to face everyone back at the academy. ...I-it's not for your sake or anything—it's a matter of my pride!"
+        ],
+        "default": ["We won.", "Hurry up—on to the next match."]
+      },
+      "win": [
+        "Champions... We did it. Look—told you my theory was flawless, didn't I?",
+        "...Hey. ...Don't expect me to say 'thank you' or anything. Still... if it hadn't been with you, maybe I wouldn't have made it this far. ...Didn't catch that? Tough luck, because I'm not saying it twice."
+      ]
+    },
+    "valkyria": {
+      "intro": [
+        "The national card game tournament? Hmph, with me on board, it's obviously a total breeze! Track or cards, an elite is always an elite!",
+        "Just make sure you don't drag me down, okay?! ...I-it's not like I'm happy to be teaming up with you or anything!"
+      ],
+      "venue": [
+        "Whoa, what a huge crowd...! ...Wh-what?! I-I'm not intimidated at all! I'm an elite—something like this couldn't possibly faze me!",
+        "We're gonna crush everyone and snatch that championship in no time! Try to keep up with me!"
+      ],
+      "postMatch": {
+        "1": [
+          "Hah, that was so easy I nearly yawned! Getting a taste of true elite skill yet?!",
+          "Come on, quit spacing out and prep for the next round! I hate being kept waiting!"
+        ],
+        "2": [
+          "Huh? This is still all they can throw at us? I'm not even getting a chance to show off how elite I am!",
+          "...W-well, okay, they put up a bit more of a fight than the last one. Still, bring on someone stronger next!"
+        ],
+        "3": [
+          "W-we did it! We're in the Finals! S-see?! Told you I'm an elite, didn't I?!",
+          "...Just one more... Now that we've come this far, anything less than first place is out of the question! Get your head in the game!"
+        ],
+        "default": [
+          "Hmph, they weren't even a challenge for me!",
+          "Quit dragging your feet—on to the next match! Nothing's stopping us 'til we take the crown!"
+        ]
+      },
+      "win": [
+        "Ch-champions... WE'RE the champions!! Look! That proves once and for all that I'm an elite!!",
+        "...Ugh... my eyes are just sweating... I-I'm not crying! I'm just so happy my body temperature spiked, okay...! ...This is your fault—all your fault...!"
+      ]
+    },
+    "daughter": {
+      "intro": [
+        "Hey, hey! I tried out that card game you like, got totally hooked, and signed up for the tournament on impulse!",
+        "I literally just started playing, so I'm counting on you to back me up today, okay?"
+      ],
+      "venue": [
+        "Whoa, nationals seriously pack a massive crowd! Now I'm getting super hyped!",
+        "With you right beside me, this'll be a total breeze! C'mon, let's roll!"
+      ],
+      "postMatch": {
+        "1": [
+          "Woohoo, Round 1 cleared! Winning right after picking up the game is the absolute best!",
+          "All thanks to your advice, huh! Let's keep rolling right into the next one!"
+        ],
+        "2": [
+          "Whew, that last opponent was actually pretty tough! Still had a total blast, though!",
+          "Who knew card games could be this addictive? Bet I can play even better next round!"
+        ],
+        "3": [
+          "Wait, no way—we're seriously in the Finals already?!",
+          "Since we made it this far, might as well ride the hype all the way to the title! Keep backing me up to the very end, okay?"
+        ],
+        "default": [
+          "Easy peasy, one more down!",
+          "Let's keep this streak going and win the next one too!"
+        ]
+      },
+      "win": [
+        "Kyaaah, we seriously won the whole tournament!!",
+        "...Just kidding♪ That whole 'I just started playing' bit? Total lie. ...Hey, you'll keep playing with me from now on too, right?"
+      ]
+    }
+  }
+}

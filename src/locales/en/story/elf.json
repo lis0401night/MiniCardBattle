@@ -1,0 +1,464 @@
+{
+  "storyIntro": [
+    "The chill of softly falling snow and the gentle warmth of a hand brushing your cheek slowly draw you back to consciousness.",
+    "Why you lay collapsed in a snowy forest—and even the memory of who you are—had been completely lost.",
+    "Blinking your eyes half-open, you find yourself in a world blanketed entirely in silver-white.",
+    "Looking up, you realize your head is resting on the lap of a lovely elven girl.",
+    "Holding an exquisite silver bow close at her side, she peers down into your face with a look of quiet worry.",
+    "Ah... you're awake. Thank goodness... I didn't know what I would do if you never opened your eyes again.",
+    "I found you lying unconscious in the snow, so I stayed right here watching over you.",
+    "...Tell me, do you remember who you are?",
+    "...I see. You've lost your memories too, haven't you. Truth is... so have I.",
+    "Who I am, where I came from... I can't recall a single thing...",
+    "Yet it's strange. I can feel a remarkably warm, pure flow of mana streaming in from your soul—almost like a path-link between our souls...",
+    "Since we've both lost our memories, if you don't mind... would you travel with me on a journey to find them?",
+    "If you'll guide me, then with this silver bow and my Starfall Arrow, I promise I will carve open the path ahead of you!",
+    "I feel as though the forest wind is softly calling out to us. Come with me—let's go find our lost memories together!",
+    "The silver bow hums with a faint resonance as swirling snowflakes drift around the two of them like a quiet blessing.",
+    "Their first step out of the silver-white forest heralds the beginning of a journey bound to both their forgotten pasts and the fate of the world."
+  ],
+  "playerTalks": {
+    "1": [
+      "Phew... That bout ended safely. Thanks to your clear guidance, my arrows flew straight and true without a shred of hesitation.",
+      "From here on as well, I'll place my trust in you and press forward. Let's walk softly and keep our eyes sharp."
+    ],
+    "2": [
+      "No matter how formidable the foe, none can escape my silver bow and Starfall Arrow—not when I draw them to protect you.",
+      "Aren't you feeling a little tired? Please don't push yourself too hard. I'll match your pace, so let's walk slowly together."
+    ],
+    "3": [
+      "With every battle we fight, I feel this silver bow becoming more and more an extension of my fingertips. That's all thanks to the bond we share.",
+      "...Wait. The air ahead has grown heavy and stagnant. I sense an ominous presence... Please stay behind me."
+    ],
+    "4": [
+      "Demon Lord Satan's full resurrection... I will never let him plunge this world into despair.",
+      "With this silver bow and my Starfall Arrow, I will pierce straight through that wicked darkness.",
+      "Let's go. Onward toward the Demon Lord's Castle."
+    ],
+    "5": [
+      "The miasma blanketing this great forest... it carries such a cold, sorrowful scent.",
+      "It's suffocating, I know, but I'll clear the miasma around you with my arrows of wind.",
+      "We can't afford to stop here. Let's hurry onward so we can restore this world to the beauty it once held."
+    ],
+    "6": [
+      "We've finally reached the front gates of the Demon Lord's Castle. This swirling vortex of sinister miasma... it's all too fitting for the stronghold of evil.",
+      "Beyond here lies true danger. Please never leave my side—trust in me and stay close."
+    ],
+    "7": [
+      "Xenon, Knight of the Void, has vanished... The waves of nothingness he unleashed were overwhelming, yet my silver arrow pierced right through his darkness.",
+      "Still, from even deeper inside, another presence is drifting toward us—something bewitching and heavy... Please stay on your guard."
+    ],
+    "8": [
+      "I've struck down Viola, Queen of Servitude. Those seductive chains of charm could never bind my quiet heart or my silver bow.",
+      "Even so... I can still sense the aura of stagnant, wicked sorcery rising from deeper within.",
+      "Let's proceed carefully."
+    ],
+    "9": [
+      "We've vanquished Balthazar, Dark Overlord. Even his ruthless sorcery fell before my silver arrow.",
+      "Only Demon Lord Satan remains now. This is the final battle that will decide the fate of the world—and I will fight alongside you until the very end."
+    ],
+    "10": [
+      "We did it... We finally defeated Demon Lord Satan! The miasma shrouding the sky has cleared, and warm sunlight is pouring down over the forest...",
+      "Being guided by the finest partner I could ever ask for has made me truly happy. From the bottom of my heart, thank you for believing in my silver bow."
+    ]
+  },
+  "storyDialogues": {
+    "android": {
+      "early": {
+        "pre": [
+          "I am Aegis. Transitioning to a live-combat stress-endurance test. Elven archer over there, I request a match.",
+          "I'm Lina. I don't really understand machines, but let me test whether the magic arrows loosed from my silver bow can pierce that armor.",
+          "Calibrating target's biological vitals and magic-energy trajectory. Commencing resistance test. Whenever you are ready.",
+          "It doesn't matter how thick your armor is. Right here and now, I'll prove there's nothing my arrows can't pierce."
+        ],
+        "post": [
+          "System error... Core armor breach from magic-piercing arrow detected. Remarkable marksmanship performance.",
+          "Your armor was astonishingly tough and sturdy too—it surprised me a little. Let's both keep on with our journeys."
+        ]
+      },
+      "late": {
+        "pre": [
+          "I am Aegis! To eliminate Demon Lord Satan, I am disengaging all limiters and continuing my advance.",
+          "All who obstruct my path will be eliminated!",
+          "Wait, Aegis! Your drive circuits are making awful noises, and your armor is falling apart!",
+          "You're seriously planning to march into the Demon Lord's Castle like that?!",
+          "To prevent the collapse of the world, this unit's survival is deemed expendable. Stand aside!",
+          "Don't treat your own body so recklessly!",
+          "I can't just stand by and watch you break beyond repair. I'll stop you with my arrow!"
+        ],
+        "post": [
+          "Total actuator lock... Further operation is... impossible...",
+          "Aegis, your actuators have completely locked up—you can't even move anymore.",
+          "If you push any further, you'll be reduced to scrap.",
+          "Please, stay right here, cool down your systems, and let your wounds mend. I promise we'll be the ones to bring down the Demon Lord."
+        ]
+      }
+    },
+    "dragon": {
+      "early": {
+        "pre": [
+          "I'm Ignis! What's your deal, some forest archer? Don't tell me you actually think you can beat my dragon greataxe and flames!",
+          "I'm Lina. Ignis, let me spar with you and see firsthand just how fierce your dragon greataxe and blazing flames really are.",
+          "Fine by me! I admire the guts, so I'll give you an all-out training session with my flames! Watch out you don't get roasted to a crisp!",
+          "Thank you. With my silver bow and Starfall Arrow, I'll shoot straight through those scorching flames of yours."
+        ],
+        "post": [
+          "No way... My flames got shot straight through...? Okay, I lose fair and square—you're seriously strong.",
+          "Your flames were unbelievably fierce too—they really caught me off guard. Let's both continue our journeys."
+        ]
+      },
+      "late": {
+        "pre": [
+          "I'm Ignis! I'm on my way to beat the Demon Lord, so get out of my way! Even if I'm battered to pieces, like heck I'm backing down!",
+          "Wait, Ignis! Your arms can barely hold up that greataxe without shaking, and you're covered in wounds from head to toe!",
+          "Heading for the Demon Lord's Castle in that condition is reckless!",
+          "Shut up! What do you know?! Even if I have to burn my way straight through your tough guard with my flames, I'm pushing onward!",
+          "Your resolve is noble, Ignis, but I can't let you march into a needless death. With my bow, I'll stop your advance here."
+        ],
+        "post": [
+          "Ugh... Even after everything you've been through, how are you still this strong...? Is this really as far as I can go...?",
+          "Ignis, you don't even have the strength left to grip your greataxe, and your whole body is worn ragged from overheating.",
+          "If you go any further, you'll surely lose your life.",
+          "Please, stay here quietly and let your wounds heal. I promise we will vanquish the Demon Lord in your place."
+        ]
+      }
+    },
+    "knight": {
+      "early": {
+        "pre": [
+          "I am Captain Celestia of the Royal Knights. Lina, I sense a fierce, extraordinary intensity in your silver arrows. Allow me to meet them with my holy blade!",
+          "I'm Lina. Celestia, I'll pierce right through your stalwart shield and the slashes of your holy blade with my silver arrows.",
+          "To choose me as the opponent for your trial... I clearly see the resolve shining in your eyes, and I accept!",
+          "It's an honor. I'll give everything I have to see how far my bow can reach against the Captain of the Royal Knights."
+        ],
+        "post": [
+          "My shield is shattered, and the hand gripping my holy blade is trembling... The defeat is mine. Magnificent archery.",
+          "The harmony between your holy blade and shield was truly breathtaking—just as expected of the Captain of the Royal Knights. Let's both continue our journeys."
+        ]
+      },
+      "late": {
+        "pre": [
+          "I am Captain Celestia of the Royal Knights! To halt the collapse of this world, I must strike down the Demon Lord even if it costs me my life!",
+          "Wait, Celestia! Your armor is covered in gashes, and your hand is already trembling around your holy blade!",
+          "Why are you pushing yourself this recklessly?!",
+          "A knight of the Kingdom cannot halt here! Upon the honor of my sword, I will force my way past you!",
+          "Rushing to your death just to uphold your pride is wrong. To protect your life, I will halt your advance with my silver arrow!"
+        ],
+        "post": [
+          "Guh...! My shield is shattered, and my sword hand won't stop shaking... Is this truly the end of my road...?",
+          "Celestia, your arms can't even steady your holy blade anymore—you're battered from head to toe.",
+          "If you go any further, you'll surely lose your life.",
+          "Please, stay here quietly and tend to your wounds. We will vanquish the Demon Lord without fail."
+        ]
+      }
+    },
+    "cthulhu": {
+      "early": {
+        "pre": [
+          "Hehehe... I am Nyar. Oh my, to think a little elven girl would choose me as the trial to prove her worth.",
+          "Has madness already gone to your head, dear?",
+          "I'm Lina. Nyar, that abyssal madness coiled around you... it's terribly cold and unsettling, yet—",
+          "I will pierce straight through it with my silver arrow.",
+          "Ufufu, very well. Allow me to sink that earnest little resolve of yours—bow and all—to the deepest bottom of despair.",
+          "I will never give in to despair. I'll illuminate your abyssal darkness with my Starfall Arrow!"
+        ],
+        "post": [
+          "Oh my... A quiet will strong enough to repel even my abyssal madness. You've entertained me quite thoroughly.",
+          "Your abyssal madness was truly terrifying... I'm just relieved my silver arrow was able to drive it back."
+        ]
+      },
+      "late": {
+        "pre": [
+          "Hehehe... I am Nyar. I'm on my way to the Demon Lord's Castle so I can savor the despair of this world's ruin from up close.",
+          "Wait, Nyar! Your mana is already running wild, and your body is on the verge of breaking apart! Why would you press on in that state?!",
+          "Oh my, are you actually worried about me? How sweet—yet my madness turns even this agony into the most exquisite pleasure.",
+          "I can't accept such a twisted thought. To keep you from falling apart, I'll stop your steps right here with my silver arrow!"
+        ],
+        "post": [
+          "Kyah...! Hehehe... To have my abyssal tentacles and all swept completely away by light...",
+          "Nyar, your runaway mana core has pushed your entire body to the brink of shutting down.",
+          "If you go any further, your very existence will surely vanish.",
+          "Please, stay here quietly and recover. We'll sink the Demon Lord to the bottom of despair in your place."
+        ]
+      }
+    },
+    "cleric": {
+      "early": {
+        "pre": [
+          "Huh? I'm Elysia. What's the deal with this plain little elf? Putting on such a meek face—and that wide forehead of yours is an absolute eyesore!",
+          "I'm Lina. Elysia, that mace of divine punishment you carry... let me test the fierce power of your faith against my silver arrow.",
+          "Wait a second, that silver bow... That's some awfully fine silver it's forged from, isn't it? I'm going to crush you and claim it as an offering to me!",
+          "I won't let you turn my precious silver bow into one of your offerings. I'll knock that mace straight out of your hands with my Starfall Arrow!"
+        ],
+        "post": [
+          "What?! Impossible! How could my mace of divine punishment be deflected by some elf's arrow...?!",
+          "The sheer force behind your mace was tremendous. Still, I'll never hand over my precious bow. Let's both continue our journeys."
+        ]
+      },
+      "late": {
+        "pre": [
+          "The miasma of the unsealed Demon Lord's Castle... I am Elysia!",
+          "I'm marching in to smash Satan to pulp with my mace of divine punishment for threatening my fortune!",
+          "Wait, Elysia! You've already been poisoned by the castle's miasma—you can barely even stand straight!",
+          "Huh?! As if I'd ever lose to something as pathetic as miasma! Get out of my way right now, elf!",
+          "Pressing onward in such a battered state will only cost you your life. As a cleric, please cherish your own well-being. I'll stop you with my arrow!"
+        ],
+        "post": [
+          "Hah, hah...! Why the hell do I have to run out of strength in a place like this...?! Damn it!",
+          "Elysia, you don't even have the strength left to lift your mace, and mana corruption has worn your body to rags.",
+          "If you go any further, you'll surely lose your life.",
+          "Please, stay here quietly and recover. We'll deliver divine punishment to the Demon Lord in your stead."
+        ]
+      }
+    },
+    "devilhunter": {
+      "early": {
+        "pre": [
+          "I'm Maria. Well now... An archer who can ward off revolver fire? That's a rare sight. Looks like today's quarry is going to be fun.",
+          "I'm Lina. Maria, I can feel an extraordinary sharpness in the power of your gun and that coffin.",
+          "Let me challenge you with my silver arrow.",
+          "Work together well if you don't want to end up inside my coffin. My revolver doesn't show mercy.",
+          "Faster and truer than your bullets, I'll loose my Starfall Arrow. I'm coming at you with everything I have."
+        ],
+        "post": [
+          "Tch... Never thought someone would shut down my revolver fire. Clean defeat—let's both get back to our journeys.",
+          "Your marksmanship was astonishingly precise too—it caught me by surprise. Let's both keep on with our journeys."
+        ]
+      },
+      "late": {
+        "pre": [
+          "I'm Maria! With the world gone to hell like this, the only move left is hunting the Demon Lord's head for a massive payout!",
+          "Get in my way and I won't hold back!",
+          "Wait, Maria! Back-to-back battles have left you utterly exhausted—even the hand holding your gun is shaking!",
+          "Going to the Demon Lord's Castle in that condition is reckless!",
+          "Like hell a hunter walks away with the quarry right in front of her! Even if I have to drag this battered body every inch of the way, I'm storming the Demon Lord's Castle!",
+          "All the gold in the world means nothing if you're dead. I'll put a stop to that reckless professionalism of yours with my silver arrow!"
+        ],
+        "post": [
+          "Sigh... Good grief. Not even enough strength left to pull the trigger, huh... Guess I'll have to pass on this bounty.",
+          "Maria, you don't even have the strength left to squeeze the trigger—you're barely staying on your feet.",
+          "If you go any further, you'll surely lose your life.",
+          "Please, stay here quietly and tend to your wounds. We'll hunt down the Demon Lord in your place."
+        ]
+      }
+    },
+    "witch": {
+      "early": {
+        "pre": [
+          "I'm Chloe. Sigh... Why on earth did I have to run into an elven archer in a place like this?",
+          "Do we really have to fight?",
+          "I'm Lina. Don't look so reluctant, Chloe. I'm going to shoot straight through that time magic of yours with my silver arrow.",
+          "Let's just get this over with so I can go home. I'll make that prized bow of yours look like junk in a split second.",
+          "My Starfall Arrow can pierce even the flow of time itself. I'll give this my all—so let's have a good match."
+        ],
+        "post": [
+          "I give up. Piercing straight through the gaps in my time manipulation is completely unfair, you know. Let's both continue our journeys.",
+          "Your time magic was truly wondrous too—it caught me a little by surprise. Let's both continue our journeys."
+        ]
+      },
+      "late": {
+        "pre": [
+          "I'm Chloe! If the world ends, all of my time magic disappears right along with it!",
+          "It's a huge pain, sure, but I'm going to stop the Demon Lord!",
+          "Wait, Chloe! From rewinding time too much, your mana circuits are already torn to shreds!",
+          "Casting any more magic is far too dangerous!",
+          "Huff... My head feels like it's about to burn right out. Even so, I can't just walk out on detention and back down here!",
+          "Before your mind burns out, I'll put a stop to this reckless clock you're racing against. I'll halt your steps with my silver arrow!"
+        ],
+        "post": [
+          "Huff... I can't even move a single finger anymore. Is my time... really up right here...?",
+          "Chloe, even the last dregs of your mana have run dry—you're barely clinging to consciousness.",
+          "If you go any further, you'll surely lose your life.",
+          "Please, stay here quietly and rest up. We'll take care of the Demon Lord in your place."
+        ]
+      }
+    },
+    "oni": {
+      "early": {
+        "pre": [
+          "I am Kagura. Lady Lina, I can feel the light of resolve dwelling within your arrows.",
+          "As one still honing the art of shikigami myself, I am deeply moved by such steadfast conviction.",
+          "I'm Lina. Kagura, your talismans and White Fox arts... I sense a wonderful power to purify evil within them. Please spar with me.",
+          "My arts are not a power with which one can afford to hold back.",
+          "Miss Lina, let us see whether your silver arrows can pierce my barrier. En garde!",
+          "Thank you. I'll pierce straight through that stalwart barrier of yours with my Starfall Arrow! Let's begin!"
+        ],
+        "post": [
+          "Splendidly done. To think my barrier would be broken... It is my complete defeat. Let us both continue our journeys.",
+          "Your barrier was remarkably sturdy too—it surprised me a little. Let's both continue our journeys."
+        ]
+      },
+      "late": {
+        "pre": [
+          "I am Kagura! To seal away Satan, who threatens the harmony of the world,",
+          "I must stake my very life and march into the depths of the Demon Lord's Castle!",
+          "Wait, Kagura! Your right arm is already torn raw from your runaway oni blood! Why are you pushing yourself this far?!",
+          "Even if this body is torn apart, I must fulfill my duty as a mystic! Swiftly, by sacred decree—please step aside!",
+          "Throwing away your life for the sake of duty is wrong.",
+          "To quell the frenzy of your oni blood, I'll halt your advance with my silver arrow!"
+        ],
+        "post": [
+          "Hah, hah... Even the fingers holding my talismans can no longer... It seems I have no choice but to entrust the peace of this world to you...",
+          "Kagura, the arm holding your talismans has already gone numb, and the mana channels throughout your body are shattered.",
+          "If you go any further, you'll surely lose your life.",
+          "Please, stay here quietly and tend to your wounds. I promise we will restore the harmony of the world."
+        ]
+      }
+    },
+    "priest": {
+      "early": {
+        "pre": [
+          "...I am Nephty. ...An elven archer, is it.",
+          "The aura of that bow is not the sort that defiles the stillness of the royal tomb. Allow me to test you a little...",
+          "I'm Lina. Nephty, that ancient curse you command, and the razor edge of your ritual knife... let me test them against my silver arrow.",
+          "...I shall humor you briefly. Let the depth of the royal tomb's curse measure the worth of your elven arrows...",
+          "Thank you. I'll pierce straight through that ancient curse with my Starfall Arrow. I'll give this my all."
+        ],
+        "post": [
+          "...The crisp edge of a silver arrow sharp enough to cleave even the royal tomb's curse... I concede defeat. Your marksmanship was splendid...",
+          "Your close-quarters strikes with that knife were formidable too—they surprised me a little. Let's both continue our journeys."
+        ]
+      },
+      "late": {
+        "pre": [
+          "...I am Nephty. The Demon Lord's awakening has violated the stillness of the royal tomb.",
+          "I go to pierce his heart with this knife of mine...",
+          "Wait, Nephty! Your cold body is completely falling apart from your runaway ancient curse! Why are you pushing yourself so recklessly?!",
+          "...Hmph, mere erosion. So long as I end the Demon Lord's breath before the flame of my own life gutters out, the duty of the royal tomb is fulfilled...!",
+          "I refuse to accept a duty built on your own death.",
+          "To save your life, I'll quell both you and that chilling curse with my silver arrow!"
+        ],
+        "post": [
+          "...Guh, ngh...! The curse's erosion... Have I reached my body's limit...? Does the peace of the royal tomb... end here...?",
+          "Nephty, your pulse is already fading throughout your body—just staying upright is pushing your limits.",
+          "If you go any further, you'll surely lose your life.",
+          "Please, stay here quietly and tend to your wounds. I swear we will pierce straight through Demon Lord Satan for good."
+        ]
+      }
+    },
+    "elf": {
+      "early": {
+        "pre": [
+          "I'm Lina. To overcome myself and become a true warrior, I raise my silver bow and ask you for a match!",
+          "I too am Lina, Wandering Archer. I gladly accept this trial to overcome my own shadow. I'll face you with everything I have.",
+          "With my silver bow and Starfall Arrow, I'll shoot down every single arrow you loose! Don't hold back!",
+          "Of course. Upon my pride as a true elf, I'll answer you with all my strength! I'm giving this everything I have!"
+        ],
+        "post": [
+          "Every single arrow I loosed was shot right out of the air... Your mastery of the bow is the real thing.",
+          "Your aim was remarkably sharp too—it genuinely surprised me. Let's both keep traveling and striving for even greater heights!"
+        ]
+      },
+      "late": {
+        "pre": [
+          "I'm Lina! To save the world and fulfill my promise to the forest elder, I'm heading for the Demon Lord's Castle!",
+          "If you stand in my way, I won't spare even you!",
+          "Wait, Lina! You're already covered in wounds, and the arm drawing your bow is shaking uncontrollably!",
+          "Why are you forcing yourself forward so recklessly?!",
+          "The future of everyone in the forest is on the line! So no matter how battered I get, I can still draw my bow!",
+          "Precisely because you're me, I could never let you throw your life away so recklessly! I'll stop you with my arrow!"
+        ],
+        "post": [
+          "Ah...! The muscles in my bow arm won't obey me anymore... Is this really as far as I can go...?",
+          "You don't even have enough strength left in your arms to draw your bowstring—you're wounded from head to toe.",
+          "If you go any further, you'll surely lose your life.",
+          "Please, stay here quietly and let your wounds heal. We'll make sure Satan is vanquished without fail."
+        ]
+      }
+    },
+    "shadow": {
+      "early": {
+        "pre": [
+          "...",
+          "W-What is that ominous presence drifting from ahead...?! An eerie shadow cloaked in the exact same mana as mine is blocking our path!",
+          "...",
+          "An eerie being beyond all words... Still, I won't lose to an imitation of myself. I'll pierce right through you with the true Starfall Arrow!"
+        ],
+        "post": [
+          "...",
+          "It's over, shadow of mine. Return to where you belong.",
+          "G-Gaaah...! Kukuku... Rejoice not so soon. I am merely a dreg of Demon Lord Satan's mana—a 'servant avatar' given shape by his dark will...!",
+          "The Demon Lord...?! That grotesque shadow was a remnant of the Demon Lord's power...?!",
+          "Demon Lord Satan has already achieved his full resurrection—and within the innermost depths of the Demon Lord's Castle, all is ready to plunge the entire world into the darkness of despair and nothingness...!"
+        ]
+      }
+    },
+    "void": {
+      "late": {
+        "pre": [
+          "...(Xenon, Knight of the Void. Cold, emotionless eyes devoid of will lock onto your souls.)",
+          "You're Xenon, Knight of the Void. That freezing bloodlust of nothingness you radiate... I'll pierce right through it with my silver arrow!",
+          "...(His spiked, black-violet armor creaks ominously as lifeless void mana surges to its peak.)",
+          "Will-less puppet, to save this entire world from despair, I will strike you down right here!"
+        ],
+        "post": [
+          "...(The jet-black armor crumbles away, fading into the depths of the void...)",
+          "The battle is over. Xenon has completely vanished. Now that we've cleared the First Corridor, let's press deeper inside."
+        ]
+      }
+    },
+    "succubus": {
+      "late": {
+        "pre": [
+          "Hehe, I am Viola, Queen of Servitude. To think such an adorable little elven girl would wander all the way into the depths of the Demon Lord's Castle.",
+          "Care to submit to me and savor a sweet, blissful ruin?",
+          "You're Viola, Queen of Charm.",
+          "A demon who binds people in sinister magic chains... I'll shatter those shackles with my silver arrow!",
+          "Oh my, what a cheeky little mouth. I'll wrap you and that prized silver bow up tight in my magic chains and pamper you thoroughly.",
+          "Your wicked charm holds no sway over my quiet heart and silver bow! I'll pierce right through you, shackles and all!"
+        ],
+        "post": [
+          "Kyaaaah! How could I... lose...?! Lord Satan...!",
+          "The battle is over. Your magic chains have shattered to dust. Now, we're moving on toward the Throne Room."
+        ]
+      }
+    },
+    "warlock": {
+      "late": {
+        "pre": [
+          "Heh heh heh... Once hailed as the Great Sage, and now master of the evil cult—I am Balthazar.",
+          "Even the Demon Lord's power is nothing more than a tool to realize my ambitions. Fools who dare obstruct me, I shall reduce you to dust.",
+          "Dark sorcery... Why does your name echo faintly deep within my lost memories...?",
+          "Heh heh heh, pathetic amnesiac elf. Have you even forgotten my glory from a century ago? Claiming both the flesh and blood of sacrifices and the Demon Lord's own mana as mine, I have attained eternal life and boundless sorcery.",
+          "Your quest to reclaim a lost past ends right here. Sink into eternal slumber at the bottom of my ruthless dark sorcery.",
+          "Clinging to life by sacrificing others... what a sorrowful sorcery. Even without a past, I have a future ahead of me now. I'll pierce straight through your wicked darkness with my silver arrow!"
+        ],
+        "post": [
+          "I-Impossible...! That I, who harnessed even the Demon Lord's mana and offered countless sacrifices, could be defeated by a memoryless elf... It cannot be...!",
+          "The battle is over. Even your bloodstained sorcery could not stop the arrow I loosed. Come—let's step into the Throne Room."
+        ]
+      }
+    },
+    "satan": {
+      "late": {
+        "pre": [
+          "Fwahaha! I am Demon Lord Satan! Sovereign who shall plunge all of creation into the darkness of despair and nothingness!",
+          "Demon Lord Satan, bringer of despair to this world...",
+          "With my silver bow and Starfall Arrow, I swear I will pierce straight through your ambition!",
+          "A frail human and a little elven girl believe they can defy my power of despair?! I shall incinerate you both to ash in an instant with my flames!",
+          "No matter how deep the darkness before me, the starlight within me will never fade!",
+          "Let's go! Here and now, we strike down Demon Lord Satan!"
+        ],
+        "post": [
+          "G-Gwaaaah...! I am to perish...?! I, Demon Lord Satan...?!",
+          "We did it...! Demon Lord Satan has fallen! The miasma blanketing the world is lifting, and the beautiful sky has returned!"
+        ]
+      }
+    }
+  },
+  "storyEnding": [
+    "The silver radiance of the Starfall Arrow pierces straight through Demon Lord Satan, and the very embodiment of despair crumbles away amid a dying roar.",
+    "In an instant, the swirling pitch-black miasma dissolves into mist, returning stillness—and a gentle breeze—to the Demon Lord's Castle.",
+    "We did it... We finally vanquished Demon Lord Satan. The miasma has cleared, and such lovely light is pouring down upon us...",
+    "My arms are still trembling from drawing my bow... yet I think this trembling comes from sheer joy.",
+    "...You know, we may have saved the world, yet our journey to find our lost memories has only just begun.",
+    "Will you set out with me once more to reclaim the past we lost? ...Hehe, thank you. Just hearing you say that is more than enough for me."
+  ],
+  "storyRomanticTalk": [
+    "...Hey. Even now that the battle with Satan is over, I will never let you dissolve the pact between us.",
+    "Please stay by my side from now on, too, and keep searching for our lost memories with me.",
+    "...As long as I'm with you, even if we never find our past, I won't be afraid.",
+    "...Hehe, did I surprise you? You're the only one I'd ever act this selfish in front of.",
+    "This silver bow, and every piece of my quiet soul... I offer them eternally to you, and you alone. ...We'll stay together forever, okay?"
+  ]
+}

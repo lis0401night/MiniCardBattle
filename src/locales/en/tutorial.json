@@ -1,0 +1,508 @@
+{
+  "messages": {
+    "selectTargetCard": "Please select \"{{cardName}}\"!",
+    "cannotSelectCardYet": "You can't select a card right now!",
+    "cannotPlaceNow": "You can't place a card right now!",
+    "selectAndPlaceCard": "Select and Summon \"{{cardName}}\"!",
+    "placeInDesignatedLane": "Place it in the designated lane!",
+    "doNotEndTurnYet": "Don't end your turn yet!",
+    "cannotUseLeaderSkill": "You can't use your Leader Skill right now in this tutorial.",
+    "selectCardsBeforeConfirm_one": "Select {{count}} card before confirming!",
+    "selectCardsBeforeConfirm_other": "Select {{count}} cards before confirming!",
+    "selectTargets_one": "Select {{count}} target!",
+    "selectTargets_other": "Select {{count}} targets!",
+    "selectTargetBeforeConfirm": "Select a target before confirming!",
+    "cannotCancel": "You can't cancel this step!",
+    "cannotSelectThatCard": "You can't select that card!",
+    "defaultClear": "Tutorial cleared!",
+    "cloneSkillGuide": "The \"Clone\" skill activated!\nThe Clone inherits the boosted Power!\nPlace the Clone in the Left lane!"
+  },
+  "configs": {
+    "basic_rules": {
+      "startMessage": "Starting Tutorial: Basic Rules.",
+      "clearMessage": "Tutorial \"Basic Rules\" cleared!"
+    },
+    "leader_android": {
+      "startMessage": "Starting Tutorial: Leader — Aegis.",
+      "clearMessage": "Tutorial \"Leader: Aegis\" cleared!"
+    },
+    "leader_dragon": {
+      "startMessage": "Starting Tutorial: Leader — Ignis.",
+      "clearMessage": "Tutorial \"Leader: Ignis\" cleared!"
+    },
+    "leader_knight": {
+      "startMessage": "Starting Tutorial: Leader — Celestia.",
+      "clearMessage": "Tutorial \"Leader: Celestia\" cleared!"
+    },
+    "leader_cthulhu": {
+      "startMessage": "Starting Tutorial: Leader — Nyar.",
+      "clearMessage": "Tutorial \"Leader: Nyar\" cleared!"
+    },
+    "leader_elf": {
+      "startMessage": "Starting Tutorial: Leader — Lina.",
+      "clearMessage": "Tutorial \"Leader: Lina\" cleared!"
+    },
+    "leader_cleric": {
+      "startMessage": "Starting Tutorial: Leader — Elysia.",
+      "clearMessage": "Tutorial \"Leader: Elysia\" cleared!"
+    },
+    "leader_devilhunter": {
+      "startMessage": "Starting Tutorial: Leader — Maria.",
+      "clearMessage": "Tutorial \"Leader: Maria\" cleared!"
+    },
+    "leader_witch": {
+      "startMessage": "Starting Tutorial: Leader — Chloe.",
+      "clearMessage": "Tutorial \"Leader: Chloe\" cleared!"
+    },
+    "leader_oni": {
+      "startMessage": "Starting Tutorial: Leader — Kagura.",
+      "clearMessage": "Tutorial \"Leader: Kagura\" cleared!"
+    },
+    "leader_priest": {
+      "startMessage": "Starting Tutorial: Leader — Nephty.",
+      "clearMessage": "Tutorial \"Leader: Nephty\" cleared!"
+    }
+  },
+  "steps": {
+    "basic_rules": {
+      "intro_1": {
+        "text": "Let's learn the basics of battle!"
+      },
+      "intro_2": {
+        "text": "Each turn, Summon 1 card from your hand onto the Left, Center, or Right lane to fight."
+      },
+      "intro_3": {
+        "text": "First, tap \"Marble Golem\"!"
+      },
+      "select_golem": {
+        "blockMessage": "Select \"Marble Golem\"!"
+      },
+      "intro_4": {
+        "text": "Tap the yellow lane to Summon!\nOn Turn 1, you can only Summon to the Center lane."
+      },
+      "place_golem": {
+        "blockMessage": "Summon it to the Center lane!"
+      },
+      "enemy_tortoise": {
+        "text": "The opponent Summoned \"Iron Tortoise\" in the Left lane."
+      },
+      "combat_explain_1": {
+        "text": "At the start of your turn, your cards attack automatically.\nThey fight the enemy card across from them, or attack the Leader directly if the lane is empty!"
+      },
+      "combat_explain_2": {
+        "text": "The lane across from Marble Golem is empty, so it deals 5 damage to the opponent!"
+      },
+      "longpress_explain": {
+        "text": "Long-press the opponent's \"Iron Tortoise\" to check its skills!"
+      },
+      "longpress_tortoise": {
+        "blockMessage": "Long-press \"Iron Tortoise\" in the opponent's Left lane!"
+      },
+      "longpress_result": {
+        "text": "\"Sturdy\" halves combat damage taken.\nIt's tough to defeat in direct combat..."
+      },
+      "longpress_hand_explain": {
+        "text": "You can also long-press cards in your hand.\nTry long-pressing \"Forest Archer\"!"
+      },
+      "longpress_sniper": {
+        "blockMessage": "Long-press \"Forest Archer\" in your hand!"
+      },
+      "longpress_sniper_result": {
+        "text": "\"Snipe\" deals damage to 1 enemy card On Summon!\nThat's enough to take down Iron Tortoise."
+      },
+      "select_sniper_explain": {
+        "text": "Summon \"Forest Archer\" to the Left lane!"
+      },
+      "select_sniper": {
+        "blockMessage": "Select \"Forest Archer\"!"
+      },
+      "place_sniper": {
+        "blockMessage": "Summon it to the Left lane!"
+      },
+      "snipe_explain": {
+        "text": "\"Snipe\" destroyed Iron Tortoise!"
+      },
+      "enemy_goblin": {
+        "text": "The opponent Summoned \"Goblin Commander\" in the Center lane.\nWith 6 Power, that's a strong foe..."
+      },
+      "combat_detail_1": {
+        "text": "Marble Golem and Goblin Commander clash head-on!"
+      },
+      "combat_detail_2": {
+        "text": "In combat, both cards deal damage equal to their Power simultaneously.\nOur 5-Power Golem took 6 damage and was destroyed..."
+      },
+      "combat_detail_3": {
+        "text": "But Goblin Commander is down to 1 Power!\nAnd Forest Archer attacked the enemy Leader directly."
+      },
+      "cheetah_explain": {
+        "text": "Summon \"Lightning Cheetah\" to the Right lane!\nCards with \"Haste\" attack immediately when Summoned."
+      },
+      "select_cheetah": {
+        "blockMessage": "Select \"Lightning Cheetah\"!"
+      },
+      "place_cheetah": {
+        "blockMessage": "Summon it to the Right lane!"
+      },
+      "victory_1": {
+        "text": "Awesome! You finished the opponent with Haste for the win!"
+      },
+      "victory_2": {
+        "text": "Recap:\n- Summon 1 card from your hand onto a lane\n- Cards attack automatically at the start of your turn\n- Each card has unique skills"
+      },
+      "victory_3": {
+        "text": "Every Leader also has a unique \"Leader Skill\".\nCheck out the Leader tutorials to learn more!"
+      }
+    },
+    "leader_android": {
+      "ls_intro_1": {
+        "text": "Each Leader has a unique \"Leader Skill\".\nYou can activate it once your SP is full!"
+      },
+      "ls_intro_2": {
+        "text": "Aegis's Leader Skill is \"Annihilation Ray\".\nIt deals 4 damage to all enemy cards on the board!"
+      },
+      "ls_intro_3": {
+        "text": "Your SP is full!\nLet's turn the tables with your Leader Skill!"
+      },
+      "ls_intro_4": {
+        "text": "Tap the Leader Skill button!"
+      },
+      "use_leader_skill": {
+        "blockMessage": "Tap the Leader Skill button!"
+      },
+      "ls_result": {
+        "text": "Annihilation Ray wiped the enemy board with area damage!"
+      },
+      "ls_mantis_explain": {
+        "text": "Now Summon \"Old-Model Mantis\"!\nCards with \"Haste\" attack right away."
+      },
+      "select_mantis": {
+        "blockMessage": "Select \"Old-Model Mantis\"!"
+      },
+      "ls_victory_1": {
+        "text": "Awesome! You finished the opponent with Haste for the win!"
+      },
+      "ls_victory_2": {
+        "text": "Clear the enemy board with area damage, then follow up\nwith \"Haste\" or high-Power cards!"
+      }
+    },
+    "leader_dragon": {
+      "ls_intro_1": {
+        "text": "Ignis's Leader Skill is \"Dragon Lord's Descent\".\nIt Places a 7-Power \"Ignis\" Token onto your board!"
+      },
+      "ls_intro_2": {
+        "text": "Tap the Leader Skill button!"
+      },
+      "use_leader_skill": {
+        "blockMessage": "Tap the Leader Skill button!",
+        "placementBlockMessage": "Place it in the Left lane!"
+      },
+      "ls_result": {
+        "text": "Ignis has been Placed!\nNext, Summon \"Berserker\" to the Right lane!"
+      },
+      "select_berserker": {
+        "blockMessage": "Select \"Berserker\"!"
+      },
+      "place_berserker": {
+        "blockMessage": "Summon it to the Right lane!"
+      },
+      "resume_enemy": {
+        "text": "Now it's the opponent's turn."
+      },
+      "enemy_golem": {
+        "text": "The opponent Summoned \"Marble Golem\".\nBut the lane across from Ignis is wide open—direct attack!"
+      },
+      "ls_victory_1": {
+        "text": "Awesome! Ignis's attack sealed the victory!"
+      },
+      "ls_victory_2": {
+        "text": "Combine your Leader Skill with strong cards\nto launch an overwhelming offensive!"
+      }
+    },
+    "leader_knight": {
+      "ls_intro_1": {
+        "text": "Celestia's Leader Skill is \"Holy March\".\nIt Places 2 Knights and grants +2 Power to all your cards!"
+      },
+      "ls_intro_2": {
+        "text": "Tap the Leader Skill button!"
+      },
+      "use_leader_skill": {
+        "blockMessage": "Tap the Leader Skill button!",
+        "placementBlockMessage": "Place them in the Left and Right lanes!"
+      },
+      "ls_result": {
+        "text": "You Placed the Knights and boosted your whole board!\nNow Summon \"Frontline Commander\" to the Center lane!"
+      },
+      "select_commander": {
+        "blockMessage": "Select \"Frontline Commander\"!"
+      },
+      "place_commander": {
+        "blockMessage": "Summon it to the Center lane!"
+      },
+      "ls_support_explain": {
+        "text": "\"Support\" boosted the adjacent Knights even further!"
+      },
+      "enemy_golem": {
+        "text": "The opponent Summoned \"Marble Golem\" in the Center.\nEven so, your boosted allies finish the fight in an all-out assault!"
+      },
+      "ls_victory_1": {
+        "text": "Awesome! Victory through teamwork!"
+      },
+      "ls_victory_2": {
+        "text": "Boosting your board with your Leader Skill before\nSummoning follow-up cards is super effective!"
+      }
+    },
+    "leader_cthulhu": {
+      "ls_intro_1": {
+        "text": "Nyar's Leader Skill is \"Abyssal Ritual\".\nDiscard cards to redraw, then grant +1 Power to all cards in your hand!"
+      },
+      "ls_intro_2": {
+        "text": "Discard both Marble Golems to draw new cards!"
+      },
+      "ls_intro_3": {
+        "text": "Tap the Leader Skill button!"
+      },
+      "use_leader_skill": {
+        "blockMessage": "Tap the Leader Skill button!",
+        "discardBlockMessage": "Select \"Marble Golem\"!"
+      },
+      "ls_result": {
+        "text": "You drew new cards and boosted your hand!\nSummon \"Creeping Slime\" onto the Marble Golem in the Center lane!"
+      },
+      "select_slime": {
+        "blockMessage": "Select \"Creeping Slime\"!"
+      },
+      "place_slime": {
+        "blockMessage": "Summon it onto the Golem in the Center lane!",
+        "nextPlacementBlockMessage": "Place the Clone in the Left lane!"
+      },
+      "ls_cheetah_explain": {
+        "text": "\"Lightning Cheetah\" was also boosted by your Leader Skill!\nSummon it over the Left lane and finish the opponent with Haste!"
+      },
+      "select_cheetah": {
+        "blockMessage": "Select \"Lightning Cheetah\"!"
+      },
+      "place_cheetah": {
+        "blockMessage": "Summon it over the Left lane!"
+      },
+      "ls_victory_1": {
+        "text": "Awesome! Boosting your hand led straight to victory!"
+      },
+      "ls_victory_2": {
+        "text": "Powering up cards with \"Clone\" or \"Haste\"\nopens up all kinds of tactical plays!"
+      }
+    },
+    "leader_elf": {
+      "ls_intro_1": {
+        "text": "Lina's Leader Skill is \"Starfall Arrow\".\nSelect and destroy 1 enemy card on the board!"
+      },
+      "ls_intro_2": {
+        "text": "There are 3 \"Ancient Greatlizards\" on the enemy board!\nTake one out with your Leader Skill!"
+      },
+      "ls_intro_3": {
+        "text": "Tap the Leader Skill button!"
+      },
+      "use_leader_skill": {
+        "blockMessage": "Tap the Leader Skill button!",
+        "targetLanesBlockMessage": "Select the Center \"Ancient Greatlizard\" to destroy it!"
+      },
+      "ls_result": {
+        "text": "You destroyed an Ancient Greatlizard!\nSummon \"Lightning Cheetah\" to the open lane for the finish!"
+      },
+      "select_cheetah": {
+        "blockMessage": "Select \"Lightning Cheetah\"!"
+      },
+      "place_cheetah": {
+        "blockMessage": "Summon it to the open Center lane!"
+      },
+      "ls_victory_1": {
+        "text": "Awesome! Lina's arrow carved a path to victory!"
+      },
+      "ls_victory_2": {
+        "text": "Pick off key threats with targeted removal,\nthen strike fast with \"Haste\" cards!"
+      }
+    },
+    "leader_cleric": {
+      "ls_intro_1": {
+        "text": "Elysia's Leader Skill is \"Divine Flame Judgment\".\nIt deals 3 damage to the opponent and heals your HP by 3!"
+      },
+      "ls_intro_2": {
+        "text": "The opponent has 3 \"Castle Walls\"!\n\"Castle Wall\" has \"Defender\"—it doesn't attack, but it blocks your lane!"
+      },
+      "ls_intro_3": {
+        "text": "Your Leader Skill ignores walls\nand deals direct damage to the enemy Leader!"
+      },
+      "ls_intro_4": {
+        "text": "Tap the Leader Skill button!"
+      },
+      "use_leader_skill": {
+        "blockMessage": "Tap the Leader Skill button!"
+      },
+      "ls_result": {
+        "text": "3 damage! The opponent has only 1 HP left.\nFinish them with \"Incinerator\" and its \"Barrage\" skill!"
+      },
+      "select_incinerator": {
+        "blockMessage": "Select \"Incinerator\"!"
+      },
+      "place_incinerator": {
+        "blockMessage": "Summon it to any lane!"
+      },
+      "ls_victory_1": {
+        "text": "Awesome! Victory with Leader Skill and Barrage!"
+      },
+      "ls_victory_2": {
+        "text": "Breaking through heavy defenses with direct damage\nis Elysia's greatest strength!"
+      }
+    },
+    "leader_devilhunter": {
+      "ls_intro_1": {
+        "text": "Maria's Leader Skill is \"Unseal the Coffin\".\nIt Places 1 card from your Graveyard back onto the board!"
+      },
+      "ls_intro_2": {
+        "text": "Tap the Leader Skill button!"
+      },
+      "use_leader_skill": {
+        "blockMessage": "Tap the Leader Skill button!",
+        "discardBlockMessage": "Select \"Ancient Greatlizard\"!",
+        "placementBlockMessage": "Place it in the Left lane!"
+      },
+      "place_necromancer_explain": {
+        "text": "\"Apostate of Vis Gard\" in your hand also has \"Resurrect\"!\nSummon it to the Center lane."
+      },
+      "select_necromancer": {
+        "blockMessage": "Select \"Apostate of Vis Gard\"!"
+      },
+      "place_necromancer": {
+        "blockMessage": "Summon it to the Center lane!",
+        "discardBlockMessage": "Select \"Grave Ghost\"!",
+        "nextPlacementBlockMessage": "Place it in the Right lane!"
+      },
+      "enemy_golem": {
+        "text": "The opponent Summoned \"Marble Golem\".\nBut your other 2 cards can attack the enemy Leader directly!"
+      },
+      "ls_victory_1": {
+        "text": "Awesome! You turned the Graveyard into victory!"
+      }
+    },
+    "leader_witch": {
+      "ls_intro_1": {
+        "text": "Chloe's Leader Skill \"Grasp of Causality\" is a powerful skill that grants 2 extra turns in a row!"
+      },
+      "ls_intro_2": {
+        "text": "Tap the Leader Skill button!"
+      },
+      "use_leader_skill": {
+        "blockMessage": "Tap the Leader Skill button!"
+      },
+      "ls_intro_3": {
+        "text": "With 2 extra turns, you can Summon cards back-to-back!\nFirst, Summon \"Gargoyle\" from your hand to the Left lane!"
+      },
+      "place_gargoyle": {
+        "blockMessage": "Summon \"Gargoyle\" to the Left lane!"
+      },
+      "post_golem_intro": {
+        "text": "Cards with \"Standby\" become \"Stunned\" for the specified number of turns after being Summoned and cannot attack."
+      },
+      "post_golem_1": {
+        "text": "It's your extra turn, so you can keep Summoning!\nSelect \"Marble Golem\" and Summon it to the Center lane!"
+      },
+      "place_golem_1": {
+        "blockMessage": "Summon \"Marble Golem\" to the Center lane!",
+        "onSelectMessage": "Summon Marble Golem to the Center lane!"
+      },
+      "post_golem_2": {
+        "text": "One more extra turn! Select your second \"Marble Golem\" and Summon it to the Right lane!"
+      },
+      "place_golem_2": {
+        "blockMessage": "Summon \"Marble Golem\" to the Right lane!",
+        "onSelectMessage": "Summon Marble Golem to the Right lane!"
+      },
+      "enemy_goblin": {
+        "text": "Gargoyle halves combat damage with \"Sturdy\", so it survives the Goblin's attack and destroys it!"
+      },
+      "player_counterattack": {
+        "text": "Now it's time for our counterattack!"
+      },
+      "ls_victory_1": {
+        "text": "Awesome! A decisive all-out victory!"
+      }
+    },
+    "leader_oni": {
+      "ls_intro_1": {
+        "text": "Kagura's Leader Skill \"Kyukyu Nyoritsuryo\" lets you choose up to 2 enemy lanes, deal damage, and \"Seal\" those lanes!"
+      },
+      "ls_intro_2": {
+        "text": "Tap the Leader Skill button!"
+      },
+      "use_leader_skill": {
+        "blockMessage": "Tap the Leader Skill button!",
+        "targetLanesBlockMessage": "Select the Left and Right lanes!"
+      },
+      "ls_result": {
+        "text": "You Sealed the opponent's Left and Right lanes!\nNo cards can be Summoned or Placed in a \"Sealed\" lane for the specified number of turns!"
+      },
+      "place_omyouji_intro": {
+        "text": "Now the opponent can't play anything on the sides.\nSelect \"Jet-Black Exorcist\" and Summon it to the open Center lane!"
+      },
+      "place_omyouji": {
+        "blockMessage": "Summon \"Jet-Black Exorcist\" to the Center lane!"
+      },
+      "enemy_turn_skip": {
+        "text": "It's the opponent's turn.\nLooks like they can't make a move!"
+      },
+      "player_counterattack": {
+        "text": "Time for our counterattack!\nFinish it with a direct attack from Jet-Black Exorcist!"
+      },
+      "ls_victory_1": {
+        "text": "Awesome! You locked down the opponent completely for the win!"
+      }
+    },
+    "leader_priest": {
+      "ls_intro_1": {
+        "text": "Nephty's Leader Skill \"Curse of the Royal Tomb\" mills 4 cards from the opponent's Deck to the Graveyard and deals 4 damage to 1 enemy card!"
+      },
+      "ls_intro_2": {
+        "text": "There's a \"Dragonkin Scout\" on the enemy board!"
+      },
+      "ls_intro_3": {
+        "text": "Tap the Leader Skill button!"
+      },
+      "use_leader_skill": {
+        "blockMessage": "Tap the Leader Skill button!",
+        "targetLanesBlockMessage": "Select the opponent's \"Dragonkin Scout\"!"
+      },
+      "ls_result": {
+        "text": "You defeated Dragonkin Scout and milled 4 cards from the opponent's Deck!"
+      },
+      "ls_result_2": {
+        "text": "Next, Summon \"Royal Tomb Warden\" to the open Left lane!"
+      },
+      "select_mummy": {
+        "blockMessage": "Select \"Royal Tomb Warden\"!"
+      },
+      "place_mummy": {
+        "blockMessage": "Summon it to the Left lane!"
+      },
+      "burial_explain": {
+        "text": "\"Royal Tomb Warden\" used \"Burial\" to mill 3 more cards!\nThat should leave the opponent's Deck at 0 cards!"
+      },
+      "resume_enemy": {
+        "text": "When a player tries to draw from an empty Deck, their Graveyard refills their Deck—at the cost of halving their Leader's HP!"
+      },
+      "player_counterattack": {
+        "text": "The opponent's HP was cut in half!\nSummon the \"Lightning Cheetah\" you just drew to an open lane for the win!"
+      },
+      "select_cheetah": {
+        "blockMessage": "Select \"Lightning Cheetah\"!"
+      },
+      "place_cheetah": {
+        "blockMessage": "Summon it to the Center or Right lane!"
+      },
+      "ls_victory_1": {
+        "text": "Awesome! A brilliant Deck-out and Haste combo for the win!"
+      },
+      "ls_victory_2": {
+        "text": "Depleting the opponent's Deck is a great way to slash their HP!"
+      }
+    }
+  }
+}

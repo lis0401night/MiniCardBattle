@@ -1,0 +1,20 @@
+{
+  "valkyria_guard": {
+    "name": "Grace"
+  },
+  "invincible": {
+    "name": "Invincible",
+    "badge": "Invinc"
+  },
+  "stun": {
+    "name": "Stun"
+  },
+  "cant_attack": {
+    "name": "Can't Attack",
+    "badge": "No Atk"
+  },
+  "corrosion": {
+    "name": "Corrosion",
+    "badge": "Corros"
+  }
+}

@@ -1,0 +1,506 @@
+{
+  "messages": {
+    "selectTargetCard": "「{{cardName}}」を選んでね！",
+    "cannotSelectCardYet": "まだカードを選べないよ！",
+    "cannotPlaceNow": "今はカードを置けないよ！",
+    "selectAndPlaceCard": "「{{cardName}}」を選んで配置してね！",
+    "placeInDesignatedLane": "指定のレーンに配置してね！",
+    "doNotEndTurnYet": "まだターンを終了しないで！",
+    "cannotUseLeaderSkill": "チュートリアルではリーダースキルは使えないよ。",
+    "selectCardsBeforeConfirm": "カードを{{count}}枚選んでから完了してね！",
+    "selectTargets": "対象を{{count}}つ選んでね！",
+    "selectTargetBeforeConfirm": "対象を選んでから完了してね！",
+    "cannotCancel": "キャンセルはできないよ！",
+    "cannotSelectThatCard": "そのカードは選べないよ！",
+    "defaultClear": "チュートリアルをクリアしました！",
+    "cloneSkillGuide": "「分身」スキルが発動したよ！\n分身には強化されたパワーが引き継がれる！\n左のレーンに分身を配置してね！"
+  },
+  "configs": {
+    "basic_rules": {
+      "startMessage": "チュートリアル「基本ルール」を開始します。",
+      "clearMessage": "チュートリアル「基本ルール」をクリアしました！"
+    },
+    "leader_android": {
+      "startMessage": "チュートリアル「リーダー：アイギス」を開始します。",
+      "clearMessage": "チュートリアル「リーダー：アイギス」をクリアしました！"
+    },
+    "leader_dragon": {
+      "startMessage": "チュートリアル「リーダー：イグニス」を開始します。",
+      "clearMessage": "チュートリアル「リーダー：イグニス」をクリアしました！"
+    },
+    "leader_knight": {
+      "startMessage": "チュートリアル「リーダー：セレスティア」を開始します。",
+      "clearMessage": "チュートリアル「リーダー：セレスティア」をクリアしました！"
+    },
+    "leader_cthulhu": {
+      "startMessage": "チュートリアル「リーダー：ナイア」を開始します。",
+      "clearMessage": "チュートリアル「リーダー：ナイア」をクリアしました！"
+    },
+    "leader_elf": {
+      "startMessage": "チュートリアル「リーダー：リナ」を開始します。",
+      "clearMessage": "チュートリアル「リーダー：リナ」をクリアしました！"
+    },
+    "leader_cleric": {
+      "startMessage": "チュートリアル「リーダー：エリシア」を開始します。",
+      "clearMessage": "チュートリアル「リーダー：エリシア」をクリアしました！"
+    },
+    "leader_devilhunter": {
+      "startMessage": "チュートリアル「リーダー：マリア」を開始します。",
+      "clearMessage": "チュートリアル「リーダー：マリア」をクリアしました！"
+    },
+    "leader_witch": {
+      "startMessage": "チュートリアル「リーダー：クロエ」を開始します。",
+      "clearMessage": "チュートリアル「リーダー：クロエ」をクリアしました！"
+    },
+    "leader_oni": {
+      "startMessage": "チュートリアル「リーダー：カグラ」を開始します。",
+      "clearMessage": "チュートリアル「リーダー：カグラ」をクリアしました！"
+    },
+    "leader_priest": {
+      "startMessage": "チュートリアル「リーダー：ネフティ」を開始します。",
+      "clearMessage": "チュートリアル「リーダー：ネフティ」をクリアしました！"
+    }
+  },
+  "steps": {
+    "basic_rules": {
+      "intro_1": {
+        "text": "バトルの基本を教えるね！"
+      },
+      "intro_2": {
+        "text": "毎ターン手札から1枚、左・中央・右のレーンに出して戦うよ。"
+      },
+      "intro_3": {
+        "text": "まずは「大理石のゴーレム」をタップしてみて！"
+      },
+      "select_golem": {
+        "blockMessage": "「大理石のゴーレム」を選んでね！"
+      },
+      "intro_4": {
+        "text": "黄色のレーンをタップで召喚！\n最初のターンは中央だけだよ。"
+      },
+      "place_golem": {
+        "blockMessage": "中央のレーンに召喚してね！"
+      },
+      "enemy_tortoise": {
+        "text": "相手が左に「鉄亀」を召喚したよ。"
+      },
+      "combat_explain_1": {
+        "text": "ターン開始時にカードが自動攻撃するよ。\n正面に敵がいれば戦闘、いなければリーダーを攻撃！"
+      },
+      "combat_explain_2": {
+        "text": "ゴーレムの正面は空だから、相手に5ダメージ！"
+      },
+      "longpress_explain": {
+        "text": "相手の「鉄亀」を長押しして能力を確認してみて！"
+      },
+      "longpress_tortoise": {
+        "blockMessage": "相手の左レーンにいる「鉄亀」を長押ししてね！"
+      },
+      "longpress_result": {
+        "text": "「頑丈」は戦闘ダメージを半減するスキル。\n正面から倒すのは大変だね……。"
+      },
+      "longpress_hand_explain": {
+        "text": "手札も長押しで確認できるよ。\n「森の射手」を長押ししてみて！"
+      },
+      "longpress_sniper": {
+        "blockMessage": "手札の「森の射手」を長押ししてね！"
+      },
+      "longpress_sniper_result": {
+        "text": "「狙撃」は召喚時に敵1体にダメージ！\nこれなら鉄亀を倒せるね。"
+      },
+      "select_sniper_explain": {
+        "text": "「森の射手」を左のレーンに召喚してみて！"
+      },
+      "select_sniper": {
+        "blockMessage": "「森の射手」を選んでね！"
+      },
+      "place_sniper": {
+        "blockMessage": "左のレーンに召喚してね！"
+      },
+      "snipe_explain": {
+        "text": "「狙撃」で鉄亀を撃破！"
+      },
+      "enemy_goblin": {
+        "text": "相手が中央に「ゴブリンの司令官」を召喚。\nパワー6の強敵だ……。"
+      },
+      "combat_detail_1": {
+        "text": "ゴーレムとゴブリンが正面で戦闘！"
+      },
+      "combat_detail_2": {
+        "text": "戦闘は互いのパワー分ダメージを同時に与え合うよ。\nパワー5のゴーレムは6ダメージで破壊されちゃった……。"
+      },
+      "combat_detail_3": {
+        "text": "でもゴブリンもパワー1に！\n射手は相手リーダーを攻撃したね。"
+      },
+      "cheetah_explain": {
+        "text": "「稲妻の猟豹」を右に召喚！\n「速攻」持ちは出してすぐ攻撃できるよ。"
+      },
+      "select_cheetah": {
+        "blockMessage": "「稲妻の猟豹」を選んでね！"
+      },
+      "place_cheetah": {
+        "blockMessage": "右のレーンに召喚してね！"
+      },
+      "victory_1": {
+        "text": "やったー！ 速攻で相手を倒して勝利！"
+      },
+      "victory_2": {
+        "text": "おさらい：\n・手札からレーンに召喚\n・ターン開始時に自動攻撃\n・カードごとに固有スキルあり"
+      },
+      "victory_3": {
+        "text": "リーダーごとに固有の「リーダースキル」もあるよ。\n詳しくは個別チュートリアルを見てね"
+      }
+    },
+    "leader_android": {
+      "ls_intro_1": {
+        "text": "リーダーには固有の「リーダースキル」があるよ。\nSPが溜まると使えるの！"
+      },
+      "ls_intro_2": {
+        "text": "アイギスのリーダースキルは「殲滅光線」。\n敵の場のすべてのカードに4ダメージ！"
+      },
+      "ls_intro_3": {
+        "text": "SPが満タンだよ。\nリーダースキルで一気に形勢逆転を狙おう！"
+      },
+      "ls_intro_4": {
+        "text": "リーダースキルボタンをタップしてね！"
+      },
+      "use_leader_skill": {
+        "blockMessage": "リーダースキルボタンをタップして！"
+      },
+      "ls_result": {
+        "text": "殲滅光線で全体ダメージを与えたよ！"
+      },
+      "ls_mantis_explain": {
+        "text": "「旧式マンティス」を出そう！\n「速攻」持ちは出してすぐ攻撃できるよ。"
+      },
+      "select_mantis": {
+        "blockMessage": "「旧式マンティス」を選んでね！"
+      },
+      "ls_victory_1": {
+        "text": "やったー！ 速攻で相手を倒して勝利！"
+      },
+      "ls_victory_2": {
+        "text": "全体ダメージで敵を一掃したあとに\n「速攻」で攻撃したり、強力なカードを出そう！"
+      }
+    },
+    "leader_dragon": {
+      "ls_intro_1": {
+        "text": "イグニスのリーダースキルは「竜王の降臨」。\nパワー7の「イグニス」トークンを配置するよ！"
+      },
+      "ls_intro_2": {
+        "text": "リーダースキルボタンをタップしてね！"
+      },
+      "use_leader_skill": {
+        "blockMessage": "リーダースキルボタンをタップしてね！",
+        "placementBlockMessage": "左のレーンに配置してね！"
+      },
+      "ls_result": {
+        "text": "イグニスを配置したよ！\n次は「狂戦士」を右のレーンに召喚しよう！"
+      },
+      "select_berserker": {
+        "blockMessage": "「狂戦士」を選んでね！"
+      },
+      "place_berserker": {
+        "blockMessage": "右のレーンに召喚してね！"
+      },
+      "resume_enemy": {
+        "text": "次は相手のターンだよ。"
+      },
+      "enemy_golem": {
+        "text": "相手が「大理石のゴーレム」を召喚したよ。\nでも、イグニスの正面は空だから相手リーダーに攻撃！"
+      },
+      "ls_victory_1": {
+        "text": "やったー！ イグニスの攻撃で勝利！"
+      },
+      "ls_victory_2": {
+        "text": "リーダースキルと一緒に強力なカードを場に出して\n一気に攻勢をかけよう！"
+      }
+    },
+    "leader_knight": {
+      "ls_intro_1": {
+        "text": "セレスティアのリーダースキルは「聖なる進軍」。\n騎士を2体配置して、味方全体のパワーを+2するよ！"
+      },
+      "ls_intro_2": {
+        "text": "リーダースキルボタンをタップしてね！"
+      },
+      "use_leader_skill": {
+        "blockMessage": "リーダースキルボタンをタップしてね！",
+        "placementBlockMessage": "左と右のレーンに配置してね！"
+      },
+      "ls_result": {
+        "text": "騎士を配置して味方全体を強化したよ！\n次は「前線の司令官」を中央に召喚しよう！"
+      },
+      "select_commander": {
+        "blockMessage": "「前線の司令官」を選んでね！"
+      },
+      "place_commander": {
+        "blockMessage": "中央のレーンに召喚してね！"
+      },
+      "ls_support_explain": {
+        "text": "「援護」スキルで隣の騎士をさらに強化！"
+      },
+      "enemy_golem": {
+        "text": "相手が中央に「大理石のゴーレム」を召喚したよ。\nでも、強化された仲間たちの一斉攻撃でトドメだ！"
+      },
+      "ls_victory_1": {
+        "text": "やったー！ 仲間の力を合わせて勝利！"
+      },
+      "ls_victory_2": {
+        "text": "リーダースキルで味方を強化してから\nカードを出すと効果的だよ！"
+      }
+    },
+    "leader_cthulhu": {
+      "ls_intro_1": {
+        "text": "ナイアのリーダースキルは「深淵の儀式」。\n手札を捨ててドローし直し、手札全体のパワーを+1するよ！"
+      },
+      "ls_intro_2": {
+        "text": "ゴーレム2枚を捨てて新しいカードを引こう！"
+      },
+      "ls_intro_3": {
+        "text": "リーダースキルボタンをタップしてね！"
+      },
+      "use_leader_skill": {
+        "blockMessage": "リーダースキルボタンをタップしてね！",
+        "discardBlockMessage": "「大理石のゴーレム」を選んでね！"
+      },
+      "ls_result": {
+        "text": "新しいカードを引いて手札を強化したよ！\n「這い寄るスライム」を中央のゴーレムに重ねて召喚しよう！"
+      },
+      "select_slime": {
+        "blockMessage": "「這い寄るスライム」を選んでね！"
+      },
+      "place_slime": {
+        "blockMessage": "中央のゴーレムに重ねて配置してね！",
+        "nextPlacementBlockMessage": "左のレーンに分身を配置してね！"
+      },
+      "ls_cheetah_explain": {
+        "text": "「稲妻の猟豹」もリーダースキルでパワーが上がっているよ！\n左のレーンに重ねて召喚（上書き配置）して、速攻でトドメだ！"
+      },
+      "select_cheetah": {
+        "blockMessage": "「稲妻の猟豹」を選んでね！"
+      },
+      "place_cheetah": {
+        "blockMessage": "左のレーンに重ねて配置してね！"
+      },
+      "ls_victory_1": {
+        "text": "やったー！ 手札を強化して勝利だね！"
+      },
+      "ls_victory_2": {
+        "text": "「分身」や「速攻」を持つカードを\n強化すると戦術の幅が広がるよ！"
+      }
+    },
+    "leader_elf": {
+      "ls_intro_1": {
+        "text": "リナのリーダースキルは「星墜ちの矢」。\n相手の場のカード1枚を選んで破壊するよ！"
+      },
+      "ls_intro_2": {
+        "text": "相手の場に「古代の大蜥蜴」が3体！\nリーダースキルで1体を倒そう！"
+      },
+      "ls_intro_3": {
+        "text": "リーダースキルボタンをタップしてね！"
+      },
+      "use_leader_skill": {
+        "blockMessage": "リーダースキルボタンをタップしてね！",
+        "targetLanesBlockMessage": "中央の「古代の大蜥蜴」を選んで破壊してね！"
+      },
+      "ls_result": {
+        "text": "大蜥蜴を1体破壊したよ！\n空いたレーンに「稲妻の猟豹」を出してトドメだ！"
+      },
+      "select_cheetah": {
+        "blockMessage": "「稲妻の猟豹」を選んでね！"
+      },
+      "place_cheetah": {
+        "blockMessage": "中央の空いたレーンに配置してね！"
+      },
+      "ls_victory_1": {
+        "text": "やったー！ リナの一矢で道を切り開いたよ！"
+      },
+      "ls_victory_2": {
+        "text": "敵をピンポイントで除去して\n「速攻」カードで一気に攻めよう！"
+      }
+    },
+    "leader_cleric": {
+      "ls_intro_1": {
+        "text": "エリシアのリーダースキルは「神炎の審判」。\n相手に3ダメージ＆自分のHPを3回復するよ！"
+      },
+      "ls_intro_2": {
+        "text": "相手の場に「城壁」が3体！\n「城壁」は「防御」持ちで攻撃しないけど壁になる！"
+      },
+      "ls_intro_3": {
+        "text": "リーダースキルなら壁を無視して\n直接ダメージを与えられるよ！"
+      },
+      "ls_intro_4": {
+        "text": "リーダースキルボタンをタップしてね！"
+      },
+      "use_leader_skill": {
+        "blockMessage": "リーダースキルボタンをタップしてね！"
+      },
+      "ls_result": {
+        "text": "3ダメージ！ 相手の残りHPは1だよ。\n「インシネレーター」の「砲撃」でトドメだ！"
+      },
+      "select_incinerator": {
+        "blockMessage": "「インシネレーター」を選んでね！"
+      },
+      "place_incinerator": {
+        "blockMessage": "レーンに配置してね！"
+      },
+      "ls_victory_1": {
+        "text": "やったー！ リーダースキルと砲撃で勝利！"
+      },
+      "ls_victory_2": {
+        "text": "場を固められても直接ダメージで\n突破できるのがエリシアの強みだよ！"
+      }
+    },
+    "leader_devilhunter": {
+      "ls_intro_1": {
+        "text": "マリアのリーダースキルは「棺の解放」。\n墓地のカードを1枚場に復活させるよ！"
+      },
+      "ls_intro_2": {
+        "text": "リーダースキルボタンをタップしてね！"
+      },
+      "use_leader_skill": {
+        "blockMessage": "リーダースキルボタンをタップしてね！",
+        "discardBlockMessage": "「古代の大蜥蜴」を選んでね！",
+        "placementBlockMessage": "左のレーンに配置してね！"
+      },
+      "place_necromancer_explain": {
+        "text": "手札の「ヴィス・ガルドの背教者」も「復活」のスキルを持っているよ！\n中央のレーンに召喚しよう。"
+      },
+      "select_necromancer": {
+        "blockMessage": "「ヴィス・ガルドの背教者」を選んでね！"
+      },
+      "place_necromancer": {
+        "blockMessage": "中央のレーンに召喚してね！",
+        "discardBlockMessage": "「墓の亡霊」を選んでね！",
+        "nextPlacementBlockMessage": "右のレーンに配置してね！"
+      },
+      "enemy_golem": {
+        "text": "相手が「大理石のゴーレム」を召喚したよ。\nでも、残りの2体で相手リーダーに直接攻撃できる！"
+      },
+      "ls_victory_1": {
+        "text": "やったー！ 墓地のカードを活用して見事勝利！"
+      }
+    },
+    "leader_witch": {
+      "ls_intro_1": {
+        "text": "クロエのリーダースキル「因果律の掌握」は、追加のターンを2回行うことができる強力なスキルだよ！"
+      },
+      "ls_intro_2": {
+        "text": "リーダースキルボタンをタップしてね！"
+      },
+      "use_leader_skill": {
+        "blockMessage": "リーダースキルボタンをタップしてね！"
+      },
+      "ls_intro_3": {
+        "text": "追加のターンが2回もらえるから、連続してカードを出すチャンス！\nまずは手札の「ガーゴイル」を左のレーンに召喚してね！"
+      },
+      "place_gargoyle": {
+        "blockMessage": "左のレーンに「ガーゴイル」を召喚してね！"
+      },
+      "post_golem_intro": {
+        "text": "「待機」スキルを持つカードは、召喚されてから指定されたターン数だけ「スタン」状態になり、攻撃ができないよ"
+      },
+      "post_golem_1": {
+        "text": "追加のターンだから、続けてカードを出せるよ！\n手札の「大理石のゴーレム」を選んで、中央のレーンに召喚してね！"
+      },
+      "place_golem_1": {
+        "blockMessage": "中央のレーンに「大理石のゴーレム」を召喚してね！",
+        "onSelectMessage": "中央のレーンにゴーレムを召喚してね！"
+      },
+      "post_golem_2": {
+        "text": "さらにもう1ターン！手札のもう一枚の「大理石のゴーレム」を選んで、右のレーンに召喚してね！"
+      },
+      "place_golem_2": {
+        "blockMessage": "右のレーンに「大理石のゴーレム」を召喚してね！",
+        "onSelectMessage": "右のレーンにゴーレムを召喚してね！"
+      },
+      "enemy_goblin": {
+        "text": "ガーゴイルは「頑丈」でダメージを半減するから、相手のゴブリンの攻撃を耐えて破壊できるよ！"
+      },
+      "player_counterattack": {
+        "text": "いよいよこちらの反撃だ！"
+      },
+      "ls_victory_1": {
+        "text": "やったー！ 一斉攻撃で見事勝利！"
+      }
+    },
+    "leader_oni": {
+      "ls_intro_1": {
+        "text": "カグラのリーダースキル「急急如律令」は、相手のレーンを2つまで選んでダメージを与え、さらにそのレーンを「封印」する強力なスキルだよ！"
+      },
+      "ls_intro_2": {
+        "text": "リーダースキルボタンをタップしてね！"
+      },
+      "use_leader_skill": {
+        "blockMessage": "リーダースキルボタンをタップしてね！",
+        "targetLanesBlockMessage": "左と右のレーンを選んでね！"
+      },
+      "ls_result": {
+        "text": "相手の左と右のレーンを封印したよ！\n「封印」されたレーンには、指定されたターン数の間、カードを配置できなくなるんだ！"
+      },
+      "place_omyouji_intro": {
+        "text": "これで相手は左右にカードを出せなくなったよ。\n手札の「漆黒の除霊師」を選んで、空いている中央のレーンに召喚してね！"
+      },
+      "place_omyouji": {
+        "blockMessage": "中央のレーンに「漆黒の除霊師」を召喚してね！"
+      },
+      "enemy_turn_skip": {
+        "text": "相手のターンだよ。\nでも、相手は何もできないみたいだね！"
+      },
+      "player_counterattack": {
+        "text": "いよいよこちらの反撃だ！\n漆黒の除霊師の直接攻撃で決着をつけよう！"
+      },
+      "ls_victory_1": {
+        "text": "やったー！ 相手の行動を完全に封じて見事勝利！"
+      }
+    },
+    "leader_priest": {
+      "ls_intro_1": {
+        "text": "ネフティのリーダースキル「王墓の呪縛」は、相手のデッキからカードを4枚墓地に送り、さらに相手の場のカード1枚に4ダメージを与えるよ！"
+      },
+      "ls_intro_2": {
+        "text": "相手の場に「竜人族の斥候」がいるね！"
+      },
+      "ls_intro_3": {
+        "text": "リーダースキルボタンをタップしてね！"
+      },
+      "use_leader_skill": {
+        "blockMessage": "リーダースキルボタンをタップしてね！",
+        "targetLanesBlockMessage": "相手の「竜人族の斥候」を選んでね！"
+      },
+      "ls_result": {
+        "text": "竜人族の斥候を倒して、相手のデッキを4枚削ったよ！"
+      },
+      "ls_result_2": {
+        "text": "次は空いた左のレーンに「王墓の番人」を召喚しよう！"
+      },
+      "select_mummy": {
+        "blockMessage": "「王墓の番人」を選んでね！"
+      },
+      "place_mummy": {
+        "blockMessage": "左のレーンに配置してね！"
+      },
+      "burial_explain": {
+        "text": "「王墓の番人」の「埋葬」スキルで、さらに相手のデッキを3枚削ったよ！\nこれで相手のデッキは0枚になったはずだ！"
+      },
+      "resume_enemy": {
+        "text": "デッキが0枚の時にカードを引こうとすると、墓地のカードが山札に戻る代わりにリーダーの体力が半分になるんだ！"
+      },
+      "player_counterattack": {
+        "text": "相手の体力が半分に減ったね！\n引いてきた「稲妻の猟豹」を空いているレーンに召喚して、トドメを刺そう！"
+      },
+      "select_cheetah": {
+        "blockMessage": "「稲妻の猟豹」を選んでね！"
+      },
+      "place_cheetah": {
+        "blockMessage": "中央か右のレーンに配置してね！"
+      },
+      "ls_victory_1": {
+        "text": "やったー！ デッキ破壊と速攻の見事なコンボで勝利！"
+      },
+      "ls_victory_2": {
+        "text": "デッキを削りきれば、相手の体力を大幅に減らすことができるよ！"
+      }
+    }
+  }
+}

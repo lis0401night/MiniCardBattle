@@ -1,0 +1,466 @@
+{
+  "storyIntro": [
+    "In a back alley of a ruined city, your consciousness slowly awakens. Your memories are completely gone.",
+    "Eerie growls of monsters echo all around you, and a collapsed wall blocks your retreat.",
+    "There was nowhere left to run.",
+    "Just as a ferocious monster bares its jagged fangs and lunges at you—a single, sharp gunshot splits the air of the alley.",
+    "A bullet punches cleanly between the beast's eyes, and it collapses at your feet.",
+    "Emerging through the gunsmoke, a tall woman approaches, a massive black coffin slung across her back.",
+    "With a wry, smoky smile, she spins the cylinder of her revolver.",
+    "Whoa there, you alright? Got some nerve, passing out in a city crawling with monsters like this.",
+    "...Hm? There's enough mana pulsing from your soul to make my devil-hunting rounds tremble.",
+    "If you've lost your memory, I've got a sweet business proposition for you.",
+    "Once I escort you safely out of this city, you're paying me in full—ammo costs and my fee, down to the last coin.",
+    "We have ourselves a deal, don't we, Boss?",
+    "Keep your eyes locked on my line of fire, Boss.",
+    "Now let's go make a killing!",
+    "Pulled back from the brink of death, you end up hiring a devil hunter named Maria as your 'bodyguard'—",
+    "or rather, getting hired by her—and together, you step out onto a journey with no end in sight."
+  ],
+  "playerTalks": {
+    "1": [
+      "Phew... Job's done. Barely burned through any ammo, too—a pretty cost-effective bout.",
+      "Your calls were dead-on, Boss. Makes my job a lot easier.",
+      "We're moving to the next area. Stay sharp, stay within my line of sight, and keep right behind me."
+    ],
+    "2": [
+      "Heh, doesn't matter how tough they come—nothing stands a chance against my coffin and armor-piercing rounds. Don't ever underestimate a devil hunter's craft!",
+      "Watch your step, Boss—the footing's rough here. If you need a breather before you drop, just say the word."
+    ],
+    "3": [
+      "Nothing sharpens my trigger finger quite like real combat. Working under your contract's been a nice rush, Boss.",
+      "...Whoa. The air up ahead is warping something nasty. Smells even worse than a demon. Get behind me, Boss!"
+    ],
+    "4": [
+      "Demon Lord Satan's back in full force, huh... Well, Demon Lord or not, a job's a job, and I always see my contracts through.",
+      "Hey, Boss? Steel yourself. We're marching straight into his turf—the Demon Lord's Castle—and hunting every last one of those disgusting demons down to extinction!"
+    ],
+    "5": [
+      "All this miasma around here makes gun maintenance a real pain... Still, your safety's guaranteed on my watch, Boss.",
+      "Satan's head is practically within reach. Let's pick up the pace and wrap this business up clean."
+    ],
+    "6": [
+      "We finally made it to the front gate of the Demon Lord's Castle. All this sinister miasma... Not a bad stage for the biggest hunt of our lives.",
+      "From here on out, it's a real warzone, Boss. I can't collect my fee if you wind up dead, so stick right by my side!"
+    ],
+    "7": [
+      "Xenon, Knight of the Void—erased and accounted for. Once my armor-piercing rounds riddle that void armor full of holes, it's just scrap metal!",
+      "There's some sickeningly sweet, sultry demon stench drifting out from deeper inside. Better plug your ears, Boss."
+    ],
+    "8": [
+      "That cocky demon queen's been put in her place! Trying to slap charm shackles on me—she's a hundred years too early!",
+      "...Still, an even nastier surge of mana is blocking the way right in front of the throne.",
+      "Boss, we good on ammo? Let's move!"
+    ],
+    "9": [
+      "Balthazar, Dark Overlord—neutralized. Even that ruthless dark sorcery couldn't stand up to my armor-piercing rounds.",
+      "Only Demon Lord Satan's left. Boss, I'm counting on you to see this huge job through to the very end!"
+    ],
+    "10": [
+      "Job's done! Turned Demon Lord Satan into Swiss cheese and tossed him straight into the coffin! Even the miasma's completely cleared from the sky!",
+      "Case closed—total victory! Your command was top-notch, Boss. Worth way more than any bounty!"
+    ]
+  },
+  "storyDialogues": {
+    "android": {
+      "early": {
+        "pre": [
+          "I am Aegis. Transitioning to a live-combat durability limit test. Devil Hunter, I request a match.",
+          "I'm Maria. A durability limit test for some shiny new weapon, huh?",
+          "Sure, I'll bite—just know my armor-piercing rounds and my fee don't come cheap.",
+          "Confirmed rising biological vitals and aggression in target. Engaging physical defense shields at maximum output. Proceed whenever ready.",
+          "Heh, piece of cake. I'll riddle that thick armor full of holes with my trusty gun."
+        ],
+        "post": [
+          "System error... Detected physical hull breaches from armor-piercing rounds. Remarkable marksmanship.",
+          "Tch... Couldn't quite block every last round from my revolver, huh.",
+          "Still, that armor of yours held up pretty damn well against my shots. Let's both keep moving on our own journeys."
+        ]
+      },
+      "late": {
+        "pre": [
+          "I am Aegis! To subjugate Demon Lord Satan, all limiters are disengaged and forward advance will continue.",
+          "Any who obstruct this path will be eliminated!",
+          "Hey, you're one step away from becoming scrap metal! Marching into the Demon Lord's Castle when you can barely stand—you're completely out of your mind!",
+          "To prevent the collapse of the world, this unit's survival is disregarded. Stand aside!",
+          "Treating your own body like that makes you an amateur. I'll shut down that reckless overdrive myself—by force!"
+        ],
+        "post": [
+          "Total actuator lock... Further operation is... impossible...",
+          "Aegis, you can't even move an inch! Push any harder and you'll break down for good!",
+          "Just sit tight, cool your systems down, and rest!",
+          "Boss and I will take care of Satan—we'll riddle him so full of lead there won't be a trace left!"
+        ]
+      }
+    },
+    "dragon": {
+      "early": {
+        "pre": [
+          "I'm Ignis! What's your deal, dragging a coffin around like that?! Want me to char you to a crisp with my dragon greataxe and flames?!",
+          "I'm Maria. So a hotheaded brawler swinging a dragon greataxe wants to volunteer as my next quarry?",
+          "Sounds fun. Let's see what those flames of yours can really do.",
+          "What?! You've got some nerve calling me 'quarry'! I'll melt you and that cocky gun of yours into a molten puddle!",
+          "Better coordinate well and come at me with everything you've got, unless you want a one-way ticket into my coffin. My revolver doesn't pull punches."
+        ],
+        "post": [
+          "No way... my flames were completely shut down... I'm totally beat. You're seriously strong.",
+          "Heh, my win. Those dragon flames of yours packed serious heat, I'll give you that—just not enough to melt my custom rounds.",
+          "Let's both get back on the road."
+        ]
+      },
+      "late": {
+        "pre": [
+          "I'm Ignis! I'm on my way to defeat the Demon Lord, so stay out of my way! Even if my body is battered and bruised, I'm never backing down!",
+          "I'm Maria! Hey, look at yourself—you're covered in wounds and can barely even grip that greataxe!",
+          "You seriously plan on storming the Demon Lord's Castle in that condition?!",
+          "Shut up! What do you know about anything?! Even if I have to pry my way right through that tough frame of yours with my flames, I'm pushing ahead!",
+          "What a stubborn little lizard! Like you could ever beat Satan with flames that weak and sputtering!",
+          "Looks like my trusty gun's gonna have to put the brakes on this reckless charge!"
+        ],
+        "post": [
+          "Ugh... Even after taking all that, how are you still so strong...? Is this... as far as I go...?",
+          "Ignis, your arms can't even lift that greataxe anymore! Keep this up and you'll get yourself killed!",
+          "Just stay put and patch up those wounds!",
+          "Boss and I will hunt Demon Lord Satan down in your place!"
+        ]
+      }
+    },
+    "knight": {
+      "early": {
+        "pre": [
+          "I am Celestia, Captain of the Knights. Maria, I sense extraordinary battle experience behind that gun and coffin of yours. Allow my blade to test your mettle!",
+          "I'm Maria. The Captain of the Royal Knights hunting for someone out here in Blood Canyon? As long as the pay's good, I won't complain—just don't expect me to hold back.",
+          "Upon my honor as a Royal Knight, my shield shall turn aside any bullet you fire! En garde!",
+          "Heh, I like the confidence. Let's run a little test to see if my custom rounds can punch straight through that shining silver armor!"
+        ],
+        "post": [
+          "What razor-sharp marksmanship...! Enough to shatter my shield and bring my blade to heel. You have my utmost respect.",
+          "Impressive defense and swordsmanship, Celestia. That shield of yours was tougher than it looked. Let's both keep on with our journeys."
+        ]
+      },
+      "late": {
+        "pre": [
+          "I am Celestia, Captain of the Knights! To halt the collapse of this world, I must strike down the Demon Lord even if it costs me my life!",
+          "I'm Maria! Hold it, Celestia! Your armor's battered to hell, and the hand gripping your holy sword is already trembling!",
+          "A knight of the kingdom cannot afford to stop here! Upon the pride of my blade, I shall force my way through!",
+          "Rushing to your grave just to save your pride makes you a lousy pro. I'll knock that battered advance flat on its back with my gun!"
+        ],
+        "post": [
+          "Guh...! My shield is shattered, and even the hand gripping my sword trembles... Is this truly the end of my road...?",
+          "Celestia, your arms are shaking so hard you can barely hold that holy sword up—you're completely spent!",
+          "Keep going and it's nothing but a pointless death. Stay put and tend to your wounds!",
+          "Boss and I will take down Demon Lord Satan—you have my word!"
+        ]
+      }
+    },
+    "cthulhu": {
+      "early": {
+        "pre": [
+          "Heehee... I am Nyar. Oh my... A devil hunter thinks she can make quarry out of little old me?",
+          "What a delightful little joke you tell.",
+          "I'm Maria. Good grief... Normally I don't take pro bono jobs, you know.",
+          "Today's mark is some god of the Abyss, huh? Let's see what you've got.",
+          "Oh dear me, challenging my Abyss with nothing more than a revolver and a coffin... What a foolish, adorable child.",
+          "Come now—allow me to serve you a taste of the finest despair.",
+          "Heh, god of the Abyss or not, once I pump you full of lead you're just another mark. Ready yourself."
+        ],
+        "post": [
+          "Oh dear me... Such fierce fury, capable of repelling even the madness of my Abyss. You have truly entertained me.",
+          "Heh, my win! That Abyssal madness of yours was no joke, I'll admit. Let's both keep moving on our journeys!"
+        ]
+      },
+      "late": {
+        "pre": [
+          "Heehee... I am Nyar. I'm heading to the Demon Lord's Castle so I can savor the despair of this world's ruin from the front row.",
+          "I'm Maria! Hey, Nyar! Your mana's already spiraling out of control—your whole body's about to fall apart!",
+          "Oh my, are you worried about me? How sweet—though my madness turns even this agony into the most exquisite pleasure.",
+          "Have you totally lost it?! Looks like I'll have to knock some sense into you with my gun and stop you right here, you creepy fanatic!"
+        ],
+        "post": [
+          "Kyaah...! Heehee... To be riddled completely full of holes, Abyssal tentacles and all...",
+          "Nyar, your mana core's going haywire—you're practically shutting down!",
+          "You're going to vanish into thin air! Sit still and recover!",
+          "Boss and I will wrap up the Demon Lord hunt for you!"
+        ]
+      }
+    },
+    "elf": {
+      "early": {
+        "pre": [
+          "I'm Lina. Maria, I can feel an extraordinary sharpness behind that gun and coffin of yours. Let me challenge you with my silver arrows.",
+          "I'm Maria. Whoa... An archer who can actually keep up with a revolver? Now that's rare. Looks like today's quarry's gonna be fun.",
+          "With my silver bow and Starfall Arrows, I'll shoot down every single bullet you fire!",
+          "Better coordinate well and bring your A-game, unless you want to end up in my coffin. My revolver shows no mercy."
+        ],
+        "post": [
+          "Every single arrow I loosed, shot right out of the sky... Your revolver is the real deal.",
+          "Heh, my win. Have to admit, that bow of yours was dead accurate—actually had me sweating for a second. Let's both keep on with our journeys!"
+        ]
+      },
+      "late": {
+        "pre": [
+          "I'm Lina! I'm heading to the Demon Lord's Castle to fulfill my promise to the forest elders!",
+          "If you stand in my way, I won't hold back—even against you!",
+          "I'm Maria! Hey, Lina! You're covered head to toe in wounds!",
+          "Your bow arm's trembling like a leaf, and you still plan on heading to the Demon Lord's Castle?!",
+          "The future of everyone in the forest is riding on this! So no matter how worn down I get, I can still draw my bow!",
+          "What a stubborn elf! Like you could ever beat the Demon Lord with a shaky bow like that! My gun's gonna put a stop to this reckless march!"
+        ],
+        "post": [
+          "Aaah...! The muscles in my bow arm won't listen to me anymore... Is this... all I can do...?",
+          "Lina, you can barely even stay on your feet!",
+          "Go any further and you're as good as dead. Stay put and heal up!",
+          "Boss and I will finish the Demon Lord hunt for you!"
+        ]
+      }
+    },
+    "cleric": {
+      "early": {
+        "pre": [
+          "Huh? I'm Elysia.",
+          "What's with this barbaric devil hunter?! That smug face of yours is a total eyesore!",
+          "I'm Maria. A cleric out taking a stroll through Blood Canyon?",
+          "As long as the pay's good, I won't complain—just don't expect me to go easy on you.",
+          "I'll smash that smug, uptight face of yours to smithereens with my Mace of Divine Retribution!",
+          "Better coordinate well and keep your guard up, unless you want a spot in my coffin. My revolver shows no mercy."
+        ],
+        "post": [
+          "Huh?! No way! How could my Mace of Divine Retribution get knocked aside by mere bullets...?!",
+          "Heh, my win. Those vicious mace swings of yours packed a punch, I'll give you that—just not enough to match my trusty gun. Let's both get back to our journeys."
+        ]
+      },
+      "late": {
+        "pre": [
+          "I'm Elysia! I'm on my way to crush Satan with my Mace of Divine Retribution for threatening my fortune!",
+          "Get in my way and I'll wipe you out first!",
+          "I'm Maria! Hey, Elysia! You're covered in wounds—you don't even have the strength left to grip that mace!",
+          "The miasma's already chewed you up and spit you out, and you still want to march into the Demon Lord's Castle?!",
+          "Huh?! Like I'd ever lose to something pathetic like miasma! Get out of my way already, Devil Hunter!",
+          "What a foul-mouthed cleric! Like you're gonna beat the Demon Lord swinging a wobbly mace like that!",
+          "Let my gun cool that hot head of yours down!"
+        ],
+        "post": [
+          "Haa, haa...! Why the hell do I have to collapse in a place like this...?! Damn it!",
+          "Elysia, you don't even have the strength left to hold that mace up! You're going to get yourself killed.",
+          "Stay put and tend to your wounds!",
+          "Boss and I will hunt Demon Lord Satan down in your place!"
+        ]
+      }
+    },
+    "witch": {
+      "early": {
+        "pre": [
+          "I'm Chloe. Haaah... Why do I have to run into a devil hunter in a place like this?",
+          "I'm Maria. Don't give me that bored look, Chloe! Quit staring at that pocket watch and fight me for real!",
+          "Let's wrap this up quick so I can go home. I'll turn that prized coffin of yours into junk in an instant.",
+          "Heh, got some guts! My revolver's gonna blast that cheeky time magic of yours right into yesterday's junk!"
+        ],
+        "post": [
+          "I surrender. Breaking straight through the gaps in my time manipulation? That's totally cheating. Let's both get back on our journeys.",
+          "Heh, my win. That time magic was slick, I'll admit, but it still can't keep up with the speed of my revolver.",
+          "Let's both keep moving on our own paths."
+        ]
+      },
+      "late": {
+        "pre": [
+          "I'm Chloe! If the world ends, all of my time magic will disappear along with it!",
+          "It's a huge hassle, but I'm going to stop the Demon Lord!",
+          "I'm Maria! Hey, Chloe! Your mana circuits are fried—you look like you're about to keel over!",
+          "You seriously plan on bending time in that state?!",
+          "Haaah... My head hurts so much it feels like my brain's about to fry. Still, I can't just quit overtime and walk away here!",
+          "Before your brain fries itself, my revolver's gonna force-stop that reckless clock of yours! Brace yourself!"
+        ],
+        "post": [
+          "Haaah... I can't even lift a finger anymore. So my time... ends right here, huh...",
+          "Chloe, you're pale as a ghost and one breath from passing out! You're really going to kill yourself.",
+          "Just lie down and get some sleep!",
+          "Boss and I will wrap up taking down the Demon Lord nice and quick for you!"
+        ]
+      }
+    },
+    "oni": {
+      "early": {
+        "pre": [
+          "I am Kagura. So it truly is you, Lady Maria. As one still training with talismans and my white fox, I must say—the sharpness of your marksmanship is truly remarkable.",
+          "I'm Maria. Come on, Kagura—show me what those talismans and shikigami of yours can really do!",
+          "This is not a power with which one can hold back. Let us see if that revolver of yours can shatter my wards, Lady Maria—here I come!",
+          "Now you're talking! I'll blast your wards and everything behind them to pieces with my custom rounds! Bring it on!"
+        ],
+        "post": [
+          "Magnificent. For my wards to be shattered like this... I admit total defeat. Let us both continue on our journeys.",
+          "Heh, my win! Those wards of yours were ridiculously sturdy, though! Let's both keep moving on our journeys!"
+        ]
+      },
+      "late": {
+        "pre": [
+          "I am Kagura! To seal Satan away, I stake my life and march to the Demon Lord's Castle!",
+          "I'm Maria! Hey, Kagura! The mana in your talismans is in tatters—they're about to tear apart!",
+          "You seriously think you can pull off a sealing rite like that?!",
+          "Even if this body is torn apart, I need only fulfill my duty as an ascetic! By sacred law and decree—please step aside!",
+          "Duty, duty—none of that matters if you're dead! My revolver's gonna cool down that stubborn oni blood and stop you right here!"
+        ],
+        "post": [
+          "Haa, haa... Even my fingers can no longer hold a talisman... Must I entrust the peace of the world to you...?",
+          "Kagura, even the hand holding your talismans is shaking! You're really going to throw your life away.",
+          "Put up a ward and heal your wounds quietly!",
+          "Boss and I will make sure Satan's finished for good!"
+        ]
+      }
+    },
+    "priest": {
+      "early": {
+        "pre": [
+          "...I am Nephty. Intruder who disturbs the serenity of the Royal Tomb. With my ceremonial dagger, I shall purify you...",
+          "I'm Maria! Who're you calling an intruder?! Think that ceremonial dagger of yours can actually stand up to my revolver?!",
+          "...Intruder. I shall indulge you for a moment. That gun disturbing the stillness of the Royal Tomb—I will erase it with my ancient curse...",
+          "Try it if you think you can! I'll riddle you and that chilly curse of yours full of holes with my revolver!"
+        ],
+        "post": [
+          "...Gunfire powerful enough to pierce even the curses of the Royal Tomb... It is my defeat. Your strength was admirable...",
+          "Heh, my win! That dagger of yours actually gave me a few close calls, too! Let's both keep moving on our journeys!"
+        ]
+      },
+      "late": {
+        "pre": [
+          "...I am Nephty. The serenity of the Royal Tomb has been defiled.",
+          "With this dagger of mine, I go to pierce his heart...",
+          "I'm Maria! Hey, Nephty! Your own ancient curse is eating you alive—you're falling apart!",
+          "You really think you can pierce the Demon Lord's heart like that?!",
+          "...Hmph, mere erosion. So long as I end the Demon Lord's breath before the flame of my life goes out, the duty of the Royal Tomb will be fulfilled...!",
+          "Like I'm gonna stand by and let you rush to your own grave!",
+          "My revolver's gonna knock you and that cold curse flat on the ground and stop you right here!"
+        ],
+        "post": [
+          "...Guh, ah...! The curse's erosion... Has my flesh reached its limit...? Does the peace of the Royal Tomb... end here...?",
+          "Nephty, you're ice-cold from head to toe and completely spent! You're really going to fade away.",
+          "Just stay put and heal your wounds!",
+          "Boss and I will take down the Demon Lord—count on it!"
+        ]
+      }
+    },
+    "devilhunter": {
+      "early": {
+        "pre": [
+          "I'm Maria! Well now, same face as mine. Interesting...",
+          "Hey, if you're really me, you love a good fight too, don't you? Come on, humor me!",
+          "I'm Maria the Devil Hunter, too! I was getting bored anyway, so fine—I accept your challenge!",
+          "Don't expect me to hold back for a second! Let's settle right here and now who the real devil hunter is!",
+          "My line exactly! My revolver's gonna turn that knockoff gun of yours into scrap full of holes in a heartbeat!"
+        ],
+        "post": [
+          "Heh, wouldn't expect anything less from me. That revolver draw was lightning fast! I'm beat—let's both keep on with our journeys!",
+          "Heh, my win! Your draw was damn fast too, I'll give you that! Let's both keep moving on our journeys!"
+        ]
+      },
+      "late": {
+        "pre": [
+          "I'm Maria! I'm on my way to take down Demon Lord Satan, so stay out of my way!",
+          "Even if my body's beaten to hell, I'm never backing down!",
+          "Hey, Maria! You're covered in wounds—you don't even have the strength left to grip your gun! You seriously planning to take on the Demon Lord like that?!",
+          "On my pride as a hunter, I can't walk away here! Move it!",
+          "Don't talk crazy! Precisely because you're me, I'm never letting you throw your life away like a fool!",
+          "I'm stopping you right here—by force!"
+        ],
+        "post": [
+          "Haa... Good grief. Don't even have the strength left to pull the trigger... Guess I'll have to pass on this quarry.",
+          "Maria, you can't even move your trigger finger! Push any further and you'll really get yourself killed. Sit tight and patch yourself up!",
+          "Boss and I will take care of the Demon Lord in your place!"
+        ]
+      }
+    },
+    "shadow": {
+      "early": {
+        "pre": [
+          "...",
+          "Wh-What's that sickening aura rising up over there...?! Some creepy shadow just showed up holding the exact same revolver as mine!",
+          "...",
+          "Not much of a talker, huh... Don't think some cheap copy of me can beat the real devil hunter!",
+          "I'll fill that eerie shadow of yours full of lead!"
+        ],
+        "post": [
+          "...",
+          "That wraps it up, my shadow. Crawl back to wherever you came from.",
+          "Grgh, aaah...! Hehehe... Do not rejoice so soon. I am merely a remnant of Demon Lord Satan's mana—an 'Avatar of His Dominion,' given form by his dark will...!",
+          "Tch, one of the Demon Lord's minions...?! That's one hell of a troublesome big shot to hear namedropped...",
+          "Demon Lord Satan has already achieved his true resurrection, and within the deepest reaches of the Demon Lord's Castle, he stands ready to plunge all the world into the darkness of despair and nothingness...!"
+        ]
+      }
+    },
+    "void": {
+      "late": {
+        "pre": [
+          "...(Xenon, Knight of the Void. Cold, will-less eyes lock onto your souls.)",
+          "What's with that spiky, pitch-violet armor?! Get out of our way!",
+          "...(In dead silence, he raises his greatsword of the void, radiating an absolute killing intent that warps the very space around him.)",
+          "A creepy demon that can't even talk, huh! I'll riddle that cold pile of scrap iron full of holes with my revolver and clear you right out!"
+        ],
+        "post": [
+          "...(The pitch-black armor crumbles away, vanishing into the depths of the void...)",
+          "Heh, my win! Thought the Demon Lord's watchdog might put up a fight, and my gun dropped him flat!"
+        ]
+      }
+    },
+    "succubus": {
+      "late": {
+        "pre": [
+          "Hehe, I am Viola, Queen of Servitude. My, what a feisty, adorable little devil hunter wandering deep into the Demon Lord's Castle.",
+          "Care to submit to me and taste a sweet ruin?",
+          "Like hell I'd submit to you! I can't stand shameless, cocky demons like you strutting around half-naked!",
+          "Oh my, what a fresh mouth you have. I'll bind you tight—prized revolver and all—in the shackles of my demonic chains and give you plenty of special attention.",
+          "My custom rounds are gonna punish you—along with that sickening pink miasma of yours! Brace yourself!"
+        ],
+        "post": [
+          "Kyaaaah! How could I possibly lose...?! Lord Satan...!",
+          "Heh, my win! Those demonic chains of yours are nothing but flimsy scrap metal against my gun!"
+        ]
+      }
+    },
+    "warlock": {
+      "late": {
+        "pre": [
+          "Heh heh heh... Once called the Great Sage, I am now the ruler of the dark cult, Balthazar.",
+          "Even the Demon Lord's power is but a tool to fulfill my ambitions. You interfering fools—I shall reduce you to dust.",
+          "Balthazar... Don't tell me the 'Legendary Great Sage' who vanished a hundred years ago is the mastermind behind all this?",
+          "Clinging to life off Satan's mana and blood sacrifices... Talk about a washed-up mark.",
+          "Insolent little devil hunter... I cast aside that antiquated title of Great Sage long ago. Both the flesh of sacrifices and the Demon Lord's mana are merely fuel for my ambitions. Before my ruthless dark sorcery, your bullets are nothing but dust.",
+          "Hmph, past glory doesn't mean squat to me. Turn against humanity, and former Great Sage or not, my custom magic rounds are punching a hole straight through you! Brace yourself!"
+        ],
+        "post": [
+          "Im-Impossible...! I, who harnessed even the Demon Lord's mana and offered countless sacrifices, defeated by a mere devil hunter girl... Unthinkable...!",
+          "My win! Looks like that blood-soaked sorcery of yours couldn't keep up with the speed of my bullets. Come on—into the Throne Room!"
+        ]
+      }
+    },
+    "satan": {
+      "late": {
+        "pre": [
+          "Mwahahaha! I am Demon Lord Satan! The one and only sovereign who shall plunge all the world into the darkness of despair and nothingness!",
+          "So you're Demon Lord Satan, the one trying to drown the whole world in despair! Sorry to keep you waiting—we're here to settle the score!",
+          "Do a fragile human and a little devil hunter truly believe they can defy my power of despair?! I shall incinerate you both in an instant with my flames!",
+          "Don't underestimate a devil hunter's craft! My custom rounds are gonna blast those flames of despair clean full of holes!",
+          "Let's roll, Boss!"
+        ],
+        "post": [
+          "Grrraaaagh...! I am being destroyed...?! I, Demon Lord Satan...!",
+          "We did it! A clean, total victory! Demon Lord Satan—the terror threatening the whole world—brought down for good by my revolver!"
+        ]
+      }
+    }
+  },
+  "storyEnding": [
+    "The final gunshot echoes across the high ceiling of the Demon Lord's Castle, then slowly fades into silence.",
+    "A torrent of light shaking heaven and earth pierces straight through Demon Lord Satan, and the very symbol of despair crumbles away.",
+    "The miasma dissipates alongside the drifting gunsmoke, leaving a deep stillness across the castle.",
+    "Job's done, Boss. Filled Demon Lord Satan completely full of lead. All that miasma's cleared right out of the world, too... Nice breeze, isn't it?",
+    "My trigger finger's swollen stiff, though... Heh, not a bad ache at all. Think of it as a badge of honor for fighting all the way through with you, Boss.",
+    "...Hey, Boss. Doing business with you? Best damn job I've ever taken.",
+    "Now hold your head high—let's make our triumphant return!"
+  ],
+  "storyRomanticTalk": [
+    "...Hey, Boss. Even though the fight's over, don't you dare even think about terminating our contract.",
+    "This is an exclusive contract—one that lasts forever.",
+    "...Heh, what's with that look? It's not like I'm trying to keep you all to myself because I'd get lonely or anything... seriously.",
+    "It's just... whenever I'm by your side, Boss, my bullets fly truer than anywhere else.",
+    "My beloved gun... and this heart of mine. You're the only one I'll ever trust with them, Boss."
+  ]
+}

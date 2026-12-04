@@ -8,6 +8,7 @@ import {
 } from '../src/utils/constants/characters.js';
 import {
   hydrateDungeonOpponent,
+  hydratePlayerConfig,
   generateCharacterBossEnemy,
 } from '../src/utils/constants/battleDungeon.js';
 
@@ -206,5 +207,86 @@ test('applySkinToConfig: allowPlayerStorageFallback:false 時はLocalStorageの�
     globalThis.localStorage = prevStorage;
   }
 });
+
+test('hydratePlayerConfig: フォールバック時もマスタ CHARACTERS.android の直接参照を返さないこと', () => {
+  const hydrated = hydratePlayerConfig('non_existent_char_id', null, {});
+  assert.strictEqual(hydrated.id, 'android');
+  assert.notStrictEqual(hydrated, CHARACTERS.android);
+});
+
+// 9. GameState 初期値の playerConfig / enemyConfig がマスタ定数と別参照で、起動時 applySkinToConfig で警告が出ないこと
+{
+  const prevWindow = globalThis.window;
+  const prevStorage = globalThis.localStorage;
+  const prevDocument = globalThis.document;
+  const prevLocation = globalThis.location;
+  const prevAudio = globalThis.Audio;
+  const prevAddEvt = globalThis.addEventListener;
+  const prevRemEvt = globalThis.removeEventListener;
+  try {
+    globalThis.localStorage = {
+      getItem: () => null,
+      setItem: () => {},
+      removeItem: () => {},
+    };
+    globalThis.window = globalThis;
+    globalThis.location = {
+      href: 'http://localhost/',
+      pathname: '/',
+      search: '',
+    };
+    globalThis.document = {
+      documentElement: { lang: 'ja' },
+      querySelector: () => null,
+      querySelectorAll: () => [],
+      getElementById: () => null,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    };
+    globalThis.addEventListener = () => {};
+    globalThis.removeEventListener = () => {};
+    globalThis.Audio = class {
+      play() {
+        return Promise.resolve();
+      }
+      pause() {}
+      load() {}
+      cloneNode() {
+        return this;
+      }
+      addEventListener() {}
+    };
+
+    const { GameState } = await import('../src/state/gameState.js');
+
+    test('GameState 初期値: playerConfig / enemyConfig がマスタ参照ではなくコピーであり applySkinToConfig で警告が出ないこと', () => {
+      assert.notStrictEqual(GameState.playerConfig, CHARACTERS.android);
+      assert.notStrictEqual(GameState.enemyConfig, CHARACTERS.dragon);
+
+      const warnings = [];
+      const origWarn = console.warn;
+      console.warn = (...args) => warnings.push(args.join(' '));
+      try {
+        applySkinToConfig(GameState.playerConfig, { android: 'default' });
+        applySkinToConfig(
+          GameState.enemyConfig,
+          { dragon: 'default' },
+          { allowPlayerStorageFallback: false }
+        );
+      } finally {
+        console.warn = origWarn;
+      }
+      assert.strictEqual(warnings.length, 0);
+    });
+  } finally {
+    globalThis.window = prevWindow;
+    globalThis.localStorage = prevStorage;
+    globalThis.document = prevDocument;
+    globalThis.location = prevLocation;
+    globalThis.Audio = prevAudio;
+    globalThis.addEventListener = prevAddEvt;
+    globalThis.removeEventListener = prevRemEvt;
+  }
+}
 
 console.log(`\n全テスト実行完了: ${passCount} / ${passCount} PASS (ALL OK)`);

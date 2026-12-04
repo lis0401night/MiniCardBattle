@@ -1,0 +1,462 @@
+{
+  "storyIntro": [
+    "The rustling of dense foliage and the coarse laughter of men slowly stir you back to consciousness.",
+    "Unable to recall even your own name, you find yourself bound tightly with ropes by bandits deep in the forest.",
+    "The very instant a bandit leers vulgarly and levels his blade at you, a flash of pure silver darts forth from between the trees!",
+    "A thunderous shield bash sends the bandit flying, and a dignified knight clad in silver armor steps squarely between you and danger.",
+    "Hold it right there, you ruffians! Ganging up to torment an unarmed soul—such cowardice deserves no mercy!",
+    "As the knight draws a dazzlingly radiant holy sword, the bandits quail before her overwhelming presence and flee screaming into the woods.",
+    "Are you unharmed? You may rest easy now.",
+    "I am Celestia, Captain of the Royal Knights of the Kingdom of Celestaria. The brigands are routed—let me untie those ropes.",
+    "...Hm, what is this? This pure mana flowing from your hands...",
+    "My holy sword appears to be resonating with an unbreakable soul pact forged between us. Could this too be heaven's guidance?",
+    "If you will become my pact-bearer, I shall devote all of my holy blade and shield to you,",
+    "and swear to vanquish every evil that dares bar our way!",
+    "Come now, have no fear. From here, we leave this dark forest behind and set forth to investigate the miasma plaguing the world!",
+    "The holy sword sheds a pale, gentle light, trembling softly as though it had at last found its true sovereign.",
+    "Your first step off the cold earth of the deep woods heralds the beginning of a journey for your lost past—and the fate of the world."
+  ],
+  "playerTalks": {
+    "1": [
+      "Phew... Even for a sparring match, that was a splendid gleam of steel. It is only through your precise guidance that I can wield my blade without a shred of doubt.",
+      "We move on to the next investigation site now. Stay vigilant, keep yourself safe, and stay close behind me."
+    ],
+    "2": [
+      "Upon the pride of the Royal Knights, my sword and shield shall never break! No matter how formidable the foe, I will sweep them all aside!",
+      "How are you holding up? You must not push yourself too hard. Should fatigue overtake you, tell me at once without hesitation."
+    ],
+    "3": [
+      "Through real combat, my swordsmanship has ascended to even greater heights. It seems the pact between us grants me boundless strength.",
+      "...Wait. The space ahead is warping ominously. I sense an extraordinary surge of mana... Quickly, get behind me!"
+    ],
+    "4": [
+      "Demon Lord Satan... Has he truly awakened in full and now lies in wait within the Demon Lord's Castle?! Even so, my holy sword will sever his ambitions without fail!",
+      "Come, let us go. To save all the world from the darkness of despair and nothingness, we march upon the Demon Lord's Castle at once!"
+    ],
+    "5": [
+      "The miasma saturating this land... it is fiercer than I anticipated. Yet with the light of faith held within me, I shall shield you from its corruption to the very end.",
+      "We must hasten our march toward the Demon Lord's Castle. The fate of the world hinges upon this very step we take!"
+    ],
+    "6": [
+      "At last we stand before the gates of the Demon Lord's Castle. A maelstrom of miasma fit to blot out the heavens... A fortress befitting the very root of all evil.",
+      "Beyond this threshold lies true mortal peril. Place your trust in the light of my holy blade, and never leave my side. Now—we charge in!"
+    ],
+    "7": [
+      "Xenon, Knight of the Void, was a formidable adversary... Yet before the righteous edge of my holy sword, even armor of nothingness proved powerless!",
+      "From deeper within, some strange, hazy pink aura is drifting our way... Steel your nerves—we press onward!"
+    ],
+    "8": [
+      "We have severed the demonic chains of Viola, Queen of Servitude! No wicked power of allure can ever bind the proud soul of a Royal Knight!",
+      "Yet just before the Demon Lord's throne, I sense an even colder, vastly more immense presence of dark sorcery.",
+      "Stay firmly on guard behind my sacred shield and blade!"
+    ],
+    "9": [
+      "Balthazar, Dark Overlord, was a fearsome sorcerer—yet we have struck him down!",
+      "Not even the sorcery of the evil cult's ruler could forge armor impervious to my holy blade!",
+      "Only Demon Lord Satan remains. This is the final battle that decides the fate of the world. My sword and shield shall stand with you until the very end!"
+    ],
+    "10": [
+      "At last... At last we have slain Demon Lord Satan! The black miasma that veiled the skies is clearing away, and radiant light floods the world...",
+      "A glorious victory! To have found so peerless a pact-bearer as you is the greatest pride of my life. You have my deepest gratitude!"
+    ]
+  },
+  "storyDialogues": {
+    "android": {
+      "early": {
+        "pre": [
+          "I am Aegis. Transitioning to a live-combat maximum durability test.",
+          "Holy Knight Celestia, I shall receive the swordsmanship of the Kingdom.",
+          "You intend to withstand the strike of my holy sword with that heavy plating of yours? You certainly place great confidence in that mechanical frame.",
+          "Target biosignatures and fighting spirit confirmed. Initiating physical and anti-magic barrier performance test. Whenever you are ready.",
+          "Hmph, a worthy answer. I will not insult you by holding back. Prepare yourself—I come at you with all my skill!"
+        ],
+        "post": [
+          "System error... I was overwhelmed not by a rival unit's processing power, but by the sheer strength of a knight. Splendid swordsmanship.",
+          "An admirable defense, Aegis. I have etched the pinnacle of your craftsmanship into my memory. Let us each continue on our journey."
+        ]
+      },
+      "late": {
+        "pre": [
+          "I am Aegis! To vanquish Demon Lord Satan, this unit has disengaged all limiters",
+          "and will continue advancing. Any who stand in my path will be eliminated!",
+          "Wait, Aegis! Abnormal heat is pouring from your drive systems,",
+          "and your armor is already at its breaking point! Why push forward in such a state?!",
+          "To prevent the collapse of the world, this unit's survival has been excluded from consideration. Stand aside!",
+          "You would sacrifice yourself just to see your mission through?!",
+          "My blade will never stand idly by and watch so noble a life be thrown away in vain!"
+        ],
+        "post": [
+          "Complete actuator lock... Further operation is... impossible...",
+          "Aegis, you are battered beyond measure—you can scarcely even keep your systems running!",
+          "Pressing any further will only bring total shutdown.",
+          "For my sake, power down your systems quietly here and tend to your damage.",
+          "Together, the two of us swear we shall claim Satan's head!"
+        ]
+      }
+    },
+    "dragon": {
+      "early": {
+        "pre": [
+          "I'm Ignis! Oh, a knight who swings a greataxe just like me? How fun—let's see if you can withstand my ultimate flames!",
+          "I am Captain Celestia of the Royal Knights! The ferocity of your dragon greataxe and the searing heat of your blazing flames—I feel them loud and clear!",
+          "Don't expect me to hold back for a second! I'll melt you down to slag, fancy thick armor and all!",
+          "Upon the pride of the Royal Knights, I shall meet your flames head-on with my sword and shield! Come—let us duel with honor!"
+        ],
+        "post": [
+          "No way... You blocked my flames completely...? I give up—you're seriously strong.",
+          "That was a magnificent blow with your greataxe, Ignis. The fury of your dragonfire made even my holy blade tremble. I salute your valor."
+        ]
+      },
+      "late": {
+        "pre": [
+          "I'm Ignis! I'm off to take down the Demon Lord, so get out of my way! Even if I'm battered to pieces, like hell I'm backing down!",
+          "Wait, Ignis! That small frame of yours is already covered in wounds,",
+          "and your flames look ready to flicker out at any moment! You mean to march on the Demon Lord's Castle like that?!",
+          "Shut up! What do you know?! I'll pry my way straight past that stubborn armor of yours with my flames and keep going!",
+          "Your resolve is genuine, yet I cannot allow you to charge headlong to a reckless death! By my sword, I will halt your rash advance!"
+        ],
+        "post": [
+          "Ugh... How are you still that strong after all you've been through...? Is this really the end of the line for me...?",
+          "Ignis, even the arms holding up your greataxe have already reached their limit!",
+          "Press on any further, and the flame of your very life will be snuffed out.",
+          "Stay here quietly and tend to your wounds. Together, the two of us will see Satan's defeat through without fail!"
+        ]
+      }
+    },
+    "cthulhu": {
+      "early": {
+        "pre": [
+          "Hehehe... I am Nyar.",
+          "A noble knight holding her holy sword so proudly. Looking into those earnest eyes makes me positively ache to dye them in my abyss.",
+          "I am Captain Celestia of the Royal Knights! Nyar, that abyssal power cloaking you... it harbors an unnatural madness.",
+          "How delightful. Allow me to sink you to the very bottom of despair—gleaming holy blade and all.",
+          "The light of my holy sword shall never yield to darkness! With this shield, I will shut out every trace of your madness!"
+        ],
+        "post": [
+          "Oh my, oh my... A light of spirit strong enough to repel even the madness of my abyss. Simply exquisite.",
+          "The duel is over. The darkness of your abyss was fearsome indeed. I am relieved to have driven back such wicked madness."
+        ]
+      },
+      "late": {
+        "pre": [
+          "Hehehe... I am Nyar.",
+          "I am on my way to the Demon Lord's throne to fill this world with chaos. Do you truly intend to stand in my way?",
+          "I am Captain Celestia of the Royal Knights! Nyar, your mana circuits are already on the verge of collapse from madness!",
+          "To march on the Demon Lord's Castle in such a state is sheer lunacy!",
+          "Hehehe... How lovely of you to come. To drown this world in chaos, I shall start by sinking the two of you to the very bottom of despair!",
+          "I cannot stand by and allow this madness to spread any further—nor watch you destroy yourself!",
+          "By the light of my holy sword, I will subdue you right here and now!"
+        ],
+        "post": [
+          "Kyaah...! Hehehe... To think my abyssal tendrils and all would be swept clean away by pure light...",
+          "Nyar, both your mind and body have been eroded by madness far past their limits.",
+          "Go any further and your very existence will unravel. Quiet the abyss within you and tend to your wounds. I swear we shall vanquish the Demon Lord."
+        ]
+      }
+    },
+    "elf": {
+      "early": {
+        "pre": [
+          "I'm Lina. To become a true warrior, Holy Knight Celestia, I want to challenge you!",
+          "I am Captain Celestia of the Royal Knights! To choose me as your trial...",
+          "Lina, I have seen the resolve burning in your eyes—and I accept it gladly!",
+          "With my silver bow and Starfall Arrow, I'll pierce straight through that stalwart shield of yours!",
+          "Upon the pride of the Royal Knights, I shall answer your arrows with everything I have!"
+        ],
+        "post": [
+          "Every single one of my arrows deflected by your shield or struck down by your holy blade... Your strength is the real deal.",
+          "Superb archery, Lina. The brilliance of your Starfall Arrow was truly a sight to behold. Let us each continue on our journey."
+        ]
+      },
+      "late": {
+        "pre": [
+          "I'm Lina! To save the world and keep my promise to the forest elder, I'm going to the Demon Lord's Castle!",
+          "Stand in my way, and I'll shoot even you down!",
+          "Wait, Lina! Your breathing is already shallow, and you are covered in wounds from head to toe! Marching on the Demon Lord's Castle in this state is reckless!",
+          "The future of everyone in the forest is riding on this! No matter how battered I get, I can still draw my bow!",
+          "The resolve of the forest folk is noble, yet I will not permit a needless death! By my sword, I shall halt your reckless march!"
+        ],
+        "post": [
+          "Aah...! The muscles in my bow arm won't listen anymore... Is this really as far as I can go...?",
+          "Lina, your arms are at their limit. Press on any further and you will lose your life. Wait quietly here and heal your wounds. I swear we shall slay the Demon Lord!"
+        ]
+      }
+    },
+    "cleric": {
+      "early": {
+        "pre": [
+          "Huh? I'm Elysia. The proud Captain of the Royal Knights training in a place like this? Don't make me laugh—I'll smash you to bits!",
+          "I am Captain Celestia of the Royal Knights! Elysia, that Mace of Divine Wrath you wield... I cannot overlook the fury and force of faith surging within it!",
+          "I'll smash that smug, uptight face of yours to smithereens with my Mace of Divine Wrath and offer up the pieces to my hoard of treasure!",
+          "Upon the pride of the Royal Knights, my sacred shield shall never shatter! Show me the might of your faith—I shall meet it head-on!"
+        ],
+        "post": [
+          "Huh?! Impossible! How could my Mace of Divine Wrath be repelled by a mere shield like that...?!",
+          "Phew... The destructive force of your mace was tremendous. I felt the strength of your conviction clearly. Let us each continue on our journey."
+        ]
+      },
+      "late": {
+        "pre": [
+          "I'm Elysia! I'm off to crush Satan flat with my Mace of Divine Wrath for daring to threaten my fortune!",
+          "Get in my way, and I'll wipe the two of you out first!",
+          "I am Captain Celestia of the Royal Knights! Wait, Elysia! Your body is already ravaged by miasma—you can scarcely even draw breath!",
+          "Huh?! As if I'd ever lose to a little miasma! Step aside right now, oh noble knight!",
+          "A member of the clergy, yet utterly heedless of her own ruin! To preserve your life, my blade shall break through this folly!"
+        ],
+        "post": [
+          "Hah, hah...! Why do I have to run out of strength in a place like this...?! Damn it!",
+          "Elysia, you have not even the strength left to grip your mace; it is a miracle you are still standing.",
+          "Press on any further and the miasma will swallow you whole. Wait quietly here and heal your wounds. We shall see the Demon Lord's defeat through without fail!"
+        ]
+      }
+    },
+    "devilhunter": {
+      "early": {
+        "pre": [
+          "I'm Maria. What's the Captain of the Royal Knights doing looking for someone in Blood Canyon? Long as the pay's good I won't complain, though I'm not holding back.",
+          "I am Captain Celestia of the Royal Knights! Maria, the power in that gun and coffin of yours speaks of extraordinary battle experience. My blade accepts your challenge!",
+          "Better coordinate tight if you don't want a one-way ticket into my coffin. My revolver shows no mercy.",
+          "In the name of the Royal Knights, my shield shall turn aside any bullet you fire! En garde!"
+        ],
+        "post": [
+          "Tch... Never thought you'd block my revolver fire. Total defeat on my end. Let's both get back on the road.",
+          "Splendid marksmanship, Maria. The piercing precision of your shots was truly admirable. Let us each continue on our journey."
+        ]
+      },
+      "late": {
+        "pre": [
+          "I'm Maria! With the world gone to hell like this, the only move left is hunting the Demon Lord's head for a massive payday!",
+          "Get in my way, and I won't show a shred of mercy!",
+          "I am Captain Celestia of the Royal Knights! Maria, you are so deeply exhausted you look ready to collapse at any moment!",
+          "Do you truly believe you can claim the Demon Lord's head with a body battered to its limits?!",
+          "Like hell a hunter walks away with prey right in front of her! I'll drag this battered body all the way into the Demon Lord's Castle if I have to!",
+          "I respect your pride as a professional hunter, yet I will not allow a reckless death! My sacred shield shall bar your advance!"
+        ],
+        "post": [
+          "Hah... Good grief. Not even enough strength left to pull the trigger... Guess I'll have to pass on this bounty.",
+          "Maria, you can scarcely even squeeze a trigger in this condition.",
+          "Pressing on now would only be dying in vain. Wait quietly here and tend to your wounds. I swear we shall vanquish Demon Lord Satan!"
+        ]
+      }
+    },
+    "witch": {
+      "early": {
+        "pre": [
+          "I'm Chloe. Sigh... Why on earth did I have to run into a Holy Knight in a place like this?",
+          "I am Captain Celestia of the Royal Knights! Chloe, that time magic you wield...",
+          "I sense a disturbance in its temporal flow. With my sword, I shall set your fractured time right!",
+          "Let's wrap this up quick so I can go home. I'll make that prized armor of yours look like scrap metal in an instant.",
+          "Upon the pride of the Royal Knights, my holy blade shall yield to no manipulation of time! Come—face me fairly!"
+        ],
+        "post": [
+          "I surrender. Punching right through the gaps in my time magic with sheer physical force is completely unfair.",
+          "The match is concluded. Your time magic was truly remarkable. Let us each continue on our journey."
+        ]
+      },
+      "late": {
+        "pre": [
+          "I'm Chloe! If the world is destroyed, all of my time magic will vanish along with it!",
+          "It's a huge pain, but I'm going to stop the Demon Lord!",
+          "I am Captain Celestia of the Royal Knights! Wait, Chloe! Your mana circuits are already torn to shreds from the toll of rewinding time!",
+          "Sigh... My head aches like my brain is about to burn out. Even so, I can't just skip out on overtime and back down now!",
+          "Pressing onward under a strain fierce enough to sear your mind is sheer madness!",
+          "By my blade, I shall force your clock to a stop right here!"
+        ],
+        "post": [
+          "Sigh... I can't even move a single finger anymore. Is my time... up right here...?",
+          "Chloe, your mana is spent, and you are at the very edge of losing consciousness.",
+          "Go any further and you will be lost in time forever. Wait quietly here and recover. I swear we shall vanquish the Demon Lord!"
+        ]
+      }
+    },
+    "oni": {
+      "early": {
+        "pre": [
+          "I am Kagura. So it truly is you, Lady Celestia. Even from within my barrier, I can feel your noble fighting spirit.",
+          "I am Captain Celestia of the Royal Knights! Kagura, those onmyoji talismans and the presence of your shikigami... I sense a pure power meant to banish evil!",
+          "Yours is not a strength against which I can afford to hold back.",
+          "Let us see whether your noble swordsmanship can shatter my barrier, Lady Celestia. Here I come!",
+          "In my name as Captain of the Royal Knights, I shall challenge that stalwart barrier with my holy sword! Come—let us begin!"
+        ],
+        "post": [
+          "Magnificent. To think my barrier would be broken... It is my complete defeat. Let us each continue on our journey.",
+          "A splendid barrier, Kagura. The mastery of your spellcraft was truly impressive. Let us each continue on our journey."
+        ]
+      },
+      "late": {
+        "pre": [
+          "I am Kagura! To seal away Satan, who threatens the harmony of the world,",
+          "I must stake my very life and march into the depths of the Demon Lord's Castle!",
+          "I am Captain Celestia of the Royal Knights! Wait, Kagura!",
+          "Your right arm is already torn raw from the rampaging oni blood! Why rush onward in such a state?!",
+          "Even if this body is torn apart, I must fulfill my duty as an ascetic mystic! Swift as heavenly law—please step aside!",
+          "As a Royal Knight, I can never stand by and watch you throw away your life for duty!",
+          "With my holy sword, I shall quell that rampaging blood!"
+        ],
+        "post": [
+          "Hah, hah... Even the fingers gripping my talismans can no longer... It seems I have no choice but to entrust the peace of the world to you...",
+          "Kagura, even the arm holding your talismans has gone numb, and the oni blood is consuming your entire body.",
+          "Go any further and both your body and mind will be ruined. Wait quietly here and heal your wounds.",
+          "I swear we shall restore harmony to the world!"
+        ]
+      }
+    },
+    "priest": {
+      "early": {
+        "pre": [
+          "...I am Nephty. That knight... an intruder disturbing the stillness of the royal tomb? With my ritual dagger, I shall purify you...",
+          "I am Captain Celestia of the Royal Knights! Nephty, that ancient curse you command... it is no ordinary power.",
+          "Yet the light of my holy sword shall never be dimmed!",
+          "...The light of a holy sword, you say. Death to all who trespass upon the royal tomb. Let me show you the depths of my ancient curse...",
+          "Upon the pride of the Royal Knights, my shield shall turn aside any dark curse! Come—face me!"
+        ],
+        "post": [
+          "...A holy light that cleaves even the curse of the royal tomb... I concede defeat. Your blade was splendid...",
+          "Your dagger struck with razor precision, Nephty. I have felt the true depth of your ancient curse firsthand. Let us each continue on our journey."
+        ]
+      },
+      "late": {
+        "pre": [
+          "...I am Nephty. The Demon Lord's awakening has violated the silence of the royal tomb.",
+          "With this dagger of mine, I go to pierce his heart...",
+          "I am Captain Celestia of the Royal Knights! Wait, Nephty! That cold body of yours is completely ravaged by your runaway ancient curse!",
+          "...Hmph, mere erosion. So long as I end the Demon Lord before the flame of my life goes out, my duty to the royal tomb will be fulfilled...!",
+          "A duty built upon accepting your own death—a sword of justice can never condone it!",
+          "By the radiance of my holy blade, I shall restrain your reckless march!"
+        ],
+        "post": [
+          "...Guh, ah...! The curse's erosion... Has my body reached its limit...? Does the peace of the royal tomb... end here...?",
+          "Nephty, your pulse has grown so faint it is a wonder you can even remain upright,",
+          "and not an ounce of strength remains in the arm raising your dagger!",
+          "Pressing any further would be pure self-destruction. Wait quietly here and tend to your wounds.",
+          "Together, the two of us swear we shall vanquish Demon Lord Satan once and for all!"
+        ]
+      }
+    },
+    "knight": {
+      "early": {
+        "pre": [
+          "I am Captain Celestia of the Royal Knights. To surpass my own limits and become a true knight, I challenge you to a bout with my holy sword!",
+          "To single me out as your sparring opponent... I too am Holy Knight Celestia!",
+          "I see the proud resolve of a knight shining in your eyes—and I accept it with honor!",
+          "Upon the pride of the Royal Knights, I shall bring all of my sword and shield to bear against you! Show no restraint!",
+          "Of course! As a wielder of the holy sword, I shall answer with everything I have! En garde!"
+        ],
+        "post": [
+          "What dazzling mastery of the holy sword...! My shield is cracked, and my blade bows before yours. I salute your valor.",
+          "The radiance of your holy blade was truly magnificent as well. Let us each continue our journey toward ever greater heights!"
+        ]
+      },
+      "late": {
+        "pre": [
+          "I am Captain Celestia of the Royal Knights! To halt the world's collapse, I must slay the Demon Lord even if it costs me my life!",
+          "Wait, Celestia! Your armor is scarred and battered, and the hand gripping your holy blade is already trembling! Why press onward so recklessly?!",
+          "Upon the pride of the Royal Knights, I cannot stop here! On the honor of my blade, I will force my way past!",
+          "Throwing away your life just to uphold your pride is utter folly! Precisely because you are my own self, I will stop you from dying in vain with everything I have!"
+        ],
+        "post": [
+          "Guh...! My shield is shattered, and my sword hand shakes... Is this truly as far as I go...?",
+          "Even the arm supporting your holy sword has already reached its limit!",
+          "Press on any further, and the flame of your very life will be extinguished.",
+          "Wait quietly here and tend to your wounds. Together, the two of us will see Satan's defeat through without fail!"
+        ]
+      }
+    },
+    "shadow": {
+      "early": {
+        "pre": [
+          "...",
+          "Wh-what is that sinister presence drifting from ahead?! My own shadow stands barring our path, twisting the very same radiance as my holy sword!",
+          "...",
+          "A voiceless incarnation of the void, then... Yet the light of my holy sword shall never fall to a wicked shadow! I will shatter you!"
+        ],
+        "post": [
+          "...",
+          "This is the end, my shadow. Return from whence you came.",
+          "G-ghaaah...! Kukuku... Rejoice not so soon. I am merely a remnant of Demon Lord Satan's mana—a 'servant incarnation' given form by his dark will...!",
+          "What did you say?! An incarnation of the Demon Lord?!",
+          "Demon Lord Satan has already awakened in full, and in the deepest sanctum of the Demon Lord's Castle, he stands ready to plunge all the world into the darkness of despair and nothingness...!"
+        ]
+      }
+    },
+    "void": {
+      "late": {
+        "pre": [
+          "...(Xenon, Knight of the Void. His cold, hollow eyes lock onto your souls.)",
+          "So you are Xenon, Knight of the Void!",
+          "That overwhelming, underworldly bloodlust radiating from you... My holy blade shall sever it without fail!",
+          "...(His spiked black-violet armor creaks ominously as cold, inorganic void mana surges to its peak.)",
+          "Mindless automaton—to save all the world from the darkness of despair and nothingness, I shall destroy you utterly right here!"
+        ],
+        "post": [
+          "...(The pitch-black armor crumbles apart and fades into the depths of the void...)",
+          "Battle concluded. Xenon's destruction is confirmed. The First Corridor is secured—let us press deeper within!"
+        ]
+      }
+    },
+    "succubus": {
+      "late": {
+        "pre": [
+          "Hehe, I am Viola, Queen of Servitude. To think such a dashing Holy Knight would wander this deep into the Demon Lord's Castle.",
+          "Care to submit to me and savor a sweet, blissful ruin?",
+          "Viola, Queen of Allure!",
+          "Fiend who binds mortals in bewitching demonic chains—the radiance of my holy sword will never suffer your shackles to endure!",
+          "My, my, what a cheeky mouth. I'll bind you tight in my demonic chains—prized holy blade and all—and pamper you thoroughly.",
+          "Wicked temptation is mere dust before the noble pride of a Royal Knight! With my blade of justice, I shall cut down both you and your shackles alike!"
+        ],
+        "post": [
+          "Kyaaaah! How could I... lose...?! Lord Satan...!",
+          "The battle is over. Your demonic chains lie shattered to dust. Now, onward to the Throne Room!"
+        ]
+      }
+    },
+    "warlock": {
+      "late": {
+        "pre": [
+          "Heh heh heh... I am Balthazar—once hailed as the Great Sage, and now master of the Dark Cult.",
+          "Even the Demon Lord's power is merely a tool to fulfill my ambitions. Fools who dare obstruct me—I shall reduce you to dust.",
+          "Wait—did you say Balthazar...?!",
+          "The very Balthazar who vanished without a trace a century ago, once revered as the legendary Great Sage and guardian of the Kingdom?!",
+          "A mere Royal Knight dares speak it? I cast that name into the abyss long ago. The flesh and blood of sacrifices—and even the Demon Lord's mana—shall feed my ambition. I will drown you in the darkness of despair, fragile righteous convictions and all.",
+          "Even were you once a sage celebrated as a hero, I show no mercy to a fiend who sacrifices innocent lives! Upon my life and my holy sword, I swear I will strike you down!"
+        ],
+        "post": [
+          "I-impossible...! I, who harnessed even the Demon Lord's mana and offered up countless sacrifices, defeated by a mere knight like you...?! Unthinkable...!",
+          "Battle concluded. Your bloodstained sorcery is no more. Now we march into the Throne Room to deliver final judgment upon Satan, the root of all this!"
+        ]
+      }
+    },
+    "satan": {
+      "late": {
+        "pre": [
+          "Fwahaha! I am Demon Lord Satan! Sovereign who shall plunge all the world into the darkness of despair and nothingness!",
+          "Fiend Satan, who seeks to drown the world in despair! My holy sword shall sever your dark ambitions once and for all!",
+          "Do a fragile mortal and a sanctimonious knight truly believe they can defy my power of despair?! I shall incinerate you body and soul in an instant!",
+          "No matter what darkness stands before me, the light of my holy sword shall never waver!",
+          "Come—let us strike! Here and now, we vanquish the wicked Demon Lord forever!"
+        ],
+        "post": [
+          "G-groooaaah...! I am... perishing...?! I, Demon Lord Satan...?!",
+          "Splendidly done! Demon Lord Satan has fallen! The fate of the world is safe, and true peace is restored at last!"
+        ]
+      }
+    }
+  },
+  "storyEnding": [
+    "A torrent of light that shakes heaven and earth pierces straight through Demon Lord Satan, and the embodiment of despair crumbles away with an agonizing final roar.",
+    "The swirling pitch-black miasma disperses in an instant, returning stillness—and a warm, gentle light—to the Demon Lord's Castle.",
+    "At last... At last we have vanquished Demon Lord Satan. The miasma that shrouded the world is lifting, and radiant light pours down upon the earth...",
+    "The hand gripping my holy sword is still trembling. Yet... this is not fear. It is the tremor of pure joy.",
+    "...Now that the battle is over, there is one truth I wish to confide in you.",
+    "The truth is... I am not only the Captain of the Royal Knights of the Kingdom of Celestaria, but also the kingdom's First Princess.",
+    "I concealed my royal birth and stood upon the battlefield as a mere knight. Yet now, after crossing the threshold of death by your side, I have no more need for a false mask.",
+    "Before you, I wish only to be my true self. ...Come—let us hold our heads high and return in triumph."
+  ],
+  "storyRomanticTalk": [
+    "...Even though our battle with Satan is over, I will never permit the pact between you and me... to be undone.",
+    "From this day forward, not merely as a knight, but as a princess... I want you to stand by me and support me.",
+    "Remain my pact-bearer—mine alone—forever.",
+    "...Heh, why look so surprised? For a princess to voice such a selfish wish... that is something I allow myself only before you.",
+    "My holy sword, my shield, and every last breath of this soul... I pledge them all to you—and to you alone—for all eternity."
+  ]
+}

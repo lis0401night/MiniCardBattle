@@ -1,0 +1,483 @@
+{
+  "storyIntro": [
+    "The eerie flicker of violet candlelight and the sweet scent of incense gently draw your consciousness back to wakefulness.",
+    "Why you are here—and even the memory of who you are—has completely vanished.",
+    "Through your hazy vision, you realize you are seated in a worn, high-backed chair.",
+    "Directly across the table sits a serene, breathtakingly lovely young woman dressed in jet black.",
+    "Cradling an eerily glowing, pale-blue crystal ball in both hands, she gazes entranced into the abyss within it.",
+    "Hehehe... You have finally awakened, I see. Welcome to my fortune-telling parlor, you adorable little wanderer.",
+    "Tell me—you do not even know who you are, do you? My crystal ball reflects your empty memories so exquisitely.",
+    "Oh my, oh my...? Such a lovely, intoxicating mana is flowing from your soul—enough to make my very abyss tremble.",
+    "Look how violently the darkness within the crystal writhes, resonating with the fated magical pact binding you and me together...",
+    "Very well. I shall welcome you as my precious 'contractor.'",
+    "I will fill that hollow heart of yours to the brim with the love of my abyss.",
+    "Now, you must never leave my side, understood? Come—let us embark together upon this delightfully chaotic journey.",
+    "Deep within the crystal ball, something pitch-black stirred ever so slightly—and sneered.",
+    "Opening the door of the dim fortune-telling parlor, your first step outside heralds the beginning of a journey for a lost past and the fate of the world."
+  ],
+  "playerTalks": {
+    "1": [
+      "Hehehe... A live-combat bout—that was ever so delightful.",
+      "Your precise commands drew out the power of my abyss even more deliciously.",
+      "Come now, let us continue along this peaceful journey. I shall keep my eyes fixed on that adorable back of yours the entire way."
+    ],
+    "2": [
+      "Oh dear me, another pitiful quarry swallowed whole by my abyss.",
+      "Before my power, any amount of stubbornness merely dissolves into meaningless despair.",
+      "You look a trifle weary, do you not?",
+      "Shall I wrap you gently in the shadows of my abyss and let you rest? Hehehe..."
+    ],
+    "3": [
+      "Through real battle, the power of my abyss has grown deeper and been honed to sweet perfection. Truly, there is no greater bliss.",
+      "...Oh my? The space ahead is warping ominously, and a most dreadful presence has begun to drift forth.",
+      "Please stay safely hidden behind my shadow."
+    ],
+    "4": [
+      "Well now... To think such a hideous shadow was a remnant of the Demon Lord.",
+      "Fufufu... Any naughty Demon Lord who dares to threaten you, I shall gladly envelop in the darkness of my abyss.",
+      "Come, shall we head for the Demon Lord's Castle? Stay right beside me the whole time and watch how I fight, won't you?"
+    ],
+    "5": [
+      "The closer we draw to the Demon Lord's Castle, the thicker the miasma in the air becomes.",
+      "To me it is quite a pleasant fragrance, yet to you it is sheer poison.",
+      "I shall shield you completely from the miasma with my abyssal barrier. Now then, let us hurry onward toward the very root of despair."
+    ],
+    "6": [
+      "At last we have arrived before the main gate of the Demon Lord's Castle. This swirling vortex of sinister miasma... so brimming with chaos, it is positively enchanting.",
+      "Beyond this point lies true hell, you know. Never leave my side, and hold tightly onto my hand, alright? Hehehe..."
+    ],
+    "7": [
+      "That pitiful Knight of the Void—I have thoroughly annihilated him with the madness of my abyss.",
+      "Even armor of nothingness cannot resist depths such as mine, it seems.",
+      "From deeper within, a rather sultry, sickeningly sweet demonic scent has begun to waft our way.",
+      "You must not lend an ear to it, understood?"
+    ],
+    "8": [
+      "That impertinent demon queen—I gently strangled her into silence with my tentacles.",
+      "I could never forgive anyone other than myself captivating you, after all.",
+      "...Oh my? Still, the lingering presence of a filthy old man of darkness remains just ahead.",
+      "Please do not stray from my side."
+    ],
+    "9": [
+      "I have sunk Balthazar—along with all his ruthless sorcery—to the very bottom of the abyss.",
+      "Even the master of an evil cult is no match for my abyss, it would seem.",
+      "Only Demon Lord Satan remains. Come now—let me gracefully erase the greatest malice threatening you within my abyss."
+    ],
+    "10": [
+      "Hehehe... We did it. I have sunk Demon Lord Satan completely to the bottom of the abyss.",
+      "All the miasma shrouding the world has vanished without a trace as well.",
+      "This journey with you has truly been the most exquisite bliss.",
+      "From now on and forevermore, I shall keep you wrapped safely within my abyss... Fufufu."
+    ]
+  },
+  "storyDialogues": {
+    "android": {
+      "early": {
+        "pre": [
+          "I am Aegis. Transitioning to a live-combat extreme endurance test. Girl of the abyss, I request a match.",
+          "Oh my, a mere heap of scrap metal attempting to defy the madness of the abyss... What a delightfully comical little machine you are.",
+          "Target's biological vitals and unknown psychic energy waveform confirmed. Initiating resistance defense test. Whenever you are ready.",
+          "Very well. I shall sink you—thick armor and all—straight to the bottom of despair."
+        ],
+        "post": [
+          "System error... Damage to mental defense block detected. A psychic waveform of this magnitude lies outside calculations.",
+          "Hehehe... Victory is mine, Miss Aegis. Even that prized processor of yours is nothing more than a dead weight at the bottom of the abyss."
+        ]
+      },
+      "late": {
+        "pre": [
+          "I am Aegis! To vanquish Demon Lord Satan, I am disengaging all limiters and continuing my advance.",
+          "Any who stand in my way will be eliminated!",
+          "Oh dear me, Miss Aegis—you are tottering on your feet as though every circuit in your frame is about to burn out, are you not?",
+          "Why are you so desperate to keep pressing onward?",
+          "To prevent the collapse of the world, this unit's survival is deemed expendable. Stand aside!",
+          "Throwing yourself away just to see a mission through... What a truly pitiful piece of junk you are.",
+          "Allow me to halt those reckless gears of yours with my shadows."
+        ],
+        "post": [
+          "Total actuator lock... Further operation is... impossible...",
+          "Miss Aegis, your actuators have completely locked up; you can scarcely even move anymore.",
+          "Go any further and you will only end up as scrap. Be a good girl, put your systems into sleep mode, and focus on self-repair, alright?",
+          "My beloved contractor and I shall gracefully strike down Satan in your stead."
+        ]
+      }
+    },
+    "dragon": {
+      "early": {
+        "pre": [
+          "I'm Ignis! What's your deal, oozing all that damp, creepy energy everywhere?!",
+          "I'll burn you and that abyss of yours right to ashes!",
+          "Oh my, I am Nyar. Storming in here shouting with your face flushed bright red—what an awfully noisy little lady you are.",
+          "Cheeky much?! I'll melt you and that obnoxious darkness of yours into a puddle with my ultimate flames!",
+          "Hehehe... Will you entertain me by showing how those spirited flames of yours freeze solid in the chill of my abyss?"
+        ],
+        "post": [
+          "No way... My flames were completely shut down...? Fine, you beat me fair and square. You're pretty strong.",
+          "Oh dear, poor thing. Your raging dragon flames have been so neatly extinguished by the darkness of my abyss, Miss Ignis."
+        ]
+      },
+      "late": {
+        "pre": [
+          "I'm Ignis! I'm on my way to beat the Demon Lord, so get out of my way! Even if my body's falling apart, I'm not backing down!",
+          "Oh my, Miss Ignis—those arms holding up your greataxe are trembling violently, and your flames look ready to flicker out at any moment, you know?",
+          "Marching on the Demon Lord's Castle in such a state is positively laughable.",
+          "Shut up! What do you know?! I'll tear right through that stubborn body of yours with my flames and push on ahead!",
+          "I am not so heartless as to stand idly by while a foolish little thing marches off to a reckless death, you know?",
+          "Let me quiet those flames of yours with the darkness of my abyss."
+        ],
+        "post": [
+          "Ngh... Even after taking such a beating, how are you still so strong...? Is this really... as far as I go...?",
+          "Miss Ignis, you haven't even the strength left to grip your greataxe, and your entire body is screaming from overheating.",
+          "Press on any further and you will only destroy yourself. Be a good girl and tend to your wounds quietly within my shadow, alright?",
+          "My beloved contractor and I shall sink the Demon Lord to the very bottom of despair in your place."
+        ]
+      }
+    },
+    "knight": {
+      "early": {
+        "pre": [
+          "I am Captain Celestia of the Royal Knights. Nyar, that fathomless abyssal aura radiating from your crystal ball...",
+          "I sense a sinister madness within it, as if it would devour one's very soul. Grant me a match!",
+          "Oh my, I am Nyar. For such a noble knight to go out of her way to brush against the madness of the abyss—what curious taste you have.",
+          "I will not insult you by holding back. Prepare yourself for the full might of the Kingdom's swordsmanship!",
+          "Hehehe... How a noble knight representing the Kingdom itself will prostrate herself before the madness of my abyss—",
+          "Won't you be so kind as to show me?"
+        ],
+        "post": [
+          "Magnificent abyssal darkness...! Madness deep enough to swallow even the light of my holy sword—I acknowledge your strength.",
+          "Hehehe... Victory is mine, Miss Celestia. Even your noble holy sword could not cleave through the darkness of the abyss."
+        ]
+      },
+      "late": {
+        "pre": [
+          "My name is Captain Celestia! To halt the world's collapse, I must strike down the Demon Lord even if it costs me my life!",
+          "Oh dear me, Miss Celestia—your armor is already battered and scarred, and even your stance holding that holy sword is wavering, you know?",
+          "How truly pitiful.",
+          "A knight of the Kingdom cannot halt here! Upon the pride of my blade, I will pass through!",
+          "Rushing to your death merely to uphold your pride... What a truly laughable knight you are.",
+          "Allow me to gracefully bind you—pride and all—with the tentacles of my abyss."
+        ],
+        "post": [
+          "Guh...! My shield is shattered, and even the hand gripping my blade trembles... Is this truly the end for me...?",
+          "Miss Celestia, you no longer have the strength even to bear your holy sword; merely remaining upright is your absolute limit.",
+          "Go any further and you will die for nothing. Rest quietly within my shadow and tend to your wounds, won't you?",
+          "My beloved contractor and I shall be certain to erase the Demon Lord on your behalf."
+        ]
+      }
+    },
+    "elf": {
+      "early": {
+        "pre": [
+          "I'm Lina. To prove I'm ready to stand on my own, I choose you as my trial, Nyar! Prepare yourself!",
+          "Oh my, oh my—for this little elven girl to choose me as the trial to prove herself. Could she already be touched by madness, I wonder?",
+          "With my silver bow and Starfall Arrow, I'll pierce straight through your abyssal madness!",
+          "Fufufu, very well. I shall sink that earnest resolve of yours—bow and all—to the deepest bottom of despair."
+        ],
+        "post": [
+          "Every single one of my arrows was swallowed into the abyss... Your dark power is the real thing.",
+          "Hehehe... Victory is mine, Miss Lina. Even those lovely arrows you loose are nothing more than toys before my abyss."
+        ]
+      },
+      "late": {
+        "pre": [
+          "I'm Lina! To save the world and fulfill my promise to the forest elder, I'm going to the Demon Lord's Castle!",
+          "If you get in my way, I won't hold back—even against you!",
+          "Oh dear me, Miss Lina—the shadow of grave exhaustion is seeping right out of your soul. You are already covered in wounds from head to toe, are you not?",
+          "The future of everyone in the forest is at stake! So no matter how battered I get, I will never back down!",
+          "Throwing your life away for the sake of your friends and forest—what an exquisitely noble spirit of self-sacrifice.",
+          "Then allow me to ensnare those reckless feet of yours in my shadows."
+        ],
+        "post": [
+          "Ah...! The muscles in my draw arm won't obey me anymore... Is this... as far as I can go...?",
+          "Miss Lina, you have completely lost the strength to even draw your bowstring, and standing upright is already beyond your limit.",
+          "Go any further and you will die in vain. Be good and heal your wounds quietly inside my shadow, alright?",
+          "My beloved contractor and I shall vanquish the Demon Lord in your stead."
+        ]
+      }
+    },
+    "cleric": {
+      "early": {
+        "pre": [
+          "Huh?! I'm Elysia. What on earth is this damp, revolting deep-sea freak?! You're an absolute eyesore!",
+          "Oh my, I am Nyar. What a terribly loud little cleric you are. Disturbing my tranquil silence is the height of rudeness.",
+          "You won't get away with this! Daring to threaten my wealth and drive the whole world mad—",
+          "I'll sink you straight back to the ocean floor with God's judgment!",
+          "Do be quiet, Miss Elysia. Along with that mace of divine retribution, shall we settle once and for all who sinks deeper into despair?"
+        ],
+        "post": [
+          "Huh?! Impossible! My mace of divine retribution swallowed whole by that darkness...?!",
+          "Hehehe... Victory is mine, Miss Elysia. It seems your so-called divine retribution could not reach the bottom of the abyss."
+        ]
+      },
+      "late": {
+        "pre": [
+          "I'm Elysia! I'm on my way to smash Satan to pulp with this mace of divine retribution for threatening my fortune!",
+          "Get in my way and I'll wipe you two out first!",
+          "Oh dear me, Miss Elysia—overcome by the miasma of the Demon Lord's Castle, you can scarcely even breathe properly anymore, can you?",
+          "What an unsightly spectacle.",
+          "Huh?! As if I'd ever lose to a little miasma! Get out of my way right now, you deep-sea freak!",
+          "What a truly grating mouth you have. Pressing on in such a battered state, you will crumble long before you ever reach the Demon Lord.",
+          "Allow me to shatter that recklessness of yours with my shadows."
+        ],
+        "post": [
+          "Hah, hah...! Why do I have to run out of strength in a place like this...?! Damn it!",
+          "Miss Elysia, you no longer even have the grip to hold your mace, and your entire body is ravaged by mana contamination.",
+          "Press on any further and you will only destroy yourself. Be a good girl and heal your wounds quietly within my shadow, alright?",
+          "My beloved contractor and I shall deliver despair unto the Demon Lord in your stead."
+        ]
+      }
+    },
+    "devilhunter": {
+      "early": {
+        "pre": [
+          "I'm Maria. Good grief... I don't make a habit of taking unpaid jobs, you know.",
+          "Looks like today's quarry is a god of the abyss. Let's see what you've got.",
+          "Oh my, I am Nyar. For a devil-hunting mercenary to treat me as her quarry—",
+          "What a wonderfully amusing jest you tell.",
+          "Better work together tightly if you don't want to end up in my coffin. My revolver's a whole lot nastier than any demon.",
+          "Hehehe... Very well. I shall sink you—coffin and all—to the deepest bottom of despair."
+        ],
+        "post": [
+          "Tch... Never thought my revolver shots would be stopped cold. My complete loss. Let's both get back on the road.",
+          "Hehehe... Victory is mine, Miss Maria. Did that coffin you prepared prove useful for yourself, I wonder?"
+        ]
+      },
+      "late": {
+        "pre": [
+          "I'm Maria! With the world gone to hell like this, hunting the Demon Lord's head for a massive payout is the only move left! Out of my way!",
+          "Oh dear me, Miss Maria—even the hand drawing your gun is trembling, and most of your fighting capacity has already deteriorated, has it not?",
+          "Money does you little good if you are dead, after all.",
+          "Since when does a hunter back down with the quarry right in front of her?! Even if I have to drag my battered body there, I'm storming the Demon Lord's Castle!",
+          "Rushing toward your own death when this is supposed to be mere business—how terribly unbecoming.",
+          "Then allow me to freeze that reckless trigger finger of yours with the shadows of my abyss."
+        ],
+        "post": [
+          "Hah... Good grief. Don't even have the strength left to pull the trigger... Guess I'll have to pass on this quarry.",
+          "Miss Maria, you haven't even the strength left in your finger to squeeze the trigger; utter exhaustion has left your whole body unable to move.",
+          "Go any further and you will die for nothing. Rest quietly within my shadow and mend your wounds, alright?",
+          "My beloved contractor and I shall destroy Demon Lord Satan in your stead."
+        ]
+      }
+    },
+    "witch": {
+      "early": {
+        "pre": [
+          "I'm Chloe. Sigh... What on earth is this dreadful aura?",
+          "Deep-sea madness belongs outside the flow of time. What a hassle.",
+          "Oh my, I am Nyar. What a terribly listless little witch you are. I will not forgive anyone who dares to disturb my flow of time.",
+          "Sigh... It's a pain, but fine. I'll make that prized abyssal darkness of yours look like junk in an instant.",
+          "Hehehe... What an amusing joke. I shall melt you—clockwork gears and all—into sludge within my abyss."
+        ],
+        "post": [
+          "I surrender. Breaking straight through the gaps in my time manipulation is completely unfair. Let's both get back to our journeys.",
+          "Hehehe... Victory is mine, Miss Chloe. At the bottom of the abyss, even your time comes to an eternal halt."
+        ]
+      },
+      "late": {
+        "pre": [
+          "I'm Chloe! If the world is destroyed, all of my time magic will disappear along with it!",
+          "It's a huge hassle, but I'm going to stop the Demon Lord!",
+          "Oh dear me, Miss Chloe—the arcane strain of excessive time manipulation has already pushed your neural pathways to their absolute limit, has it not?",
+          "How truly pitiful.",
+          "Sigh... My head aches so badly it feels like my brain is frying. Even so, I can't just call it quits on overtime and back down here!",
+          "Before that brain of yours fries completely, allow me to force your reckless time to a halt within my abyss."
+        ],
+        "post": [
+          "Sigh... I can't even move a single finger anymore. Is my time... up right here...?",
+          "Miss Chloe, you can scarcely even remain conscious, and the mana circuits throughout your body are on the verge of complete shutdown.",
+          "Go any further and you will simply collapse from within. Sleep quietly within my shadow and mend your wounds, alright?",
+          "My beloved contractor and I shall gracefully take care of Satan in your place."
+        ]
+      }
+    },
+    "oni": {
+      "early": {
+        "pre": [
+          "I am Kagura. So it truly was you, Lady Nyar. Even through my barrier, I could feel that dreadful abyssal presence.",
+          "Oh my, I am Nyar. Such a polite little shrine maiden—speaking of sealing me away is awfully reckless of you, is it not?",
+          "Yours is no power I can afford to hold back against. With my talismans and shikigami, I shall completely purify your abyssal darkness, Lady Nyar!",
+          "Hehehe... How delightful. I shall defile you—talismans and all—with the madness of the abyss. Come at me, then."
+        ],
+        "post": [
+          "Splendidly done. To shatter my barrier and completely quell the raging waves of my oni blood... It is my complete defeat.",
+          "Hehehe... Victory is mine, Miss Kagura. It seems even your talismans could not illuminate the bottom of the abyss."
+        ]
+      },
+      "late": {
+        "pre": [
+          "I am Kagura! To seal Satan away, I must stake my very life and press on to the Demon Lord's Castle!",
+          "Oh dear me, Miss Kagura—the blood vessels in your right arm have burst, and your spell foundation is in complete tatters, is it not?",
+          "What a truly unsightly state you are in.",
+          "Even if this body is torn apart, I shall fulfill my duty as a mystic! Swiftly, by sacred decree—please step aside!",
+          "Throwing away your own life for the sake of duty... What a terribly stubborn shrine maiden you are.",
+          "Allow me to quell both you and that oni blood of yours with the shadows of my abyss."
+        ],
+        "post": [
+          "Hah, hah... Even the fingers holding my talismans can no longer... Must I entrust the peace of the world to you...?",
+          "Miss Kagura, your mana is so depleted you can no longer deploy even a single talisman, and the meridians throughout your body are shattered.",
+          "Press on any further and you will only destroy yourself. Rest within my shadow and mend your wounds, alright?",
+          "My beloved contractor and I shall sink Satan to the very bottom of chaos on your behalf."
+        ]
+      }
+    },
+    "priest": {
+      "early": {
+        "pre": [
+          "...I am Nephty. A madness even more loathsome than the curse of the royal tomb... Aberration crawling up from the ocean depths, I shall carve you apart right here...",
+          "Oh my, I am Nyar. Guardian of the royal tomb, what an eerie curse you wear about yourself.",
+          "...Chaos creeping up from the abyssal sea, I will not allow you to defile my royal tomb any further. With this ritual dagger, I shall cut you down...",
+          "Hehehe... Between the curse of the royal tomb and the darkness of the abyss, shall we test against the chill of your blade which harbors the deeper despair?"
+        ],
+        "post": [
+          "...Abyssal darkness deep enough to swallow even the royal tomb's curse... I admit defeat. That despair of yours was formidable...",
+          "Hehehe... Victory is mine, Miss Nephty. Even the keen edge of your dagger could not reach the madness of the abyss."
+        ]
+      },
+      "late": {
+        "pre": [
+          "...I am Nephty. The silence of the royal tomb has been violated.",
+          "I am going to pierce his heart with this dagger of mine...",
+          "Oh dear me, Miss Nephty—your runaway ancient curse is already causing necrosis to spread through your body.",
+          "You are completely falling apart.",
+          "...Hmph, mere erosion. So long as I end the Demon Lord's life before my own flame goes out, my duty to the royal tomb will be fulfilled...!",
+          "Choosing death for yourself merely for the sake of duty... What a truly comical little guardian you are.",
+          "Allow me to freeze those reckless footsteps cold with the darkness of my abyss."
+        ],
+        "post": [
+          "...Guh, hah...! The curse's erosion... Has my body reached its limit...? Does the peace of the royal tomb... end here...?",
+          "Miss Nephty, your life signs are fading across your entire body, and the curse's erosion has left you unable to move.",
+          "Press on any further and you will merely crumble to ash. Heal your wounds within my shadow, alright?",
+          "My beloved contractor and I shall bury Satan in darkness in your place."
+        ]
+      }
+    },
+    "cthulhu": {
+      "early": {
+        "pre": [
+          "Hehehe... I am Nyar. Oh my, oh my—to think a shadow of mine would play with the abyss on a whim and perch upon the Demon Lord's throne.",
+          "Oh my, I too am Nyar, Call of the Abyss.",
+          "Seeing some counterfeit girl standing there pretending to wield my abyssal madness is positively hilarious.",
+          "Very well. Let us settle which of us is the true darkness of the abyss—and sink that warped shadow of yours to the deepest bottom of despair.",
+          "Hehehe... Those are my very words.",
+          "Allow me to gracefully envelop you—counterfeit darkness and all—with my genuine madness!"
+        ],
+        "post": [
+          "Oh my, oh my... To be overwhelmed by my very own abyssal madness—truly the finest despair.",
+          "Hehehe... Victory is mine, my dear self. After all, I am quite enough as the one true abyss."
+        ]
+      },
+      "late": {
+        "pre": [
+          "Hehehe... I am Nyar. I am hurrying to the Demon Lord's throne to drown this world in despair. Do you mean to get in my way?",
+          "Now wait a moment, my dear self. A grave fissure has split your mana core, and the abyssal mana throughout your body is running wild—you look ready to vanish at any moment, do you not?",
+          "Oh my, are you worried about me? Yet my madness turns even this agony into the most exquisite pleasure, you know.",
+          "Precisely because you are myself, I cannot allow you to expose such a crumbling form before the Demon Lord.",
+          "Let me gracefully put an end to those reckless steps with the tentacles of my abyss."
+        ],
+        "post": [
+          "Kyah...! Hehehe... To be crushed utterly in darkness, abyssal tentacles and all...",
+          "My dear self, your runaway mana core has brought every function in your body to the brink of collapse.",
+          "Go any further and you will simply unravel into nothing. Sleep within my shadow and mend your wounds, alright?",
+          "My beloved contractor and I shall sink the Demon Lord to the bottom of despair in your stead."
+        ]
+      }
+    },
+    "shadow": {
+      "early": {
+        "pre": [
+          "...",
+          "Oh my, that foul pitch-black aura rising over there...?! An eerie shadow bearing the exact same mana waveform as mine has appeared.",
+          "...",
+          "A silent shadow of myself that cannot even speak...? Hehehe, what an amusing jest.",
+          "Allow me to swallow you whole with the true madness of the abyss!"
+        ],
+        "post": [
+          "...",
+          "That settles it, my shadow. Kindly return to the bottom of the deep sea, won't you?",
+          "G-Gah...! Kukuku... Do not rejoice too soon. I am merely a remnant of Demon Lord Satan's mana—an 'avatar of his servant' given form by his dark will...!",
+          "Oh my, oh my—so you were merely the Demon Lord's little messenger. What an intriguing doll you are.",
+          "Demon Lord Satan has already achieved his true resurrection, and in the deepest sanctum of the Demon Lord's Castle, he stands ready to plunge all the world into the darkness of despair and nothingness...!"
+        ]
+      }
+    },
+    "void": {
+      "late": {
+        "pre": [
+          "...(Xenon, Knight of the Void. Cold, willless eyes lock onto your souls.)",
+          "Oh my, a silent knight clad head to toe in sinister, spiked armor of the void. Would you kindly let us pass?",
+          "...(Without a word, he raises his greatsword of the void, unleashing an absolute killing intent that warps the surrounding space.)",
+          "A hollow puppet of nothingness devoid of will...? Hehehe, very well.",
+          "I shall crush and eliminate you—ruthless armor and all—within my abyss!"
+        ],
+        "post": [
+          "...(The pitch-black armor crumbles apart and dissolves into the depths of the void...)",
+          "Hehehe... Victory is mine. Even this so-called Knight of the Void turned out to be nothing more than empty scrap iron before the madness of the abyss."
+        ]
+      }
+    },
+    "succubus": {
+      "late": {
+        "pre": [
+          "Hehe, I am Viola, Queen of Servitude. Imagine a darling little lady wandering all the way into the depths of the Demon Lord's Castle.",
+          "Care to submit to me and savor sweet ruin?",
+          "A demon queen sporting bat wings.",
+          "Making me submit to you—what a marvelous little joke.",
+          "My, what a cheeky mouth. I'll bind you tight in my shackles of demonic chains—pretty soul and all—and pamper you thoroughly.",
+          "Hehehe... Allow me to neatly wrap you—along with that revolting pink miasma—in the darkness of my abyss.",
+          "Prepare yourself."
+        ],
+        "post": [
+          "Kyaaaah! How could I possibly lose...?! Lord Satan...!",
+          "Hehehe... Victory is mine, Miss Viola. Even your demonic chains are nothing more than toys before the madness of the abyss."
+        ]
+      }
+    },
+    "warlock": {
+      "late": {
+        "pre": [
+          "Fufufu... Once hailed as the Great Sage, I am now Balthazar, master of the evil cult.",
+          "Even the Demon Lord's might is merely a tool to fulfill my ambitions. Fools who dare obstruct me, I shall reduce you to dust.",
+          "Well now, you are Great Sage Balthazar, recorded in the ancient tomes from a century ago, are you not?",
+          "For a grand sage to cling to life through countless sacrifices and demonic mana as the master of a wicked cult... Hehehe, how wonderfully comical.",
+          "Emissary of the abyss! I devour the flesh and blood of sacrifices—and even the Demon Lord's mana—all for my ambition! Before the Demon Lord's absolute darkness now in my grasp, that little abyss of yours is nothing more than a shallow puddle. Perish here and become scraps for the dark!",
+          "Allow me to sink you—murky dark sorcery and all—into my fathomless abyss. Prepare yourself."
+        ],
+        "post": [
+          "I-Impossible...! That I, who harnessed even the Demon Lord's mana and offered countless sacrifices, should fall to such an unspeakable girl... Unthinkable...!",
+          "Hehehe... Victory is mine, Mister Balthazar. It seems your bloodstained sorcery could not best the darkness of the abyss after all. Come now, let us proceed to the Throne Room."
+        ]
+      }
+    },
+    "satan": {
+      "late": {
+        "pre": [
+          "Fwahaha! I am Demon Lord Satan! The sovereign who plunges all of creation into the darkness of despair and nothingness!",
+          "Demon Lord Satan, crowned with massive goat horns.",
+          "At last we have the pleasure of meeting.",
+          "Do a fragile mortal and a little deep-sea wench think they can defy my power of despair?! I shall incinerate you in an instant with my flames!",
+          "Hehehe... Despair, you say? The darkness of my abyss will gracefully swallow even that despair whole.",
+          "Come now—let us go, you and I!"
+        ],
+        "post": [
+          "G-Gwaaaah...! I am to perish...?! I, Demon Lord Satan...?!",
+          "Hehehe... A total victory for us, Lord Satan.",
+          "Even a sovereign who threatens the world may slumber eternally at the bottom of my abyss."
+        ]
+      }
+    }
+  },
+  "storyEnding": [
+    "A torrent of darkness unleashed from the abyss swallowed Demon Lord Satan whole, returning the avatar of despair to nothingness.",
+    "The swirling miasma vanished as though drawn back into the crystal ball, restoring silence to the Demon Lord's Castle.",
+    "Hehehe... We truly did it, didn't we? I have sunk Demon Lord Satan completely to the bottom of the abyss for you.",
+    "With the miasma completely gone, such a clear, lovely sky is visible... It is a little blinding.",
+    "...Say, isn't it strange? A world brimming with ruinous chaos ought to have felt far more comfortable to me, and yet...",
+    "Looking up at this blue sky beside you... is not unpleasant at all. Hehehe... That too is entirely your fault, you know."
+  ],
+  "storyRomanticTalk": [
+    "...Listen closely. Even though our battle with Satan is over, the oath binding you and me... I will never, ever permit it to be undone.",
+    "That warm soul of yours belongs to me for eternity. Stay right by my side forevermore, and remain my very own contractor, won't you?",
+    "...Hehehe, are you still trembling in fear like that? And yet... those frightened eyes of yours are what I adore most of all, you know.",
+    "To lock all of you away inside my abyss and never let you go for all eternity... Because that is the only way I know how to love."
+  ]
+}

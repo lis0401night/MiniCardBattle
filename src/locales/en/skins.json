@@ -1,0 +1,125 @@
+{
+  "categories": {
+    "summer": "Summer",
+    "school": "School",
+    "high": "Awakened",
+    "assassin": "Assassin",
+    "empress": "Arbiter"
+  },
+  "items": {
+    "android_summer": {
+      "name": "Amphibious Gear"
+    },
+    "dragon_summer": {
+      "name": "Midsummer Flame Princess"
+    },
+    "knight_summer": {
+      "name": "Shoreline Knight"
+    },
+    "cthulhu_summer": {
+      "name": "Abyssal Summer Swim"
+    },
+    "elf_summer": {
+      "name": "Seaside Wanderer"
+    },
+    "cleric_summer": {
+      "name": "Sinful Summer Vacation"
+    },
+    "devilhunter_summer": {
+      "name": "Beachside Devil Hunter"
+    },
+    "witch_summer": {
+      "name": "Grumpy Summer Grimoire"
+    },
+    "oni_summer": {
+      "name": "Wave-Cooled Oni"
+    },
+    "priest_summer": {
+      "name": "Tombkeeper's Respite"
+    },
+    "automata_summer": {
+      "name": "Wave Rider"
+    },
+    "valkyria_summer": {
+      "name": "Valkyrie's Summer Leave"
+    },
+    "daughter_summer": {
+      "name": "Tropical Demon Princess"
+    },
+    "android_school": {
+      "name": "Devoted Underclassman"
+    },
+    "dragon_school": {
+      "name": "After-School Distortion"
+    },
+    "knight_school": {
+      "name": "Invincible Kendo Captain"
+    },
+    "cthulhu_school": {
+      "name": "Eerie Occult Club President"
+    },
+    "elf_school": {
+      "name": "Gentle Animal Keeper"
+    },
+    "cleric_school": {
+      "name": "Dreaded Special Detention"
+    },
+    "devilhunter_school": {
+      "name": "Lone Delinquent Queen"
+    },
+    "witch_school": {
+      "name": "Listless Little Sister"
+    },
+    "oni_school": {
+      "name": "Oni Prefect"
+    },
+    "priest_school": {
+      "name": "Mysterious Exchange Student"
+    },
+    "automata_school": {
+      "name": "Combative Rival"
+    },
+    "valkyria_school": {
+      "name": "Track Club Ace"
+    },
+    "daughter_school": {
+      "name": "No-Boundaries Classmate"
+    },
+    "android_high": {
+      "name": "Full Armor Unit"
+    },
+    "dragon_high": {
+      "name": "Guest of the Burning Sands"
+    },
+    "knight_high": {
+      "name": "Dark Knight"
+    },
+    "cthulhu_high": {
+      "name": "Conqueror of the Demon Realm"
+    },
+    "elf_high": {
+      "name": "Lina & Wojtek"
+    },
+    "cleric_high": {
+      "name": "Executioner of Condemnation"
+    },
+    "devilhunter_high": {
+      "name": "Ghost Rider"
+    },
+    "witch_high": {
+      "name": "Spacetime Seeker"
+    },
+    "oni_high": {
+      "name": "Crimson Moon Berserker"
+    },
+    "priest_high": {
+      "name": "Memories of a Past Life"
+    },
+    "knight_assassin": {
+      "name": "Guild Assassin"
+    },
+    "cleric_empress": {
+      "name": "Arbiter of the Azure"
+    }
+  }
+}

@@ -1,0 +1,232 @@
+{
+  "menu": {
+    "dailyMissions": "Daily Missions",
+    "profileSettings": "Profile Settings",
+    "options": "Options",
+    "exchange": "Exchange",
+    "deckEdit": "Decks",
+    "soloMode": "Solo",
+    "events": "Events",
+    "online": "Online",
+    "gallery": "Gallery",
+    "rules": "Rules",
+    "tutorial": "Tutorial",
+    "story": "Story",
+    "freeBattle": "Free Battle",
+    "practice": "Practice",
+    "winToGetCard": "Win to get cards",
+    "cards": "Cards",
+    "cardList": "Card List",
+    "achievements": "Achievements",
+    "glossary": "Glossary",
+    "highDifficulty": "High Difficulty",
+    "defense": "Defense",
+    "palaceOfTrials": "Palace of Trials",
+    "tournament": "Tournament",
+    "fatefulEncounter": "Fateful Encounter",
+    "quickMatch": "Quick Match",
+    "roomMatch": "Room Match",
+    "battlePass": "Battle Pass"
+  },
+  "options": {
+    "title": "Options",
+    "volumeSection": "Audio Settings",
+    "recoverSound": "Reload Audio",
+    "bgmVolume": "BGM Volume",
+    "seVolume": "SE Volume",
+    "mute": "Mute",
+    "dataSection": "Data Management",
+    "syncData": "Data Transfer",
+    "deleteData": "Reset Data",
+    "deleteDataNote": "* Resets all decks and owned cards.",
+    "serialSection": "Serial Code",
+    "enterSerial": "Enter Serial Code",
+    "creditSection": "Credits",
+    "showCredit": "View Credits",
+    "updateSection": "Update",
+    "reloadToTitle": "Reload & Return to Title",
+    "serialErrors": {
+      "noUuid": "Could not retrieve Player ID.",
+      "alreadyUsed": "This serial code has already been redeemed.",
+      "invalidCode": "Invalid serial code.",
+      "invalidFormat": "Invalid serial code format.",
+      "failed": "Failed to redeem serial code.",
+      "networkError": "A network error occurred. Please check your internet connection."
+    }
+  },
+  "credit": {
+    "title": "Credits",
+    "audioSection": "[Music & Sound Effects]",
+    "graphicsSection": "[Graphics]"
+  },
+  "serialCode": {
+    "title": "Enter Serial Code",
+    "description": "Enter your bonus serial code.",
+    "placeholder": "Enter code",
+    "submit": "Submit"
+  },
+  "dailyMissions": {
+    "title": "Daily Missions",
+    "resetNotice": "Resets daily at {{time}}",
+    "rewardFormat": "Reward: {{reward}}",
+    "claimed": "(Claimed)",
+    "claim": "Claim",
+    "claimFailed": "Failed to claim reward. Please try again later.",
+    "items": {
+      "defense_win": {
+        "title": "Win 1 Defense Battle",
+        "rewardLabel": "Pack Vol.01"
+      },
+      "dungeon_win": {
+        "title": "Win 1 Palace of Trials Battle",
+        "rewardLabel": "Pack Vol.01"
+      },
+      "tournament_win": {
+        "title": "Win 1 Tournament Battle",
+        "rewardLabel": "Pack Vol.01"
+      }
+    }
+  },
+  "cardList": {
+    "title": "Card List",
+    "kindCount": "Cards Collected: {{owned}} / {{total}}",
+    "toggleGridTitle": "Change card grid size",
+    "debugConfirm": "Enable Debug Mode and unlock all cards and skins?",
+    "debugSuccess": "Debug Mode: Set all cards to {{max}} copies owned!"
+  },
+  "deckList": {
+    "title": "Decks",
+    "enemyDeckTitle": "Opponent's Deck",
+    "dragHint": "Press & hold to reorder",
+    "defaultDeckName": "Deck {{num}}",
+    "specialDeckNames": {
+      "dungeon": "Trials Deck",
+      "defense": "Defense Deck",
+      "tournament": "Tournament Deck"
+    },
+    "cannotDeleteLast": "Cannot delete your last remaining deck.",
+    "deleteConfirm": "Delete this deck?\n(This action cannot be undone.)",
+    "storySuspendConfirm": "Suspend and return to the menu?\n(Your progress is saved automatically.)",
+    "characterUnavailable": "This character cannot be used",
+    "suspend": "Suspend",
+    "trashHint": "Press & hold a deck and drag it here\nto delete it."
+  },
+  "deckEditor": {
+    "defenseTitle": "Defense Deck Builder",
+    "normalTitle": "Deck Builder",
+    "clickToRename": "Click to edit name",
+    "renameTitle": "Rename Deck",
+    "deckSectionTitle": "Deck (Tap to remove)",
+    "ownedSectionTitle": "Owned Cards (Tap to add)",
+    "toggleGridTitle": "Change card grid size",
+    "toggleDensityTitle": "Change grid density",
+    "clearDeckTitle": "Remove all cards from deck",
+    "clearDeckConfirm": "Remove all cards from this deck?",
+    "finishDeck": "Done",
+    "bonus": "Bonus",
+    "deckSizeAlert": "Your deck must contain {{size}} cards!",
+    "bannedCardAlert": "Your deck includes a card banned by the selected Master Trial!"
+  },
+  "characterSelect": {
+    "enemyTitle": "Select Opponent",
+    "defenseRegisterTitle": "Select Defense Character",
+    "defenseAttackTitle": "Select Your Character",
+    "defaultTitle": "Select Character"
+  },
+  "difficultySelect": {
+    "title": "Difficulty",
+    "easy": "Easy",
+    "normal": "Normal",
+    "hard": "Hard",
+    "extreme": "Extreme",
+    "master": "Master",
+    "masterTrials": "Master Trials",
+    "achievementStatus": "Progress",
+    "checkDeckTitle": "Inspect Deck"
+  },
+  "stageSelect": {
+    "title": "Select Stage"
+  },
+  "stages": {
+    "random": "Random",
+    "practice": "Virtual Space",
+    "android": "Sector 7",
+    "dragon": "Active Volcano",
+    "knight": "Battlefield",
+    "cthulhu": "Abyss of Madness",
+    "elf": "Lost Forest",
+    "cleric": "Silent Cathedral",
+    "devilhunter": "Old Town",
+    "witch": "Witch's Hideout",
+    "oni": "Twilight Hour",
+    "priest": "Ancient Royal Tomb",
+    "automata": "Graveyard of Steel",
+    "valkyria": "Hill of Promises",
+    "daughter": "Dimensional Rift",
+    "satan": "Demon Lord's Castle",
+    "dungeon": "Palace of Trials",
+    "tournament": "National Tournament"
+  },
+  "tutorialSelect": {
+    "title": "Tutorial",
+    "basicRules": "Basic Rules",
+    "leaderFormat": "Leader: {{name}}",
+    "rewardCard": "Reward: Card",
+    "claimed": "(Claimed)",
+    "claim": "Claim",
+    "saveFailed": "Failed to save progress. Please try again.",
+    "debugConfirm": "Enable Debug Mode and mark all tutorials as cleared?",
+    "debugSuccess": "Debug Mode: All tutorials marked as cleared!"
+  },
+  "modals": {
+    "noticeTitle": "Notice",
+    "confirmTitle": "Confirm",
+    "errorTitle": "An Error Occurred",
+    "errorDefaultMessage": "An unexpected error occurred.",
+    "errorCacheHintLine1": "Browser cache may cause this issue to persist.",
+    "errorCacheHintLine2": "Please reload using the button below to get the latest version.",
+    "showingOwnership": "Showing Owned",
+    "switchToOwnership": "Show Owned",
+    "easeOfUse": "Ease of Use:",
+    "changeLeader": "Change Leader",
+    "changeSkin": "✨ Change Skin",
+    "changeSkinTitle": "Change Skin",
+    "defaultSkin": "Default",
+    "skinLocked": "Locked ({{condition}})",
+    "skinDefaultCondition": "Available in Palace Exchange",
+    "skinUnlockConditions": {
+      "summer": "Available in Palace Exchange",
+      "school": "Available in Tournament Exchange",
+      "high": "Unlock via Achievements",
+      "battlePass": "Available in Battle Pass {{season}}"
+    },
+    "noSkinsAvailable": "No alternate skins available for this character.",
+    "syncDataTitle": "Data Transfer",
+    "backup": "Export Backup",
+    "importData": "Import Data",
+    "syncDataNote": "Save a backup XML file or restore your data from a previously saved file.",
+    "playerNameTitle": "Player Name",
+    "playerNamePrompt": "Please enter your player name.",
+    "playerNamePlaceholder": "Enter name...",
+    "done": "Done",
+    "playmatTitle": "Playmat Settings",
+    "unselected": "None",
+    "noPlaymatsLine1": "No unlocked playmats yet.",
+    "noPlaymatsLine2": "Complete achievements to unlock playmats!",
+    "profileTitle": "Profile",
+    "favoriteCard": "Favorite Card",
+    "favoriteCardUnset": "No Favorite Card Set",
+    "tapToSelectCard": "Tap to select a card",
+    "unset": "Not Set",
+    "saveAndClose": "Save & Close",
+    "enterPlayerNameAlert": "Please enter a player name.",
+    "iconSelectTitle": "Select Icon",
+    "favCardSelectTitle": "Select Favorite Card",
+    "removeSelection": "Clear Selection"
+  },
+  "news": {
+    "checking": "Checking for news...",
+    "empty": "No new announcements",
+    "goToPage": "Go to Page"
+  }
+}

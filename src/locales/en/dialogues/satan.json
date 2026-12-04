@@ -1,0 +1,61 @@
+{
+  "preBattleLine": "I am absolute... Kneel before me.",
+  "dialogue": {
+    "intro": {
+      "android": "Ho, to think a lowly mortal made it this far. I am Demon Lord Satan... Sink into the abyss of despair.",
+      "dragon": "A little dragon girl? You intend to threaten my throne with those meager flames?",
+      "knight": "Sacred light is a candle in the wind before my power.",
+      "cthulhu": "An emissary of the abyss... Daring to challenge me? How foolish.",
+      "elf": "A stray child of the forest, wandering here in search of a place to die?",
+      "cleric": "A hypocrite hiding behind a god's name. I shall crush you along with your arrogance.",
+      "devilhunter": "You intend to hunt me? Amusing. What can you accomplish with that tiny piece of scrap iron?",
+      "witch": "Come from the edge of causality? Rewind time as many times as you please—you will still kneel before my despair.",
+      "oni": "Bearer of oni blood, serve me. Do so, and I shall quench the thirst in your veins.",
+      "priest": "A thousand-year ghost dares block the Demon Lord's path?! I shall burn you to cinders, bandages and all!",
+      "valkyria": "A valkyrie of Agnica? A heavenly fledgling challenging the Demon Lord—how laughable. I shall snap those puny wings in two.",
+      "knight_assassin": "Kukuku... An assassin coming for my life? Insolent rat, sink into the darkness of despair along with your cold daggers.",
+      "cleric_empress": "The Central Church's High Pontiff who worships the stars? Pray to the firmament all you wish—my pitch-black darkness will swallow every last ray of starlight.",
+      "daughter": "Belka... You slipped past the tower's barrier and even took my great scythe. Still as unruly and wild as ever... Time to teach you a lesson.",
+      "default": "Ho, to think a lowly mortal made it this far. I am Demon Lord Satan... Sink into the abyss of despair."
+    },
+    "win": {
+      "android": "As if a mere machine could ever best the Demon Lord.",
+      "dragon": "Roasted and ground to dust, scales and all.",
+      "knight": "Perish alongside that paper-thin conviction.",
+      "cthulhu": "Be swallowed by my darkness along with your precious abyss.",
+      "elf": "One without a past—lose your future as well.",
+      "cleric": "No salvation came from your false god, did it.",
+      "devilhunter": "Know your place, girl. Put that coffin to use for yourself.",
+      "witch": "As if a witch who merely toys with time could ever defeat the Demon Lord.",
+      "oni": "A half-baked creature after all. You could never seal the Demon Lord's despair.",
+      "priest": "Hahaha! A desert king is powerless before the flames of the Demon Realm!",
+      "valkyria": "Do not get cocky, mere heavenly errand girl. Shatter and vanish.",
+      "knight_assassin": "Kukuku... Mere mortal tricks—before my demonic aura, no blind spot exists!",
+      "cleric_empress": "Fwahaha! Behold—the astral orb you raised lies shattered, and the night sky is dyed in my darkness!",
+      "daughter": "Hmph, you are still too green to wield my scythe to its fullest. Sit quietly for a while until you cool your head.",
+      "default": "Hmph... Is that all you are worth? Become sustenance for my power."
+    },
+    "lose": {
+      "android": "To a mere machine... I miscalculated...?!",
+      "dragon": "What fierce flames... My very flesh... is burning...!",
+      "knight": "Sacred light... It blinds... my eyes...!",
+      "cthulhu": "My mind is... crumbling...! Impossible, not me...!",
+      "elf": "An unseen arrow... striking down the Demon Lord...!",
+      "cleric": "There is no god... So why...?!",
+      "devilhunter": "Impudent mortal...! Brought down by a single tiny bullet...?!",
+      "witch": "My despair... being rewound across time and erased...?!",
+      "oni": "Brought down by mortal-crafted arts...?! Bound by mere paper talismans...!",
+      "priest": "You dare... seal the Demon Lord away in a binding curse...?!",
+      "valkyria": "Those crimson wings... Heavenly power scorching even me...?! Impossible...!",
+      "knight_assassin": "Gwaaah...! Slipping past my shroud of darkness to sever my flesh... Accursed assassin's blade...!",
+      "cleric_empress": "Gnugh...! What pure astral judgment... Cleaving open the darkness of my Demon Realm...?!",
+      "daughter": "Kukuku... Splendid, Belka. To think you sharpened your fangs enough to surpass even me...!",
+      "default": "Impossible... For me... to fall to the likes of you... Gwaaaah!"
+    },
+    "damage": {
+      "small": ["Hmph...!", "Useless!"],
+      "big": ["Ngh!", "Impudent fool!"]
+    },
+    "skill": "Let me show you despair. Come forth, my Avatar!!"
+  }
+}

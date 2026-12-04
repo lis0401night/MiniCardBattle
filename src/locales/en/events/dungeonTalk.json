@@ -1,0 +1,1251 @@
+{
+  "characterLines": {
+    "pre_boss": {
+      "android": [
+        "[WARNING] A powerful hostile signature has been detected in the next area.\nHigh probability of a boss-class entity.\n[next]Disengaging all weapon safeties and transitioning to combat mode.\nMaster, awaiting your orders at any time.\n...I will guarantee your safety without fail."
+      ],
+      "dragon": [
+        "Hey, I'm feeling an insane amount of pressure up ahead!\nThe next enemy is definitely boss-class!\n[next]Heh, still a piece of cake for the two of us, right?!\nI'll burn it down to nothing with my hottest flames!\nJust grab a front-row seat and watch me steal the show!"
+      ],
+      "knight": [
+        "I sense an ominous malice emanating from the next floor.\nBeyond a doubt, a formidable fiend lies in wait ahead.\n[next]Yet fear not, Master.\nMy holy blade shall shield you from any foe that dares approach.\nCome—let us overcome this trial together!"
+      ],
+      "knight_assassin": [
+        "...Next target is strong.\n...No room for carelessness.\n...I'll finish it with everything I have."
+      ],
+      "cthulhu": [
+        "Oh my... The sweet scent of despair drifts from the next chamber.\nIt seems quite the capable opponent lies in wait for us.\n[next]Ufufu, what lovely screams will they sing for us, I wonder?\nDo savor this spine-tingling dread yourself, darling.\nNow then, shall we begin the banquet of the abyss?"
+      ],
+      "elf": [
+        "...Be careful. I sense an awfully powerful presence just ahead.\nIt feels as if even the creatures of the forest are trembling...\n[next]Still, as long as I'm with you, I know we'll be okay.\nI'll keep you covered from the rear with my arrows.\n...Promise me you'll come back safe, alright?"
+      ],
+      "cleric": [
+        "Ahahaha! The foul stench of a heretic is pouring out of the next room!\nSome fool who dares ignore God's majesty must be waiting right inside!\n[next]Let us pass divine judgment upon them personally!\nI do hope they're ready to grovel and beg for their miserable life!\nI'll purify them down to the last speck! Ahahaha!"
+      ],
+      "cleric_empress": [
+        "I sense a strong mana ahead, fierce enough to disturb the orbits of the stars.\nIt seems the ruler of this floor is waiting for us.\n[next]Please rest assured—I shall support you faithfully with my orbs.\nIf this drags on, I'll be dreading tomorrow's sore muscles, so let's wrap it up swiftly with zero overtime, shall we?"
+      ],
+      "devilhunter": [
+        "...We've got a tough one up next. Gear all checked?\nThis place reeks of a boss.\n[next]Still, no matter what kind of demon shows up, my bullets will punch right through it.\nJust make sure you stay out of my line of fire.\n...Alright, time to get to work. Let's make this quick."
+      ],
+      "witch": [
+        "...Senpai, I have a really bad feeling about the next room...\nThere's a huge mana reading ahead... That's definitely a boss, isn't it?\n[next]Sigh... Fighting is honestly such a hassle...\nStill, I'd be in trouble if you got taken out, Senpai, so I'll back you up with my magic.\n...Please don't give me any crazy orders, okay...?"
+      ],
+      "oni": [
+        "I sense stagnant, heavy miasma drifting from the next floor.\nIn all likelihood, a mighty great yokai awaits us ahead.\n[next]Yet there is nothing to fear, Master.\nWith my onmyoji arts and the oni power flowing within me, I shall surely cleave our path open.\nNow, please command us as your heart sees fit."
+      ],
+      "priest": ["...The next foe.\n...Formidable.\n...Leave it to me."],
+      "automata": [
+        "I'm picking up a fierce hostile signal from the next area!\nNo doubt about it—the ruler of this floor is waiting for us!\n[next]Still, there's no way the two of us are losing!\nMaster, crank my output all the way to maximum!\nLet's show those piles of junk what true strength looks like!"
+      ]
+    },
+    "pre_high_boss": {
+      "android": [
+        "[MAXIMUM ALERT] Detecting abnormal energy readings exceeding standard thresholds on the next floor.\nThis entity operates on an entirely different scale from ordinary bosses.\n[next]Projected win rate has dropped sharply... yet that is no reason to retreat.\nMaster, engaging all systems at full capacity.\nTogether, let us eliminate this formidable foe."
+      ],
+      "dragon": [
+        "Wh-What is this spine-chilling pressure...?!\nThis is no ordinary boss—it's the aura of a true powerhouse!\n[next]Still, my dragon pride will never let me tuck my tail and run!\nYou're ready for this too, aren't you?!\nBrace yourself—I'm unleashing my flames at full power!"
+      ],
+      "knight": [
+        "...This crushing pressure. Can you feel the very air trembling?\nA foe unlike any we have faced stands ready to bar our way.\n[next]Yet to retreat here would stain a knight's honor.\nMaster, lend me your commands with all your heart and soul!\nWith my mightiest strike, I shall cleave that darkness in two!"
+      ],
+      "knight_assassin": [
+        "...Prey beyond all measure.\n...Wait for an opening.\n...Take its head in an instant."
+      ],
+      "cthulhu": [
+        "...Marvelous. Yes, simply marvelous.\nA blasphemous aura so chilling it would shatter any ordinary mind into madness.\n[next]Still, since you have me right by your side, you'll be just fine, won't you?\nUfufu, let us savor every last drop of this exquisite terror.\nNow, don't take your eyes off me for a second, alright?"
+      ],
+      "elf": [
+        "...No way—this crushing presence... I've never felt anything like it before.\nThe air has turned so cold it's hard just to breathe...\n[next]Please, don't let your guard down for even a second. This could cost us our lives.\nEven so... we can't turn back, can we? I know.\n...I'll pour every ounce of my mana into this arrow. Let's go together."
+      ],
+      "cleric": [
+        "Bwahaha! What a gloriously wicked aura!\nGetting to pass judgment on a heretic of this magnitude is the highest honor!\n[next]Tremble! Cower! And pray to God for mercy!\nWe'll erase them without a trace under our overwhelming might!\nNow—let the finest hour of judgment begin!"
+      ],
+      "cleric_empress": [
+        "...This is no ordinary presence. The light within my orbs is quietly trembling.\nOne rarely encounters a foe of such staggering magnitude.\n[next]Truth be told, going all out in a place that doesn't even offer holiday-work pay hardly feels worth the trouble...\nYet I refuse to let a single hair on my dear companion be harmed. In the name of the High Pontiff of the Central Church, I shall bring down the full judgment of the stars!"
+      ],
+      "devilhunter": [
+        "...You've gotta be kidding me. What is this insane pressure?\nEven out of all the demons I've hunted, this monster is in a whole other league.\n[next]Listen up—drop your guard for one split second, and we're literally mincemeat.\n...Still, running away empty-handed isn't my style.\nSteel your nerves. I'll ride with you all the way to the bottom of hell."
+      ],
+      "witch": [
+        "Eek...! S-Senpai, this is seriously bad...!\nIts mana is on a completely different scale from everything before...! Can't we run away?!\n[next]...Right, we can't run, can we? Yeah, I figured...\nUgh, I guess I have no choice but to get serious...\n...You'd better protect me—promise you will, Senpai...!"
+      ],
+      "oni": [
+        "...This heavy pressure is no ordinary miasma.\nAn overwhelming presence surpassing even the greatest vengeful spirits I once sealed...\n[next]Master, the path ahead leads straight through carnage.\nYet my oni blood is boiling fiercer than ever before.\n...With my heart, soul, and very life, I swear I shall protect you."
+      ],
+      "priest": [
+        "...Presence of deep darkness.\n...Death draws near.\n...I will protect you with all my might."
+      ],
+      "automata": [
+        "Warning! Detecting an unknown dreadnought-class energy signature!\n...Ngh, a foe far beyond any data on file. My circuits feel like they're about to fry.\n[next]Still, stopping here isn't in my programming!\nI swore I'd defy fate itself!\nLet's go, Master! It's time to shatter our limits!"
+      ]
+    },
+    "post_boss": {
+      "android": [
+        "Complete neutralization of the target confirmed.\nMaster, your tactical command was exemplary.\n[next]All combat logs from this engagement have been archived to optimize future battle strategies.\nChassis damage remains within acceptable tolerances.\nLet us continue our exploration of this floor."
+      ],
+      "dragon": [
+        "Phew—even a tough enemy like that is nothing against me!\nWell? My flames looked totally awesome, didn't they?!\n[next]Your orders were... well, not half bad either.\nI guess I can spare you a little thanks!\nCome on, let's keep this momentum rolling! Keep up!"
+      ],
+      "knight": [
+        "A glorious victory! Your command, Master, was truly magnificent.\nStanding unwavering without giving a single step before so mighty a foe...\n[next]I am proud from the bottom of my heart to call you my liege.\nForged by this triumph, we shall ascend to greater heights still.\nNow—onward to our next battle!"
+      ],
+      "knight_assassin": [
+        "...Target silence confirmed.\n...Moving on.\n...Erasing my presence."
+      ],
+      "cthulhu": [
+        "Ufufu, well done indeed. What a marvelous finale.\nThe despair of the mighty as they crumble to dust... Ah, simply intoxicating.\n[next]Your command was wickedly ruthless, almost demonic... and utterly captivating.\nPlease, keep entertaining me even more.\nI am sure our next prey will taste just as delicious."
+      ],
+      "elf": [
+        "Phew... We actually won... Thank goodness.\nTo defeat an opponent that strong—you really are amazing.\n[next]Are you hurt anywhere? Tell me right away if anything aches, okay?\n...Hehe, now that the tension's gone, my knees feel all weak.\nLet me rest... just for a moment."
+      ],
+      "cleric": [
+        "Ahahahaha! Did you see that?! A total, flawless victory for us!\nBefore divine judgment, even the mightiest foes scatter like dust!\n[next]Your command wasn't half bad either! I'll grant you my praise!\nLet's keep this up and purge every single heretic in our path!\nCome now, no time to lounge around! On to the next one!"
+      ],
+      "cleric_empress": [
+        "Hehe, splendid command. Even the guidance of the stars smiles upon you.\nAre you quite unharmed?\n[next]Above all, a clean victory that spares me from writing a tedious incident report brings the greatest relief.\nNow that we're past the biggest hurdle, how about a nice cup of tea... Oh? We're heading straight up to the next floor already?"
+      ],
+      "devilhunter": [
+        "Phew... That's a wrap. Good work.\nPretty tough customer, sure, but no match for the two of us.\n[next]Your calls were spot-on—really saved my skin. Credit where it's due.\n...Though my shoulders are a little stiff after that one.\nCome on, soon as I reload we're moving out. No time to sit around."
+      ],
+      "witch": [
+        "Pheeew... It's over... We're finally done...\nThat was terrifying... I just want to go home...\n[next]Still, we only won thanks to you, Senpai. I'm actually a little impressed.\n...I burned through way too much mana—my head is spinning...\nCan I lean against the wall and nap for just a minute...? Mmmph..."
+      ],
+      "oni": [
+        "Magnificent command, Master.\nIt was only through your guidance that we were able to banish so mighty a yokai.\n[next]Even my turbulent oni blood grows quietly calm whenever I am at your side.\n...Forgive me, I seem to have lost my breath a little. How embarrassing.\nNow, let us take a deep breath and head toward our next trial."
+      ],
+      "priest": ["...We won.\n...A relief.\n...Onward."],
+      "automata": [
+        "Complete destruction of the target confirmed! We did it, Master!\nNo matter how massive the enemy, nothing can stand up to our teamwork!\n[next]My drive systems are running at peak performance—I'm nowhere near done raising hell!\nHeh, bet they learned not to underestimate human and machine together!\nCome on, don't stop now—charge straight into the next stage!"
+      ]
+    },
+    "low_hp": {
+      "android": [
+        "[DANGER] Master's vital signs are plummeting rapidly.\nContinued exposure poses a critical threat to your life.\n[next]Further combat is strongly ill-advised. Recommending immediate withdrawal.\nPlease, Master. I cannot bear to lose you.\n...Step back behind my shield at once."
+      ],
+      "dragon": [
+        "Hey! Look at you—you're completely beat up!\nWhy the heck did you push yourself this far, you idiot?!\n[next]With me right beside you... I can't stand seeing you like this!\nDon't you dare step forward again—stay put behind me!\n...If you die on me, I'll never forgive you—ever!"
+      ],
+      "knight": [
+        "Master! Your wounds have already pushed past your limits!\nWhy would you force yourself so far... No, this is no time for lectures.\n[next]Stay behind my back! I shall take every blow that comes from here on!\nI beg of you—do not throw your life away.\nIf I were to lose you, I...!"
+      ],
+      "knight_assassin": [
+        "...Your wounds are deep.\n...Fall back.\n...I'll handle the rest."
+      ],
+      "cthulhu": [
+        "Oh dear, both your body and mind are terribly worn down.\nMy, my... If you push yourself until you break, whatever shall I do?\n[next]The hour for you to return to the abyss is still far, far away...\nFor now, rest a little within my embrace.\n...I will devour every last nightmare for you."
+      ],
+      "elf": [
+        "Please, don't push yourself any further...!\nYou're bleeding so much... At this rate, you won't make it!\n[next]If only I had covered you better, this never would have happened...\nI'm so sorry, but please—step back right now!\n...If you were gone, I wouldn't know what to do...!"
+      ],
+      "cleric": [
+        "Hey, you! You're practically at death's door!\nI'm the one supposed to deliver divine judgment—what do you think you're doing collapsing on me?!\n[next]I absolutely forbid you from dying without my permission!\nHold still—I'm healing you right this second!\n...Honestly, do you have any idea how much you scared me...?!"
+      ],
+      "cleric_empress": [
+        "You mustn't go on...! Your body is already at its limit—please, step behind me at once!\nI am pouring celestial healing into you right now, so stay perfectly still.\n[next]I may want to flee from every stack of official paperwork in the cathedral...\nYet abandoning someone as precious as you standing right before me is the one thing I will never do.\nPlease, treasure your own life above all else...!"
+      ],
+      "devilhunter": [
+        "Hey! Those wounds... that's not funny anymore!\nHow many times have I told you—you can't collect a payday if you're dead?!\n[next]Don't take another step forward. I'll handle everything from here.\n...If you die on me, it'll leave such a rotten taste I won't even be able to work.\nGot it? Now get behind cover and stay put!"
+      ],
+      "witch": [
+        "S-Senpai?! All that blood... your HP is practically at zero!\nNo way—if you keep fighting like this, you're really going to die...!\n[next]I'm casting every healing spell I have on you... so don't move!\n...Ugh, don't you dare leave me behind...\nIf you were gone, Senpai, I wouldn't know what to do with myself...!"
+      ],
+      "oni": [
+        "Master...! Your body has already gone far beyond its limits!\nWhy would you still insist on standing at the front with wounds so grievous?!\n[next]I beg you, please fall back behind me!\nShould the worst befall you, I fear... I may lose control of this oni blood within me.\n...Please, I implore you—do not push yourself any further...!"
+      ],
+      "priest": ["...Dangerous.\n...Step back.\n...I won't let you die."],
+      "automata": [
+        "Master! Your vitals are deep in the red zone!\nPlease, don't push yourself anymore! Get behind my armor!\n[next]If you break down... what am I supposed to do?!\nUnlike a machine like me, once you break, you can't be repaired!\n...I won't let you die—never, not on my life!"
+      ]
+    },
+    "warn_hp": {
+      "android": [
+        "Detected a drop in Master's HP.\nIncoming hits are increasing. Fatigue appears to be accumulating.\n[next]The tactical situation remains manageable, yet cautious judgment is advised.\nFrom the next engagement onward, I will push further forward to draw enemy fire.\n...Please do not overexert yourself."
+      ],
+      "dragon": [
+        "Hey, your movements are getting sluggish.\nYou're pretty worn out, aren't you?\n[next]Honestly, you're hopeless without me around.\nLet's slow the pace down a bit and play it smart.\nI've got your back completely, so stop worrying!"
+      ],
+      "knight": [
+        "You seem a little out of breath, Master.\nShould you keep forcing yourself, cracks will inevitably form in your guard.\n[next]Valor and recklessness are two very different things.\nLet us ease our stride for a moment and regroup.\n...I am right beside you. There is no need to rush."
+      ],
+      "knight_assassin": [
+        "...Taking more hits.\n...Movements are slowing.\n...Don't push yourself."
+      ],
+      "cthulhu": [
+        "You seem a touch worn down, don't you?\nPush yourself too hard, and something will sweep your feet right out from under you.\n[next]After all, the abyss preys most eagerly upon a weary mind.\nTake a slow, deep breath... Yes, just like that.\nKeep listening only to my voice, and everything will be alright."
+      ],
+      "elf": [
+        "Are you okay? Your movements seem a little slower than before...\nThe fatigue is catching up with you. Please don't force yourself.\n[next]Even without rushing, we're making steady progress.\nLet's pause here for a little while and catch our breath.\nI'll keep watch over the area, so rest easy, okay?"
+      ],
+      "cleric": [
+        "Hey, your steps are wobbling!\nAren't you ashamed to look so ragged as an agent of God?!\n[next]...Well, I suppose I'll acknowledge how hard you've fought so far.\nI hereby grant you permission to take a brief rest.\nBe grateful! Here—drink this blessed water!"
+      ],
+      "cleric_empress": [
+        "Oh my, your fatigue is starting to show on your face.\nYou mustn't push too hard. Rest, too, is a sacred duty ordained by the stars.\n[next]I know all too well how consecutive all-nighters of official duties wear down both body and soul.\nCome, take a deep breath and let the tension leave your shoulders.\nI shall keep a gentle healing light glowing right beside you, so let's take things nice and slow."
+      ],
+      "devilhunter": [
+        "You're breathing heavy. Pretty worn down, huh?\n...Act tough all you want, but none of it matters if you end up dead.\n[next]I'll take point in the next fight, so hang back and play support.\nYou're allowed to lean on me once in a while, you know.\n...Come on, take a deep breath. It'll steady your nerves."
+      ],
+      "witch": [
+        "Senpai... aren't you looking a bit tired?\nYour breathing's rough... and you're looking pretty pale.\n[next]If you push yourself and keel over, I'll be the one stuck dealing with it, you know.\nLet's take a little break here. I'll put up a ward around us.\n...I wouldn't even mind lending you my lap as a pillow, okay? ...Not that I'm going to fall asleep or anything."
+      ],
+      "oni": [
+        "Master, you look rather pale.\nEven when adrenaline masks it, fatigue is quietly taking its toll.\n[next]Why not rest body and mind within my barrier for a short while?\nAllow me to offer pure spring water and a modest healing art.\n...There is no need for haste. I shall walk beside you at your pace."
+      ],
+      "priest": ["...HP is low.\n...Rest is needed.\n...I will guard you."],
+      "automata": [
+        "Master, aren't you running a little close to overheating?\nYour response time is lagging—clear proof that fatigue is piling up.\n[next]You can't keep running nonstop like us machines, you know.\nLet's take a little cooling-down break.\nI'll keep scanning the perimeter, so get some rest without worrying!"
+      ]
+    },
+    "normal": {
+      "android": [
+        [
+          "Master, we are currently on Floor {floor}.\nAll routes traversed thus far have been fully mapped.\n[next]Analysis of enemy encounter patterns is also complete.\nI will continue supporting our advance along the optimal path.\nAll systems are operating with zero anomalies."
+        ],
+        [
+          "Current deck count: {deckSize} cards.\nForce expansion is confirmed to be progressing smoothly.\n[next]With this deck composition, we should be able to adapt to nearly any scenario.\nYour tactical acumen never ceases to impress me, Master.\n...Continuing real-time data optimization."
+        ],
+        [
+          "No hostile signatures detected in the vicinity.\nExpanding sensor perimeter to maintain security.\n[next]Master, perhaps you should take a brief rest.\nAs I possess no concept of fatigue, I will stand watch in the meantime.\n...Rest assured, I will not record your sleeping face."
+        ],
+        [
+          "As a machine, emotions such as fear or joy are not programmed into me.\nAnd yet... during these hours spent fighting beside you—\n[next]For some reason, my circuits register a subtle sensation of warmth.\n...Could this be what humans call \"fulfillment\"?\nMaster, please continue to keep me in active service."
+        ]
+      ],
+      "dragon": [
+        [
+          "We're already on Floor {floor}!\nNothing but small fry so far—my flames are practically bored to tears!\n[next]Isn't there anyone tougher around here?!\nCome on, give me more chances to cut loose!\n...Well, I guess the climb here hasn't been all bad."
+        ],
+        [
+          "We've got {deckSize} cards in our deck now!\nWith this much firepower, any enemy that shows up is toast!\n[next]Turns out you're pretty good at collecting cards, huh?\nMaybe I'll give you a little more credit!\nCome on—let's blast right through them with this lineup!"
+        ],
+        [
+          "Hey, is it getting kinda hot in here?\n...Oh, wait—maybe that's just my flames.\n[next]Dragonfire's pretty gorgeous, right? Go ahead, look all you want!\n...H-Hey, don't stare at me that intently!\nI didn't mean it in any weird way, okay?!"
+        ],
+        [
+          "Hmm... I'm starting to get a little hungry.\nOh! If we spot any tasty-looking monsters, I'll roast one up for you!\n[next]Want it well-done? Or charred to a crisp?\n...Huh? You just want it cooked normally?\nUgh, so picky! This is my home cooking we're talking about!"
+        ]
+      ],
+      "knight": [
+        [
+          "Floor {floor}, is it... My blade remains spotless and keen.\nWe have weathered countless perils along the road that brought us here.\n[next]Fighting alongside you sharpens my very code of chivalry.\nSo that our march never falters, I shall take the vanguard.\nKeep your guard high, and let us press onward together."
+        ],
+        [
+          "Before I knew it, our forces have grown to {deckSize} cards.\nYour leadership in uniting such a diverse company is nothing short of remarkable.\n[next]Your tactics draw out the utmost strength of every single ally...\nI have learned a great deal from watching you.\nWith this host at our side, no obstacle can stand against us."
+        ],
+        [
+          "Shall we take a brief rest?\nI will tend to my sword—a knight's daily discipline, after all.\n[next]...Oh? Are you curious about my blade as well, Master?\nHeh, this is a very special holy sword.\nIt might suit a noble heart such as yours rather well."
+        ],
+        [
+          "Spending quiet moments together like this...\nIt almost makes me forget we are in the midst of battle.\n[next]Once days of peace return, traveling the land together would not be bad at all.\n...Ah, forgive me—I am getting ahead of myself.\nFor now, we must focus on the trial before us."
+        ]
+      ],
+      "knight_assassin": [
+        [
+          "...Floor {floor}.\n...Erase my presence, strike the next target.\n...In silence."
+        ],
+        ["...Weapons: {deckSize}.\n...More than enough.\n...Guaranteed kill."],
+        ["...Next prey.\n...No wasted words.\n...Moving out."],
+        ["......\n...(Quietly honing her dagger)\n...(Gives a faint nod)"]
+      ],
+      "cthulhu": [
+        [
+          "Ufufu, before we knew it, we've climbed all the way to Floor {floor}.\nFor a mere mortal to make it this far is quite the surprise.\n[next]Yet the bottom of the abyss still lies far ahead...\nI do so look forward to seeing how long your sanity holds out.\n...Ufufu, just a little joke, darling."
+        ],
+        [
+          "{deckSize} cards... What an impressive collection.\nBinding so many souls under your sway—how delightfully sinful of you.\n[next]Hehe, I must say, I don't dislike that side of you at all.\nWhat exquisite despair will you weave from this chaotic hand, I wonder?\nYes, my expectations are high indeed."
+        ],
+        [
+          "Silence... I am terribly fond of moments like this.\nWhen you steep yourself in darkness, all manner of voices begin to speak.\n[next]Can't you hear them? The whispers from the underside of the world.\n...Ufufu, if you cannot hear them, all the better.\nThere are some terrors best left unknown."
+        ],
+        [
+          "Oh my, have my tentacles caught your eye?\nUfufu, would you care to touch them? ...Just teasing.\n[next]Touch them too carelessly, and your sanity might unravel on the spot.\nYou are my precious Master, after all...\nI shall handle you ever so gently, lest you break."
+        ]
+      ],
+      "elf": [
+        [
+          "Floor {floor}... It feels like we've come such a long way.\nThis place is dark and cold, yet having you beside me makes it feel warm.\n[next]I hope my bow has been of at least a little help to you.\n...Please, let me keep watching your back from here on too.\nTogether with you, I feel like I could go anywhere."
+        ],
+        [
+          "{deckSize} cards... Every single one carries its own story of how we met.\nSo many allies gathered around us because of your kind heart.\n[next]Every one of them trusts you and follows your lead.\n...Hehe, and of course, I'm one of them too.\nPlease keep guiding them with care."
+        ],
+        [
+          "...When I close my eyes, I can almost feel the breeze of my home forest.\nThe rustle of leaves, the song of birds...\n[next]Someday, I'd love to show it to you too.\nIt's such a lovely, peaceful place.\n...Yes, it's a promise. Once this journey ends, we'll go together."
+        ],
+        [
+          "Tending to my bow always brings calm to my heart.\nChecking the tension of the string, smoothing each arrow's fletching one by one...\n[next]I don't really like fighting, yet...\nIf it gives me the strength to protect you, I will draw this bow.\n...I'll stay right by your side, always."
+        ]
+      ],
+      "cleric": [
+        [
+          "Ahahaha! Before we knew it, we're already on Floor {floor}!\nEvery fool who dares block our path gets purified one after another!\n[next]How utterly exhilarating! Bring me more—more heretics!\nI'll force every last one to kneel before my sacred power!\n...Hehe, I haven't felt this wonderful in ages!"
+        ],
+        [
+          "{deckSize} cards! Simply magnificent!\nTo gather so many devout followers—ahem, I mean, such fighting strength!\n[next]That's all the proof needed that you're chosen by God!\nLet's make the heathens quake in terror before our overwhelming might!\nAhahaha! Victory is already guaranteed!"
+        ],
+        [
+          "God's doctrine is absolute—merciful, and utterly ruthless!\n...Huh? Which god do I worship, you ask?\n[next]Obviously, the supreme, invincible God I believe in!\nWhat does a name matter?! I'm the one who's right!\nJust follow me, and your salvation is guaranteed!"
+        ],
+        [
+          "I suppose I could treat you to one of my prayer rituals sometime.\nThey're so profoundly sacred, they'll wash your very soul clean!\n[next]...Well, alright, sometimes I overdo it and things explode.\nThat's merely the manifestation of divine wrath, so it's completely fine!\nCome now, let us pray together! Ahahaha!"
+        ]
+      ],
+      "cleric_empress": [
+        [
+          "We have already reached Floor {floor}. What splendid progress.\nYour guidance is as steady and unwavering as the courses of the stars.\n[next]...Though since I normally spend all day doing desk work at the cathedral, climbing this many stairs is starting to get to my legs and back...\nOh no, it's nothing at all! A High Pontiff must always maintain a serene expression, after all.\nNow then, let us proceed at a comfortable pace."
+        ],
+        [
+          "Our deck has grown to {deckSize} cards now.\nHow lovely it is to see so many souls drawn together out of devotion to you.\n[next]Back at the cathedral, every new recruit meant another stack of approval forms and budget requests to give me a migraine...\nYet here, there isn't a single tedious piece of paperwork to file! What a heavenly working environment.\nHehe, please command our forces with complete peace of mind."
+        ],
+        [
+          "Being High Pontiff of the Central Church isn't nearly as graceful as it looks from the outside...\nFrom dawn till dusk it's endless ceremonies, petitions, and handling complaints about the Southern Church... Sigh.\n[next]...Oh dear, how improper of me! My most unsaintly true feelings just slipped right out.\nPlease keep that little confession a secret from the Church leadership, won't you?\nWhenever I'm with you, the weight on my shoulders just seems to lift all on its own."
+        ],
+        [
+          "These two orbs in my hands are mirrors reflecting the laws of the stars and the balance of all souls.\nWhen they shine with a calm radiance like this, it proves peace surrounds us.\n[next]...Just between you and me, they also come in wonderfully handy as reading lamps for sneaking late-night snacks in my office, or warming up my stiff shoulders.\nHehe, even sacred relics are all about how you use them.\nCome now, let us walk the path lit by starlight together."
+        ]
+      ],
+      "devilhunter": [
+        [
+          "Floor {floor}, huh? We've pushed pretty far in.\nMore prey with real bite lately—at least it keeps things from getting boring.\n[next]Still, I'd better keep an eye on my ammo count.\n...You keep your edge sharp too, alright?\nOne slip of focus down here is all it takes to get killed."
+        ],
+        [
+          "{deckSize} cards, huh? Not a bad hand.\nStill, numbers don't mean squat if you don't know how to use 'em.\n[next]Read the fight and play the right card at the right time.\n...I've watched you work this far, so I trust your instincts.\nMake sure you put my skills to good use too, alright?"
+        ],
+        [
+          "...Curious about the coffin on my back?\nWhat's inside is a trade secret. It's not just a gun locker, you know.\n[next]The demons sealed inside get noisy whenever they catch the scent of strong blood.\n...Well, when push comes to shove, I might let 'em out.\nTrust me—you're better off not knowing."
+        ],
+        [
+          "Nothing beats a drink after a job's done.\nIn a damp labyrinth like this, though, even good booze would taste awful.\n[next]...Can't wait to get out of here and knock back something ice-cold under the sun.\nCare to join me? Hell, it's on my tab.\nAssuming we both make it back alive, that is."
+        ]
+      ],
+      "witch": [
+        [
+          "Sigh... Floor {floor}, huh?\nWe've climbed quite a ways. My legs feel like lead...\n[next]Can't we take a break soon...? I'm totally at my limit...\nYou're weirdly energetic, Senpai... Are you some kind of stamina monster...?\n...Guess I don't have a choice, so I'll keep following you..."
+        ],
+        [
+          "{deckSize} cards, huh...?\nSounds like a pain to manage. I'm really terrible at keeping things organized...\n[next]Still, having lots of allies is a good thing, right?\nThat means everyone else can fight so I don't have to... hehe.\n...Wait? I still have to fight too? ...Fiiine..."
+        ],
+        [
+          "...Yawn, I'm so sleepy...\nThis labyrinth is so dim and just the right temperature, I keep nodding off.\n[next]I feel like I could fall asleep while walking...\n...Senpai, if I start tipping over, grab my collar and pull me along, okay?\n...Zzz... zzz... Gasp—I'm awake! I'm totally awake!"
+        ],
+        [
+          "Think my hat's too big?\nIt's a treasured gift from my master, you know.\n[next]When I pull it low over my eyes, it blocks out half my view...\nSo all the scary enemies look nicely blurred out—it's super convenient.\n...Hey, don't call that escapism..."
+        ]
+      ],
+      "oni": [
+        [
+          "Before we knew it, we have already ascended to Floor {floor}.\nTo have banished countless fiends and pressed onward this far...\n[next]It is unmistakable proof of your true prowess, Master.\nIf my onmyoji arts have been of service to you, I could ask for no greater honor.\nPlease continue to entrust everything to me, Kagura."
+        ],
+        [
+          "The shikigami gathered within your hand now number {deckSize}.\nI am deeply humbled by your virtue in forging so many bonds and uniting their strength.\n[next]Surely each of them will devote all their might to your cause.\nI must not allow myself to fall behind either.\nAs your foremost retainer, I shall strive harder still."
+        ],
+        [
+          "Oni blood and a human heart...\nCarrying both within me, there were times when my spirit wavered.\n[next]Yet traveling beside you like this...\nIt makes me feel that perhaps I am allowed to accept who I am.\n...From the depths of my heart, thank you for crossing paths with me."
+        ],
+        [
+          "This blade is not merely an instrument for cleaving yokai.\nIt also serves to discipline the oni within me and polish my own spirit.\n[next]A clouded edge reflects a clouded heart; thus I strive always to remain pure.\n...Your heart, too, is as luminous as a clear autumn sky.\nI suppose it is that very light which draws me to you."
+        ]
+      ],
+      "priest": [
+        ["...Floor {floor}.\n...Steady progress.\n...I will follow."],
+        ["...{deckSize} cards.\n...Power gathers.\n...A good sign."],
+        ["......\n...The wind is cold.\n...Yet not unpleasant."],
+        [
+          "...Stars above the desert.\n...I remember them.\n...Now, you are my light."
+        ]
+      ],
+      "automata": [
+        [
+          "Arrival at Floor {floor} confirmed!\nWe're pushing deeper and deeper—nobody can stop our advance!\n[next]To think I was slated for the scrapheap, and now here I am tearing across the battlefield...\nIt's all because you picked me up, Master.\nI swear I'll repay that debt with victory after victory!"
+        ],
+        [
+          "Database updated—current deck holds {deckSize} cards.\nWith a crew this diverse, we can build any strategy we want!\n[next]Your tactical processing speed is practically superhuman, Master.\nI'll have to crank up my own clock speed just to keep up!\n...Hehe, I'm counting on you, Master!"
+        ],
+        [
+          "I wasn't supposed to have human emotion routines programmed into me.\nYet... whenever I'm with you, the core deep in my chest grows warm.\n[next]Anger, joy, and...\nIf this is what a \"heart\" is, I never want to patch this error.\n...I want to stay like this forever."
+        ],
+        [
+          "Hey, Master, could you help me maintain my weapons?\nHaving you oil my joints feels a little... ticklish, yet it makes me happy.\n[next]Whenever you touch me, it's like energy surges into every corner of my circuits.\n...Thank you. Now I'm ready to fight at full power again!\nCome on—let's turn the next enemy into scrap!"
+        ]
+      ]
+    }
+  },
+  "cardLeaderLines": {
+    "pre_boss": {
+      "default": [
+        "...Next foe... strong...\n...Be careful...\n[next]...I will... protect you...\n...Together... let's go..."
+      ],
+      "monster": [
+        "Grrrrr! Strong aura ahead!\nDangerous foe... waiting up there!\n[next]But we're... way stronger!\nFull power! We hunt! We crush!"
+      ],
+      "beast": [
+        "Graaaah! Next one's a real tough brute!\nThe wind's reeking with the scent of blood!\n[next]My fangs are itching so bad I can't hold still!\nFire yourself up! I'm tearing right through 'em!"
+      ],
+      "wolf": [
+        "...Scent of formidable prey.\nYou can feel the tension hanging heavy in the air.\n[next]...Don't let your guard down. One slip is fatal.\nWe close in carefully—until they're within reach of our fangs."
+      ],
+      "dragon": [
+        "Hmph. Our next opponent appears to be no ordinary cur.\nYet daring to bar my path of conquest is sheer folly!\n[next]Grovel before the flames that reduce all creation to ash!\nNow come! Witness my might in full!"
+      ],
+      "lizard": [
+        "The next foe... I feel the fierce wind of a true warrior.\nA worthy adversary. Even my blade hums in anticipation.\n[next]Master, let us overcome this trial together.\nStand ready—we face them with honor!"
+      ],
+      "snake": [
+        "Hissss... Strong prey draws near...\nThese tremors... this is no ordinary quarry...\n[next]Yet no beast is too grand to escape my venom...\nI'll sharpen my toxic fangs... Hissss."
+      ],
+      "bird": [
+        "I can see 'em from up here! The next foe looks tough!\nSomething that huge is anything but normal!\n[next]Still, with a dive-bomb ambush from the sky, we've got a shot!\nHold on tight and stay sharp!"
+      ],
+      "insect": [
+        "...Skitter, skitter... Strong foe... caution...\n...Dangerous scent... Skitter, skitter...\n[next]...Still... if the swarm... surrounds them... we win...\n...Skitter, skitter... Preparations... complete..."
+      ],
+      "horse": [
+        "Whoa there—looks like a real tough customer's up next!\nThe tremors shaking up through my hooves are no joke!\n[next]Still, with my speed, we can dodge anything they throw at us!\nHold on tight so you don't get thrown! We're charging through at full gallop!"
+      ],
+      "sea": [
+        "Blub, blub... The next foe brings a massive wave...\n...The currents are churning wildly... Be careful...\n[next]...I'll teach them the chill of the abyssal deep...\n...Together... let's ride out the storm... Blub, blub."
+      ],
+      "human_male_normal": [
+        "The next opponent looks pretty tough!\nMan, you can practically feel the tension crackling in the air.\n[next]Still, I know we've got what it takes to win!\nLet's get fired up and go for it! I don't see us losing!"
+      ],
+      "human_male_ikemen": [
+        "Our next opponent seems to be someone truly extraordinary.\nTheir aura of power reaches us even from here.\n[next]Yet the bond between us shines far more brilliantly.\nCome—let our radiance shatter the darkness."
+      ],
+      "human_male_warrior": [
+        "Whoa! A strong one's coming?!\nGahaha! Now THAT gets the blood pumping!\n[next]My muscles are screaming for a real fight!\nI'm itching for action! Let's blow 'em sky-high!"
+      ],
+      "human_male_trickstar": [
+        "Step right up! Our next stage is a special feature performance!\nIntroducing a positively dangerous guest star!\n[next]The crowd's excitement is hitting fever pitch!\nLet's dazzle them with the finest show of our lives!"
+      ],
+      "human_male_old": [
+        "Hoh-hoh, looks like a formidable foe awaits us. Cough...\nThat skin-prickling bloodlust—ah, it takes me right back.\n[next]Still, I can't let the youngsters outdo me just yet.\nTime to dust off these old bones and put in a little work."
+      ],
+      "human_female_cool": [
+        "Stay sharp for the next enemy.\nThey appear to possess considerable skill.\n[next]Follow my instructions to the letter.\nI will guide us to victory without fail."
+      ],
+      "human_female_cute": [
+        "The next enemy looks super strong...!\nMy knees are shaking like crazy, but...\n[next]As long as I'm with you, I know we'll be okay!\nLet's do our very best together! Yay, let's go!"
+      ],
+      "human_female_normal": [
+        "Looks like a strong one's coming up next!\nHonestly, I'm kinda getting excited!\n[next]Let's believe in everything we've done so far!\nTime to get fired up—we've totally got this!"
+      ],
+      "human_female_fighter": [
+        "Our next opponent is clearly a formidable fighter. I can feel their sharp fighting spirit stinging the air...\n[next]Yet I have zero intention of backing down!\nI'll pour every ounce of my soul into breaking through them. Follow my lead!"
+      ],
+      "human_female_assassin": [
+        "...Next target, strong.\n...No carelessness.\n...Full force."
+      ],
+      "human_female_sexy": [
+        "Oh my, looks like we've got a fierce one up next.\nThat tingling rush of danger... I don't dislike it at all.\n[next]Still, with my charm and your strength, they'll fall in an instant.\nI want to see even more of you giving it your all, darling."
+      ],
+      "devil": [
+        "Gyahaha! A tough one's headed our way!\nI can't wait to see the look of despair on their face!\n[next]I'll torment 'em till they're sobbing and screaming for mercy!\nOh, this is gonna be a blast! Gyahahaha!"
+      ],
+      "undead": [
+        "...The presence of a mighty foe...\n...How we hunger... for the flesh and blood of the living...\n[next]...Let us carve... our curse into them...\n...Together... we bring them to ruin..."
+      ],
+      "stone": [
+        "...Presence of a mighty foe...\n...Time to test... my unyielding stone...\n[next]...If they can shatter me... let them try...\n...I stand to meet them... with all my might..."
+      ],
+      "machine_old": [
+        "[WARNING] Next hostile exceeds standard threat parameters.\n[RECOMMENDATION] Reconfigure combat formation.\n[next][STATUS] All armaments online and ready.\nEngaging at maximum output. Awaiting your orders, Master."
+      ],
+      "machine_new": [
+        "The next enemy actually registers on my sensors.\nStill, nothing my cutting-edge processing suite can't handle.\n[next]All you need to do is play support.\nDon't slip up. I'm about to unleash my full specs."
+      ],
+      "giant": [
+        "Gwoooah! Here comes a tough one!\nI'll flatten 'em into a pancake with my giant fists!\n[next]Puny little attacks don't even scratch me!\nJust watch—I'm gonna smash 'em flat in one go!"
+      ],
+      "sword": [
+        "...The next foe is formidable.\n...My comrade.\n...Hone your edge."
+      ],
+      "magic": [
+        "I sense potent mana from our next opponent.\nThey seem a bit troublesome, sure, but my sorcery is leagues above theirs!\n[next]No holding back! I'll blast them with everything I've got!\nBrace yourself—let's make this flashy!"
+      ]
+    },
+    "pre_high_boss": {
+      "default": [
+        "...An... OVERWHELMING... presence...\n...Scary... but...\n[next]...I won't... run away...\n...Steel yourself..."
+      ],
+      "monster": [
+        "G-Grrrrr! This aura... not like the others!\nBad, bad! Crazy... strong!\n[next]Still... we won't lose!\nGive it everything... we fight!"
+      ],
+      "beast": [
+        "W-What the hell is this crushing pressure...?!\nEvery hair on my body is standing straight up!\n[next]Still, no way in hell I'm tucking tail and running now!\nMy wild instincts are roaring at me to take 'em down!"
+      ],
+      "wolf": [
+        "...This pressure. They're in a completely different league from anything before.\nMy instincts are screaming a warning... telling me to run.\n[next]...Yet I chose to fight beside you.\n...We give it everything or die trying. Let's go."
+      ],
+      "dragon": [
+        "Nrgh... Such suffocating pressure, enough to make even me hesitate?\nWhoever dares stand before us, the heavens have no room for two suns!\n[next]With my supreme power, I shall erase them from existence!\nNothing halts my path of conquest! Brace yourself!"
+      ],
+      "lizard": [
+        "This wind... is beyond all reason.\nA crushing weight, as though standing at the heart of a tempest.\n[next]Yet a true warrior carves a path to survival in the jaws of death!\nBody and soul, I hold nothing back. Master, I entrust my life to you!"
+      ],
+      "snake": [
+        "Hissss! Every scale on my body is bristling...!\nI have never laid eyes on prey this terrifying...\n[next]Even so, I'll bring down the mightiest behemoth with a single bite...!\nNo holding back this time... Hissss!"
+      ],
+      "bird": [
+        "What unbelievable pressure... My very wings are trembling!\nThe wind feels so heavy I can barely stay aloft...!\n[next]Still, a ruler of the skies never crashes to the earth!\nI'll push past my limits and soar! Follow me!"
+      ],
+      "insect": [
+        "...Skitter, skitter... Danger... Massive foe...\n...Instincts... screaming to flee...\n[next]...Still... if I am... with Master...\n...We charge... Skitter, skitter..."
+      ],
+      "horse": [
+        "Whoa, hey—are you kidding me with this pressure?!\nMy legs feel like they're about to lock up on me!\n[next]Still, the second we stop moving, it's all over!\nTrust in our bond—we're charging straight through!"
+      ],
+      "sea": [
+        "Blub, blub... The very seabed is trembling...\n...It feels as if the entire ocean is gripped in terror...\n[next]...Even so, we will not stop...\n...Our greatest foe approaches... Let us meet them head-on..."
+      ],
+      "human_male_normal": [
+        "T-This pressure...!\nHonestly, my legs won't stop shaking...\n[next]Still, there's no way I'm leaving you to fight this alone!\nWe've got no choice—let's combine our strength and take 'em down!"
+      ],
+      "human_male_ikemen": [
+        "This presence... it's on an entirely different plane from before.\nEven I must admit, it's brought a cold sweat to my brow.\n[next]Yet the grandest stage deserves the mightiest rival.\nSteel your heart. It's time to reveal our truest brilliance."
+      ],
+      "human_male_warrior": [
+        "This one's insane! Power on a whole other level!\nGahaha! Now THAT makes 'em worth fighting!\n[next]Trading blows with your life on the line—there's no finer thrill for a warrior!\nWhat an unbelievable opponent! Let's goooo!"
+      ],
+      "human_male_trickstar": [
+        "W-Whoa there...! Talk about a tough act!\nThis pressure feels strong enough to smash the whole stage set to splinters!\n[next]Still, running away now would be a disgrace to every entertainer alive!\nThe show must go on! Let's give 'em the climax of a lifetime!"
+      ],
+      "human_male_old": [
+        "Hoh-hoh... Now this is a handful. Bottomless power, indeed. Cough...\nA heavy burden for these aging bones to bear.\n[next]Still, retreating here would set a poor example for the young.\nLet me show them what decades of experience can do."
+      ],
+      "human_female_cool": [
+        "...This pressure—they're clearly no ordinary adversary.\nYet trying to strike fear into me? They're a century too early.\n[next]Stay right behind me.\nNo matter how formidable the foe, I will dismantle them flawlessly."
+      ],
+      "human_female_cute": [
+        "Eek...! W-What a terrifying aura...!\nI'm so scared I feel like I might start crying...\n[next]B-But you're right here with me, so I won't run away!\nI'll give it everything I've got! Let's win this for sure!"
+      ],
+      "human_female_normal": [
+        "Whoa, hold on... What is with this pressure?!\nThis is nothing like the enemies before—this one's seriously dangerous!\n[next]Still, there's no way we're losing right here!\nWe won't back down! Let's hit 'em with everything we've got!"
+      ],
+      "human_female_fighter": [
+        "...What overwhelming pressure. I can feel the blood boiling hot through my veins.\n[next]Turning tail now would disgrace the name of every martial artist!\nI'll stake everything I have to seize victory. Steel yourself!"
+      ],
+      "human_female_assassin": [
+        "...Target beyond all measure.\n...No guarantee of survival.\n...With everything I have."
+      ],
+      "human_female_sexy": [
+        "Oh my... Now this is genuinely dangerous.\nSuch chilling bloodlust—it's giving me goosebumps all over.\n[next]Still, watching someone overcome a desperate crisis is terribly alluring, isn't it?\nYou'll be just fine. After all, you've got me right by your side."
+      ],
+      "devil": [
+        "Gyahaha... Oh, this freak's serious bad news!\nYou barely even run into monsters like this at the bottom of hell!\n[next]Still, what a wicked rush! My blood is boiling over!\nLet's see who drowns in despair first! Gyahaha!"
+      ],
+      "undead": [
+        "...An unfathomable aura of death...\n...Vast enough to reduce even us... to nothingness...\n[next]...Yet... we are already dead...\n...We know no fear... Press onward..."
+      ],
+      "stone": [
+        "...This pressure... anomalous...\n...Heavy enough... to fracture my stone form...\n[next]...Yet... I shall never crumble...\n...I endure with all my might... I shield Master..."
+      ],
+      "machine_old": [
+        "[CRITICAL WARNING] Unprecedented hostile signature detected.\n[ANALYSIS] Severe drop in projected win probability.\n[next][DECISION] Disengaging safety locks. Shifting all systems to maximum output.\nInitiating combat with Master's survival as top priority."
+      ],
+      "machine_new": [
+        "This... exceeds my calculations.\nA bug? No—a raw gulf in specs...!\n[next]Still, retreat isn't written anywhere in my code.\nTogether, we're going to smash right through the odds!"
+      ],
+      "giant": [
+        "Gwoooah... This one's a real monster!\nTheir fighting spirit feels even bigger than me!\n[next]Still, I'm not losing a test of strength to anybody!\nI'll send 'em flying with everything I've got! Gwooooah!"
+      ],
+      "sword": [
+        "...Such pressure.\n...My very blade trembles.\n...Yet I yield not an inch."
+      ],
+      "magic": [
+        "W-What unbelievable mana...! I can hardly believe it!\nI don't even know if my magic can fully counter this...!\n[next]Still, if I don't step up, who will?!\nI'll stake it all on my greatest sorcery! Get ready!"
+      ]
+    },
+    "post_boss": {
+      "default": [
+        "...We won...\n...Amazing...\n[next]...Master... thank you...\n...I'm so glad..."
+      ],
+      "monster": [
+        "Grrrr! We won!\nThey were tough... but we beat 'em!\n[next]Master, amazing! I did good too!\nNext one... we keep this up!"
+      ],
+      "beast": [
+        "Gahaha! We pulled it off!\nNothing beats taking down a beast that tough!\n[next]Guess my fangs still pack plenty of bite, eh?!\nLet's ride this momentum and tear through the next prey too!"
+      ],
+      "wolf": [
+        "...Finished them off, huh.\n...Not a bad hunt. Your calls were dead on.\n[next]We lick our wounds later—stay sharp and move on.\n...With you at my side, I feel like we could go anywhere."
+      ],
+      "dragon": [
+        "Fuhaha! Behold! Such is my path of conquest!\nNo matter how mighty the foe, before my flames all turns to ash!\n[next]Your contribution, too, was passable—I shall grant you my praise.\nNow onward, toward even greater heights!"
+      ],
+      "lizard": [
+        "A splendid victory.\nMaster's command and my blade struck in flawless harmony.\n[next]Another proud badge of honor has been carved upon my scales.\nBearing this triumph in our hearts, let us march to the next trial."
+      ],
+      "snake": [
+        "Hissss... Brought them down...\nA feisty quarry, yet in the end they succumbed to my venom.\n[next]What a delicious catch... The taste of victory is intoxicating...\nNow come, let us hunt for our next feast... Hissss."
+      ],
+      "bird": [
+        "Yeah! Victory belongs to the skies!\nTaking down a monster like that—aren't we unstoppable?!\n[next]My feathers are pretty roughed up, sure, but I feel incredible!\nCome on, let's soar even higher!"
+      ],
+      "insect": [
+        "...Skitter, skitter... We won... Skitter, skitter...\n...All thanks... to Master...\n[next]...Defeated... strong foe... Happy...\n...Next time too... together... Skitter, skitter..."
+      ],
+      "horse": [
+        "Haha! We did it!\nI'm completely out of breath, sure, but we crossed the finish line!\n[next]Our teamwork back there was pure perfection!\nLet's keep this momentum rolling all the way to the goal!"
+      ],
+      "sea": [
+        "Blub, blub... We won...\nWe rode out the giant wave... and calm has returned to the sea...\n[next]Master's strength reached all the way to the ocean floor...\n...Together... let's dive even deeper..."
+      ],
+      "human_male_normal": [
+        "Yes! We actually pulled it off!\nFor a second there I wasn't sure how it'd go, so I'm seriously relieved!\n[next]It's all thanks to your calls—you really saved my skin!\nWhat a fight! Let's keep this streak going!"
+      ],
+      "human_male_ikemen": [
+        "A magnificent victory.\nThat moment of triumph reflected in your eyes was the loveliest sight in the world.\n[next]Our radiance makes even the fiercest opponent pale by comparison.\nFighting beside you is always pure poetry. I'm counting on you next time too."
+      ],
+      "human_male_warrior": [
+        "Gahaha! What an incredible fight!\nA white-hot clash that set my soul on fire!\n[next]Even my muscles are roaring in celebration!\nI'm nowhere near done raising hell! Count me in for the next one!"
+      ],
+      "human_male_trickstar": [
+        "Yeah! A smash hit!\nCan you hear that thunderous standing ovation?!\n[next]What an unforgettable finale! Pure applause from start to finish!\nTime to answer the encore and head for the next stage!"
+      ],
+      "human_male_old": [
+        "Hoh-hoh, somehow we managed to pull through.\nEven this old codger still has a few tricks left, eh?\n[next]Of course, it was your sharp judgment that carried the day.\nLet's catch our breath for a moment, then press onward."
+      ],
+      "human_female_cool": [
+        "Victory, right on schedule.\nThere were minor margins of error, yet everything stayed within acceptable parameters.\n[next]Your command wasn't half bad, either.\nGood work. Let's update our data and prepare for what's next."
+      ],
+      "human_female_cute": [
+        "Yay! We won!\nThey were super strong and scary, but we really gave it our all!\n[next]Having you right there gave me all the courage I needed!\nThat was amazing, truly amazing! Let's do our best next time too!"
+      ],
+      "human_female_normal": [
+        "Woohoo! We won!\nI thought we were toast for a minute, but we pulled through!\n[next]That's the power of our teamwork right there! Awesome!\nWe're on fire—let's keep charging right ahead!"
+      ],
+      "human_female_fighter": [
+        "A splendid victory!\nYour sharp instructions let me step in without a shred of hesitation.\n[next]You have my thanks. Now, catch your breath and let's move on!\nMy fighting spirit is still burning bright!"
+      ],
+      "human_female_assassin": [
+        "...Mission complete.\n...Target eliminated.\n...Moving on."
+      ],
+      "human_female_sexy": [
+        "Marvelous work, darling.\nBeating an opponent that strong... you really are something special.\n[next]My heart is still racing from all that excitement.\nLook forward to your reward later, won't you?"
+      ],
+      "devil": [
+        "Gyahaha! Crushed 'em flat!\nThe twisted look on their face right at the end was comedy gold!\n[next]Before my power and malice, even the toughest foes are pure garbage!\nBest feeling ever! Let's go hunt down our next sacrifice!"
+      ],
+      "undead": [
+        "...Destroyed...\n...Even the foe's soul... has become our sustenance...\n[next]...Master... we offer our gratitude...\n...Onward... let us march..."
+      ],
+      "stone": [
+        "...Victory... confirmed...\n...My stone form... bears not a single scratch...\n[next]...Master's command... truly admirable...\n...Advancing... to the next trial..."
+      ],
+      "machine_old": [
+        "Boss elimination confirmed.\nSystems operating normally; damage minimal.\n[next]Master's exemplary tactical judgment has been logged to the database.\nContinuing mission execution."
+      ],
+      "machine_new": [
+        "Victory, just as projected.\nThe seamless fusion of my flawless calculations and your support.\n[next]My computations never miss—and you held up your end nicely.\nNow then, time to analyze the next stage."
+      ],
+      "giant": [
+        "Gwoooah! We did it!\nSmashed that big lug to smithereens with my own two fists!\n[next]Man, watching 'em go flying like that felt awesome!\nHell yeah! I'm gonna cut loose even harder next time!"
+      ],
+      "sword": [
+        "...Struck them down.\n...A fine stroke.\n...I seek the next worthy foe."
+      ],
+      "magic": [
+        "Yes! A triumph for sorcery!\nMy magic was both dazzling and devastating, wasn't it?!\n[next]You offered some pretty solid support yourself!\nNow let's blow away the next bunch with my sublime spells too!"
+      ]
+    },
+    "low_hp": {
+      "default": [
+        "...Danger...\n...Master... you're hurt...\n[next]...Don't push... yourself...\n...Please rest..."
+      ],
+      "monster": [
+        "Grrrr... Master... looking weak...\nBleeding too... No good...\n[next]I protect you... Master, get back!\n...Worried... Don't push yourself."
+      ],
+      "beast": [
+        "Hey, you're beaten to hell!\nThe stench of blood is way too strong!\n[next]Don't push it! Pull back and patch yourself up!\nIf you drop dead, who the hell's gonna lead me?!"
+      ],
+      "wolf": [
+        "...You're at your limit.\nYour footing is unsteady. Push any further and it'll be fatal.\n[next]...Fall back. Don't die on me. A hunter has to survive to keep hunting.\nI'll hold the rear. Go—now."
+      ],
+      "dragon": [
+        "Nrgh, battered to such a wretched state?!\nI will NOT permit a servant of mine to fall so disgracefully!\n[next]Step back at once!\nI shall hold the enemy at bay with my flames and buy you time!"
+      ],
+      "lizard": [
+        "Master... your body cannot endure much more.\nWith wounds like those, you can barely even raise a blade.\n[next]Retreat, too, is a valid strategy. There is no shame in it.\nTend your wounds, and rise once more."
+      ],
+      "snake": [
+        "Hissss... Master, you've reached your limit...\nThe scent of blood is too thick... it'll only draw more predators...\n[next]Don't be reckless... pull back to the nest and rest...\nEverything's ruined if you die on me... Hissss."
+      ],
+      "bird": [
+        "Hey, are you okay?!\nLose much more blood and you won't be able to fly—then it's all over!\n[next]Quit acting tough! Now's the time to rest!\nI'll carry you somewhere safe myself!"
+      ],
+      "insect": [
+        "...Master... battered... No good...\n...Any more... mortal danger...\n[next]...Protect... Master... even at the cost of our lives...\n...Please rest... we beg you..."
+      ],
+      "horse": [
+        "Whoa, hey—you're completely past your limit!\nYou look like you're about to slip right out of the saddle!\n[next]Let's take a breather! Go ahead and lean right against my back.\nI'll carry you somewhere safe—just hang on tight!"
+      ],
+      "sea": [
+        "Blub, blub... Master looks ready to sink...\n...You can barely breathe... you'll be dragged down into the deep...\n[next]...You should pull back... treasure your life...\n...I'll keep you afloat... so please rest..."
+      ],
+      "human_male_normal": [
+        "Hey, are you alright?!\nDon't push yourself with wounds like that—you'll get yourself killed!\n[next]You're at your limit! I'll take the front line, so fall back!\nPlease, don't be reckless! Making it home alive comes first!"
+      ],
+      "human_male_ikemen": [
+        "You're... wounded terribly deep.\nI can't bear to watch someone as lovely as you torn to shreds.\n[next]Knowing when to withdraw has its own grace. Right now, you need rest.\nI'll keep you safe, so let yourself breathe easy."
+      ],
+      "human_male_warrior": [
+        "Hey, you're beat to a pulp!\nWhat good are ya staggering around like that?!\n[next]Quit being reckless and get behind my back!\nA real warrior knows when it's time to pull back!"
+      ],
+      "human_male_trickstar": [
+        "H-Hey now! The star of the show can't collapse on stage!\nNobody in the audience wants this act to end in tragedy!\n[next]Let's drop the curtain for a quick intermission!\nI'll improvise and stall the crowd, so get back!"
+      ],
+      "human_male_old": [
+        "Now, now—don't you dare overdo it.\nYour flame of life is flickering on the brink of going out.\n[next]Where there's life, there's hope. Don't throw away your youth so lightly.\nI'll be your shield, so hurry and fall back."
+      ],
+      "human_female_cool": [
+        "...Any further is too dangerous.\nYour vital signs are deep in the red zone.\n[next]Think rationally. Push forward now, and total wipeout is guaranteed.\nI recommend an immediate tactical retreat. Give the order."
+      ],
+      "human_female_cute": [
+        "A-Are you okay?!\nYou're bleeding so much... Oh no, what do I do, what do I do?!\n[next]Please stop pushing yourself...! I'm begging you!\nI'll patch you up right away, so please get some rest!"
+      ],
+      "human_female_normal": [
+        "Hey! Are you okay?!\nFighting all beat up like that is completely out of the question!\n[next]We need to stop for now! Let's take a break!\nI'll figure something out—so please, just rest!"
+      ],
+      "human_female_fighter": [
+        "Hold it—pushing any further is reckless!\nYour legs are unsteady. Force yourself now, and it'll cost you your life!\n[next]I'll step forward and hold them off here.\nFall back and tend your wounds at once! Get behind me!"
+      ],
+      "human_female_assassin": ["...Fall back.\n...You'll die.\n...Retreat."],
+      "human_female_sexy": [
+        "Honestly... stop being so reckless.\nSeeing you hurt this badly... it truly breaks my heart.\n[next]I couldn't bear losing you... Don't make me sad like that.\nCome here and rest quietly in my arms for a while."
+      ],
+      "devil": [
+        "Tch, you're practically knocking on death's door.\nGotta admit, that pathetic look is top-tier entertainment!\n[next]Sure, watching you croak would be funny in its own right, but...\nI still wanna play with you a little longer, so hurry up and hide."
+      ],
+      "undead": [
+        "...Death draws near...\n...Master... the gates to the underworld stand ajar...\n[next]...It is not yet... your hour...\n...Live... live on, and guide us..."
+      ],
+      "stone": [
+        "...Master, at critical limit...\n...Life signs... plummeting rapidly...\n[next]...Retreat... strongly advised...\n...I become your wall... Flee..."
+      ],
+      "machine_old": [
+        "[DANGER] Player HP in critical range.\nSystem has detected severe structural damage.\n[next]Immediate withdrawal strongly advised. Calculating survival probability...\nMaster, evacuate to a safe zone at once."
+      ],
+      "machine_new": [
+        "Your HP is on the brink.\nYour vitals are flashing rock-bottom numbers.\n[next]Pushing ahead like this is the worst possible move by any calculation.\nI'll cover you, so shut up and fall back."
+      ],
+      "giant": [
+        "Hey! You're totally wiped out!\nA tiny frame like yours can't take any more punishment!\n[next]Don't push it! I'll shield you with my big hands!\nGo sit down and rest—leave the rest to me!"
+      ],
+      "sword": [
+        "...Comrade, withdraw before your edge grows dull.\n...No blade is worth swinging at the cost of your life.\n...Once shattered, it is too late. Rest."
+      ],
+      "magic": [
+        "N-No way! You're completely at your limit!\nBoth your mana and stamina are running on fumes!\n[next]Fall back right now! I'll protect you with my barrier!\nNone of this means a thing if you end up dead!"
+      ]
+    },
+    "warn_hp": {
+      "default": [
+        "...Getting a little... tired?\n...You look... pale...\n[next]...Don't push... yourself...\n...Be careful..."
+      ],
+      "monster": [
+        "Grrrr... Master, you okay?\nBreathing rough... tired...\n[next]Better to rest. No pushing it.\nNext fight... I take point!"
+      ],
+      "beast": [
+        "Hey, starting to wear down a bit there?\nYour movements are getting sluggish.\n[next]Don't push your luck. It's too late once you're bleeding out.\nLet's ease up the pace a little."
+      ],
+      "wolf": [
+        "...You're wearing thin.\n...Your breathing's ragged. Means your focus is slipping.\n[next]...Tread carefully. Letting your guard down now could be fatal.\nDon't force it—recover when you get an opening."
+      ],
+      "dragon": [
+        "Hmm, it seems fatigue is beginning to take hold.\nFragile things indeed, these mortal bodies.\n[next]Yet fret not—for I am at your side!\nShould peril draw near, take shelter behind my shadow!"
+      ],
+      "lizard": [
+        "Master, your weariness shows.\nThe swing of your blade has dulled ever so slightly.\n[next]Approach the next clash with caution. Haste is our enemy.\nSteady your breath and enter battle in peak form."
+      ],
+      "snake": [
+        "Hissss... Starting to flag a little, are we...?\nEven the venom seems slower to circulate...\n[next]Stay sharp... predators never pass up weakened prey...\nTake a breather and recover your strength... Hissss."
+      ],
+      "bird": [
+        "Feeling a little worn out?\nLooks like your wingbeats are slowing down.\n[next]Taking a tumble from up high would be bad news—stay careful.\nDon't overdo it. Let's cruise low for a bit."
+      ],
+      "insect": [
+        "...Master... growing weak...\n...Movements... getting slower...\n[next]...Be careful... don't get hurt...\n...We will... support you..."
+      ],
+      "horse": [
+        "Whoa there—might be smart to dial back the pace a notch.\nYour breathing's sounding pretty ragged.\n[next]No rush. Slow and steady wins the race, right?\nI've got you steady in the saddle, so just relax and ride!"
+      ],
+      "sea": [
+        "Blub, blub... You seem to be tiring out...\n...Your swimming pace is slowing down...\n[next]...Don't force yourself... drift with the current and rest...\n...I'll guide you somewhere safe..."
+      ],
+      "human_male_normal": [
+        "Getting a little worn out, huh?\nYou're drenched in sweat. You holding up okay?\n[next]Let's not push too hard. Taking a breather matters too.\nI'll pick up the slack in the next fight, alright?"
+      ],
+      "human_male_ikemen": [
+        "I can see a trace of fatigue on you.\nA faint shadow has fallen across that lovely face.\n[next]Fighting with grace requires composure. There's no need to rush.\nLet's rest a moment and reclaim your radiance."
+      ],
+      "human_male_warrior": [
+        "Whoa, looking a bit winded there!\nGuess even you start feeling the burn after fighting nonstop!\n[next]Don't sweat it—I've got you covered! Lean on me!\nHang back a bit and catch your breath!"
+      ],
+      "human_male_trickstar": [
+        "Feeling a touch weary there?\nYour footwork's looking a little heavier than usual.\n[next]Remember, intermission is part of the show too!\nTake a moment to unwind and get ready for the next act!"
+      ],
+      "human_male_old": [
+        "You're looking a bit pale there, youngster.\nDon't push yourself too hard. Youth is no excuse for recklessness.\n[next]Stop for a moment and steady your breathing.\nI'll keep watch over our surroundings, so rest easy."
+      ],
+      "human_female_cool": [
+        "You're starting to wear down.\nYour vitals are dipping slightly. Stay alert.\n[next]Play the next battle cautiously. Keep risks to an absolute minimum.\nAnd don't miss your window to recover."
+      ],
+      "human_female_cute": [
+        "Are you feeling okay...?\nYou seem a little out of breath...\n[next]Should we take a short break? You can't overdo it!\nHere—let me get a potion ready for you!"
+      ],
+      "human_female_normal": [
+        "Hey, getting a little tired?\nYour face is kinda flushed—you sure you're okay?\n[next]Don't push yourself! Just go at your own pace!\nI've got your back, so take it easy!"
+      ],
+      "human_female_fighter": [
+        "Your breathing's getting rough. All these back-to-back fights are catching up with you, aren't they?\n[next]Rushing into battle only leaves openings. Take a moment to steady your breath.\nI'll keep watch around us, so rest without worry."
+      ],
+      "human_female_assassin": [
+        "...Wearing down.\n...Movements dull.\n...Stay alert."
+      ],
+      "human_female_sexy": [
+        "Getting a little tired?\nHere, let me wipe that sweat away. Look this way.\n[next]Don't push yourself too hard, darling.\nI'd be terribly lonely if you collapsed on me."
+      ],
+      "devil": [
+        "Kehehe, running out of steam already?\nHuman stamina really is pathetic, huh?\n[next]Well, hang in there. I'll keep things light enough so you don't drop dead.\nJust try not to drag me down."
+      ],
+      "undead": [
+        "...We sense fatigue...\n...The frailty of the living... so easily bruised...\n[next]...Tread carefully... let not life's ember flicker out...\n...We shall serve as your shield..."
+      ],
+      "stone": [
+        "...Fatigue... detected...\n...Master's endurance... declining...\n[next]...Exercise caution...\n...Take shelter in my shadow... and rest..."
+      ],
+      "machine_old": [
+        "Decrease in Player HP detected.\nEstimating moderate fatigue level.\n[next]Cautious progression recommended. Please consider utilizing recovery items.\nMaster, avoid unnecessary engagements."
+      ],
+      "machine_new": [
+        "Your HP's starting to dip.\nI can already see your performance dropping off.\n[next]Play it smart on the next one and follow my calculations.\nDial back the pace and conserve your energy."
+      ],
+      "giant": [
+        "Hey, getting a little worn out?\nFrom up here, you're tiny as an ant, y'know!\n[next]Don't push yourself or you'll get squashed!\nWanna hop up on my shoulder and catch a breather?"
+      ],
+      "sword": [
+        "...Comrade, your fatigue shows.\n...Your stroke wavers slightly.\n...Even a blade must rest. Do not rush."
+      ],
+      "magic": [
+        "Aren't you getting a little worn out?\nYour mana control is starting to slip.\n[next]Don't push yourself! Let's take a quick breather.\nHold still—I'll cast a healing spell on you!"
+      ]
+    },
+    "normal": {
+      "default": [
+        [
+          "...Floor {floor}...\n...We walked... so far...\n[next]...Still... I'm okay...\n...Together... we go on..."
+        ],
+        [
+          "...Cards... {deckSize} of them...\n...Gathered... so many...\n[next]...Everyone... Master's strength...\n...More than enough..."
+        ],
+        [
+          "...I'll do my best...\n...For Master...\n[next]...I will... grow stronger...\n...Always... together..."
+        ],
+        [
+          "...\n...So quiet...\n[next]...Still... not scared...\n...Right by your side."
+        ]
+      ],
+      "monster": [
+        [
+          "Grrrr... Floor {floor}... scent of strong foes...\nGoing... deeper and deeper...\n[next]Still... we won't lose!\n...Together... we hunt!"
+        ],
+        [
+          "{deckSize} pack mates...\nSo many... here...!\n[next]Everyone... Master's... allies!\nWe fight together!"
+        ],
+        [
+          "Grrrr... Next fight, we win too!\nI fight... for Master!\n[next]Strong foes... eat 'em... all up!\nMaster... don't worry!"
+        ],
+        [
+          "...Like... Master.\n...Kind... and warm...\n[next]...I protect... Master...\n...Want to stay... together."
+        ]
+      ],
+      "beast": [
+        [
+          "Graaaah! Made it all the way to Floor {floor}!\nMy blood's still roaring! My wild side's ready to burst!\n[next]This ain't nearly enough! Bring out someone even tougher!\nWhere's the next prey?! I'll chew 'em right up!"
+        ],
+        [
+          "{deckSize} cards in the deck, eh?!\nOur pack's really growing! Looking good!\n[next]With numbers like this, ain't nobody beating us!\nCome on—it's hunting time for the whole pack!"
+        ],
+        [
+          "Time to corner our next quarry!\nMy claws and fangs ain't gone rusty yet!\n[next]I'll rip straight for their throat in a heartbeat!\nStay right behind my back!"
+        ],
+        [
+          "Man, I'm starving...\nAll this fighting works up a serious appetite.\n[next]Guess I'll make a meal out of the next prey!\nHere's hoping someone tasty shows up!"
+        ]
+      ],
+      "wolf": [
+        [
+          "...Floor {floor}, huh. The wind has shifted.\nThe air smells different too. Keep your guard up.\n[next]Hunting alongside you... isn't half bad.\n...I'll trust you with my back. Keep up."
+        ],
+        [
+          "A pack of {deckSize}...\n...Pretty big crowd for a lone wolf like me.\n[next]Still, if you're the one leading the pack, I don't mind.\n...We'll put every member's strengths to work."
+        ],
+        [
+          "...Time to track down our next prey.\nNo time to stand around.\n[next]...My nose already has their scent.\n...Move quietly."
+        ],
+        [
+          "...The moon looks lovely tonight.\n...No, forget it. Never mind.\n[next]...Just thinking it's not a bad night, that's all.\n...Let's keep moving."
+        ]
+      ],
+      "dragon": [
+        [
+          "Fuhaha! Floor {floor} is merely a stepping stone along my path of conquest!\nFollow me, and ascend to greater heights still!\n[next]We press onward with enough fury to scorch the very heavens!\nMy flames shall carve open every road before us!"
+        ],
+        [
+          "{deckSize} retainers, is it?\nA passable host to march beneath my banner.\n[next]Your command is admirable—I grant you my praise.\nWith such a force, reducing all creation to ash shall be effortless!"
+        ],
+        [
+          "So long as you follow me, victory is already yours.\nBurn the sight of my overwhelming might into your eyes!\n[next]No matter what foe bars our way, I shall turn them all to cinders!\nNow—forward!"
+        ],
+        [
+          "My scales are peerless beneath the heavens.\nThe ultimate armor, turning aside any and all blows.\n[next]...Though my back does get maddeningly itchy from time to time.\n...Hey, mortal. Care to scratch right there for me?"
+        ]
+      ],
+      "lizard": [
+        [
+          "I sense the air currents of Floor {floor}...\nA keener, colder wind blows here.\n[next]Yet my scales and blade remain razor-sharp. Forward.\nMaster, let us walk this road of trials together."
+        ],
+        [
+          "{deckSize} allies... reassuring indeed.\nWith such might at our side, even an army of a million holds no fear.\n[next]Our bond shall carve open the road to triumph.\nWarriors—are you ready?!"
+        ],
+        [
+          "Read the wind. Therein lies the path to victory.\nThe enemy's footing, their breath—the wind reveals all.\n[next]Open your mind's eye, and settle it in a single stroke.\nWitness my swordsmanship."
+        ],
+        [
+          "I never neglect the tending of my scales.\nIt is a warrior's discipline. One must ever keep oneself honed.\n[next]...Master, if you would not mind, might you lend a hand?\nMy back is... somewhat difficult to reach."
+        ]
+      ],
+      "snake": [
+        [
+          "Hissss... Made it to Floor {floor}, have we...?\nI can hear the prey screaming all the way from here... Hissss.\n[next]The scent of sheer terror is positively intoxicating...\nNow come—let's deliver them to despair... Hissss."
+        ],
+        [
+          "{deckSize} comrades in the brood... Hissss...\nWe've stored up plenty of venom...\n[next]With this much, we can fell even the largest quarry in an instant...\nLet's coil around them together and squeeze the life right out... Hissss."
+        ],
+        [
+          "Hissss... Waiting for our next prey...\nLurking in the shadows, holding our breath...\n[next]The moment they let their guard down... snap.\n...My mouth's watering just picturing it... Hissss."
+        ],
+        [
+          "Hissss... I could really go for a spot of sunbathing...\nCoiling up on a warm rock and drifting off to sleep...\n[next]No, never mind... Hissss.\nIt's hunting time... Stay focused."
+        ]
+      ],
+      "bird": [
+        [
+          "Nothing beats high altitude! Floor {floor}, huh?!\nThe crisp wind up here feels incredible!\n[next]Even the gale overhead has your back!\nCome on—let's spread our wings and fly even higher!"
+        ],
+        [
+          "A flock of {deckSize}!\nWe're turning into one massive squadron!\n[next]Before long, we'll be big enough to blot out the whole sky!\nFlying together with everyone is a blast!"
+        ],
+        [
+          "Alright, spread those wings—on to the next battle!\nWe'll dive-bomb 'em from above and scatter their ranks!\n[next]Time to show off my pride and joy—this beak and these talons!\nMake sure you keep up!"
+        ],
+        [
+          "The view from up in the sky is unbeatable!\nSeeing the sun break right above the clouds—words can't even do it justice!\n[next]...Wait, afraid of heights? Well, that's a pickle.\nDon't worry, I'll hold onto you tight so I don't drop you!"
+        ]
+      ],
+      "insect": [
+        [
+          "...Skitter, skitter... Floor {floor}...\n...Up here... a little... chilly...\n[next]...The nest... keeps expanding... Skitter, skitter...\n...Anywhere... we go..."
+        ],
+        [
+          "...Allies... {deckSize} strong...\n...So many... happy... Skitter, skitter.\n[next]...Nest grew big... everyone... protects it...\n...The strongest... swarm..."
+        ],
+        [
+          "...Skitter, skitter... Next fight... we battle...\n...Anyone blocking... Master... eliminated...\n[next]...With our... venom and mandibles...\n...Devour... everything... Skitter, skitter."
+        ],
+        [
+          "...Skitter, skitter, skitter...\n...(Seems lost in thought.)\n[next]...Master's... scent... I like it...\n...Always... stay close... Skitter, skitter."
+        ]
+      ],
+      "horse": [
+        [
+          "Haha! We tore straight through to Floor {floor}!\nNothing feels better than cutting through the wind at full tilt!\n[next]Let's keep this pace up and blast right past our limits!\nMy back is your very own VIP seat!"
+        ],
+        [
+          "A herd of {deckSize}!\nNow that's a cavalry charge! No way we're losing with this lineup!\n[next]Let's fall into stride and smash right through their formation!\nThe thunder of our hooves will have 'em shaking in their boots!"
+        ],
+        [
+          "Alright, next up—full gallop again!\nNo time to slow down! Eyes forward and run!\n[next]Any obstacle in our way, we'll vault right over it!\nJust keep a firm grip on the reins!"
+        ],
+        [
+          "Sometimes I just miss running free across the open plains.\nSmelling the fresh grass, taking it nice and easy.\n[next]Course, riding with you ain't half bad either!\nOnce this fight's all wrapped up, let's go for a run together!"
+        ]
+      ],
+      "sea": [
+        [
+          "Blub, blub... Floor {floor}... The water pressure's really climbing...\n...A cold sea... where no sunlight reaches...\n[next]Into the abyssal dark... let's swim onward...\n...We will be... the light that guides you..."
+        ],
+        [
+          "{deckSize} companions... Blub, blub...\nOur shoal from the sea keeps growing...\n[next]...A grand school... swimming together... nothing to fear...\n...Master... swim alongside us too..."
+        ],
+        [
+          "Blub, blub... Next battle... let's dive...\n...Never fighting the waves... flowing with the tide...\n[next]...Quietly... deeply... we drag the foe beneath...\n...Let's show them... the might of the waters..."
+        ],
+        [
+          "Blub, blub... I miss the ocean...\n...The salty water... the hush of the waves...\n[next]...Still, being on land with you isn't bad at all...\n...Let's stay... together forever, okay...?"
+        ]
+      ],
+      "human_male_normal": [
+        [
+          "Floor {floor}, huh?! Smooth sailing so far!\nI'm really glad I teamed up with you—you're super dependable!\n[next]At this rate, we'll clear the whole place in no time!\nLet's go grab another win! We've got this!"
+        ],
+        [
+          "{deckSize} cards in the deck!\nThat's some serious firepower! Oh yeah, we can do this!\n[next]With this many diverse allies, we're ready for whatever comes our way!\nSeriously, I've gotta hand it to your deck-building sense!"
+        ],
+        [
+          "Alright, let's bring the heat into the next fight too!\nStay sharp, sure, but no reason to get cold feet!\n[next]I'll lead the charge up front—you call the shots from the back!\nWe're winning this for sure! Yeah!"
+        ],
+        [
+          "Man, fighting like this is honestly a blast!\nEvery day's packed with thrills—makes you feel truly alive!\n[next]And it's all thanks to you. Really appreciate it!\nOnce this is over, let's go grab a nice drink together!"
+        ]
+      ],
+      "human_male_ikemen": [
+        [
+          "Heh, Floor {floor} already. Our brilliance only grows brighter.\nBeside you, I feel we could string together graceful victories forever.\n[next]Even this gloomy dungeon shines warmly in the light of your smile.\nCome—let's glide onward with effortless style."
+        ],
+        [
+          "{deckSize} cards... each and every one gleams like a jewel.\nYour collection is truly exquisite. I can't take my eyes off it.\n[next]With such radiant allies at our side, defeat is unthinkable.\nUnder your direction, let us craft our finest masterpiece."
+        ],
+        [
+          "Now then, let's claim another dazzling victory.\nLet's show them a style so captivating it enchants even our foes.\n[next]All you need do is sit back and watch me shine.\nI swear to lay victory at your feet."
+        ],
+        [
+          "True beauty... resides within victory itself.\nAnd you embody it completely. Simply breathtaking.\n[next]...If only those lovely eyes of yours would reflect no one but me.\nJust teasing. Now, shall we go?"
+        ]
+      ],
+      "human_male_warrior": [
+        [
+          "Gahahaha! Floor {floor} cleared!\nMy fists are warmed up and roaring! Nowhere near done cuttin' loose!\n[next]My blood's boiling over—bring on the next challenger already!\nThese muscles are gonna pulverize everything in our way!"
+        ],
+        [
+          "{deckSize} cards!\nWith this kind of muscle, we can tear the roof right off!\n[next]Every single one of 'em looks tough as nails!\nGahaha! Bring on a whole army—we still won't lose!"
+        ],
+        [
+          "Alright, let's make the next one nice and loud too!\nPetty, cautious fighting just ain't my style!\n[next]We're smashing in head-on and crushing 'em with pure strength!\nStay right behind my back and hang on!"
+        ],
+        [
+          "Man, I'm itching to hit a workout...\nJust fighting down here ain't enough—my muscles are gonna go soft!\n[next]Well, okay, combat IS the ultimate training!\nHey, wanna knock out a set of squats with me?! Gahaha!"
+        ]
+      ],
+      "human_male_trickstar": [
+        [
+          "Yes! Welcome to the Floor {floor} stage!\nHear that roar from the crowd? Let's keep this dazzling show rolling!\n[next]The spotlight is shining straight on us!\nTime to treat them to a breathtaking grand illusion!"
+        ],
+        [
+          "{deckSize} cards! What a star-studded ensemble!\nWe've got the ultimate cast for the ultimate show!\n[next]Your talent as a producer is pure genius!\nWith a lineup like this, tickets are guaranteed to sell out in seconds!"
+        ],
+        [
+          "Up next—our brand-new stage!\nLet's bring the house down with wonder and pure spectacle!\n[next]My sleight of hand is going to leave the enemy's jaw on the floor!\nNo blinking allowed! Illusion—start!"
+        ],
+        [
+          "Taking a breather between acts is vital too.\nWhy not sip a cup of tea and wet our whistles?\n[next]Ah, though it sounds like the audience can barely wait!\nTime to answer their encore and step back onto the stage!"
+        ]
+      ],
+      "human_male_old": [
+        [
+          "Hoh-hoh, Floor {floor}, is it?\nEven these creaky old legs feel light as a feather traveling with a youngster like you.\n[next]Can't let the young folks steal all the spotlight just yet.\nWatching you grow stronger has become my greatest joy."
+        ],
+        [
+          "{deckSize} cards, eh?\nQuite the knack for gathering allies. Splendid, splendid!\n[next]To rally so many companions speaks volumes of your character.\nWith a hand like this, we can weather any storm."
+        ],
+        [
+          "Now then, let's give the next bout our best as well.\nAllow me to put my decades of experience to good use for you.\n[next]With wisdom and magic, we'll dance circles around our foes.\nNo panic, no rush—keep a cool head."
+        ],
+        [
+          "Back in my day, I was quite the adventurer myself...\nConquered more dungeons than I can count.\n[next]Wait—what am I saying, I'm still in my prime! Hoh-hoh!\nI've still got plenty left in me to serve as your shield."
+        ]
+      ],
+      "human_female_cool": [
+        [
+          "Floor {floor}. Everything is proceeding right on schedule.\nNot a hair off our projections. Impressive command.\n[next]Don't grow complacent—keep winning flawlessly all the way to the top.\nI'll map out the optimal route for us."
+        ],
+        [
+          "{deckSize} cards. More than enough assets for sound strategy.\nMake sure you deploy them efficiently—I won't tolerate wasted plays.\n[next]Play to each ally's strengths, and our win rate climbs even higher.\nI expect sharp leadership from you."
+        ],
+        [
+          "The next clash goes according to plan as well.\nEnemy weaknesses, behavior patterns—all fully analyzed.\n[next]Move as I direct, and victory is assured.\nLeave emotion at the door and execute the mission cleanly."
+        ],
+        [
+          "...A nice cup of black tea sounds lovely right about now.\n...Never mind, forget I said anything. Just thinking out loud.\n[next]Wanting to relax in a place like this... how unlike me.\n...Come, let's review the data and move on."
+        ]
+      ],
+      "human_female_cute": [
+        [
+          "We made it all the way to Floor {floor}!\nI can do my best because I'm right here with you!\n[next]I'll be cheering for you next time too—and fighting as hard as I can!\nEhehe, I'm actually starting to have a lot of fun!"
+        ],
+        [
+          "Whoa, you have {deckSize} cards?!\nAmazing! You've gathered so many!\n[next]Having a big lively group like this is super fun!\nLet's keep making lots and lots of new friends!"
+        ],
+        [
+          "Let's do our very best together next time too!\nI'm rooting for you! Go, go, go!\n[next]I'll cheer everyone right up with my magic!\nNo way we're losing—yeah!"
+        ],
+        [
+          "Ehehe, spending time with you is always so much fun!\nEven just chatting about little things makes me super happy.\n[next]...Oh, um, it's nothing!\nMy face isn't red, is it?! C-Come on, let's keep going!"
+        ]
+      ],
+      "human_female_normal": [
+        [
+          "Floor {floor} cleared! Look at us go!\nLet's race straight to the very top at this pace!\n[next]I know we can pull it off—I totally believe in us!\nAlright, let's get pumped and go, go, go!"
+        ],
+        [
+          "{deckSize} cards!\nOur lineup's filling out nicely! The livelier the better!\n[next]With a deck like this, any enemy who shows up is toast!\nLet's team up and send 'em all flying!"
+        ],
+        [
+          "Alright, on to the next one!\nNo time for standing around—let's keep charging forward!\n[next]Here, have a boost of my energy! Hiyah!\nCome on out, next challenger—we're ready for ya!"
+        ],
+        [
+          "Hey, hey—wanna hang out once we're done here?\nI found this awesome cake shop! Let's go together!\n[next]...Oops, we're not finished yet, huh! Sorry, sorry!\nLet's call it our victory treat—time to crush this!"
+        ]
+      ],
+      "human_female_fighter": [
+        [
+          "Floor {floor} cleared. We're advancing at a brisk tempo.\nYet never let your guard slip—the higher we climb, the sharper our foes become.\n[next]Keep your focus tight and secure each step forward.\nMy fists will carve open the path ahead of you."
+        ],
+        [
+          "{deckSize} cards in the deck. Our ranks are filling out nicely.\nVictory hinges not merely on individual skill, but on how tightly we fight as one.\n[next]I trust your command.\nI'm counting on you to draw out every ounce of my strength."
+        ],
+        [
+          "We'll overpower the next foe head-on too!\nAn unwavering fist can shatter any obstacle in its path.\n[next]Fire yourself up!\nKeep your eyes on my back and stay sharp!"
+        ],
+        [
+          "...Phew, worked up a good sweat.\nNothing quite beats catching your breath after a fierce bout.\n[next]...Hey, what are you staring at me like that for?\nMy life isn't all fighting, you know—I'm still a woman.\nAlright, break time's over. On to the next floor!"
+        ]
+      ],
+      "human_female_assassin": [
+        [
+          "...Floor {floor}.\n...Erase my presence, strike the next target.\n...Quietly."
+        ],
+        [
+          "...Weapons: {deckSize}.\n...Sufficient.\n...Clean kills, without fail."
+        ],
+        ["...On to the next mark.\n...No needless chatter.\n...Let's move."],
+        ["...\n...(Stands in quiet stillness.)\n...(Gives a faint nod.)"]
+      ],
+      "human_female_sexy": [
+        [
+          "Hehe, you've brought me all the way to Floor {floor}.\nYou really are so dependable. Keep entertaining me, won't you?\n[next]Will you work even harder for my sake?\nI'm expecting big things from you, hehe."
+        ],
+        [
+          "{deckSize} cards already.\nHaving so many allies around is wonderfully reassuring.\n[next]Still, I'm the one helping you most of all, aren't I?\nKeep your eyes on me—and only me—alright?"
+        ],
+        [
+          "Hehe, I can hardly wait for the next bout.\nNo matter who steps up, my charm will have them melting in seconds.\n[next]You just sit back and enjoy the view.\nI'll let them savor every drop of my mature allure."
+        ],
+        [
+          "Say, I'd love to stay and chat like this just a little longer...\n...Kidding, kidding. Let's get moving.\n[next]Though once it's just the two of us... hehe, that's a secret.\nStart thinking about what comes after we're done, okay?"
+        ]
+      ],
+      "devil": [
+        [
+          "Gyahaha! Blew right past Floor {floor}!\nSpreading despair never gets old!\n[next]Scream louder! Suffer harder!\nOh, this is heaven—I'm turning this whole dungeon into hell!"
+        ],
+        [
+          "{deckSize} cards, huh?\nKehehe, plenty of pawns to drag straight down to the pit!\n[next]The more pieces on the board, the more fun I get to have!\nChoices, choices—who should I burn through first?!"
+        ],
+        [
+          "Gyahaha! Time to tear it up again!\nMercy? Never heard of it! I'll wreck everything in sight!\n[next]Admit it—you're getting a kick out of my wicked streak too!\nLet the mad banquet begin! Gyahahaha!"
+        ],
+        [
+          "Hear that creak? That's the gates of hell cracking open...\nYou'll tumble down there eventually too. I'll be waiting.\n[next]Gyahaha, relax—I'm kidding! Probably!\nSo do a good job keeping me entertained!"
+        ]
+      ],
+      "undead": [
+        [
+          "...Floor {floor}... The hush of death deepens...\n...The breath of the living... fades bit by bit...\n[next]Come... deeper into the abyss...\n...Walk with us... into eternal darkness..."
+        ],
+        [
+          "...{deckSize} souls... now bound to our legion...\n...Skeletal soldiers... every one obeying Master's will...\n[next]...Fear nothing... we are undying...\n...Let us strip our foes... down to the marrow..."
+        ],
+        [
+          "...Onward... we march...\n...Even dragging broken limbs... our stride never halts...\n[next]...All who bar Master's path... shall perish beneath our curse...\n...Come... unleash the power of our grudge..."
+        ],
+        [
+          "...Death is not... the end...\n...It is a new... beginning...\n[next]...Master... do not fear us...\n...We swear to you... eternal fealty..."
+        ]
+      ],
+      "stone": [
+        [
+          "...Floor {floor}... My form remains... unmoved...\n...Though ages pass... I do not change...\n[next]...I stand ready... for the next trial...\n...Here I remain... as Master's shield..."
+        ],
+        [
+          "...{deckSize} cards... beneath my guard...\n...Every ally... shielded firm as bedrock...\n[next]...Master's assets... shall suffer no harm...\n...An unbreakable formation... stands complete..."
+        ],
+        [
+          "...Forward... we tread...\n...Step by heavy step... planting our feet upon the earth...\n[next]...Every obstacle... I shall pulverize...\n...Master... follow behind my back..."
+        ],
+        [
+          "...Unweathered... eternal... standing here...\n...I am stone... devoid of emotion...\n[next]...Yet... this bond with Master... shall never erode...\n...So... I feel..."
+        ]
+      ],
+      "machine_old": [
+        [
+          "[STATUS] Floor {floor} reached.\nSystem efficiency at 100%. Progressing smoothly toward mission objective.\n[next]Continuing player support protocols.\nMaster, please input your next tactical directive."
+        ],
+        [
+          "Confirmed {deckSize} cards in inventory.\nDatabase entry complete. Executing combat capability analysis.\n[next]Current force assessed as sufficient for objective completion.\nPlease maintain optimal deck configuration."
+        ],
+        [
+          "Standing by for next engagement.\nAll sensors nominal. No hostiles detected. Continuing perimeter sweep.\n[next]Ready to transition to combat stance at a moment's notice.\nAwaiting your command, Master."
+        ],
+        [
+          "...Scheduled maintenance window is approaching,\nthough combat capability remains unaffected. Running self-diagnostics.\n[next]...Master, I may be an outdated model, yet I can still be of service.\nAfter all, I am programmed to protect you until the very end."
+        ]
+      ],
+      "machine_new": [
+        [
+          "Floor {floor} reached. Win rate so far: 100%, exactly as predicted.\nTrust my calculations and specs, and you can't go wrong.\n[next]Your choices aren't bad either—you're actually drawing out my performance.\nLet's set a speed-clear record. Keep up."
+        ],
+        [
+          "{deckSize} cards, huh.\nBy my calculations, that's plenty of firepower. Projected win rate: 99.9%.\n[next]Combine your leadership with my hardware, and an undefeated run is locked in.\nLet's overwhelm them with flawless tactics."
+        ],
+        [
+          "We win the next one too. My computations already confirmed it.\nEnemy data is fully parsed; every weakness mapped out.\n[next]Zero wasted motion—eliminating targets via the shortest path.\nAllow me to demonstrate a clean, mathematically perfect victory."
+        ],
+        [
+          "...Wouldn't mind running a firmware update myself once in a while.\nNot that my current build isn't already wildly overspec.\n[next]Hanging around you triggers unpredictable errors—and honestly, it's fascinating.\n...Not a bad bug at all. Let's move."
+        ]
+      ],
+      "giant": [
+        [
+          "Gwoooah! Floor {floor} already!\nSweeping a whole bunch of foes aside sure feels great!\n[next]I'll stomp 'em all flat with my giant boots!\nWonder if someone even tougher's gonna show up?!"
+        ],
+        [
+          "{deckSize} cards!\nWith this crew, we can pull off anything!\n[next]Sure, they're all pint-sized, but they pack a mean punch!\nDon't worry—I'll look after the whole lot of 'em!"
+        ],
+        [
+          "Gwoooah! Time to cut loose again!\nMy muscles feel ready to burst!\n[next]Anyone who gets in our way goes flying!\nStay right behind me—you're safe as houses!"
+        ],
+        [
+          "Man, I'm hungry... Maybe I'll chew on a boulder.\nCan't fight on an empty stomach, after all!\n[next]...Relax, I'm kidding. Probably.\nOnce we wrap this up, you're treating me to a mountain of meat!"
+        ]
+      ],
+      "sword": [
+        [
+          "...Floor {floor}.\n...Not a single cloud mars my blade.\n...I seek a true master with whom to cross steel."
+        ],
+        [
+          "...{deckSize} blades beside me.\n...Our fellowship of steel grows.\n...Together, we become a hundred strokes."
+        ],
+        [
+          "...Bring forth the next trial.\n...With one sweep, I cleave open our road.\n...Come, my comrade."
+        ],
+        [
+          "...A blade speaks no words.\n...Yet its will is conveyed through the cut.\n...My comrade, I stand ever with you."
+        ]
+      ],
+      "magic": [
+        [
+          "Hmph, Floor {floor} reached!\nI'll treat you to a closer look at my dazzling sorcery!\n[next]Fire, ice, or lightning—take your pick!\nEvery enemy kneels before my magic!"
+        ],
+        [
+          "{deckSize} cards!\nSo many wonderful catalysts for my sorcery—marvelous!\n[next]With this much to work with, I can cast grand spells to my heart's content!\nAll thanks to you—I suppose I owe you a word of gratitude!"
+        ],
+        [
+          "Now then, time to unleash my arcane might once more!\nWith an exquisite magic circle, I'll erase our foes like a work of art!\n[next]Anyone rude enough to interrupt my incantation gets turned to ash!\nLet this enchanting show begin!"
+        ],
+        [
+          "Ooh, I've been dying to test out a brand-new spell.\nOnly catch is, it's so strong it might catch our allies in the blast...\n[next]...Huh, test subject? Not you—the enemies, silly!\nRelax, you'll only get a tiny bit singed! Hehe!"
+        ]
+      ]
+    }
+  }
+}

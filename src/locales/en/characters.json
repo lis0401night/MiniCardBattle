@@ -1,0 +1,78 @@
+{
+  "android": {
+    "name": "Aegis, Tactical Maiden",
+    "shortName": "Aegis"
+  },
+  "dragon": {
+    "name": "Ignis, Blazing Dragon Princess",
+    "shortName": "Ignis"
+  },
+  "knight": {
+    "name": "Celestia, Holy Knight",
+    "shortName": "Celestia"
+  },
+  "cthulhu": {
+    "name": "Nyar, Call of the Abyss",
+    "shortName": "Nyar"
+  },
+  "elf": {
+    "name": "Lina, Wandering Archer",
+    "shortName": "Lina"
+  },
+  "cleric": {
+    "name": "Elysia, Fanatic Cleric",
+    "shortName": "Elysia"
+  },
+  "devilhunter": {
+    "name": "Maria, Devil Hunter",
+    "shortName": "Maria"
+  },
+  "witch": {
+    "name": "Chloe, Chronowitch",
+    "shortName": "Chloe"
+  },
+  "oni": {
+    "name": "Kagura, Oni-Blood Onmyoji",
+    "shortName": "Kagura"
+  },
+  "priest": {
+    "name": "Nephty, Royal Tomb Guardian",
+    "shortName": "Nephty"
+  },
+  "automata": {
+    "name": "Machina, Voice of Scrap",
+    "shortName": "Machina"
+  },
+  "valkyria": {
+    "name": "Ange, Crimson Wings",
+    "shortName": "Ange"
+  },
+  "daughter": {
+    "name": "Belka, Demon Princess",
+    "shortName": "Belka"
+  },
+  "void": {
+    "name": "Xenon, Knight of the Void",
+    "shortName": "Xenon"
+  },
+  "succubus": {
+    "name": "Viola, Queen of Servitude",
+    "shortName": "Viola"
+  },
+  "warlock": {
+    "name": "Balthazar, Dark Overlord",
+    "shortName": "Balthazar"
+  },
+  "satan": {
+    "name": "Satan, Demon Lord",
+    "shortName": "Satan"
+  },
+  "skin_knight_assassin": {
+    "name": "Leda, Guild Assassin",
+    "shortName": "Leda"
+  },
+  "skin_cleric_empress": {
+    "name": "Astrea, Azure Arbiter",
+    "shortName": "Astrea"
+  }
+}

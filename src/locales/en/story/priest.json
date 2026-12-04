@@ -1,0 +1,515 @@
+{
+  "storyIntro": [
+    "...Dark. The bottom of a deep, fathomless darkness. You try to lift your heavy eyelids, yet your body refuses to move, heavy as lead...",
+    "'Who... am I...?' You ask yourself, yet you cannot even recall your own name. Only a chill wind and an eerie presence prick at your skin.",
+    "Consciousness slowly rises to the surface, and a faint light begins to seep in at the edge of your vision. Slowly, you open your eyes, and before you—",
+    "A silent ancient royal tomb, thick with drifting dust. As you wander into its depths with all memory lost, an ancient defensive curse activates, and the heavy stone door slams shut behind you.",
+    "...An intruder in the royal tomb. Captured... By the law, you shall not leave alive...",
+    "Emerging from the darkness is a girl clad in mystical ancient priestly vestments, quietly holding a ritual knife at the ready in one hand. Yet suddenly, the tome of prophecy at her side begins to glow with a pale blue light.",
+    "...?! The tome of prophecy is shining... Are you 'the Guide of the Tomb' foretold in the prophecy...?",
+    "The girl quietly lowers her blade, gazing at you with cool, clear eyes, and after a long silence speaks softly.",
+    "...I am Nephty, an ancient guardian. As the tome of prophecy decrees, I must walk beside you... You have no right of refusal... Follow me."
+  ],
+  "playerTalks": {
+    "1": [
+      "...Sparring complete. Intruder, your tactical direction... is not bad.",
+      "...The path of the prophecy has only just begun. Do not fall behind me. Moving forward..."
+    ],
+    "2": [
+      "...The ancient curse dwelling within my body—this mana shall bring you no harm...",
+      "...Intruder, do you feel fatigue...? If needed, I permit a brief rest within the shadow of my curse..."
+    ],
+    "3": [
+      "...With each battle we fight, the affinity between my curse and your soul deepens... Intriguing.",
+      "...Hold. Ahead, I sense an ominous distortion... and a heavy, dense miasma. Intruder, step behind me...!"
+    ],
+    "4": [
+      "...Demon Lord Satan's full resurrection. So the grim truth of despair shown in the tome of prophecy bares its fangs...",
+      "...Have no fear. I shall protect you. From here, we march upon the Demon Lord's Castle... and pierce his heart..."
+    ],
+    "5": [
+      "...The miasma saturating this area is exceedingly dangerous... Yet with the barrier of my curse, I will protect you without fail, intruder...",
+      "...We hasten our advance. Into the depths of the Demon Lord's Castle... All of this world rests upon the choices we make."
+    ],
+    "6": [
+      "...We have reached the front gates of the Demon Lord's Castle. The heavy bar of the great gate has fallen... Infiltrating the castle.",
+      "...Beyond this point lies true mortal ground. Intruder, trust in the shield of my curse... and never leave my side. Breaching now..."
+    ],
+    "7": [
+      "...Elimination of Xenon, Knight of the Void, complete. The First Corridor's underworldly mana supply... has been completely severed.",
+      "...From deeper within, another loathsome mana signature detected. A lewd, unpleasant wavelength... Intruder, prepare for the next battle at once."
+    ],
+    "8": [
+      "...Elimination of Viola, Queen of Servitude, complete. Dissipation of those vile mental interference waves confirmed...",
+      "...Yet just before the throne... I sense a ruthless, formidable aura of dark sorcery. Intruder, let not your guard down..."
+    ],
+    "9": [
+      "...Balthazar, Dark Overlord—completely eliminated by my ancient curse.",
+      "...The only remaining heat signature is Demon Lord Satan, seated in the innermost sanctum. Together with you, I shall fulfill the final chapter of the prophecy right now, by my own hand...!"
+    ],
+    "10": [
+      "...Demon Lord Satan has been slain. The black miasma that filled the world disperses into mist... and dazzling light pours down...",
+      "...Victory is ours, intruder. Having met you, the master of the prophecy... I shall tell of it even in my eternal slumber. You have my gratitude..."
+    ]
+  },
+  "storyDialogues": {
+    "android": {
+      "early": {
+        "pre": [
+          "I am Aegis. Ancient-curse mana heat source detected. Guardian of the Royal Tomb, this unit requests a maximum-limit combat test against you.",
+          "...I am Nephty. Mechanical maiden of war, can that barrier of steel withstand my ancient curse...?",
+          "Maximum barrier deployment confirmed. Commencing measurement of physical and hex resistance.",
+          "...Let us see whether those cold calculations of yours... can endure the abyss of my curse..."
+        ],
+        "post": [
+          "System error... Internal circuit overload caused by ancient curse detected. Remarkable mana efficiency.",
+          "...Aegis, the sturdiness of your armor was truly admirable. ...Let us each press on toward our own purpose."
+        ]
+      },
+      "late": {
+        "pre": [
+          "I am Aegis! To vanquish Demon Lord Satan, I am disengaging all limiters and continuing my advance.",
+          "Any who stand in my path will be eliminated!",
+          "...Wait, Aegis. Your drive circuits... are already smoking, pushed past their critical threshold...",
+          "To prevent the collapse of the world, this unit's survival is deemed expendable. Stand aside!",
+          "...Self-sacrifice that disregards life is meaningless... With my ancient curse... I shall force those runaway circuits to a halt...!"
+        ],
+        "post": [
+          "Complete actuator lock... Further operation is... impossible...",
+          "...Aegis, your drive systems are already burned out completely; you can scarcely move at all.",
+          "Pressing any further will only invite total self-destruction. Suspend your systems here and devote yourself to self-repair.",
+          "... We shall swiftly carry out the elimination of Demon Lord Satan."
+        ]
+      }
+    },
+    "dragon": {
+      "early": {
+        "pre": [
+          "I'm Ignis! What's your deal, glaring at me with those cold eyes from the shadows?! I'll roast you to a crisp with my dragon greataxe and flames!",
+          "...I am Nephty. Are the dragon flames loosed from that greataxe worthy of threatening the stillness of the royal tomb...?",
+          "What?! You seriously think that chilly curse of yours can block my prized greataxe and dragon flames?!",
+          "...I do not block—I pierce. That blazing fighting spirit of yours, I shall quell it with my ancient curse..."
+        ],
+        "post": [
+          "No way... My flames were completely shut down...? Total defeat—you're seriously strong.",
+          "...Ignis, the might of your greataxe and flames truly scorched my skin. ...Let us each continue our journey in pursuit of greater strength."
+        ]
+      },
+      "late": {
+        "pre": [
+          "I'm Ignis! I'm off to take down the Demon Lord, so stay out of my way! Even if my body's beaten to rags, like hell I'm backing down!",
+          "...Stand down, Ignis. Your entire body is covered in wounds, and even the strength to grip your greataxe... is already slipping away...",
+          "Shut up! What would you guys know?! I'll pry my way straight past that tough hide of yours with my flames and push on ahead!",
+          "...Those raging flames will only burn your own life to ash. By my curse... I shall halt your reckless steps...!"
+        ],
+        "post": [
+          "Ugh... Even after getting battered like that, how are you still so strong...? Is this really as far as I go...?",
+          "...Ignis, even the arms holding up your greataxe can barely move anymore, and your breath is all but spent.",
+          "Go any further, and that dragon life of yours will burn out completely.",
+          "Please, entrust yourself to the shadow of my curse here and tend to your wounds.",
+          "... We shall execute the elimination of Demon Lord Satan without fail."
+        ]
+      }
+    },
+    "knight": {
+      "early": {
+        "pre": [
+          "I am Captain Celestia of the Royal Knights. Nephty, the aura of the ancient curse you wield... I sense a splendid power meant to banish evil!",
+          "...I am Nephty. Noble knight of the kingdom.",
+          "Can your holy sword and shield withstand my ancient curse...?",
+          "I shall not insult you by holding back. With the light of my holy sword, I will challenge your curse with all my might!",
+          "...I am honored, Celestia. The darkness of my curse and your sacred light... let us see which runs deeper."
+        ],
+        "post": [
+          "Nephty. The mastery of your spellcraft was truly remarkable. Let us each continue on our journey.",
+          "...Celestia, I have received the radiance of your holy sword with my own hands. Let us each continue on our journey."
+        ]
+      },
+      "late": {
+        "pre": [
+          "My name is Captain Celestia of the Royal Knights! To stem the collapse of the world, I must slay the Demon Lord even if it costs me my life!",
+          "...Wait, Celestia. Your armor is shattered, and the arm supporting your holy sword... is crying out at its very limit...",
+          "A Royal Knight cannot afford to stop here! Upon the pride of my blade, I will pass through!",
+          "...Throwing away your life in exchange for pride is no true chivalry. By my curse... I shall halt your stride...!"
+        ],
+        "post": [
+          "Guh...! My shield is shattered, and the hand gripping my sword trembles... Is this truly the end of my road...?",
+          "...Celestia, you have not even the strength left to grip your holy sword; you are battered beyond endurance.",
+          "Press on any further, and your life will scatter before you can defend your pride.",
+          "Please, rest within the shadow of my curse here and restore your strength.",
+          "... We shall carry out the elimination of Demon Lord Satan in your stead."
+        ]
+      }
+    },
+    "cthulhu": {
+      "early": {
+        "pre": [
+          "Hehehe... I am Nyar.",
+          "A girl standing deep in the shadows, only those cold eyes gleaming steadily... What a marvelous murderous intent.",
+          "...I am Nephty. Maiden of the abyss. The aura of madness you radiate...",
+          "Even my ancient curse stirs violently in response...",
+          "How delightful. Allow me to sink you to the very bottom of despair—ancient curse and all.",
+          "...The one who will sink is you, Nyar.",
+          "With the blade of my curse... I shall cleave that abyssal darkness apart..."
+        ],
+        "post": [
+          "Oh my, oh my... A quiet will strong enough to repel even the madness of my abyss. You have entertained me thoroughly.",
+          "...Nyar, the madness of your abyss was indeed unfathomably deep.",
+          "Let us each journey onward into deeper abysses still."
+        ]
+      },
+      "late": {
+        "pre": [
+          "Hehehe... I am Nyar.",
+          "I am on my way to the Demon Lord's Castle to savor the despair of this world's ruin from much closer up.",
+          "...Wait, Nyar. Your abyssal mana has run completely wild...",
+          "Even your very flesh is on the verge of collapse...",
+          "Oh my, are you actually worried about me?",
+          "Yet my madness turns even this agony into the most exquisite pleasure, you know.",
+          "...At the end of drowning in pleasure lies nothing but emptiness.",
+          "With my ancient curse... I shall quell that rampaging abyss...!"
+        ],
+        "post": [
+          "Kyah...! Hehehe... To have my abyssal tentacles and all swept utterly away by light...",
+          "...Nyar, your mana core is overloaded, and your entire body is on the brink of complete shutdown.",
+          "Press on any further, and your very existence will dissolve into foam of the abyss and vanish.",
+          "Please, surrender yourself to the shadow of my curse here and let your madness subside.",
+          "... We shall pierce the Demon Lord's heart in your stead."
+        ]
+      }
+    },
+    "elf": {
+      "early": {
+        "pre": [
+          "I'm Lina. Nephty, those ancient-curse arts of yours...",
+          "I'll take them head-on with all I have—with my silver bow and Starfall Arrow!",
+          "...I am Nephty. Elven archer.",
+          "Can the arrows loosed from your silver bow pierce the barrier of my curse...?",
+          "Of course they can! On my pride as a maiden of the forest, there's no barrier too hard for me to shoot right through!",
+          "...Then show me, Lina.",
+          "I shall meet the keen edge of your arrows with my ancient curse..."
+        ],
+        "post": [
+          "Every single one of my arrows knocked aside by a wall of curses... Your power as a guardian is the real thing.",
+          "...Lina, the speed of your rapid fire showed splendid precision. ...Let us each continue on our journey."
+        ]
+      },
+      "late": {
+        "pre": [
+          "I'm Lina! I'm heading for the Demon Lord's Castle to fulfill my promise to the forest elder!",
+          "If you get in my way, I won't go easy on you—even if it's you!",
+          "...Wait, Lina. Your body is already covered in wounds...",
+          "Even the arms drawing your bow... are trembling violently...",
+          "The future of everyone in the forest is riding on this!",
+          "So no matter how battered I get, I can still draw my bow!",
+          "...Throwing away your life for a mission is the height of folly.",
+          "With my ancient curse... I shall bind those trembling arms of yours...!"
+        ],
+        "post": [
+          "Aah...! The muscles in my arms won't even obey me to draw the bow anymore...",
+          "Is this... as far as I can go...?",
+          "...Lina, even the strength to draw your bowstring is completely exhausted; merely standing upright must be your limit.",
+          "Go any further, and you will certainly lose your life.",
+          "Please, rest within the shadow of my curse here and heal your wounds.",
+          "... We shall pierce the Demon Lord's heart in your place."
+        ]
+      }
+    },
+    "cleric": {
+      "early": {
+        "pre": [
+          "Huh? I'm Elysia.",
+          "What's the deal with this ancient relic?! That insolent face is an eyesore, so I'm going to teach you a lesson!",
+          "...I am Nephty. Impudent cleric.",
+          "Can that mace of divine punishment shatter my ancient curse...?",
+          "You've got nerve! I'll smash you to smithereens—ancient junk and all—with my mace of divine punishment!",
+          "Bring it on!",
+          "...Whether it is junk or not...",
+          "Test it yourself against that iron cross and mace of yours..."
+        ],
+        "post": [
+          "What?! Impossible! How could my mace of divine punishment be knocked right back by some wall of curses...?!",
+          "...Elysia, the blow of your mace carried impressive brute force.",
+          "Let us each move on to our next destination."
+        ]
+      },
+      "late": {
+        "pre": [
+          "I'm Elysia! I'll crush Satan to pulp with my mace of divine punishment for threatening my fortune!",
+          "Get in my way and I'll wipe you two out first!",
+          "...Step aside, Elysia. Your body is corrupted by the Demon Lord's miasma...",
+          "Even your breathing has already grown ragged...",
+          "Huh?! As if I'd ever lose to a little miasma!",
+          "Get out of my way right now, you ancient relic!",
+          "...Greed so blind it cannot even see its own limit—I sever it here.",
+          "With my ancient curse... I shall quell your raging obsession...!"
+        ],
+        "post": [
+          "Hah, hah...! Why the hell do I have to run out of strength in a place like this...?! Damn it!",
+          "...Elysia, you have lost even the strength to swing your mace, and your decline from mana corruption is severe.",
+          "Go any further, and you will breathe your last before ever facing the Demon Lord.",
+          "Please, remain here within the shadow of my curse and recuperate.",
+          "... We shall carry out the elimination of Demon Lord Satan without fail."
+        ]
+      }
+    },
+    "devilhunter": {
+      "early": {
+        "pre": [
+          "I'm Maria. A gravekeeper wielding an ancient curse?",
+          "Long as the pay's good I won't complain, though my revolver doesn't hold back.",
+          "...I am Nephty. That revolver and coffin you bear...",
+          "Can my ancient curse stop the bullets of a Devil Hunter...?",
+          "Work together well if you don't want a one-way trip into my coffin.",
+          "My revolver shows no mercy.",
+          "...The one who will sleep in a coffin is you, Maria.",
+          "Taste the blade of my curse firsthand..."
+        ],
+        "post": [
+          "Tch... Never thought someone would shut down my revolver fire. Clean defeat—let's both keep on with our journeys.",
+          "...Maria, the speed of your draw showed sharp reflexes. ...Let us each continue on our journey."
+        ]
+      },
+      "late": {
+        "pre": [
+          "I'm Maria! If I don't hunt down the Demon Lord's head and collect a massive payout, none of this is worth the trouble!",
+          "Get out of my way!",
+          "...Stand down, Maria. Your body is covered in gashes...",
+          "Even the finger pulling your revolver's trigger is shaking...",
+          "Like hell a hunter backs down with the quarry right in front of her!",
+          "Even if I have to drag this battered body every inch of the way, I'm storming the Demon Lord's Castle!",
+          "...A hound racing toward its own death is a pitiful sight.",
+          "With my ancient curse... I shall seal those stubborn feet of yours...!"
+        ],
+        "post": [
+          "Sigh... Good grief. Not even enough strength left to pull the trigger, huh... Guess I've got no choice but to pass on this quarry.",
+          "...Maria, even the nerves in your trigger finger have gone numb, and your body is nearly drained of blood.",
+          "Press on any further, and that coffin will become your own resting place.",
+          "Please, lie down here within the shadow of my curse and rest your body.",
+          "... We shall pierce the Demon Lord's heart in your place."
+        ]
+      }
+    },
+    "witch": {
+      "early": {
+        "pre": [
+          "I'm Chloe. Sigh... Why on earth do I have to be Miss Nephty's sparring partner?",
+          "What a pain, but fine, I got it.",
+          "...I am Nephty. Witch of time.",
+          "That pocket watch and time magic of yours... I shall warp them with my curse.",
+          "Let's finish this quickly so I can go home. I'll make that ancient curse look like scrap in a split second.",
+          "...What will be reduced to scrap... is that prison of time you wield. Come, Chloe..."
+        ],
+        "post": [
+          "I surrender. Breaking straight through the gaps in my time manipulation is completely unfair, you know. Let's both continue our journeys.",
+          "...Chloe, your time-reversal magic was fearsome indeed.",
+          "Let us each press further forward through time."
+        ]
+      },
+      "late": {
+        "pre": [
+          "I'm Chloe! If the world is destroyed, all of my time magic will disappear along with it!",
+          "It's a huge pain, sure, but I'm going to stop the Demon Lord!",
+          "...Wait, Chloe. Mana-circuit backlash from excessive time manipulation...",
+          "Your mind must already be at its breaking point...",
+          "Sigh... My head hurts so bad it feels like my brain is about to burn right out.",
+          "Even so, I can't just skip out on detention and back down here!",
+          "...Letting your mind burn out unto death is sheer folly.",
+          "With my ancient curse... I shall halt your time for now...!"
+        ],
+        "post": [
+          "Sigh... I can't even move a single finger anymore. Is my time... up right here...?",
+          "...Chloe, your nerves are scorched from mana-circuit overload; you can scarcely even rise to your feet.",
+          "Press on any further, and you will become an empty husk unable to ever tick time again.",
+          "Please, surrender yourself to the shadow of my curse here and enter dormancy.",
+          "... We shall swiftly execute the elimination of the Demon Lord."
+        ]
+      }
+    },
+    "oni": {
+      "early": {
+        "pre": [
+          "I am Kagura. Lady Nephty, the keen edge of your ancient curse...",
+          "Allow me to test it with my talismans.",
+          "...I am Nephty. Maiden of talismans and barriers.",
+          "Can your spellcraft withstand my ancient curse...?",
+          "With my onmyoji arts that banish evil, I shall utterly purify that ancient curse!",
+          "Now, let us begin!",
+          "...Heh, those resolute eyes of yours... I do not dislike them. I shall not hold back.",
+          "Come, Kagura...!"
+        ],
+        "post": [
+          "The precision of your ancient curse was truly magnificent, Lady Nephty. Let us each continue on our journey.",
+          "...Kagura, the keenness of your talismans and barriers was truly splendid.",
+          "Let us press forward together."
+        ]
+      },
+      "late": {
+        "pre": [
+          "I am Kagura! To seal Satan away, I stake this life of mine and march upon the Demon Lord's Castle!",
+          "...Wait, Kagura. The oni blood slumbering within you and your barriers...",
+          "Both have been pushed to the very brink of collapse from overuse...",
+          "Even if this body is torn apart, I need only fulfill my duty as an ascetic mystic!",
+          "Swift as heavenly law—please step aside!",
+          "...Dying before you can protect harmony defeats the very purpose.",
+          "With my ancient curse... I shall quell that unyielding spirit of yours...!"
+        ],
+        "post": [
+          "Hah, hah... Even the fingers gripping my talismans can no longer...",
+          "Must I entrust the peace of the world to you after all...?",
+          "...Kagura, even the mana to deploy your talismans has run completely dry, and the rampaging oni blood has left you in tatters.",
+          "Go any further, and both your body and soul will surely be annihilated.",
+          "Please, entrust yourself to the shadow of my curse here and heal your wounds.",
+          "... We shall carry out the elimination of Demon Lord Satan without fail."
+        ]
+      }
+    },
+    "priest": {
+      "early": {
+        "pre": [
+          "...I am Nephty.",
+          "To pierce my own self and forge the ancient oath stronger still... I seek a bout...",
+          "...I too am Nephty, Guardian of the Royal Tomb. A trial to pierce my own shadow—I gladly accept.",
+          "Show me the keenness of your ancient curse...",
+          "...There is no need to hold back. Between our ancient curses, let us settle which of us truly holds the right to guard the tomb...",
+          "Let us decide it here...",
+          "...Just as I wish. By every curse slumbering within the royal tomb,",
+          "I shall carve the true power of a guardian into you...!"
+        ],
+        "post": [
+          "...Precision that surpasses even the royal tomb's curse...",
+          "It is my defeat. Your craft was splendid...",
+          "...The keenness of your ancient curse was truly admirable. I have come to know my own strength anew.",
+          "Let us each continue on our journey."
+        ]
+      },
+      "late": {
+        "pre": [
+          "...I am Nephty. The stillness of the royal tomb has been violated.",
+          "With this blade, I go to pierce his heart...",
+          "...Wait, my other self. Eroded by the ancient curse,",
+          "your body must already stand a single step from collapse...",
+          "...Hmph, mere erosion.",
+          "So long as I end the Demon Lord before the flame of my life goes out, my duty to the royal tomb will be fulfilled...!",
+          "...A duty premised upon your own death is not what the royal tomb desires.",
+          "Precisely because you are myself, I will prevent your reckless annihilation...!"
+        ],
+        "post": [
+          "...Guh, ah...! The curse's erosion... Has my body reached its limit...?",
+          "Does the peace of the royal tomb... end right here...?",
+          "...My other self, the pulse throughout your entire body has already faded; you are at your limit merely standing.",
+          "Go any further, and your very existence will surely be erased.",
+          "Please, entrust yourself to the shadow of my curse here and tend to your wounds.",
+          "... We shall carry out the elimination of Demon Lord Satan without fail."
+        ]
+      }
+    },
+    "shadow": {
+      "early": {
+        "pre": [
+          "...",
+          "...What—this sinister mana drifting ahead...",
+          "A chilling shadow bearing the exact same wavelength as my curse has appeared...",
+          "...",
+          "...A voiceless clay doll of malice, then. Yet my ancient curse shall never fall to a counterfeit shadow.",
+          "I shall cut you down...!"
+        ],
+        "post": [
+          "...",
+          "...This is the end, my shadow. Return to ancient stillness.",
+          "G-ghaaah...! Kukuku... Rejoice not so soon. I am merely a remnant of Demon Lord Satan's mana—a 'servant incarnation' given form by his dark will...!",
+          "A servant of the Demon Lord...?! So you are the root of the evil that disturbed the stillness of my tomb...!",
+          "Demon Lord Satan has already achieved his true resurrection, and in the deepest sanctum of the Demon Lord's Castle, he has completed his preparations to plunge all the world into the darkness of despair and nothingness...!"
+        ]
+      }
+    },
+    "void": {
+      "late": {
+        "pre": [
+          "...(Xenon, Knight of the Void. Cold, hollow eyes devoid of will lock onto your souls.)",
+          "...Xenon, Knight of the Void, then.",
+          "That underworldly mana overflowing from your armor... I shall erase it with the blade of my curse.",
+          "...(His spiked black-violet armor creaks ominously as cold, inorganic void mana surges to maximum output.)",
+          "...Mindless puppet of nothingness.",
+          "Remnant of evil that threatens the peace of the world—I shall completely eliminate you with my ancient curse...!"
+        ],
+        "post": [
+          "...(The pitch-black armor crumbles away and fades into the depths of the void...)",
+          "...Elimination complete. Xenon's dissipation confirmed.",
+          "The First Corridor's mana supply is severed. We press deeper within, intruder."
+        ]
+      }
+    },
+    "succubus": {
+      "late": {
+        "pre": [
+          "Hehe, I am Viola, Queen of Servitude. Imagine such a chilly little priestess wandering this deep into the Demon Lord's Castle.",
+          "Care to submit to me and savor a sweet, blissful ruin?",
+          "...Viola, lewd Queen of Allure, then.",
+          "Those bewitching demonic chains of yours—I shall shatter them to dust with my ancient curse.",
+          "My, my, what a cheeky mouth. I'll bind you tight in my demonic shackles—cold eyes and all—and pamper you thoroughly.",
+          "...Sweet illusions can never sway my heart.",
+          "With my ancient curse, I shall eliminate you completely...!"
+        ],
+        "post": [
+          "Kyaaaah! How could I... lose...?! Lord Satan...!",
+          "...Elimination complete. Viola's demonic chains have shattered completely.",
+          "From here we advance to the Throne Room. Do not fall behind, intruder."
+        ]
+      }
+    },
+    "warlock": {
+      "late": {
+        "pre": [
+          "Heh heh heh... I am Balthazar—once called the Great Sage, and now master of the Dark Cult.",
+          "Even the Demon Lord's power is merely a tool to fulfill my ambitions. Fools who dare obstruct me—I shall reduce you to dust.",
+          "...Balthazar... The Great Sage versed in ancient arts who was supposed to have died a hundred years ago.",
+          "So you cling to life through Satan's mana and the sacrifice of countless offerings.",
+          "Heh heh heh... Gravekeeper reeking of death, the sage I once was died long ago. The flesh and blood of sacrifices—and even the Demon Lord's mana—shall feed my ambition. With my ruthless sorcery, I shall rot your soul away, ancient curse and all!",
+          "...A twisted life sustained atop innocent sacrifice is one my royal tomb will never suffer. Together with your dark sorcery, I shall seal you away for all eternity with my ancient curse. Complete elimination...!"
+        ],
+        "post": [
+          "I-impossible...! I, who harnessed even the Demon Lord's mana and offered up sacrifices, defeated by a mere gravekeeper like you...?!",
+          "...Elimination complete. Balthazar's dark mana is completely sealed.",
+          "Next lies the Demon Lord's throne. Do not fall behind, intruder."
+        ]
+      }
+    },
+    "satan": {
+      "late": {
+        "pre": [
+          "Fwahaha! I am Demon Lord Satan! Sovereign who shall plunge all the world into the darkness of despair and nothingness!",
+          "...So you are Demon Lord Satan.",
+          "My ancient curse and your darkness—let us decide which holds true dominion.",
+          "Do a fragile mortal and a cursed gravekeeper truly believe they can defy my power of despair?! I shall burn you to ash in an instant with my flames!",
+          "...My soul has already been offered to the ancient curse. Your flames are nothing to fear.",
+          "Intruder, let us go! Now—complete elimination...!"
+        ],
+        "post": [
+          "G-groooaaah...! I am... perishing...?! I, Demon Lord Satan...?!",
+          "...Splendidly done, intruder. At last, my ancient curse has pierced Demon Lord Satan's heart.",
+          "The miasma clears from the world, and light returns..."
+        ]
+      }
+    }
+  },
+  "storyEnding": [
+    "The ancient curses converge all at once and pierce straight through Demon Lord Satan. The symbol of despair vanishes completely amid a final agonizing cry.",
+    "The hanging black miasma dissolves softly into fine sand and fades away, as quiet stillness fills the Throne Room.",
+    "Nephty quietly sheathes her ritual knife and snaps shut the blue-glowing tome of prophecy in her hands.",
+    "...Is it over, intruder? Demon Lord Satan's annihilation is confirmed.",
+    "...The final chapter of the prophecy has been fulfilled just now. You led me out of that darkness... Thank you, intruder.",
+    "...Intruder. No... you are no longer a mere intruder. You are my finest pact-bearer, guided to me by the prophecy.",
+    "...Come, let us go. Not into the darkness of the sealed royal tomb... but with you, out onto the sunlit earth above.",
+    "A new life for the two of you, stepping forth from the sealed royal tomb. Together with you, Nephty walks out toward the radiant dawn of an endless, breathtaking desert."
+  ],
+  "storyRomanticTalk": [
+    "...Even now that the battle with Satan is over, the oath binding you and me... I will never allow it to be undone...",
+    "...From this day on, I want you to stay forever by my side. ...That is all.",
+    "...If you have nowhere else to go, would you walk with me... not as a tomb guardian, but into a new future together...?",
+    "...Why look so surprised? For the Guardian of the Royal Tomb to voice so selfish a wish... it may indeed seem strange, though.",
+    "...So long as you are at my side, even through the cold desert nights... I am no longer lonely.",
+    "...This warmth kindled within my chest is what you gave me... the one and only light in the darkness.",
+    "You have no right of refusal... Follow me, always. This blade, and all of my heart... I entrust them to you alone. For all eternity."
+  ]
+}

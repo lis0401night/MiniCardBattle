@@ -1,0 +1,28 @@
+{
+  "preBattleLine": "Even the Demon Lord's power is mere fuel for my sorcery... Fools who stand in my way, turn to dust.",
+  "dialogue": {
+    "intro": {
+      "knight_assassin": "A mere Guild killer thought she could claim this Great Sage's head? I shall offer your life as a sacrifice to dark sorcery.",
+      "cleric_empress": "Ho, the High Pontiff of the Central Church herself graces us! A pure saint's mana will serve as the finest catalyst for my dark arts!",
+      "daughter": "Ho, Satan's mad princess has crawled out from her sealed tower. A mere girl talking of reviving the Demon Army is laughable!",
+      "default": "Even the Demon Lord's power is merely a tool for my ambitions. Your life ends right here."
+    },
+    "win": {
+      "knight_assassin": "Hahaha! A rat creeping out of the shadows! Did you truly believe you could pierce my barrier?!",
+      "cleric_empress": "Hahaha! The stars' blessing is powerless before dark sorcery honed across a hundred years!",
+      "daughter": "Fwahaha! Even waving Satan's great scythe leaves you miles short of my century of dark sorcery!",
+      "default": "Hmph... Is that all you amount to? Powerless before my sorcery."
+    },
+    "lose": {
+      "knight_assassin": "I-impossible... Exploiting a gap in my chant to deal such a mortal wound...! Curse you, Guild assassin...!",
+      "cleric_empress": "I-impossible... The pinnacle of my dark sorcery purified by astral judgment...?!",
+      "daughter": "I-impossible...! Even Satan could not control this calamity—to think you were such a monster... Gwaaaah!",
+      "default": "Impossible... For me to fall to a mere whelp... Gwaaaah!"
+    },
+    "damage": {
+      "small": ["Ngh...!", "Merely a scratch..."],
+      "big": ["Guh...!", "Insolent whelp!"]
+    },
+    "skill": "Prostrate yourselves before darkness! Daemons, trample them!"
+  }
+}

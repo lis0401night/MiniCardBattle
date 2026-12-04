@@ -1,0 +1,143 @@
+{
+  "targetLabels": {
+    "self": "自身",
+    "token": "トークン",
+    "special": "特殊",
+    "unique": "唯一",
+    "uniqueFormat": "唯一/{{label}}"
+  },
+  "cardDetail": {
+    "noSkills": "能力なし",
+    "clickToReveal": "クリックしてカードを公開",
+    "obtainMethodLabel": "入手方法：",
+    "keywordCardsModalTitle": "「{{keyword}}」カード一覧",
+    "skillCardsModalTitle": "「{{skill}}」カード一覧",
+    "unknownSkill": "不明",
+    "backToParent": "← 元のカードに戻る",
+    "backShort": "⬅ 戻る",
+    "close": "閉じる",
+    "shineOn": "🌟 シャインON",
+    "shineOff": "🌟 シャインOFF",
+    "premiumOn": "✨ プレミアムON",
+    "premiumOff": "✨ プレミアムOFF",
+    "equipTitle": "装備：{{name}}",
+    "noMatchingCards": "該当するカードがありません"
+  },
+  "obtain": {
+    "initial": "初期カード",
+    "exchange_defense": "交換所（防衛戦）",
+    "exchange_challenge": "交換所（試練の宮殿）",
+    "exchange_tournament": "交換所（夢幻の闘技祭）",
+    "exchange_fortune": "交換所（運命の邂逅）",
+    "exchange_high": "交換所（高難易度）",
+    "achievement": "実績",
+    "token": "トークン（特殊効果による配置）",
+    "gacha": "ガチャなど",
+    "tutorialFormat": "{{charName}}（チュートリアル）",
+    "difficultyFormat": "{{charName}}（{{difficulty}}）",
+    "packFormat": "パック（{{packName}}）",
+    "difficulty": {
+      "easy": "初級",
+      "normal": "中級",
+      "hard": "上級",
+      "high": "超級"
+    },
+    "packs": {
+      "1": "vol01:ビギニング"
+    }
+  },
+  "cosmetics": {
+    "defaultIcon": "デフォルト",
+    "packDescDefault": "全{{count}}種類のカードが封入された拡張パック。"
+  },
+  "filter": {
+    "title": "フィルター",
+    "cardName": "カード名",
+    "cardNamePlaceholder": "カード名で検索...",
+    "ownership": "所持",
+    "ownershipOwned": "所持のみ",
+    "ownershipAll": "未所持含む",
+    "ownershipThreeOrLess": "3枚以下",
+    "ownershipThreeOrLessFormat": "{{max}}枚以下のみ",
+    "rarity": "レアリティ",
+    "power": "パワー",
+    "skillsLabel": "能力 ※2回クリックで除外",
+    "reset": "リセット",
+    "apply": "適用",
+    "noMatch": "条件に一致するカードが見つかりませんでした。"
+  },
+  "sort": {
+    "title": "並び替え（ソート）",
+    "rarityAsc": "レアリティ昇順",
+    "rarityDesc": "レアリティ降順",
+    "powerAsc": "パワー昇順",
+    "powerDesc": "パワー降順"
+  },
+  "deckEditor": {
+    "banned": "使用不可"
+  },
+  "skillCategories": {
+    "active": "アクティブスキル (召喚時に発動)",
+    "passive": "パッシブスキル (継続・戦闘時効果)",
+    "trigger": "トリガースキル (特殊タイミング)",
+    "constraint": "制約スキル (召喚ルール制限)"
+  },
+  "skillGroups": {
+    "ダメージ": "ダメージ",
+    "リーダーダメージ": "リーダーダメージ",
+    "回復": "回復",
+    "SP": "SP",
+    "召喚": "召喚",
+    "配置": "配置",
+    "パワー上昇": "パワー上昇",
+    "能力・状態付与：味方": "能力・状態付与：味方",
+    "能力・状態付与：敵": "能力・状態付与：敵",
+    "能力・状態付与：全体": "能力・状態付与：全体",
+    "手札・山札操作": "手札・山札操作",
+    "行動変化・特殊": "行動変化・特殊",
+    "破壊": "破壊",
+    "選択・命令・覇道": "選択・命令・覇道",
+    "デメリット": "デメリット",
+    "戦闘補正": "戦闘補正",
+    "戦闘時・撃破時": "戦闘時・撃破時",
+    "破壊時": "破壊時",
+    "ターン開始時": "ターン開始時",
+    "肩代わり": "肩代わり",
+    "耐性": "耐性",
+    "盤面影響": "盤面影響",
+    "その他": "その他",
+    "配置制約": "配置制約"
+  },
+  "leaderSkillModal": {
+    "noSkill": "リーダースキルはありません",
+    "enemyNoSkill": "敵にリーダースキルはありません",
+    "passiveActive": "パッシブスキル（常に発動）",
+    "ready": "発動可能です！",
+    "readyToActivate": "発動可能！(SP消費: {{cost}})",
+    "blockedNoDeck": "現在発動できません（山札がありません）",
+    "blockedNoLane": "現在発動できません（召喚可能なレーンがありません）",
+    "notReadyWait": "現在発動できません（自分のターン待機中のみ）",
+    "notReadyTurn": "発動不可（自分のターン中かつ処理待機中でない時のみ）",
+    "insufficientSp": "SP不足（現在: {{current}} / 必要: {{cost}}）",
+    "spRemaining": "発動まであと {{remaining}} SP",
+    "enemyReadyWarning": "発動可能状態です！注意！",
+    "enemyStatus": "敵リーダースキル（必要SP: {{cost}} / 現在SP: {{current}}）",
+    "enemyPassive": "敵パッシブスキル（常に発動）",
+    "fallbackName": "スキル",
+    "headerBadge": "【リーダースキル】",
+    "costFormat": "(必要SP: {{cost}})",
+    "use": "使用する",
+    "activate": "発動する",
+    "close": "閉じる"
+  },
+  "battleGuide": {
+    "discardExact": "捨てるカードを{{count}}枚選んでください",
+    "discardUpTo": "捨てるカードを{{count}}枚まで選んでください",
+    "mulliganExact": "{{turnOrder}}：引き直すカードを{{count}}枚選んでください",
+    "mulliganUpTo": "{{turnOrder}}：引き直すカードを{{count}}枚まで選んでください",
+    "defaultPlacement": "配置する場所を選んでください",
+    "selectEnemy": "相手のカードを{{count}}枚選んでください",
+    "selectAlly": "自分のカードを{{count}}枚選んでください",
+    "invokeSelect": "招来: 捨てる手札・場のカードを選んでください（合計パワー: {{power}}）"
+  }
+}

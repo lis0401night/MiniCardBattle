@@ -1,0 +1,112 @@
+{
+  "preBattleLine": "I'll turn up the heat for you! Brace yourself!",
+  "mirrorIntro": "Hey, who do you think you are copying me?! I'll show you I'm the strongest in the world! Beat it, fake!",
+  "dialogue": {
+    "intro": {
+      "android": "Ugh, you smell like iron! I'll melt you down!",
+      "knight": "Another knight? You're with the ones who raided my lair, aren't you!",
+      "cthulhu": "Eww, a creepy octopus! I'll roast you into grilled calamari!",
+      "elf": "Look at this scrawny elf! Think you can handle playing with my fire?",
+      "cleric": "What a shady woman! I'll burn you and that outfit to ashes!",
+      "satan": "Demon Lord or whatever—my flames are way stronger than yours!",
+      "devilhunter": "What's with that weird box?! I'll incinerate it right along with you!",
+      "witch": "What's with that stuck-up attitude?! I'll char you to a crisp!",
+      "oni": "An oni onmyoji? Sounds fun! Let's see what burns hotter—my flames or your spells!",
+      "priest": "I don't mean to disturb the royal slumber, but I've gotta get through here!",
+      "automata": "What's with that sour face? Eat something bad? You're nothing like Aegis!",
+      "default": "Roar! I'll roast you to a cinder with my flames!",
+      "void": "What's with you, all pitch-black and creepy?! I'll burn that spooky armor right off you!",
+      "succubus": "So you're Viola! That high-and-mighty queen act ticks me off! I'll char you black!",
+      "warlock": "You're that Great Sage from 100 years ago? My dragon flames will turn your sneaky magic to ash!",
+      "valkyria": "Look at this pompous winged show-off! Angel or valkyrie, nobody beats me in a battle of fire!",
+      "knight_assassin": "Hey, quit glaring at me like that! Guild assassin or not, you asking to get toasted?!",
+      "cleric_empress": "You're the big shot from the Central Church? Floating shiny orbs around—let's see whether those or my flames shine brighter!",
+      "daughter": "So you're the Demon Lord's daughter? All smug and grinning—I'll scorch those cheeky horns right off your head!"
+    },
+    "win": {
+      "android": "Reduced you to nothing but scrap metal!",
+      "knight": "Hmph, way too slow!",
+      "cthulhu": "Yuck, doesn't even smell appetizing...",
+      "elf": "Go back to the woods and munch on cold fruit!",
+      "cleric": "Come on, shouldn't you be praying to your god right about now?",
+      "satan": "Heheh! Of course a dragon's the strongest!",
+      "devilhunter": "Ahaha! Charred black, coffin and all!",
+      "witch": "Even if you stop time, you can't put out my flames!",
+      "oni": "Heheh! Out of talismans? My flames win!",
+      "priest": "Sorry about that, I'll just borrow this place for a bit.",
+      "automata": "See? Iron's weak against fire!",
+      "default": "Hmph, piece of cake!",
+      "void": "Heheh! If you're empty inside, I'll stuff you with flames and use you as a lantern!",
+      "succubus": "Hmph! You're the one kneeling now! Drop that queen act already!",
+      "warlock": "Great Sage or whatever, guess you couldn't withstand one swing of my greataxe!",
+      "valkyria": "Heheh! All that talk about being an elite, and you roasted in seconds! All bark and no bite!",
+      "knight_assassin": "Heheh! Hide in the shadows all you want—my flames light up everything!",
+      "cleric_empress": "Heheh! My dragon fire dazzles way brighter than any little starlight!",
+      "daughter": "Heheh! Neither your dad Satan nor you can beat my dragon flames!"
+    },
+    "lose": {
+      "android": "Nooo, I hate the cold!",
+      "knight": "Ow! My scales... *whimper*...",
+      "cthulhu": "Stop getting sticky tentacles all over me...!",
+      "elf": "Owowow! Where did that arrow even come from?!",
+      "cleric": "I can't move... Quit casting weird spells on me...!",
+      "satan": "No way... How could my flames lose...?",
+      "devilhunter": "Ouch! What the heck came out of that weird metal tube?!",
+      "witch": "Huh...? My flames are frozen in place...?!",
+      "oni": "What is this talisman?! My fire won't come out...! Let me go!",
+      "priest": "This curse is so strong... Even the dragon blood in me can't fight it...!",
+      "automata": "No way... How is a doll this strong...?!",
+      "default": "*Whimper*... I was only hungry, that's all!",
+      "void": "My heat, my sparks, everything's getting sucked in... My flames are going out...!",
+      "succubus": "My head's all fuzzy... I feel like obeying... No, I don't want that...!",
+      "warlock": "No way... My flames swallowed by such foul darkness...",
+      "valkyria": "No way... The fire from those wings is just as hot as mine...! I hate admitting it, but you're pretty good...!",
+      "knight_assassin": "Kyaah! Where did you slash me from...?!",
+      "cleric_empress": "No way... That pretty orb's light is so heavy...! Guess that's the High Pontiff for you...?!",
+      "daughter": "W-What is that scythe...?! It sliced through space AND my flames...!"
+    },
+    "damage": {
+      "small": ["Oww!", "Barely felt a thing!"],
+      "big": ["Hey, that hurt!", "Now you've done it!"]
+    },
+    "skill": "I'll burn everything to ashes with my flames!!"
+  },
+  "skins": {
+    "summer": {
+      "dialogue": {
+        "intro": "Playing at the beach once in a while isn't half bad! Come on, I'll scorch you with my water gun too!",
+        "win": "Haha! I evaporated the entire ocean!",
+        "lose": "Hot, hot! The seawater boiled and my swimsuit is...!",
+        "damage": {
+          "small": ["Cold!", "Water won't put me out!"],
+          "big": ["Kyah! Saltwater!", "What if you rip my swimsuit?!"]
+        },
+        "skill": "Surging waves of fire! Evaporate the whole sea!!"
+      }
+    },
+    "school": {
+      "dialogue": {
+        "intro": "Ready to get swept up in my ear-splitting live show? Let's crank it up to eleven!",
+        "win": "Haha! Best jam session ever! Guess you couldn't keep up with my beat!",
+        "lose": "Ow! Hey, what're you gonna do if you scratch my precious guitar...?!",
+        "damage": {
+          "small": ["Oww!", "Not bad!"],
+          "big": ["Total buzzkill!", "Hey, watch it!"]
+        },
+        "skill": "Hear the shout of my soul! I'll rattle you right down to your eardrums!!"
+      }
+    },
+    "dragon_high": {
+      "dialogue": {
+        "intro": "Are you another guest at this boring feast? Or... prey here to entertain me?",
+        "win": "Ahahaha! That heat didn't even leave ashes behind!",
+        "lose": "*Cough*... I just got desert sand in my eyes, that's all...!",
+        "damage": {
+          "small": ["Hmph...!", "What a boring strike."],
+          "big": ["Oww...!", "Entertain me more!"]
+        },
+        "skill": "I'll scorch this entire boring desert to cinders!!"
+      }
+    }
+  }
+}

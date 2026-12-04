@@ -1,0 +1,148 @@
+{
+  "preBattleLine": "Oh my, daring to defy me? Know your place.",
+  "mirrorIntro": "An impostor of me...? Hehe, claiming the title of clergy with that hideous face. I'll burn you to ashes as a heretic!",
+  "dialogue": {
+    "intro": {
+      "android": "Oh, what an intricate piece of junk. It'll make a lovely ornament for my altar.",
+      "dragon": "A dragon princess? Hehe, shall I pluck those wings right off you?",
+      "knight": "That dazzling conviction of yours—allow me to taint it.",
+      "cthulhu": "The abyss? I'll burn your unspeakable pagan god to ashes with my sacred flames!",
+      "elf": "An amnesiac elf... Let me grant eternal salvation to a poor lost lamb.",
+      "satan": "The ultimate heretic... Be a good boy and accept divine judgment!",
+      "devilhunter": "A devil hunter? Hehe, what a barbaric, vulgar pastime for one who serves no god.",
+      "witch": "Tampering with God's ordained time is the gravest of sins! You heretical witch!",
+      "oni": "You heretic tainted with foul oni blood! I'll purify you along with that cursed lineage!",
+      "priest": "Blasphemous arts that puppet the dead...! Let's see whose power is greater—yours, or an Inquisitor's sacred might!",
+      "automata": "Soulless scrap iron daring to rebel? Know your place!\nI'll carve faith in God straight into that hollow chest of yours!",
+      "default": "Kneel. The hour of divine punishment is at hand.",
+      "void": "A silent knight of the void. Merely mute, or a heretic stripped even of words? My sacred flames will turn you to dust!",
+      "succubus": "A succubus serving the Demon Lord! You wanton heretic who steals hearts—I'll bestow the greatest divine punishment upon you!",
+      "warlock": "The traitorous Great Sage from a century ago, recorded in the Church's forbidden tomes! You monster who devours lives—face the hammer of divine wrath!",
+      "valkyria": "A valkyrie of Agnica, you say? Ahahaha! Some minor god's errand girl thinks she can defy me? How delightfully delusional!",
+      "knight_assassin": "Oh, a Guild killer skulking in the shadows? Skulking is all well and good, darling, but no blade can hide before the light of divine judgment!",
+      "cleric_empress": "Well, if it isn't High Pontiff Astrea of the Central Church! Your lukewarm stargazing creed versus my ruthless Inquisition—let's prove what true justice is!",
+      "daughter": "Huh? Demon Lord's daughter or whatever, that flippant attitude of yours is an absolute eyesore! I'll beat some manners into you with my mace!"
+    },
+    "win": {
+      "android": "Mere scrap metal doesn't even deserve a prayer.",
+      "dragon": "Ahahaha! One roasted lizard, fresh off the flame!",
+      "knight": "Now despair! The light you believed in never came to save me—or you.",
+      "cthulhu": "Hehe, it seems my fierce faith won out in the end.",
+      "elf": "Become my stepping stone without ever remembering a thing.",
+      "satan": "Ahahaha! What ecstasy! Now the entire world will be filled with the doctrine I desire!",
+      "devilhunter": "Hehehe, go ahead and crawl right into your own coffin.",
+      "witch": "Time rests in God's hands. How arrogant of a mortal to meddle with it.",
+      "oni": "Ahahaha! Oni power means nothing against me, God's chosen proxy!",
+      "priest": "A king's authority is mere dust before the Almighty...! I've thoroughly exorcised your heretical curse!",
+      "automata": "Ahahaha! Well? Learned your lesson about the power of God?!\nBe grateful and worship Him! That's the only salvation you'll ever get!",
+      "default": "Ahahaha! Behold the fate of a heretic! What a glorious sight!",
+      "void": "Void or whatever else, before my divine flames, all turns equally to ash!",
+      "succubus": "Ahahaha! Watching a lewd succubus scorch under divine wrath is sheer perfection!",
+      "warlock": "Divine retribution prevails! Legendary mage or not, any soul steeped in evil gets smashed to pieces by my mace!",
+      "valkyria": "Ahahaha! All that talk about being an elite, and that's all you've got? A minor god's envoy really is in a lower league!",
+      "knight_assassin": "Ahahaha! Scurry through the shadows like a rat all you like—there's no escaping the light of God!",
+      "cleric_empress": "Ahahaha! Did you see that?! I'm far more suited to sit atop the Church than some soft figurehead Pontiff!",
+      "daughter": "Ahahaha! The Demon Princess running home with her tail between her legs—what a masterpiece! Don't ever show your face before me again!"
+    },
+    "lose": {
+      "android": "Things didn't go as calculated...?!",
+      "dragon": "Besting me, of all people—by a mere lizard... Grr...!",
+      "knight": "That light... How revolting. Begone!",
+      "cthulhu": "My head... is splitting...! I refuse to be swallowed by heresy—noooo!!",
+      "elf": "A mere elf...? Wait, that arrow... Could you be one of the chosen...?!",
+      "satan": "Curse you... Is my faith still not enough...?!",
+      "devilhunter": "Me, God's proxy... defeated by a faithless doll...?!",
+      "witch": "Divine punishment... blocked by time itself...?!",
+      "oni": "Filthy sorcery sealing my sacred judgment...?! Impossible!",
+      "priest": "A royal curse... How can it be this deep and heavy...?!",
+      "automata": "Besting me... a pile of scrap iron...?! I'll never forgive you...!",
+      "default": "Ridiculous... Has God forsaken me...?! Curse youuu!!",
+      "void": "My sacred flames sucked into the void and snuffed out... Impossible...!",
+      "succubus": "For me to be charmed by a demon's trickery... O God, why...?!",
+      "warlock": "Is this the might of forbidden grand sorcery...?! My sacred ward is shattering...!",
+      "valkyria": "Those flames... Agnica's divine power is this strong...?! I refuse to accept it—never...!",
+      "knight_assassin": "Eek...! When did she get behind me...?! My divine ward... broken...!",
+      "cleric_empress": "Guh...! Wearing such a gentle face while hiding such unfathomable astral power...?!",
+      "daughter": "Guh...! Acting so flippant while wielding mana even viler than Satan's...?! Unforgivable...!"
+    },
+    "damage": {
+      "small": ["Tch...!", "How insolent!"],
+      "big": ["How dare you strike me...!", "You filthy wretch!"]
+    },
+    "skill": "Let me teach you the agony of purification... Turn to ash!"
+  },
+  "skins": {
+    "summer": {
+      "dialogue": {
+        "intro": "Oh my, heretics even in a tropical paradise? Since I'm already on vacation, I'll pass divine judgment right now!",
+        "win": "The finest vacation ever—complete with heretics' screams as background music! Ahaha!",
+        "lose": "My precious vacation is ruined... And my skin is going to burn!!",
+        "damage": {
+          "small": ["Tch...!", "I'm on vacation!"],
+          "big": ["Kyaaah!", "If you scratch my skin...!"]
+        },
+        "skill": "Receive a scorching judgment brighter than the summer sun!!"
+      }
+    },
+    "school": {
+      "dialogue": {
+        "intro": "My, what nerve for a student to talk back to me. I'll give you a thorough, hands-on lesson!",
+        "win": "What a marvelous remedial session—with your tearful face as the prize! Ahaha!",
+        "lose": "Excuse me...?! A mere student daring to defy a teacher like me...?!",
+        "damage": {
+          "small": ["What do you think you're doing?!", "How cheeky!"],
+          "big": ["Why you...!", "Points deducted!"]
+        },
+        "skill": "If you don't want to be expelled, obey every word I say!!"
+      }
+    },
+    "cleric_high": {
+      "dialogue": {
+        "intro": "You wretched heretics—I'll condemn every last one of you myself! Don't bother running; none escape divine wrath!",
+        "win": "Ahahaha! Behold the wages of defying God! Pure bliss—the path to the true God stands open!",
+        "lose": "Impossible... For me to be the one condemned... I won't accept this—never, NEVER!!",
+        "damage": {
+          "small": ["Tch...!", "Daring to defy God?"],
+          "big": ["Kyaaah!", "I'll condemn you...!"]
+        },
+        "skill": "God's judgment is ruthless and absolute! Taste the ecstasy of condemnation!!"
+      }
+    },
+    "empress": {
+      "preBattleLine": "Under the stars' guidance, may wandering souls find peace... Now then, let's wrap this up quickly before it drags on.",
+      "mirrorIntro": "Oh my, my exact likeness... An illusion cast by the laws of the stars, perhaps? ...Um, if you don't mind, would you care to handle my High Pontiff duties starting tomorrow?",
+      "dialogue": {
+        "preBattleLine": "Under the stars' guidance, may wandering souls find peace... Now then, let's wrap this up quickly before it drags on.",
+        "mirrorIntro": "Oh my, my exact likeness... An illusion cast by the laws of the stars, perhaps? ...Um, if you don't mind, would you care to handle my High Pontiff duties starting tomorrow?",
+        "intro": {
+          "android": "What an exquisitely crafted combat android. Starlight shines equally even upon a soulless vessel. ...By the way, do you happen to have a document-approval module installed?",
+          "dragon": "Oh my, the flame-clad princess of dragonkin. Filing repair paperwork if the cathedral pillars get scorched is truly dreadful, so please go easy on me.",
+          "knight": "Captain Celestia, thank you as always for protecting the Kingdom. Holding positions of responsibility with no time to rest is tough on both of us, isn't it...",
+          "knight_assassin": "A shadow of the Guild, I see. Even in darkness, the celestial stars see all. ...I'd love to learn that stealth technique sometime—for slipping out of ceremonies.",
+          "cthulhu": "Shadow of an outer god creeping from the ocean depths... Before you create any more troublesome reports, let the starlight lull you quietly to sleep.",
+          "elf": "A wandering elf bearing a silver bow. May the gentle guidance of the stars shine upon your journey to recover your memories.",
+          "cleric": "Elysia of the Southern Church, your inquisitions are far too extreme. Handling complaints about you ruined my day off yet again...",
+          "devilhunter": "Maria the Devil Hunter, yes? The Central Church deeply appreciates your work purging the impure. Field work without endless meetings sounds so lovely.",
+          "witch": "The time-leaping young lady from the Magic Academy. If you can stop time, might you make my day off just a little longer...?",
+          "oni": "One who commands both oni blood and onmyoji arts. Allow the stillness of the stars to gently soothe your raging blood.",
+          "priest": "The faithful guardian watching over a thousand-year royal tomb. Fulfilling your duty across ages like that... I would've thrown in the towel after three days.",
+          "automata": "A maiden of steel carrying such pain... You needn't force yourself to fight; you may rest your wings beneath the starlight. Yes, resting whenever you can is always best.",
+          "valkyria": "A valkyrie of Agnica, I see. Being so lively and dedicated to your duties is truly admirable. I almost wish you'd share a bit of that motivation with me.",
+          "satan": "If you expand the Demon Realm any further, my workload will multiply endlessly. For world peace—and my own rest—Demon Lord Satan, I must ask you to return to slumber!",
+          "void": "The all-consuming Knight of the Void... If the damage spreads, I'll never finish calculating the reconstruction budget, so I must ask you to withdraw right here.",
+          "succubus": "The Queen of Succubi who leads hearts astray. Sweet, lazy slumber does sound terribly tempting, yet I cannot yield to demonic allure.",
+          "warlock": "Great Sage Balthazar from a century ago... Through the judgment of the stars, I'll show you just how busy your cult's messes have kept the Church!",
+          "daughter": "Oh my, Demon Lord Satan's daughter...?! Every time you split the sky open, another emergency meeting gets scheduled—please just behave yourself in the Demon Realm!",
+          "default": "In the name of the stars gleaming in the firmament, I shall weigh your soul. ...Now, let's settle this peacefully before sundown."
+        },
+        "win": "The judgment of the stars has been passed. Rest in peace... Phew, that completes today's quota. Let's hurry home for tea.",
+        "lose": "No... The guidance of the stars has faded... Oh dear, when I return to the cathedral there'll be a mountain of incident reports waiting... I just want to run away somewhere far, far away...",
+        "damage": {
+          "small": ["Oh my, how rough...", "I can still manage."],
+          "big": ["Kyaaah...!", "The mending costs for my vestments...!"]
+        },
+        "skill": "Laws of the stars, pass equal judgment upon every wandering soul!"
+      }
+    }
+  }
+}

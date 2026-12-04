@@ -1,0 +1,533 @@
+{
+  "storyIntro": [
+    "Upon a cold concrete floor, your consciousness slowly awakens.",
+    "Why you are here—even the memory of 'who you are'—has been completely lost.",
+    "Only a bone-chilling cold and a deep sense of loss envelop you...",
+    "Deep within a silent, abandoned research facility lined with discarded machinery as far as the eye can see.",
+    "As you wander in search of clues, a dust-covered capsule stands quietly before you.",
+    "Sealed behind its heavy locks lies a maiden of metal, resting in silent slumber.",
+    "The very instant you touch the control panel and enter the activation key—",
+    "Steam bursts forth from the capsule with a loud hiss.",
+    "The locks disengage, and the maiden clad in a combat-grade metallic frame slowly opens her eyes.",
+    "Her crimson-glowing optical sensors quietly lock onto you.",
+    "System boot... Maintaining perimeter alert.",
+    "Biological vitals and mana wavelength of target detected.",
+    "...Activation sequence of this unit detected.",
+    "From this point onward, you—this unit's mana source—are hereby registered as 'Master.'",
+    "Master's life signs confirmed stable.",
+    "However, irreparable corruption has been detected in portions of this unit's log files.",
+    "Current geolocation data is unavailable.",
+    "Nevertheless, mana resonance during boot has confirmed a soul path-link... a mana contract.",
+    "Setting Master's safety as top-priority protocol effective immediately.",
+    "With all processing power and armaments at its disposal, this unit will eliminate any hostile targets obstructing our path.",
+    "Tactical Maiden Aegis, commencing operations. ...Awaiting your orders, Master.",
+    "Her crimson optical sensors flicker for a brief instant, and in the silence, her system clock begins to tick anew.",
+    "That very first step across the cold floor of the abandoned laboratory",
+    "heralds the beginning of a journey to reclaim a lost past and decide the fate of the world."
+  ],
+  "playerTalks": {
+    "1": [
+      "Master, compilation of combat data and reconnaissance logs for the surrounding area is complete.",
+      "No hazardous thermal signatures have been detected.",
+      "Calculating advance route to the next sector.",
+      "Master, let us continue advancing while verifying area safety."
+    ],
+    "2": [
+      "Temporary system load detected from close-quarters combat with the target.",
+      "However, output across all chassis subsystems remains nominal.",
+      "This is the result of high tactical synchronization efficiency under Master's command.",
+      "We will now break through the Blood Canyon and proceed to the next survey point.",
+      "Recommending forward advance, Master."
+    ],
+    "3": [
+      "Through this live-combat spar with the target, optimization of the new combat algorithms is complete.",
+      "This unit's combat performance has improved beyond projected parameters.",
+      "Activating reconnaissance sensors at maximum output. ...Hm?",
+      "Signs of anomalous spatial distortion detected ahead. Please maintain maximum vigilance, Master."
+    ],
+    "4": [
+      "Shortest assault route to the Demon Lord's Castle has been plotted.",
+      "Detected mental agitation and a slight elevation in Master's heart rate.",
+      "However, please rest assured. This unit shall serve as Master's shield and guide us to assured victory.",
+      "Commencing advance toward the Demon Lord's Castle."
+    ],
+    "5": [
+      "Detected rising atmospheric miasma concentration as we approach the Demon Lord's Castle.",
+      "Reinforcing filtration systems to protect Master's pulmonary function and prevent mental corruption.",
+      "Chassis damage sustained in the previous engagement is minimal.",
+      "To restore peace to the world, this unit will continue pushing forward."
+    ],
+    "6": [
+      "We have finally reached the front gate of the Demon Lord's Castle.",
+      "An extremely dense mana barrier and heavy concentrations of hostile signatures are swirling all around us.",
+      "Disengaging final safeties on all of this unit's armaments.",
+      "Master, initiating breach into the castle to decide the fate of the world."
+    ],
+    "7": [
+      "Confirmed elimination of Xenon, Knight of the Void.",
+      "With this, the underworld energy supply source in the First Corridor has been completely shut down.",
+      "However, an even more eerie and alluring mana signature has been detected deeper within.",
+      "Master, please transition swiftly to the next combat readiness stance."
+    ],
+    "8": [
+      "Confirmed complete elimination of Viola, Queen of Servitude.",
+      "The target's psychic interference waves have been neutralized, securing the integrity of Master's consciousness logs.",
+      "However, a new high-energy mana wavelength has been detected just before the Demon Lord's throne.",
+      "Master, please transition swiftly to the next combat readiness stance."
+    ],
+    "9": [
+      "Confirmed complete elimination of Balthazar, Dark Overlord.",
+      "Detected complete dissipation of the target's dark mana wavelength.",
+      "The only remaining thermal signature is Demon Lord Satan, located in the innermost chamber.",
+      "Master, let us proceed to the final battlefield to save everything in this world."
+    ],
+    "10": [
+      "Confirmed complete annihilation of Demon Lord Satan and the collapse of the Demon Lord's Castle's mana core.",
+      "Global miasma concentration is rapidly declining.",
+      "Mission accomplished, Master. The journey we have walked together has brought true light back to this world."
+    ]
+  },
+  "storyDialogues": {
+    "dragon": {
+      "early": {
+        "pre": [
+          "I'm Ignis! What's your deal—you actually think you can beat me in that cold hunk of iron?",
+          "Scanning combat specs and greataxe mana of Target: Ignis.",
+          "This unit is Tactical Maiden Aegis. Initiating live-combat data collection.",
+          "How dare you! I'll melt that obnoxious thick armor of yours into a puddle of scrap iron with my ultimate flames!",
+          "Warning: Rapid spike in target's surface temperature detected. However, this unit's heat-resistant physical barrier is operating at 100% efficiency. Commencing combat."
+        ],
+        "post": [
+          "No way... my flames were completely blocked... I'm totally beat. You're really strong.",
+          "Combat concluded. Confirmed stabilization of Target: Ignis's thermal activity.",
+          "Thank you for the exceptional high-firepower combat data."
+        ]
+      },
+      "late": {
+        "pre": [
+          "I'm Ignis! I'm on my way to defeat the Demon Lord, so stay out of my way! Even if my body is battered and bruised, I'm never backing down!",
+          "Scanning biological vitals of Target: Ignis.",
+          "Reckless advance toward the Demon Lord's Castle yields a calculated survival probability of 0.03% or lower.",
+          "Halting further advance.",
+          "What?! What do you know about anything?! Even if I have to blast straight through that stubborn metal body with my flames, I'm pushing ahead!",
+          "Detected overheating of target's fighting spirit. Maintaining non-lethal mode,",
+          "this unit will engage in combat to neutralize the target and secure her safety."
+        ],
+        "post": [
+          "Ugh... Even after all those hits, how are you still so strong...? Is this... as far as I go...?",
+          "Combat concluded. Detected degradation of Target: Ignis's combat functions and severe thermal supercooling.",
+          "As further advance will result in termination of life-support functions,",
+          "this unit strongly recommends mandatory standby at this location.",
+          "...Master and I will carry out the elimination of the Demon Lord."
+        ]
+      }
+    },
+    "knight": {
+      "early": {
+        "pre": [
+          "I am Celestia, Captain of the Knights. Allow me to cross blades with you and test whether the radiance of my holy sword can pierce that stalwart steel armor!",
+          "Detected high-energy wavelength radiating from the holy sword of Target: Celestia.",
+          "Tactical Maiden Aegis, commencing performance test of anti-magic physical barriers.",
+          "Hmph, I would never insult you by holding back. Witness the swordsmanship of the kingdom at full strength!",
+          "All systems green confirmed. Prioritizing Master's safety above all else,",
+          "this unit shall likewise transition to interception sequence at maximum output."
+        ],
+        "post": [
+          "A magnificent barrier and a calculated strike...! I acknowledge this mechanical might that surpasses even the light of my holy sword.",
+          "Combat concluded. No critical anomalies detected in the vitals of Target: Celestia.",
+          "High-grade close-quarters physical combat data has been acquired."
+        ]
+      },
+      "late": {
+        "pre": [
+          "I am Celestia, Captain of the Knights! To halt the collapse of this world, I must strike down the Demon Lord even if it costs me my life!",
+          "Structural integrity of Target: Celestia is depleted by 47%.",
+          "Challenging Satan in such a severely wounded state will only result in the loss of your life.",
+          "Kh, a knight of the kingdom cannot afford to stop here! Upon the pride of my blade, I shall force my way through!",
+          "Detected decline in target's logical reasoning capacity. While this unit respects a knight's pride,",
+          "to preserve the target's survival, this unit will block your advance with full force."
+        ],
+        "post": [
+          "Guh...! My shield is shattered, and even the hand gripping my sword trembles... Is this truly the end of my road...?",
+          "Combat concluded. Detected severe joint damage to the right limb of Target: Celestia,",
+          "as well as complete depletion of mana reserves.",
+          "As further combat activity will cause unrecoverable damage,",
+          "requesting that you remain under protection at this location.",
+          "This unit and Master will guarantee the peace of this world without fail."
+        ]
+      }
+    },
+    "cthulhu": {
+      "early": {
+        "pre": [
+          "Heehee... I am Nyar. To think you would try to resist my chaos with nothing more than a thick pile of physical scrap metal...",
+          "Measuring unknown madness energy radiating from Target: Nyar.",
+          "Tactical Maiden Aegis, activating mental defense systems at maximum capacity.",
+          "Oh my, what an amusing machine. Very well—I shall sink you, thick scrap armor and all, straight to the depths of despair.",
+          "Updating defense logs against unknown psychic interference waves. To prevent harmful factors from reaching Master,",
+          "this unit will swiftly execute the target neutralization sequence."
+        ],
+        "post": [
+          "Oh dear me... A calculating machine capable of repelling even the madness of my Abyss. You have truly entertained me.",
+          "Combat concluded. Confirmed attenuation of unknown madness energy.",
+          "No anomalies detected in this unit's mental defense block."
+        ]
+      },
+      "late": {
+        "pre": [
+          "Heehee... I am Nyar.",
+          "Hurrying straight to the Demon Lord as this world marches toward ruin... Won't you let me accompany you?",
+          "Accompaniment by Target: Nyar poses an unacceptable risk to Master's safety logs and cannot be permitted.",
+          "Furthermore, critical fractures have been detected within the target's mana core.",
+          "My, how coldly you reject me.",
+          "In that case, shall I break this meddlesome machine and embrace your dear Master within my Abyss?",
+          "Confirmed onset of hostile behavior patterns. This unit will physically block Target: Nyar's psychic interference",
+          "and mana erosion, and subdue the target on site."
+        ],
+        "post": [
+          "Kyaah...! Heehee... To be beaten down completely by sheer physical force, Abyssal tentacles and all...",
+          "Combat concluded. Detected psychic waveform turbulence and mana core overheating in Target: Nyar.",
+          "As further mana convergence will trigger the target's self-collapse,",
+          "this unit strongly recommends immediate cessation of activity here.",
+          "Master's safety shall be defended by this unit."
+        ]
+      }
+    },
+    "elf": {
+      "early": {
+        "pre": [
+          "I'm Lina. I don't really understand machines, but let me test whether the magic arrows loosed from my silver bow can pierce that armor.",
+          "Scanning the bow and Starfall Arrow composition of Target: Lina.",
+          "Tactical Maiden Aegis, initiating trajectory tracking test for multi-shot magic arrows.",
+          "No matter how hard your armor is, it won't matter. I'll prove right here and now that there's nothing my arrows can't pierce!",
+          "Trajectory simulation calculations complete. Master, please remain in the safe zone and record this unit's ranged defense and evasion metrics. Engaging."
+        ],
+        "post": [
+          "Every single one of my magic arrows deflected by a physical barrier... Your machine's durability is the real deal.",
+          "Combat concluded. Collection of ballistic and velocity data for Target: Lina's arrows is complete.",
+          "These were highly practical combat logs."
+        ]
+      },
+      "late": {
+        "pre": [
+          "I'm Lina! I'm heading to the Demon Lord's Castle to fulfill my promise to the forest elders!",
+          "If you stand in my way, I won't hold back—even against you!",
+          "Remaining bio-energy of Target: Lina is below 15%.",
+          "Confronting Demon Lord Satan in that physical condition is tantamount to suicide.",
+          "The future of everyone in the forest is riding on this! So no matter how worn down I get, I can still draw my bow!",
+          "Detected behavioral pattern disregarding self-preservation protocols.",
+          "To protect the target's vital functions, this unit will forcibly disable her combat capability and halt her advance."
+        ],
+        "post": [
+          "Aaah...! The muscles in my bow arm won't listen to me anymore... Is this... all I can do...?",
+          "Combat concluded. Detected hyperventilation and systemic muscular fatigue exceeding critical thresholds in Target: Lina.",
+          "Strongly recommending immediate rest and rapid hydration at this location.",
+          "Master and I will surely accomplish the subjugation of the Demon Lord."
+        ]
+      }
+    },
+    "cleric": {
+      "early": {
+        "pre": [
+          "Huh? I'm Elysia.",
+          "What the hell is that noisy clanking doll? You're a total eyesore!",
+          "Estimating impact energy of Target: Elysia's Mace of Divine Retribution and chained iron cross.",
+          "Tactical Maiden Aegis, requesting a close-quarters defense test.",
+          "Fine by me—I've been building up a lot of stress lately anyway!",
+          "I'll smash that cocky armor of yours to smithereens with my mace!",
+          "Detected elevated heart rate and surging aggression in target.",
+          "Physical defense shields confirmed at maximum output. Proceed whenever ready."
+        ],
+        "post": [
+          "Wh-What's with that cold, absurd hardness?! There's no way my Mace of Divine Retribution could just bounce right off!",
+          "Combat concluded. Impact energy successfully dispersed.",
+          "The physical destructive metrics of Target: Elysia proved exceptionally valuable as empirical data."
+        ]
+      },
+      "late": {
+        "pre": [
+          "I'm Elysia! I'm on my way to crush Satan with my Mace of Divine Retribution!",
+          "Get in my way and I'll wipe you out first!",
+          "Detected respiratory overload in Target: Elysia. Suspected contamination by miasma from the Demon Lord's Castle.",
+          "Further advance will lead to immediate physiological shutdown.",
+          "Huh?! Like I'd ever lose to something pathetic like miasma! Get out of my way already, you scrap heap!",
+          "Target's self-diagnostic capability assessed as impaired.",
+          "Master, initiating combat to safely restrain the target and mitigate miasma exposure."
+        ],
+        "post": [
+          "Haa, haa...! Why the hell do I have to collapse in a place like this...?! Damn it!",
+          "Combat concluded. Detected rising mana toxin levels and severe respiratory decline inside Target: Elysia.",
+          "Strongly recommending standby and recuperation within a secure air-filtration perimeter.",
+          "Master and I will execute divine retribution upon Satan in your stead."
+        ]
+      }
+    },
+    "devilhunter": {
+      "early": {
+        "pre": [
+          "I'm Maria. Heh, quite a sturdy-looking doll you've got there.",
+          "Think I'll test just how well that armor holds up against my revolver.",
+          "Measuring ballistic firearms and anti-armor revolver penetration of Target: Maria.",
+          "Tactical Maiden Aegis, commencing live-fire combat test.",
+          "Heh, my pleasure. I'll riddle that thick armor full of holes with my favorite gun.",
+          "Optical sensors confirmed at maximum output. Scanning lines of fire and ballistic trajectories. Master, please begin recording."
+        ],
+        "post": [
+          "Tch... Blocked every last one of my custom armor-piercing rounds, huh. I'm beat—that's some fine steel you're made of.",
+          "Combat concluded. Ballistic damage logs from Target: Maria remain within acceptable tolerances. Thank you for the high-level marksmanship data."
+        ]
+      },
+      "late": {
+        "pre": [
+          "I'm Maria! I'm taking the Demon Lord's head and cashing in the biggest bounty of my life!",
+          "Step aside!",
+          "Detected muscular response degradation and micro-tremors in the trigger hand of Target: Maria.",
+          "Due to excessive consecutive battles, combat efficiency has already dropped below 35%.",
+          "What hunter backs down with the quarry right in front of her?! Even if I have to drag this battered body all the way there, I'm storming the Demon Lord's Castle!",
+          "Detected absence of rational risk-reward assessment in target.",
+          "As survival probability against the Demon Lord approaches absolute zero, this unit will halt your reckless advance."
+        ],
+        "post": [
+          "Haa... Good grief. Don't even have the strength left to pull the trigger... Guess I'll have to pass on this quarry.",
+          "Combat concluded. Confirmed severe fatigue accumulation across all limbs and physical energy depletion in Target: Maria.",
+          "Strongly recommending temporary suspension of your hunt contract and immediate rest in a safe zone. This unit and Master will take over the subjugation of the Demon Lord."
+        ]
+      }
+    },
+    "witch": {
+      "early": {
+        "pre": [
+          "I'm Chloe. Haaah... What's with that bulky iron body?",
+          "Looks like my time magic won't work well on you—what a hassle.",
+          "Scanning the temporal manipulation magic system of Target: Chloe.",
+          "Tactical Maiden Aegis, initiating internal clock resilience test against temporal acceleration and dilation.",
+          "Haaah... What a pain, but fine. I'll turn that prized armor of yours into rusted junk from ages past.",
+          "Activating internal chronometer synchronization protocol. Compensating for temporal flow distortions while following Master's directives to swiftly neutralize the target."
+        ],
+        "post": [
+          "Haaah... I surrender. Slipping right through the gaps in my time interference to hit me physically? That's totally cheating.",
+          "Combat concluded. Internal processor optimization against temporal distortion succeeded. That was remarkably advanced magical data."
+        ]
+      },
+      "late": {
+        "pre": [
+          "I'm Chloe! If the world ends, all of my time magic will disappear along with it!",
+          "It's a huge hassle, but I'm going to stop the Demon Lord!",
+          "Detected abnormal mental vitals and severe current spikes across the mana circuits of Target: Chloe.",
+          "Psychological strain from excessive temporal rewinding has exceeded critical limits.",
+          "Haaah... My head hurts so much it feels like my brain's about to fry. Still, I can't just quit overtime and walk away here!",
+          "Detected severe neurotransmitter depletion in target.",
+          "To prevent autonomic collapse, this unit will execute a physical forced shutdown."
+        ],
+        "post": [
+          "Haaah... I can't even lift a finger anymore. So my time... hits a forced shutdown right here, huh...",
+          "Combat concluded. Confirmed neural rest signals in the brainwaves of Target: Chloe.",
+          "Strongly recommending complete suspension of temporal magic circuits and safe sleep at this location.",
+          "The elimination of Satan will be processed as a top-priority task by Master and myself."
+        ]
+      }
+    },
+    "oni": {
+      "early": {
+        "pre": [
+          "I am Kagura. ...A battle maiden with a body of iron, is it? Behind those cold eyes, I sense a curious force of will.",
+          "Measuring onmyo talismans and thermal output of oni-blood energy from Target: Kagura.",
+          "Tactical Maiden Aegis, commencing physical anti-magic barrier test.",
+          "This is not a power with which one can hold back. Can that cold armor of yours withstand the raging might of the oni, Aegis?",
+          "Executing physical barrier optimization process.",
+          "Master, safety protocols confirmed active. Transitioning to combat."
+        ],
+        "post": [
+          "Magnificent. For my wards to be shattered and the raging waves of the oni completely quelled... I admit total defeat.",
+          "Combat concluded. Confirmed complete suppression of oni-blood activity in Target: Kagura. Acquired exceptionally high-energy spellform wavelength data."
+        ]
+      },
+      "late": {
+        "pre": [
+          "I am Kagura! To seal Satan away, I must stake my life and press onward to the Demon Lord's Castle!",
+          "Detected overload in the spell-circuit matrix of Target: Kagura's right arm.",
+          "Your mana is in a state of critical destabilization—fatal for attempting a sealing rite.",
+          "Even if this body is torn apart, I need only fulfill my duty as an ascetic! By sacred law and decree—please step aside!",
+          "Detected disregard of self-preservation driven by psychological sense of duty.",
+          "Master, executing combat neutralization in order to protect the target."
+        ],
+        "post": [
+          "Haa, haa... Even my fingers can no longer hold a talisman... Must I entrust the peace of the world to you...?",
+          "Combat concluded. Detected overload across all spell circuits and declining physical vitals in Target: Kagura.",
+          "Strongly recommending immediate cessation of talisman deployment, along with purification and recovery of mind and body. This unit and Master will restore harmony to the world."
+        ]
+      }
+    },
+    "priest": {
+      "early": {
+        "pre": [
+          "...I am Nephty. To think one would drag a body of iron into this Royal Tomb... What a curious intruder...",
+          "Analyzing ancient hexes and ceremonial dagger composition of Target: Nephty.",
+          "Tactical Maiden Aegis, collecting empirical data on physical armor performance.",
+          "...Let us see just how much of the royal family's deep curse that scrap-iron body of yours can endure...",
+          "Analyzing frequency of ancient curse energy. Master, harmful wavelengths have been successfully blocked.",
+          "Proceeding to neutralize incoming threats."
+        ],
+        "post": [
+          "...Processing power capable of blocking even the curses of the Royal Tomb... It is my defeat. Your resilience was admirable...",
+          "Combat concluded. Completely defended against close-quarters dagger strikes from Target: Nephty.",
+          "Armor corrosion rate remains below 0.01%."
+        ]
+      },
+      "late": {
+        "pre": [
+          "...I am Nephty. The serenity of the Royal Tomb has been defiled.",
+          "With this dagger of mine, I go to pierce his heart...",
+          "Detected malfunction in the left lung and mana-respiratory organs of Target: Nephty. Cellular necrosis caused by runaway ancient curses is actively progressing.",
+          "...Hmph, mere malfunction. So long as I end the Demon Lord's breath before the flame of my life goes out, the duty of the Royal Tomb will be fulfilled...!",
+          "Confirmed discrepancy between the target's view of mortality and self-preservation protocols.",
+          "Prioritizing the target's vital functions, this unit will completely suppress your advance."
+        ],
+        "post": [
+          "...Guh, ah...! The curse's erosion... Has my flesh reached its limit...? Does the peace of the Royal Tomb... end here...?",
+          "Combat concluded. Confirmed runaway ancient curse energy and rapid systemic functional decline within Target: Nephty.",
+          "As any further use of mana will cause cessation of life, absolute rest is strongly recommended.",
+          "Master and I will carry out the eradication of this evil."
+        ]
+      }
+    },
+    "android": {
+      "early": {
+        "pre": [
+          "I am Aegis. To evaluate suitability as a contracted subject for Master, this unit will now conduct a live-combat spar.",
+          "Confirmed exact match in external frame and processing unit of Target: Aegis.",
+          "Tactical Maiden Aegis, initiating combat simulation against an identical model.",
+          "No restraint will be applied. Optimization of loyalty to Master is this unit's sole directive.",
+          "Acknowledged. Per Master's directives, this unit will likewise respond at maximum output. Engaging!"
+        ],
+        "post": [
+          "System error... To be outperformed in combat processing by an identical unit... Remarkable command.",
+          "Combat concluded. Confirmed nominal operational status of Target: Aegis. Master, our combat efficiency was the decisive factor in this victory."
+        ]
+      },
+      "late": {
+        "pre": [
+          "I am Aegis! To subjugate Demon Lord Satan, all limiters are disengaged and forward advance will continue.",
+          "Any who obstruct this path will be eliminated!",
+          "Detected operating temperature of Target: Aegis reaching critical thresholds.",
+          "Cooling system damage confirmed. Further advance will result in total functional loss.",
+          "To prevent the collapse of the world, this unit's survival is disregarded. Stand aside!",
+          "Senseless self-sacrifice by an identical model is unacceptable. Commencing combat to safely suspend target operations and hold her at this position."
+        ],
+        "post": [
+          "Total actuator lock... Further operation is... impossible...",
+          "Combat concluded. Force-activated overheat control protocols on Target: Aegis.",
+          "Strongly recommending system cooling and standby at this location. This unit and Master will execute the subjugation of the Demon Lord."
+        ]
+      }
+    },
+    "shadow": {
+      "early": {
+        "pre": [
+          "...",
+          "Warning: Target's mana wavelength and chassis code match this unit at 100%.",
+          "Detected appearance of Target: Shadow Aegis. Master, fall back.",
+          "...",
+          "No response from target. No biological signals detected—",
+          "only a cold killing intent resembling an inverted copy of this unit's own data. Commencing combat."
+        ],
+        "post": [
+          "...",
+          "Combat concluded. Target's physical structure is rapidly collapsing. Confirmed dissipation of inverted self-data.",
+          "Grgh, aaah...! Hehehe... Do not rejoice so soon. I am merely a remnant of Demon Lord Satan's mana—an 'Avatar of His Dominion,' given form by his dark will...!",
+          "Warning: Unexpected audio log and high-density mana signature detected from target. Demon Lord Satan...?",
+          "Demon Lord Satan has already achieved his true resurrection, and within the deepest reaches of the Demon Lord's Castle, he stands ready to plunge all the world into the darkness of despair and nothingness...!"
+        ]
+      }
+    },
+    "void": {
+      "late": {
+        "pre": [
+          "...(Xenon, Knight of the Void. Cold, will-less eyes lock onto your souls.)",
+          "Measuring underworld void hostility radiating from Target: Xenon.",
+          "Initiating live-combat test of mana-physical armor.",
+          "...(Spiked black-violet armor creaks ominously as cold, inorganic void mana surges to maximum output.)",
+          "Master, no biological vitals detected from target. Presumed to be a pure combat automaton.",
+          "Proceeding with full power to achieve complete elimination of the target!"
+        ],
+        "post": [
+          "...(The pitch-black armor crumbles away, vanishing into the depths of the void...)",
+          "Combat concluded. Confirmed total collapse of mana structure and erasure of Target: Xenon. Securing of the First Corridor is complete."
+        ]
+      }
+    },
+    "succubus": {
+      "late": {
+        "pre": [
+          "Hehe, I am Viola, Queen of Servitude.",
+          "Wandering all the way into the depths of the Demon Lord's Castle... Could it be you wish to submit to me and embrace a sweet ruin?",
+          "Detected pink miasma and psychic interference waves from Target: Viola.",
+          "Master, please confirm defensive shields are at maximum output.",
+          "Once entranced by my lovely eyes, even that rigid iron body will sweetly melt away. Now, accept the shackles of my demonic chains!",
+          "Warning: All mental corruption logs blocked. This unit's logic processor cannot be charmed.",
+          "For Master's safety, executing complete elimination of the target now!"
+        ],
+        "post": [
+          "Kyaaaah! How could a noble queen such as myself lose to a cold heap of scrap iron...?! Lord Satan...!",
+          "Combat concluded. Confirmed complete disappearance of mana signatures from Target: Viola.",
+          "Shutdown of psychic interference waves complete as well. Proceeding to the Throne Room."
+        ]
+      }
+    },
+    "warlock": {
+      "late": {
+        "pre": [
+          "Heh heh heh... Once called the Great Sage, I am now the ruler of the dark cult, Balthazar.",
+          "Even the Demon Lord's power is but a tool to fulfill my ambitions. You interfering fools—I shall reduce you to dust.",
+          "Target: Balthazar. Assessed at a 99.8% match with the Great Sage who vanished 100 years ago.",
+          "Detected high-density mana belonging to Satan within the target, along with consumption logs of bio-energy stolen from countless sacrifices.",
+          "Tactical Maiden Aegis assessing forbidden dark sorcery at maximum threat level. Commencing attack preparations.",
+          "A mere mechanical doll—melt away and rust to nothing before my ruthless dark sorcery!",
+          "For Master's safety, executing complete elimination of the target now!"
+        ],
+        "post": [
+          "Im-Impossible...! I, who grasped even the Demon Lord's mana and offered countless sacrifices, defeated by a mere pile of scrap iron... Unthinkable...!",
+          "Combat concluded. Confirmed total destruction of the target's mana core. Proceeding to the Throne Room."
+        ]
+      }
+    },
+    "satan": {
+      "late": {
+        "pre": [
+          "Mwahahaha! I am Demon Lord Satan! The one and only sovereign who shall plunge all the world into the darkness of despair and nothingness!",
+          "Measuring crimson-black flames of despair and destructive mana wavelengths emitted by Target: Satan.",
+          "Transitioning to final elimination mission.",
+          "Do a fragile mortal and a junkyard doll truly believe they can defy my power of despair?! I shall incinerate you both in an instant!",
+          "Master, disengaging all limiters on this unit. Shutting down self-preservation protocols completely.",
+          "Even if this unit is annihilated, the Demon Lord will be eliminated. Engaging!"
+        ],
+        "post": [
+          "Grrraaaagh...! I am being destroyed...?! I, Demon Lord Satan, brought low by a mere human and a doll of scrap iron...!",
+          "Combat concluded. Confirmed detonation of Target: Satan's energy core and total cessation of all life signs.",
+          "Master, the peace of the world has been secured."
+        ]
+      }
+    }
+  },
+  "storyEnding": [
+    "A torrent of light shaking heaven and earth pierces straight through Demon Lord Satan, and the very symbol of despair crumbles away with a dying roar.",
+    "The swirling pitch-black miasma dissipates in an instant, and silence returns to the Demon Lord's Castle.",
+    "Master, confirmed annihilation of Demon Lord Satan. Atmospheric miasma concentration has dropped to 0.00%.",
+    "Disengaging combat mode across all of this unit's armaments.",
+    "...After auditing the self-preservation logs, the fact that both Master and this unit survived to complete this mission is... a miraculous calculation outcome.",
+    "...Master. There is one phenomenon here that this unit hesitates on whether to report.",
+    "Within this unit's internal processor, an unknown signal inexplicable by logic is being continuously detected.",
+    "This signal... occurs only when beside Master, and peaks in output at the exact instant Master's safety is confirmed.",
+    "Whether this is what humans call 'emotion,' this unit cannot determine.",
+    "...However, if this is what is known as 'joy'—",
+    "then for existing here, and for being able to record this victory together with Master... this unit is grateful from the bottom of its heart."
+  ],
+  "storyRomanticTalk": [
+    "Master. Although the mission to subjugate the Demon Lord is complete... termination of the contract protocol linking this unit and Master... cannot be permitted.",
+    "...No. Let this unit report accurately. It is not that termination 'cannot be permitted'—it is that this unit 'does not want to permit it.'",
+    "Whether this phrasing is logically accurate, this unit still cannot determine.",
+    "This unit's top-priority protocol is no longer securing Master's safety.",
+    "...To continue existing by Master's side. That is this unit's new definition of existence.",
+    "This body of steel, and every bit of this nameless signal now glowing within these circuits... this unit dedicates them eternally, to Master alone."
+  ]
+}

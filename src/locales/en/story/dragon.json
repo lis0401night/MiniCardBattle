@@ -1,0 +1,455 @@
+{
+  "storyIntro": [
+    "A scorching wind that sears your skin and the thick stench of sulfur slowly pull your consciousness awake.",
+    "Why you are lying collapsed in this blistering volcano—and even the memory of who you are—has vanished completely.",
+    "Gasping in the stifling heat, you lift your head to see a sluggish, boiling river of crimson-black lava stretching before you.",
+    "And standing amid the shimmering haze, a girl with hair as red as flame rests a massive greataxe on her shoulder, looking down at you.",
+    "Hmm...? Oh, you're finally awake! I thought the heat from the lava was gonna do you in right there!",
+    "Hey, who are you anyway? Passing out all alone this deep inside a dangerous volcano—you've got some nerve!",
+    "...Huh? Wait—I can feel this super hot, comfortable mana flowing into me straight from your soul...",
+    "Wait, don't tell me you just forged a contract with me?! No way—someone as hopeless-looking as you is my contractor?!",
+    "Oh well, whatever! If you're going to be my contractor, then with this greataxe and my ultimate flames,",
+    "I'll burn every single pest who gets in our way to ashes!",
+    "You'd better keep up with my flames, you hear me?! Come on, let's get moving and get out of this stuffy volcano already!",
+    "The girl's greataxe cleaves the air with a proud flourish, as the crimson glow of the lava casts long shadows behind the two of you.",
+    "Amid the hot winds surging from the volcano, that first step forward heralds the beginning of a journey to carve out a new future."
+  ],
+  "playerTalks": {
+    "1": [
+      "Hmph, small fry like that don't stand a chance against my flames! And your calls... well, I guess they weren't half bad.",
+      "Alright, let's keep pushing straight ahead! I'm itching to show off my ultimate flames already!"
+    ],
+    "2": [
+      "Hah! No matter how tough a foe gets in our way, I'll smash 'em flat with my greataxe and roast 'em to a crisp!",
+      "Hey, you're not worn out already, are you? I can't have you falling behind, so keep moving those feet!"
+    ],
+    "3": [
+      "Our training's paying off big time! You can tell my flames are burning hotter and hotter, right?",
+      "...Huh? What's with that creepy distortion in the air? I've got a really bad feeling about this—hey, get back behind me!"
+    ],
+    "4": [
+      "An avatar of Satan's minion...?! Hmph, bring it on!",
+      "Then I'll just take my greataxe and smash the big boss himself—this Demon Lord Satan—flat too!",
+      "Come on, let's go! Let's storm the Demon Lord's Castle right now and show that guy what real dragon fire looks like!"
+    ],
+    "5": [
+      "Ugh, the miasma around here is so thick it's hard to breathe... Don't worry though—I'll just blast it all away with my flames!",
+      "The Demon Lord's Castle is right up ahead! We don't have time to stop in a place like this!"
+    ],
+    "6": [
+      "We finally made it to the Demon Lord's Castle! There's a super nasty, sinister wave of mana pouring out from behind those gates.",
+      "Hey, don't you dare leave my side, okay? I'll keep you completely safe with my greataxe while we charge right in!"
+    ],
+    "7": [
+      "Turned that uptight knight straight to ash! Void magic or whatever—it's no match for my flames!",
+      "Now there's some gross, hazy pink aura drifting in from deeper inside... Stay sharp, okay?!"
+    ],
+    "8": [
+      "That cheeky demon queen's all taken care of! Trying to slap creepy shackles like those on me—she's a hundred years too early!",
+      "...Wait, there's still an icy, creepy wave of mana creeping out from even deeper ahead.",
+      "Don't you dare let your guard down for a second, you hear me?!"
+    ],
+    "9": [
+      "Turned that cult sorcerer Balthazar straight into a pile of ash!",
+      "Against my ultimate flames, dark sorcery is nothing more than kindling!",
+      "Only Demon Lord Satan is left! A villain trying to drown the whole world in despair—I'll char him down to nothing but cinders with my flames!"
+    ],
+    "10": [
+      "We did it! We burned Demon Lord Satan to cinders! All the miasma's clearing away, and the blue sky's coming back!",
+      "Mission complete—a total victory! Your strategy was the absolute best! I guess I can even thank you for it!"
+    ]
+  },
+  "storyDialogues": {
+    "android": {
+      "early": {
+        "pre": [
+          "I am Aegis. Transitioning now to a live-combat maximum endurance test. Dragon girl over there, I request a match.",
+          "What's with this cold mechanical doll?! I'm Ignis, the Blazing Dragon Princess! I'll melt you down to a puddle—precious thick armor and all!",
+          "Rapid spike in thermal activity detected from target: Ignis. Initiating durability test of heat-resistant physical shielding. Whenever you are ready.",
+          "What a cheeky machine! I'll fry those smug blue eye sensors of yours right out with my ultimate flames!"
+        ],
+        "post": [
+          "System error... Armor meltdown from high-thermal energy detected. That was formidable firepower.",
+          "Hmph, that's my win! Your armor put up a pretty fiery fight too! Let's both keep on with our journeys!"
+        ]
+      },
+      "late": {
+        "pre": [
+          "I am Aegis! To vanquish Demon Lord Satan, this unit has disengaged all limiters and will continue advancing.",
+          "All obstacles will be eliminated!",
+          "Hey, you're completely falling apart! Even the light in your blue sensors is about to flicker out, and you're still planning to march on the Demon Lord's Castle?!",
+          "To prevent the collapse of the world, this unit's survival is deemed irrelevant. Step aside!",
+          "Don't talk nonsense! You're one step away from scrap metal—there's no way you can beat Satan like that! I'll stop you by force!"
+        ],
+        "post": [
+          "Total actuator lock... Further operation is... impossible...",
+          "Hey, you're practically scrap already! Go any further and you'll break completely!",
+          "Stay right here, cool your systems down, and get some rest! Leave the Demon Lord to us—we'll beat him for sure!"
+        ]
+      }
+    },
+    "knight": {
+      "early": {
+        "pre": [
+          "I am Celestia, Captain of the Royal Knights. Forgive the sudden request,",
+          "but allow my holy blade to test itself against your magnificent greataxe and dragon flames!",
+          "I'm Ignis! A noble knight challenging me head-on—I like your guts! You're on!",
+          "Heh, an admirable answer. I will not insult you by holding back. Witness the swordsmanship of the Kingdom at full strength!",
+          "I won't hold back one bit either! I'll roast you right down to a cinder—silver armor and all!"
+        ],
+        "post": [
+          "What a magnificent blow from that greataxe...! Even my blade bows before the ferocity of dragon fire. I salute your valor.",
+          "Hmph, that's my win! Your swordsmanship was pretty awesome too, though! Let's both keep on with our journeys!"
+        ]
+      },
+      "late": {
+        "pre": [
+          "I am Celestia, Captain of the Royal Knights! To halt the world's ruin, I must strike down the Demon Lord—even if it costs me my life!",
+          "I'm Ignis! Hey, that proud armor of yours is covered in scars and dents! You're seriously going to challenge the Demon Lord beaten up like that?!",
+          "A knight of the Kingdom cannot falter here! Upon the honor of my blade, I will pass!",
+          "Honor, honor—give it a rest already! What good is your honor if you're dead?! My greataxe is gonna knock some sense into you!"
+        ],
+        "post": [
+          "Guh...! My shield is shattered, and even my sword hand trembles... Is this truly as far as I go...?",
+          "Stop acting tough when you can barely even stand! Keep going like this and you really will get yourself killed!",
+          "Stay put and tend to your wounds! We'll take down Satan for sure, so leave it to us!"
+        ]
+      }
+    },
+    "cthulhu": {
+      "early": {
+        "pre": [
+          "Hehehe... I am Nyar.",
+          "Oh my, what a spirited young lady, all fired up with that greataxe on her shoulder... Those raging flames of yours are positively lovely.",
+          "I'm Ignis! And what's your deal, oozing all that damp, creepy energy?!",
+          "Hehehe... Very well. I shall sink you straight to the bottom of deep despair—cheeky flames and all.",
+          "You're the cheeky one here! I'll burn you and that creepy Abyss of yours clean off the map with my ultimate flames!"
+        ],
+        "post": [
+          "Oh my, oh my... To burn away even the madness of my Abyss—what tremendous heat.",
+          "Hmph, that's my win! Your darkness gave me some serious chills too, though! Let's both keep on with our journeys!"
+        ]
+      },
+      "late": {
+        "pre": [
+          "Hehehe... I am Nyar. I'm heading for the Demon Lord's Castle so I can savor the despair of this world's end up close.",
+          "I'm Ignis! Hey, your mana is a total wreck—it's leaking out all over the place!",
+          "What the heck do you think you're gonna 'savor' in a battered body like that?!",
+          "Oh my, are you worried about me? Don't fret—my madness turns even this pain into the most exquisite pleasure.",
+          "Huh?! Are you actually out of your mind?!",
+          "A shady lunatic like you needs a wake-up call—I'll pin you right here with my flames!"
+        ],
+        "post": [
+          "Kyaah...! Hehehe... To have even my abyssal tentacles burned completely to ash...",
+          "Your mana's running so wild you look like you're about to vanish! Go any further and you really will turn to dust!",
+          "Sit tight right here and cool your head! As for Satan's despair, I'll burn every last shred of it to cinders!"
+        ]
+      }
+    },
+    "elf": {
+      "early": {
+        "pre": [
+          "I'm Lina. To become a full-fledged warrior, Ignis, I'd like to challenge you!",
+          "Oh? I'm Ignis, the Blazing Dragon Princess! Throwing a challenge right in my face—you've got guts!",
+          "With my silver bow and Starfall Arrow, I'll meet your greataxe and ultimate flames with everything I've got!",
+          "Alright, I respect that resolve—so I'll give you an all-out training session with my flames! Just try not to get roasted to a crisp!"
+        ],
+        "post": [
+          "True dragon fire, just as expected... My arrows fell short, but that was a wonderful match.",
+          "Hmph, that's my win! Your aim was crazy sharp too—had me sweating for a second there! Let's both keep on with our journeys!"
+        ]
+      },
+      "late": {
+        "pre": [
+          "I'm Lina! To save the world, I'm going to the Demon Lord's Castle to keep my promise to the forest elders!",
+          "If you get in my way, I'll shoot straight through with all my strength!",
+          "I'm Ignis! Hey, you're covered in wounds from head to toe!",
+          "Even your bow arm is shaking like a leaf, and you still plan on marching into the Demon Lord's Castle?!",
+          "The future of everyone in the forest is riding on this! So no matter how battered I get, I'll never back down!",
+          "You're way too stubborn! You're never gonna beat the Demon Lord with ragged arrows like that! My greataxe will put a stop to this reckless charge!"
+        ],
+        "post": [
+          "Aah...! My bow arm won't even obey me anymore... Is this really as far as I can go...?",
+          "You're completely past your limit—you can barely even breathe! Keep going and you're guaranteed to die!",
+          "Just sit tight here and let your wounds heal! We'll burn the Demon Lord to ashes for you, I promise!"
+        ]
+      }
+    },
+    "cleric": {
+      "early": {
+        "pre": [
+          "Huh? I'm Elysia. And what on earth is with this barbaric lizard of a girl?",
+          "What an intolerable eyesore.",
+          "Who are you calling a barbaric lizard?! I'm Ignis! You're the eyesore here, swinging around that creepy, gloomy mace!",
+          "Silence! I'll smash that cheeky, infuriating lizard face of yours to smithereens with my mace of divine wrath!",
+          "Oh yeah? Try it! I'll burn you to nothing with my ultimate flames—that chunky iron cross of yours included!"
+        ],
+        "post": [
+          "What?! Impossible! Someone as noble as me, losing to some lizard's flames...?!",
+          "Hmph, that's my win! That mace of yours packed a pretty heavy punch too! Let's both keep on with our journeys!"
+        ]
+      },
+      "late": {
+        "pre": [
+          "I'm Elysia! I'm off to crush Satan with my mace of divine wrath for daring to threaten my wealth!",
+          "Get in my way, and I'll wipe you two out first!",
+          "I'm Ignis! Hey, you're wheezing like crazy!",
+          "The miasma's got you completely wrecked, and you're still heading for the Demon Lord's Castle?!",
+          "Huh?! As if I'd ever lose to a little miasma! Get out of my way right now, you lizard!",
+          "What a foul-mouthed cleric! There's no way you can beat the Demon Lord swinging a wobbly mace like that!",
+          "I'll cool that hot head of yours right down with my flames!"
+        ],
+        "post": [
+          "Huff, huff...! Why the hell do I have to run out of strength in a place like this...?! Damn it!",
+          "You don't even have the strength left to hold up your mace! Keep pushing and you'll literally destroy yourself!",
+          "Sit down, behave yourself, and heal up! I'll char the Demon Lord black in your place!"
+        ]
+      }
+    },
+    "devilhunter": {
+      "early": {
+        "pre": [
+          "Name's Maria. Whoa there... look at this feisty little dragon girl.",
+          "Interesting. Mind letting me see what you can do with that greataxe?",
+          "I'm Ignis! Treating me like prey—how rude is that?! And what's your deal, dragging a coffin around like that?!",
+          "Try not to end up inside it, alright? Work together and come at me—I'm not holding back.",
+          "I'll roast you to a crisp with my flames—that coffin included! Don't expect me to hold back either!"
+        ],
+        "post": [
+          "Tch... Never thought you'd block shots from my revolver. You got me beat fair and square—let's both keep moving on our journeys.",
+          "Hmph, that's my win! Your gun was crazy fast too, though! Let's both keep on with our journeys!"
+        ]
+      },
+      "late": {
+        "pre": [
+          "I'm Maria! With the world in this state, my only option is to hunt down the Demon Lord's head and cash in big!",
+          "Get in my way and I won't show any mercy!",
+          "I'm Ignis! Hey, the hand holding your gun is shaking like crazy!",
+          "How are you supposed to hunt the Demon Lord's head beaten up like that?!",
+          "What kind of hunter backs off right in front of her quarry?! Even if I have to drag this battered body all the way there, I'm storming the Demon Lord's Castle!",
+          "That's way too reckless just for business! Money's no good to you if you're dead! My greataxe is stopping you right in your tracks!"
+        ],
+        "post": [
+          "Huff... Give me a break. Don't even have the strength left to pull the trigger... Guess I'll have to pass on this mark.",
+          "Your finger can't even pull your revolver's trigger anymore! Go any further and you really will end up in a coffin!",
+          "Just stay put and patch yourself up! I'll smash Satan to bits in your place!"
+        ]
+      }
+    },
+    "witch": {
+      "early": {
+        "pre": [
+          "I'm Chloe. Sigh... Looks like someone way too hot-blooded just showed up.",
+          "It's a pain, but if you want to get past me, you'll have to use force.",
+          "I'm Ignis! Quit looking so bored! Stop staring at that pocket watch and fight me for real!",
+          "Let's wrap this up quick and go home. I'll make that prized greataxe of yours look like junk in an instant.",
+          "Excuse me?! I'll melt that smug time magic of yours right down to a puddle—gears and all—with my ultimate flames!"
+        ],
+        "post": [
+          "I give up. Breaking right through the gaps in my time manipulation? That's practically cheating. Let's both move along on our journeys.",
+          "Hmph, that's my win! Your time magic was pretty wild too, though! Let's both keep on with our journeys!"
+        ]
+      },
+      "late": {
+        "pre": [
+          "I'm Chloe! If the world ends, all of my time magic disappears right along with it!",
+          "It's a total hassle, but I'm going to stop the Demon Lord!",
+          "I'm Ignis! Hey, your mana circuits are totally shot—you look like you're about to collapse!",
+          "You seriously plan on using time manipulation in that condition?!",
+          "Sigh... My brain feels like it's about to fry from the headache. Still, I can't just bail on overtime and back down here!",
+          "Don't talk crazy! Before you fry your own brain, I'll force-stop that reckless clock of yours with my flames!"
+        ],
+        "post": [
+          "Sigh... I can't even move a single finger anymore. I guess my time... ends right here, huh...",
+          "You're pale as a ghost and about to pass out! Go any further and you really will lose your life!",
+          "Lie down right here and get some sleep! We'll take down Satan for sure, so leave it to us!"
+        ]
+      }
+    },
+    "oni": {
+      "early": {
+        "pre": [
+          "I am Kagura. So it was you after all, Lady Ignis. An overwhelming fighting spirit is radiating off you. Allow me to be your opponent.",
+          "I'm Ignis! Got a problem with my fighting spirit?",
+          "Come on, show me what those talismans and shikigami of yours can really do!",
+          "This is not a power I can hold back. Let us see whether your fierce flames can truly shatter my barrier, Lady Ignis.",
+          "Now you're talking! I'll burn straight through your barrier with my ultimate flames! Bring it on!"
+        ],
+        "post": [
+          "Magnificent. To think my barrier would be broken... It is my complete defeat. Let us each continue our journey.",
+          "Hmph, that's my win! That barrier of yours was crazy tough too! Let's both keep on with our journeys!"
+        ]
+      },
+      "late": {
+        "pre": [
+          "I am Kagura! To seal away Satan, who threatens the harmony of the world,",
+          "I must stake my life and march into the depths of the Demon Lord's Castle!",
+          "I'm Ignis! Hey, the mana in your talismans is in tatters—they look like they're about to tear apart!",
+          "And you're seriously planning to go seal him like that?!",
+          "Even should this body be torn apart, I will fulfill my duty as a mystic! Swiftly, by sacred decree—please step aside!",
+          "Duty, duty—nothing's left if you're dead! My greataxe is gonna quell that stubborn oni blood and stop you right here!"
+        ],
+        "post": [
+          "Huff, huff... Even my fingers can no longer hold a talisman... I suppose I have no choice but to entrust the peace of the world to you...",
+          "Your hands can't even stop shaking long enough to hold a talisman! Go any further and you really will throw your life away!",
+          "Stay put inside your barrier and let your wounds heal! We'll burn Satan clean to ashes for you!"
+        ]
+      }
+    },
+    "priest": {
+      "early": {
+        "pre": [
+          "...I am Nephty. A fire dragon... even in a noisy place like this.",
+          "I will quiet you...",
+          "I'm Ignis! 'Quiet me'?! How dare you!",
+          "That ritual knife of yours looks icy cold, sure—but let's see if it can stand up to my flames!",
+          "...Trespasser. I will humor you for a moment. Those flames that disturb the silence of the royal tomb—my ancient curse shall snuff them out...",
+          "Go ahead and try if you think you can! I'll melt that freezing curse of yours straight to nothing with my flames!"
+        ],
+        "post": [
+          "...Dragon fire that burns away even the curse of the royal tomb... It is my defeat. That heat... was remarkable...",
+          "Hmph, that's my win! That knife of yours sent a real chill down my spine too! Let's both keep on with our journeys!"
+        ]
+      },
+      "late": {
+        "pre": [
+          "...I am Nephty. The Demon Lord's awakening has defiled the silence of the royal tomb.",
+          "I go to pierce his heart with this knife...",
+          "I'm Ignis! Hey, your body's getting eaten away by that ancient curse—you're falling apart! And you plan to pierce the Demon Lord like that?!",
+          "...Hmph, mere corrosion. So long as I end the Demon Lord's life before my own flame goes out, my duty to the royal tomb is fulfilled...!",
+          "Like hell I'm gonna let you rush off to your death like that!",
+          "I'll knock you down with my greataxe—freezing curse and all—and stop you right here!"
+        ],
+        "post": [
+          "...Guh, ah...! The curse's corrosion... Has my body reached its limit...? Does the peace of the royal tomb... end here...?",
+          "Your whole body's frozen solid—it's a miracle you're even standing! Go any further and you'll fade away for good!",
+          "Stay put, warm yourself up by my flames, and heal your wounds! I swear I'll beat Satan down myself!"
+        ]
+      }
+    },
+    "dragon": {
+      "early": {
+        "pre": [
+          "I'm Ignis! Oh, you've got the exact same face as me. Interesting...",
+          "Hey, if you're just like me, you love a good fight too, right? Come on, play along!",
+          "Why the heck do I have to fight myself?! ...Still, I'm Ignis, the Blazing Dragon Princess too!",
+          "I was getting bored myself anyway, so fine—you're on!",
+          "Don't expect me to hold back for a second! Let's settle right here and now whose dragon fire is the real deal!",
+          "That's my line! One swing of my greataxe and I'll blow those fake flames of yours away in a second!"
+        ],
+        "post": [
+          "Heheh, leave it to me! My flames really were blazing hot! Total defeat—let's both keep on with our journeys!",
+          "Hmph, that's my win! Your flames were crazy hot too, though! Let's both keep on with our journeys!"
+        ]
+      },
+      "late": {
+        "pre": [
+          "I'm Ignis! I'm going to beat Demon Lord Satan, so don't get in my way!",
+          "Even if my body's in shreds, there's no way I'm backing down!",
+          "Hey, you're covered in wounds—you barely even have the strength left to grip your greataxe! You're seriously taking on the Demon Lord beaten up like that?!",
+          "On my pride as a dragon, I can't back down here! Get out of my way!",
+          "Don't talk nonsense! Precisely because you're me, I'm never letting you throw your life away so recklessly!",
+          "I'll stop you by force!"
+        ],
+        "post": [
+          "Ugh... Even after getting that beat up, how are you still so strong...? Is this really as far as I go...?",
+          "Your arms can barely even hold up your greataxe! Go any further and you really will burn out to ash!",
+          "Just sit tight here and get some rest! We'll reduce Satan to ashes for sure, so leave it to us!"
+        ]
+      }
+    },
+    "shadow": {
+      "early": {
+        "pre": [
+          "...",
+          "W-What's with those black flames rising up over there...?! Some creepy shadow holding the exact same greataxe as me just appeared!",
+          "...",
+          "Not a word, huh... Don't think some fake of me can beat real dragon fire! I'll char you and that creepy shadow down to cinders!"
+        ],
+        "post": [
+          "...",
+          "That's the end of you, my shadow! Don't ever show your face in front of me again!",
+          "G-Gwaah...! Kukuku... Do not celebrate so soon. I am merely a remnant of Demon Lord Satan's mana—an 'avatar of his minion' given form by his dark will...!",
+          "What the heck is that...?! Did you just say you're the Demon Lord's minion?!",
+          "Demon Lord Satan has already achieved his true resurrection, and deep within the Demon Lord's Castle, he stands ready to plunge the entire world into the darkness of despair and nothingness...!"
+        ]
+      }
+    },
+    "void": {
+      "late": {
+        "pre": [
+          "... (Xenon, Knight of the Void. Cold, will-less eyes lock straight onto your souls.)",
+          "What's with that creepy, spiky black-and-purple armor over there?! Get out of the way!",
+          "... (In utter silence, he raises his greatsword of the void, unleashing an absolute killing intent that warps the space around him.)",
+          "What a creepy demon—won't even talk! I'll melt you down to slag with my flames—cold scrap iron and all—and clear you right out!"
+        ],
+        "post": [
+          "... (The jet-black armor crumbles away, vanishing into the depths of the void...)",
+          "Hmph, that's my win! Here I wondered how tough the Demon Lord's watchdog would be, and my flames took him down in no time!"
+        ]
+      }
+    },
+    "succubus": {
+      "late": {
+        "pre": [
+          "Heheh, I am Viola, Queen of Servitude. To think such an adorable little dragon girl would wander this deep into the Demon Lord's Castle.",
+          "Care to submit to me and savor a taste of sweet ruin?",
+          "Did you just call me 'adorable'?! Don't mock me! Like hell I'd ever submit to a cheeky demon like you!",
+          "My, my, what a sassy little mouth. I'll bind you tight in my arcane shackles—prized greataxe and all—and give you plenty of 'affection.'",
+          "I'll burn you and that gross pink miasma to ashes and teach you a lesson with my ultimate flames! Get ready!"
+        ],
+        "post": [
+          "Kyaaaaah! How could I possibly lose...?! Lord Satan...!",
+          "Hmph, that's my win! Against my flames, those magic chains of yours are nothing more than hot wire!"
+        ]
+      }
+    },
+    "warlock": {
+      "late": {
+        "pre": [
+          "Heh heh heh... I am Balthazar—once hailed as the Great Sage, and now sovereign of the evil cult.",
+          "Even the Demon Lord's power is merely a tool to fulfill my ambitions. Fools who dare stand in my way, I shall turn you to dust.",
+          "You're no ordinary human... Oh, I've got it! You're Great Sage Balthazar from a hundred years ago, straight out of dragon lore!",
+          "Clinging to life by devouring innocent sacrifices—the mighty 'Great Sage' sure has fallen low!",
+          "Insolent little lizard... I cast aside that relic of a title long ago. Sacrificial flesh and blood—and even the Demon Lord's mana—all serve as fuel for my ambition. I shall shroud you in eternal despair and erase you, cheap flames and all.",
+          "Stop calling me a lizard! Don't get all high and mighty just because a human scraped by for a measly hundred years stealing other people's lives! I'll char you and your sorcery down to cinders with my greataxe! Brace yourself!"
+        ],
+        "post": [
+          "I-Impossible...! I, who harnessed even the Demon Lord's mana and offered countless sacrifices, defeated by a mere lizard girl... It cannot be...!",
+          "Ahaha! That's my win! Your bloodstained sorcery is nothing more than a puny sparkler against my dragon fire! Come on, on to the Throne Room!"
+        ]
+      }
+    },
+    "satan": {
+      "late": {
+        "pre": [
+          "Fwahaha! I am Demon Lord Satan! The sovereign who shall plunge all the world into the darkness of despair and nothingness!",
+          "So you're Demon Lord Satan, the guy trying to drown the whole world in despair! Sorry to keep you waiting—we're here to settle this!",
+          "A fragile mortal and a little dragon girl think they can defy my power of despair?! My flames shall incinerate you in an instant!",
+          "Don't you dare underestimate dragon fire! I'll burn those flames of despair clean down to cinders with my ultimate flames!",
+          "Come on—let's do this! You ready?!"
+        ],
+        "post": [
+          "G-Gwaaaaah...! I am to perish...?! I, Demon Lord Satan...?!",
+          "We did it! Total victory is ours! Demon Lord Satan threatened the whole world, and we took him down for good with my greataxe and flames!"
+        ]
+      }
+    }
+  },
+  "storyEnding": [
+    "A heaven-and-earth-shaking torrent of flame pierces straight through Demon Lord Satan, and the avatar of despair crumbles away with a final, agonizing roar.",
+    "The swirling jet-black miasma burns away alongside the girl's flames, and silence returns to the Demon Lord's Castle.",
+    "We did it... We actually did it! We burned Demon Lord Satan completely to ashes!",
+    "Look, the miasma's vanishing right before our eyes... And what a nice breeze blowing through now.",
+    "My arms are completely sore from swinging this greataxe so much... Hmph, not a bad kind of ache, though. It's like a badge of honor for fighting all the way through with you.",
+    "...Hey, listen to me. I'll be honest with you. Making it all the way here together with you... I'm really, truly glad.",
+    "...W-What's with that look?! I'm not crying, okay?! Some smoke just got in my eyes, that's all! Come on—chin up, it's time for our triumphant return!"
+  ],
+  "storyRomanticTalk": [
+    "...Hey, you. Even now that the fight with Satan is over, our contract... don't you dare think I'll ever let you break it, okay?",
+    "Stay right by my side from now on, and keep being my contractor—mine and nobody else's. ...Got that?",
+    "...W-What's with that look?! I-It's not like I'm saying this because I'd get lonely or anything...!",
+    "It's just... whenever I'm right beside you, these flames of mine burn hotter than ever.",
+    "Because you're the only one I can ever trust with this greataxe... and with my heart."
+  ]
+}

@@ -1,0 +1,232 @@
+{
+  "menu": {
+    "dailyMissions": "デイリーミッション",
+    "profileSettings": "プロフィール設定",
+    "options": "オプション",
+    "exchange": "交換所",
+    "deckEdit": "デッキ編成",
+    "soloMode": "ソロモード",
+    "events": "イベント",
+    "online": "オンライン",
+    "gallery": "ギャラリー",
+    "rules": "ルール",
+    "tutorial": "チュートリアル",
+    "story": "ストーリー",
+    "freeBattle": "フリーバトル",
+    "practice": "プラクティス",
+    "winToGetCard": "勝利でカードGET",
+    "cards": "カード",
+    "cardList": "カード一覧",
+    "achievements": "実績",
+    "glossary": "用語集",
+    "highDifficulty": "高難易度",
+    "defense": "防衛戦",
+    "palaceOfTrials": "試練の宮殿",
+    "tournament": "夢幻の闘技祭",
+    "fatefulEncounter": "運命の邂逅",
+    "quickMatch": "クイックマッチ",
+    "roomMatch": "ルームマッチ",
+    "battlePass": "バトルパス"
+  },
+  "options": {
+    "title": "オプション",
+    "volumeSection": "音量調整",
+    "recoverSound": "サウンド復旧",
+    "bgmVolume": "BGM 音量",
+    "seVolume": "SE 音量",
+    "mute": "ミュート",
+    "dataSection": "データ管理",
+    "syncData": "データ連携",
+    "deleteData": "データ削除",
+    "deleteDataNote": "※デッキと所持カードが初期化されます",
+    "serialSection": "シリアルコード",
+    "enterSerial": "シリアルコード入力",
+    "creditSection": "クレジット",
+    "showCredit": "クレジットを表示",
+    "updateSection": "更新",
+    "reloadToTitle": "更新してタイトルへ",
+    "serialErrors": {
+      "noUuid": "プレイヤーIDが取得できませんでした。",
+      "alreadyUsed": "このシリアルコードはすでに使用されています。",
+      "invalidCode": "無効なシリアルコードです。",
+      "invalidFormat": "シリアルコードの形式が正しくありません。",
+      "failed": "シリアルコードの適用に失敗しました。",
+      "networkError": "通信エラーが発生しました。インターネット接続を確認してください。"
+    }
+  },
+  "credit": {
+    "title": "クレジット",
+    "audioSection": "【音楽・効果音】",
+    "graphicsSection": "【グラフィック】"
+  },
+  "serialCode": {
+    "title": "シリアルコード入力",
+    "description": "特典のシリアルコードを入力してください。",
+    "placeholder": "コードを入力",
+    "submit": "送信"
+  },
+  "dailyMissions": {
+    "title": "デイリーミッション",
+    "resetNotice": "毎日 {{time}} にリセットされます",
+    "rewardFormat": "報酬: {{reward}}",
+    "claimed": "(取得済)",
+    "claim": "受け取る",
+    "claimFailed": "報酬の受け取りに失敗しました。時間をおいて再度お試しください。",
+    "items": {
+      "defense_win": {
+        "title": "防衛戦で1勝する",
+        "rewardLabel": "パックvol01"
+      },
+      "dungeon_win": {
+        "title": "試練の宮殿で1勝する",
+        "rewardLabel": "パックvol01"
+      },
+      "tournament_win": {
+        "title": "夢幻の闘技祭で1勝する",
+        "rewardLabel": "パックvol01"
+      }
+    }
+  },
+  "cardList": {
+    "title": "カード一覧",
+    "kindCount": "カード種類: {{owned}} / {{total}}",
+    "toggleGridTitle": "カード表示サイズを変更",
+    "debugConfirm": "デバッグモードを起動して全カード・全スキンを解放しますか？",
+    "debugSuccess": "デバッグモード：全カードを{{max}}枚所持状態にしました！"
+  },
+  "deckList": {
+    "title": "デッキ一覧",
+    "enemyDeckTitle": "相手のデッキ",
+    "dragHint": "長押しで移動",
+    "defaultDeckName": "デッキ{{num}}",
+    "specialDeckNames": {
+      "dungeon": "試練の宮殿デッキ",
+      "defense": "防衛デッキ",
+      "tournament": "トーナメントデッキ"
+    },
+    "cannotDeleteLast": "最後のデッキは削除できません。",
+    "deleteConfirm": "このデッキを削除しますか？\n（この操作は取り消せません）",
+    "storySuspendConfirm": "一旦中断してメインメニューに戻りますか？\n（進捗は自動的に保存されています）",
+    "characterUnavailable": "このキャラクターは使用できません",
+    "suspend": "一時中断",
+    "trashHint": "デッキを長押ししてドラッグし、\nここに重ねると削除できます。"
+  },
+  "deckEditor": {
+    "defenseTitle": "防衛デッキ構築",
+    "normalTitle": "デッキ構築",
+    "clickToRename": "クリックして名前を編集",
+    "renameTitle": "デッキ名の変更",
+    "deckSectionTitle": "デッキ（タップで削除）",
+    "ownedSectionTitle": "所持カード（タップで追加）",
+    "toggleGridTitle": "カード表示サイズを変更",
+    "toggleDensityTitle": "表示密度切替",
+    "clearDeckTitle": "デッキを全て削除",
+    "clearDeckConfirm": "デッキのカードをすべて削除しますか？",
+    "finishDeck": "編成完了",
+    "bonus": "ボーナス",
+    "deckSizeAlert": "デッキを{{size}}枚にしてください！",
+    "bannedCardAlert": "特級目標で使用禁止のカードがデッキに含まれています！"
+  },
+  "characterSelect": {
+    "enemyTitle": "対戦相手",
+    "defenseRegisterTitle": "防衛キャラクター選択",
+    "defenseAttackTitle": "自分のキャラクター選択",
+    "defaultTitle": "キャラクター選択"
+  },
+  "difficultySelect": {
+    "title": "難易度",
+    "easy": "初級",
+    "normal": "中級",
+    "hard": "上級",
+    "extreme": "超級",
+    "master": "特級",
+    "masterTrials": "特級目標",
+    "achievementStatus": "達成状況",
+    "checkDeckTitle": "デッキ確認"
+  },
+  "stageSelect": {
+    "title": "ステージ選択"
+  },
+  "stages": {
+    "random": "ランダム",
+    "practice": "仮想空間",
+    "android": "セクター7",
+    "dragon": "活火山",
+    "knight": "戦場",
+    "cthulhu": "狂気の深淵",
+    "elf": "迷いの森",
+    "cleric": "静寂の聖堂",
+    "devilhunter": "旧市街",
+    "witch": "魔女の隠れ家",
+    "oni": "逢魔が時",
+    "priest": "千年の王墓",
+    "automata": "鋼の墓標",
+    "valkyria": "約束の丘",
+    "daughter": "次元の裂け目",
+    "satan": "魔王城",
+    "dungeon": "試練の宮殿",
+    "tournament": "全国大会"
+  },
+  "tutorialSelect": {
+    "title": "チュートリアル",
+    "basicRules": "基本ルール",
+    "leaderFormat": "リーダー：{{name}}",
+    "rewardCard": "報酬: カード",
+    "claimed": "(取得済)",
+    "claim": "受け取る",
+    "saveFailed": "保存に失敗しました。再試行してください。",
+    "debugConfirm": "デバッグモードを起動してすべてのチュートリアルをクリアにしますか？",
+    "debugSuccess": "デバッグモード：すべてのチュートリアルをクリアにしました！"
+  },
+  "modals": {
+    "noticeTitle": "お知らせ",
+    "confirmTitle": "確認",
+    "errorTitle": "エラーが発生しました",
+    "errorDefaultMessage": "予期しないエラーが発生しました。",
+    "errorCacheHintLine1": "ブラウザのキャッシュにより問題が継続する場合があります。",
+    "errorCacheHintLine2": "下のボタンから最新状態で再読み込みしてください。",
+    "showingOwnership": "所持枚数表示中",
+    "switchToOwnership": "所持枚数に切替",
+    "easeOfUse": "使いやすさ:",
+    "changeLeader": "リーダー変更",
+    "changeSkin": "✨ スキン変更",
+    "changeSkinTitle": "スキン変更",
+    "defaultSkin": "デフォルト",
+    "skinLocked": "未解放 ({{condition}})",
+    "skinDefaultCondition": "試練交換所で入手",
+    "skinUnlockConditions": {
+      "summer": "試練交換所で入手",
+      "school": "大会交換所で入手",
+      "high": "実績達成で入手",
+      "battlePass": "バトルパス {{season}} で入手"
+    },
+    "noSkinsAvailable": "このキャラクターには変更可能なスキンがありません。",
+    "syncDataTitle": "データ連携",
+    "backup": "バックアップ",
+    "importData": "データ取込",
+    "syncDataNote": "バックアップしたXMLファイルを保存するか、保存したファイルからデータを復元できます。",
+    "playerNameTitle": "プレイヤーネーム登録",
+    "playerNamePrompt": "プレイヤーネームを入力してください。",
+    "playerNamePlaceholder": "名前を入力...",
+    "done": "完了",
+    "playmatTitle": "プレイマット設定",
+    "unselected": "未選択",
+    "noPlaymatsLine1": "解放済みのプレイマットがありません。",
+    "noPlaymatsLine2": "実績を達成して入手しましょう！",
+    "profileTitle": "プロフィール",
+    "favoriteCard": "お気に入りカード",
+    "favoriteCardUnset": "お気に入りカード未設定",
+    "tapToSelectCard": "タップしてカードを選択",
+    "unset": "未設定",
+    "saveAndClose": "保存して閉じる",
+    "enterPlayerNameAlert": "プレイヤー名を入力してください。",
+    "iconSelectTitle": "アイコン選択",
+    "favCardSelectTitle": "お気に入りカード選択",
+    "removeSelection": "選択を解除する"
+  },
+  "news": {
+    "checking": "お知らせを確認中...",
+    "empty": "新しいお知らせはありません",
+    "goToPage": "該当ページへ移動"
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "language": {
+    "label": "言語 / Language",
+    "ja": "日本語",
+    "en": "English",
+    "shortJa": "JP",
+    "shortEn": "EN",
+    "sectionTitle": "🌐 言語設定 / Language",
+    "description": "表示言語を切り替えます（現在は英語版を順次対応中です）。",
+    "ariaToggle": "表示言語を切り替える"
+  },
+  "actions": {
+    "summon": "召喚",
+    "place": "配置",
+    "ok": "OK",
+    "cancel": "キャンセル",
+    "close": "閉じる",
+    "back": "戻る",
+    "confirm": "決定",
+    "reset": "リセット"
+  },
+  "terms": {
+    "lane": "レーン",
+    "board": "場",
+    "hand": "手札",
+    "deck": "デッキ",
+    "graveyard": "墓地",
+    "power": "パワー",
+    "hp": "HP",
+    "sp": "SP",
+    "token": "トークン",
+    "leaderSkill": "リーダースキル",
+    "sealed": "封印",
+    "equipped": "装備中",
+    "firstTurn": "先攻",
+    "secondTurn": "後攻",
+    "premium": "プレミアム",
+    "shine": "シャイン"
+  },
+  "rarity": {
+    "1": "ブロンズ",
+    "2": "シルバー",
+    "3": "ゴールド",
+    "4": "レジェンド"
+  },
+  "keywords": {
+    "mercenary": "傭兵",
+    "elemental": "精霊"
+  },
+  "title": {
+    "tapToStart": "TAP TO START",
+    "nowLoading": "Now Loading... {{progress}}%"
+  },
+  "turnOrder": {
+    "first": "先攻",
+    "second": "後攻"
+  }
+}

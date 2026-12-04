@@ -1,0 +1,112 @@
+{
+  "preBattleLine": "Sigh... Didn't we just fight a minute ago? I'll wrap this up quick.",
+  "mirrorIntro": "Me from another timeline? ...Honestly, even dealing with you is a hassle.",
+  "dialogue": {
+    "intro": {
+      "android": "A weapon from the future? Well, nothing really surprises me anymore.",
+      "dragon": "Dragon heat... I feel like I ran into this exact same mess the last time I got flung through time.",
+      "knight": "Such an overbearing sense of justice. The knight I met last time was just like that too.",
+      "cthulhu": "Ugh... Slimy, eldritch stuff like that is the biggest pain of all.",
+      "elf": "Forest mana... I remember smelling this scent in a previous timeline too.",
+      "cleric": "How shady. Sorry, I don't buy into that sort of thing.",
+      "devilhunter": "That coffin... You're not seriously planning to stuff me in there, are you?",
+      "satan": "...Once this is over, I'm taking a long nap. Let's go, Senpai.",
+      "oni": "You really think paper talismans can stop time? Sigh... What a hassle.",
+      "priest": "Living on with a thousand years frozen in place... In a way, you're a lot like me.",
+      "automata": "A doll who's troublesome in a totally different way from that other one... Sigh.",
+      "default": "What a drag, but I'll play along. Help out a little too, okay, Senpai?",
+      "void": "A knight who doesn't say a word? Opponents you can't communicate with are the worst hassle. I'll keep this brief.",
+      "succubus": "Queen of the succubi? Personally, I think powers that bewitch people are a huge waste of energy.",
+      "warlock": "Balthazar... The Great Sage from a century ago in the Grand Archive's chronicles. Warping time and devouring others' lives is a grave crime!",
+      "valkyria": "A heavenly valkyrie? One bizarre character after another just keeps showing up... Sigh, what a bother.",
+      "knight_assassin": "Whoa, don't just stand behind me without making a sound...! Guild contract or whatever, popping up out of nowhere is bad for my heart!",
+      "cleric_empress": "The High Pontiff of the Central Church...? Somehow I'm picking up huge 'I just want to go home and sleep' vibes from you. I can relate.",
+      "daughter": "Ugh, the type who slices straight through space to travel...? That creates way more spacetime repair work for me, so could you please not?"
+    },
+    "win": {
+      "android": "There, one pile of scrap. Senpai, please handle the cleanup.",
+      "dragon": "I hate the heat. Didn't I tell you that already?",
+      "knight": "No matter how sturdy you are, there's nothing you can do once time stops.",
+      "cthulhu": "Aw man, my uniform got dirty. This is the worst.",
+      "elf": "Searching for memories? Digging up the past is just exhausting.",
+      "cleric": "Guess even a god's power can't stop time.",
+      "devilhunter": "Please put dangerous things like that away.",
+      "satan": "Even the Demon Lord isn't that big of a deal.",
+      "oni": "I skipped time right before you could seal me. Good work today.",
+      "priest": "A bygone era never returns. You should let yourself drift with the flow of time too.",
+      "automata": "And—stopped. Fix yourself on your own time. Let's head home, Senpai.",
+      "default": "See, told you it was a waste of time. Let's go home, Senpai.",
+      "void": "Glad things quieted down. Now then, Senpai, let's head back.",
+      "succubus": "Even charm magic means nothing once I stop time.",
+      "warlock": "Your wicked time distortion and longevity sorcery end here. Your time is completely frozen by my magic!",
+      "valkyria": "Divine envoy or not, everyone's the same when time stops. Let's head home, Senpai.",
+      "knight_assassin": "Phew, close call... If I hadn't rewound time, my throat would've been slit. Let's go home, Senpai.",
+      "cleric_empress": "Good work today. Why not use losing as an excuse to skip your duties? Let's head home, Senpai.",
+      "daughter": "No problem as long as I stop time before you tear a rift. ...Sigh, what a tedious cleanup. Let's go home, Senpai."
+    },
+    "lose": {
+      "android": "Out-calculated by a machine... Today really is unlucky.",
+      "dragon": "Hot! ...Forget it, I'm going back to my original timeline!",
+      "knight": "Hey, that sword hurts way too much...!",
+      "cthulhu": "Guh, my causality is... being twisted...?!",
+      "elf": "From where...? I didn't even have time to dodge...",
+      "cleric": "Wait, it wasn't a scam...? My head hurts...",
+      "devilhunter": "Her bullets... caught up to my time stop...?!",
+      "satan": "Your power's completely different from before...?! Senpai, run!",
+      "oni": "Sealing space along with time itself...?! Senpai, nobody told me about this...!",
+      "priest": "A curse steeped in millennia... Even my time manipulation is getting swept away...?!",
+      "automata": "Time stop doesn't work on a machine...? That wasn't in my calculations...",
+      "default": "...Unexpected temporal interference. I'm calling it a day and going home.",
+      "void": "Time itself is... being swallowed by the void...?! Senpai, this is bad...!",
+      "succubus": "My thoughts are... falling under subjugation...?! Senpai, wake me up...!",
+      "warlock": "The flow of time is... being reversed by his dark sorcery...?! Senpai, help...!",
+      "valkyria": "Those crimson flames... Still burning even in frozen time... Totally off the charts... Senpai, we're retreating...!",
+      "knight_assassin": "Eek?! She closed in before I could even begin chanting... Senpai, save me...!",
+      "cleric_empress": "Magic that governs the very orbits of the stars... Even my temporal interference can't overturn it...",
+      "daughter": "Forcing open the boundary of stopped time with a scythe... That's way too absurd, Senpai...!"
+    },
+    "damage": {
+      "small": ["Ugh...", "How annoying..."],
+      "big": ["Hey, that hurts...", "I'm going to get seriously mad, okay?"]
+    },
+    "skill": "Sigh... Messing with causality is so exhausting..."
+  },
+  "skins": {
+    "summer": {
+      "dialogue": {
+        "intro": "Sigh... I told you I hate the heat, so why am I stuck in a swimsuit? Just let me go home already.",
+        "win": "All done? Great, then let me hurry back to an air-conditioned room.",
+        "lose": "It's hot, I'm tired, this is the worst. I'm going home!",
+        "damage": {
+          "small": ["Ugh...", "It's hot and it hurts..."],
+          "big": ["Ow!", "This is the worst!"]
+        },
+        "skill": "I wish I could freeze the sun in time! Ugh, just get blown away already!!"
+      }
+    },
+    "school": {
+      "dialogue": {
+        "intro": "Sigh... I told you fighting is a hassle, so why do I have to do it? I'll finish this quick.",
+        "win": "All done? Great, then let me hurry back to an air-conditioned room.",
+        "lose": "It hurts, I'm tired, this is the worst. I'm going home!",
+        "damage": {
+          "small": ["Ow...", "What a drag..."],
+          "big": ["Ugh...", "I've had enough..."]
+        },
+        "skill": "I just want to finish up and go home! Ugh, get blown away already!!"
+      }
+    },
+    "witch_high": {
+      "dialogue": {
+        "intro": "The flow of time rests in the palm of my hand. ...Now then, I'll humor you for a bit.",
+        "win": "Hehe, don't underestimate magic from the future.",
+        "lose": "To think you could push me this far... I should've gotten a bit more serious.",
+        "damage": {
+          "small": ["Hehe...", "Not quite enough."],
+          "big": ["Guh...!", "I'm going to get seriously mad, okay?"]
+        },
+        "skill": "I'll reconstruct the world. Let's redo everything from scratch."
+      }
+    }
+  }
+}

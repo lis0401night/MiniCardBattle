@@ -1,0 +1,58 @@
+{
+  "language": {
+    "label": "Language / 言語",
+    "ja": "日本語",
+    "en": "English",
+    "shortJa": "JP",
+    "shortEn": "EN",
+    "sectionTitle": "🌐 Language / 言語設定",
+    "description": "Switch the display language (English localization is being rolled out in phases).",
+    "ariaToggle": "Switch display language"
+  },
+  "actions": {
+    "summon": "Summon",
+    "place": "Place",
+    "ok": "OK",
+    "cancel": "Cancel",
+    "close": "Close",
+    "back": "Back",
+    "confirm": "Confirm",
+    "reset": "Reset"
+  },
+  "terms": {
+    "lane": "Lane",
+    "board": "Board",
+    "hand": "Hand",
+    "deck": "Deck",
+    "graveyard": "Graveyard",
+    "power": "Power",
+    "hp": "HP",
+    "sp": "SP",
+    "token": "Token",
+    "leaderSkill": "Leader Skill",
+    "sealed": "Sealed",
+    "equipped": "Equipped",
+    "firstTurn": "1st",
+    "secondTurn": "2nd",
+    "premium": "Premium",
+    "shine": "Shine"
+  },
+  "rarity": {
+    "1": "Bronze",
+    "2": "Silver",
+    "3": "Gold",
+    "4": "Legend"
+  },
+  "keywords": {
+    "mercenary": "Mercenary",
+    "elemental": "Elemental"
+  },
+  "title": {
+    "tapToStart": "TAP TO START",
+    "nowLoading": "Now Loading... {{progress}}%"
+  },
+  "turnOrder": {
+    "first": "1st",
+    "second": "2nd"
+  }
+}

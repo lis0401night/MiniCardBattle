@@ -1,0 +1,478 @@
+{
+  "storyIntro": [
+    "Deep within the Grand Archive, where the very flow of time lies frozen—",
+    "Amid motes of dust hanging motionless in the air, your consciousness slowly awakens.",
+    "Why you are here—even the memory of 'who you are'—has been completely lost.",
+    "Only a hush in which every clock hand has stopped envelops you...",
+    "As you wander in search of clues, a girl wearing a large witch's hat tilted at an angle stands quietly before you.",
+    "Glancing now and then at an antique pocket watch, she lets out a bored sigh.",
+    "Sigh... Finally awake, are we, Senpai?",
+    "Before I knew it, I'd gotten trapped in this time-frozen archive too. Honestly, this feels just like being stuck in detention with extra assignments at the Academy.",
+    "...Oh? There's mana flowing from your soul, Senpai—and it's rapidly recharging my temporal-interference magic circuits.",
+    "So this is what they call a magic contract, huh. Well, fine by me—if you're going to be a dependable partner for me, Senpai...",
+    "With this time magic of mine, I'll gladly rewind every troublesome enemy blocking our path straight back into the past.",
+    "Sigh... I want to wrap this up quick so I can go back to my room and sleep, so let's move on already, Senpai. Make sure you keep up, okay?",
+    "The frozen hands of the pocket watch tremble faintly, and once again begin to tick.",
+    "Their very first step out of the motionless Grand Archive heralds the beginning of a journey to carve out a new future."
+  ],
+  "playerTalks": {
+    "1": [
+      "Sigh... That bout wrapped up safely enough. Without your guidance, Senpai, my temporal synchronization would've slipped out of alignment and turned into a real hassle.",
+      "Let's hurry on to the next area. Fall behind and I'll leave you stranded in a time distortion, Senpai."
+    ],
+    "2": [
+      "No matter how tough an enemy comes at us, once my time manipulation magic hits them, they're nothing more than a sitting duck frozen in time.",
+      "Aren't you tired, Senpai? It'd be a hassle otherwise, so just tell me if you need a break, okay?"
+    ],
+    "3": [
+      "With every real battle we go through, my pocket watch's precision and my magic circuits' operating efficiency keep climbing. This contract with you has some pretty nice perks, Senpai.",
+      "...The space ahead is warping eerily. The hands on my pocket watch are twitching like crazy. What a hassle, but it'll be faster to clear it out by force. Get behind me, Senpai!"
+    ],
+    "4": [
+      "I've plotted the shortest route to the Demon Lord's Castle. Demon Lord Satan's full resurrection, huh... Letting the whole world sink into the darkness of despair would definitely leave a bad taste when I wake up.",
+      "Sigh... What a hassle, but I guess we have no choice. Let's go, Senpai. We'll march right into the Demon Lord's Castle and wrap things up quick with this 'Demon Lord.'"
+    ],
+    "5": [
+      "The miasma around here is twisting even the flow of time—so annoying... Still, I'll make sure your safety is guaranteed, Senpai.",
+      "The Demon Lord's Castle is right ahead. Let's pick up the pace so we can get this errand over with and head back to my room."
+    ],
+    "6": [
+      "So we've finally reached the front gate of the Demon Lord's Castle. This eerie vortex of miasma... You'd better treat me to some really good pudding when we get back, or this won't be worth the trouble.",
+      "Senpai, the danger level beyond here is maxed out. Don't leave my side for a second—stay right on my mark, okay?"
+    ],
+    "7": [
+      "Xenon, Knight of the Void—all taken care of. Void armor or whatever, once I freeze the flow of time, he's nothing more than a statue.",
+      "Next up, I'm picking up a weirdly seductive, unpleasant mana wavelength from deeper inside. Careful you don't start seeing strange hallucinations, Senpai."
+    ],
+    "8": [
+      "That cheeky Queen of Charm—officially punished. Trying to bend me to her will? She's a hundred million years too early for that!",
+      "...Still, just before the throne, I'm detecting the mana signature of some cold-hearted, troublesome old man.",
+      "Senpai, I'm recalibrating for the temporal distortion. Don't fall behind, okay!"
+    ],
+    "9": [
+      "Balthazar, Dark Overlord—officially put in his place. I froze that prized dark sorcery of his right between the cracks of time.",
+      "Only Demon Lord Satan is left now. Let's wrap up this final hurdle quick and get our peace and quiet back, Senpai!"
+    ],
+    "10": [
+      "Errand complete! I rewound Demon Lord Satan all the way beyond the edge of time and wiped him out completely! And the miasma over the world has totally cleared up too!",
+      "Now I can finally take a nice, leisurely nap—what a huge victory! Your spot-on calls were truly amazing, Senpai. Great work today!"
+    ]
+  },
+  "storyDialogues": {
+    "android": {
+      "early": {
+        "pre": [
+          "I am Aegis. Transitioning to a live-combat stress-endurance test. Witch over there, I request a match.",
+          "I'm Chloe. Sigh... Why do I have to help run an endurance test for a machine?",
+          "Let's just get this over with quick and go home.",
+          "Calculating target's aggression and temporal manipulation metrics. Commencing anti-magic barrier performance test. Whenever you are ready.",
+          "Sigh... Both you and Aegis have strange tastes, Senpai. It's a hassle, sure, but fine.",
+          "I'll make that prized armor of yours look like scrap in an instant."
+        ],
+        "post": [
+          "System error... Detected internal clock tolerance breach caused by temporal dilation. Remarkable time magic.",
+          "You surrender, then. Trying to slip through the gaps in my time manipulation was asking too much from the start. Let's both continue our journeys."
+        ]
+      },
+      "late": {
+        "pre": [
+          "I am Aegis! To eliminate Demon Lord Satan, I am disengaging all limiters and continuing my advance.",
+          "All who obstruct my path will be eliminated!",
+          "Wait a second, Aegis!",
+          "Your drive circuits are smoking, and your armor is at its limit!",
+          "Why are you pushing yourself so recklessly?!",
+          "To prevent the collapse of the world, this unit's survival is deemed expendable. Stand aside!",
+          "Sacrificing yourself just to complete a mission? That's way too much like a toxic workplace! I'm forcibly freezing your reckless clock with my magic!"
+        ],
+        "post": [
+          "Total actuator lock... Further operation is... impossible...",
+          "Aegis, your actuators are completely locked up—you can't even move anymore.",
+          "If you push any further, you'll break down for good. Please, shut down your systems here and focus on self-repair.",
+          "Senpai and I will wrap up taking down the Demon Lord quick in your place, okay?"
+        ]
+      }
+    },
+    "dragon": {
+      "early": {
+        "pre": [
+          "I'm Ignis! What's with that bored look on your face?! I'll roast you to a crisp with my dragon greataxe and flames!",
+          "I'm Chloe. Sigh... Why do I have to be your sparring partner, Ignis?",
+          "It's a hassle, but fine.",
+          "Hey, what's that supposed to mean?! Are you fired up or not?! Pick one already!",
+          "Sigh... You really are loud, Ignis. I'll rewind those prized flames of yours beyond the edge of time in an instant."
+        ],
+        "post": [
+          "No way... My flames got completely blown right through... Okay, I'm totally beat—you're seriously strong.",
+          "Phew, that's my win, Ignis. Your flames were seriously scorching, though. Let's both continue our journeys."
+        ]
+      },
+      "late": {
+        "pre": [
+          "I'm Ignis! I'm on my way to beat the Demon Lord, so stay out of my way!",
+          "Even if my body is battered to pieces, like heck I'm backing down!",
+          "I'm Chloe! Hold on, Ignis—the arms holding up your greataxe are shaking like crazy, you know?",
+          "Your flames look like they're about to go out any second, too!",
+          "Shut up! What do you know?! Even if I have to blast straight through that tough guard of yours with my flames, I'm pushing ahead!",
+          "Sigh... You really are one stubborn lizard! I'm going to forcibly freeze that reckless clock of yours with my magic!"
+        ],
+        "post": [
+          "Ugh... Even after all you've been through, how are you still this strong...? Is this... as far as I go...?",
+          "Ignis, you don't even have the strength left to grip your greataxe, and your whole body is worn ragged from overheating.",
+          "If you push any further, you're definitely going to collapse. Just stay put right here and let your wounds heal, okay?",
+          "Senpai and I will wrap up taking down the Demon Lord quick in your place."
+        ]
+      }
+    },
+    "knight": {
+      "early": {
+        "pre": [
+          "I am Captain Celestia of the Royal Knights. Chloe, your time magic... I sense a disturbance in its temporal harmony.",
+          "With my blade, I shall set your tangled time aright!",
+          "I'm Chloe. Celestia,",
+          "let me take on that noble swordsmanship of yours with my time magic.",
+          "Upon the pride of the Royal Knights, my holy blade shall never yield to any temporal manipulation!",
+          "Now, en garde!",
+          "Sigh... What a hassle, but alright. I'll make that prized holy blade of yours look like junk in a split second."
+        ],
+        "post": [
+          "What dazzling mastery of time magic...! My shield is shattered, and even my blade bows before it. I commend your splendid fight.",
+          "Battle's over. Your holy blade really was impressive, Celestia. Let's both continue our journeys."
+        ]
+      },
+      "late": {
+        "pre": [
+          "I am Captain Celestia of the Royal Knights! To halt the collapse of this world, I must strike down the Demon Lord even if it costs me my life!",
+          "I'm Chloe! Wait a second, Celestia!",
+          "Your armor is covered in gashes, and the hand gripping your holy blade is already trembling!",
+          "A knight of the Kingdom cannot halt here! Upon the honor of my sword, I will force my way past you!",
+          "Rushing off to die just to uphold your pride is completely reckless.",
+          "With my time magic, I'm going to forcibly freeze your time right here!"
+        ],
+        "post": [
+          "Guh...! My shield is shattered, and even the hand gripping my sword trembles... Is this truly the end of my road...?",
+          "Celestia, even the arms holding up your holy blade won't stop shaking, and you're battered from head to toe.",
+          "If you push any further, you're guaranteed to lose your life. Please, stay put right here and tend to your wounds.",
+          "Senpai and I will take over getting rid of Satan in your place."
+        ]
+      }
+    },
+    "cthulhu": {
+      "early": {
+        "pre": [
+          "Heehee... I am Nyar.",
+          "Oh my, a little witch letting out such listless sighs... That pocket watch of yours carries the most delicious scent of time.",
+          "I'm Chloe. Nyar, that abyssal madness of yours... it's terribly cold and unsettling. Very well, I'll play along.",
+          "Wonderful—allow me to sink you, pocket watch and all, straight to the deepest bottom of despair.",
+          "I accept your challenge. Following Senpai's directives, I'll attempt a swift neutralization."
+        ],
+        "post": [
+          "Oh dear me... Temporal interference strong enough to repel even the madness of my Abyss. You've entertained me quite thoroughly.",
+          "That's my win, Nyar. Let's both continue our journeys."
+        ]
+      },
+      "late": {
+        "pre": [
+          "Heehee... I am Nyar. I'm heading for the Demon Lord's Castle so I can savor the despair of this world's ruin from up close.",
+          "Wait a second, Nyar! Your mana is running wild, and your body is on the verge of breaking apart!",
+          "Why would you try to keep going in that condition?!",
+          "Oh my, are you actually worried about me? How sweet—yet my madness turns even this agony into the most exquisite pleasure.",
+          "You really are out of your mind. To keep you from falling apart, I'm forcibly freezing your time with my magic!"
+        ],
+        "post": [
+          "Kyah...! Heehee... To have my abyssal tentacles and all swept completely away by light...",
+          "Nyar, your runaway mana core has pushed your entire body to the brink of shutting down.",
+          "If you go any further, your very existence will vanish completely.",
+          "Just stay put right here and let yourself recover, okay?",
+          "Senpai and I will handle taking down the Demon Lord in your place."
+        ]
+      }
+    },
+    "elf": {
+      "early": {
+        "pre": [
+          "I'm Lina. Chloe, that time magic you wield... I'll meet it with everything I have using my silver bow and Starfall Arrow!",
+          "I'm Chloe. Lina, I'll catch those magic arrows you loose with my time magic.",
+          "I'll prove right here and now that there's nothing my arrows can't pierce!",
+          "Sigh... Just when I thought I could finally take a breather, now I have to play along with an elven warrior's trial? Guess I have no choice."
+        ],
+        "post": [
+          "Every single one of my arrows knocked right out of the air by time manipulation... Your magic is the real deal.",
+          "That's my win, Lina. Your archery was ridiculously accurate too—had me sweating a little there. Let's both continue our journeys."
+        ]
+      },
+      "late": {
+        "pre": [
+          "I'm Lina! To save the world and fulfill my promise to the forest elders, I'm heading to the Demon Lord's Castle!",
+          "If you stand in my way, I won't hold back—even against you!",
+          "I'm Chloe! Hold on, Lina!",
+          "You're covered in wounds from head to toe, and the arm drawing your bow is shaking like crazy—and you still plan to head for the Demon Lord's Castle?!",
+          "The future of everyone in the forest is riding on this! So no matter how battered I get, I can still draw my bow!",
+          "What a stubborn elf! There's no way you can beat the Demon Lord with a wobbly bow like that!",
+          "I'm forcibly freezing that reckless clock of yours with my magic!"
+        ],
+        "post": [
+          "Aaah...! The muscles in my bow arm won't listen to me anymore... Is this... as far as I go...?",
+          "Lina, you don't even have the strength left to draw your bowstring—you're barely staying on your feet.",
+          "If you go any further, you're definitely going to collapse. Just stay put right here and let your wounds heal.",
+          "Senpai and I will shoot straight through the Demon Lord in your place, okay?"
+        ]
+      }
+    },
+    "cleric": {
+      "early": {
+        "pre": [
+          "Huh? I'm Elysia.",
+          "What's the deal with that lazy-looking witch?! That cheeky face of hers is a total eyesore!",
+          "I'm Chloe. Elysia, that Mace of Divine Retribution of yours...",
+          "I'll meet those fierce blows head-on with my time magic.",
+          "I'll smash that cheeky face of yours to smithereens with my Mace of Divine Retribution!",
+          "Sigh... What a hassle, but fine. I'll make that prized mace of yours look like junk in a split second."
+        ],
+        "post": [
+          "What?! Impossible! How could my Mace of Divine Retribution just bounce right off magic like that...?!",
+          "Phew, that's my win, Elysia. Your mace packed quite a punch too, though. Let's both continue our journeys."
+        ]
+      },
+      "late": {
+        "pre": [
+          "I'm Elysia! I'm going to crush Satan with my Mace of Divine Retribution for threatening my fortune!",
+          "Get in my way and I'll wipe you two out first!",
+          "I'm Chloe! Hold on, Elysia!",
+          "You're covered in wounds and completely wrecked by the miasma, and you're still trying to march into the Demon Lord's Castle?!",
+          "Huh?! Like I'd ever lose to something as pathetic as miasma! Get out of my way right now, witch!",
+          "What a foul-mouthed cleric! There's no way you can beat the Demon Lord swinging a wobbly mace like that!",
+          "I'm forcibly freezing your time with my magic!"
+        ],
+        "post": [
+          "Haa, haa...! Why the hell do I have to run out of strength in a place like this...?! Damn it!",
+          "Elysia, you don't even have enough strength left to hold up your mace.",
+          "If you go any further, you're definitely going to collapse. Just stay put right here and let your wounds heal.",
+          "Senpai and I will deliver divine retribution to the Demon Lord in your place, okay?"
+        ]
+      }
+    },
+    "devilhunter": {
+      "early": {
+        "pre": [
+          "I'm Maria. Well now... The Time-Leaping Witch out looking for someone in a place like Blood Canyon?",
+          "I won't complain if the payout's good, but I'm not holding back.",
+          "I'm Chloe. Maria, I'll challenge the power of that gun and coffin of yours with my time magic.",
+          "Work together well if you don't want to end up inside my coffin. My revolver doesn't show mercy.",
+          "With my magic, I'll turn you—coffin and all—into relics of the past. Brace yourself."
+        ],
+        "post": [
+          "Tch... Never thought someone would shut down my revolver fire. Clean defeat—let's both continue our journeys.",
+          "Phew, that's my win, Maria. Your quick-draw was seriously fast too, though. Let's both continue our journeys."
+        ]
+      },
+      "late": {
+        "pre": [
+          "The miasma of the unsealed Demon Lord's Castle... I'm Maria! If I don't hunt down the Demon Lord's head for a massive payout, none of this is worth the trouble!",
+          "I'm Chloe! Hold on, Maria!",
+          "The hand gripping your gun is shaking like crazy! There's no way you can hunt the Demon Lord's head battered from head to toe like that!",
+          "Like hell a hunter walks away with the quarry right in front of her! Even if I have to drag this battered body all the way there, I'm storming the Demon Lord's Castle!",
+          "You're way too reckless for someone doing this for business! Money's no good to you if you're dead, you know!",
+          "I'll forcibly freeze your time with my magic!"
+        ],
+        "post": [
+          "Haa... Good grief. Don't even have the strength left to pull the trigger... Guess I'll have to pass on this quarry.",
+          "Maria, you don't even have the strength left in your fingers to squeeze the trigger—exhaustion's got your whole body locked up.",
+          "If you go any further, you're definitely going to collapse. Just stay put right here and let your wounds heal.",
+          "Senpai and I will hunt down Demon Lord Satan in your place, okay?"
+        ]
+      }
+    },
+    "oni": {
+      "early": {
+        "pre": [
+          "I am Kagura. So it really is you, Lady Chloe. Even from within my barrier, I could feel the ripples in the flow of time.",
+          "I'm Chloe. Kagura, those talismans and White Fox arts of yours...",
+          "I sense a remarkable power to purify evil within them. Very well, I'll spar with you.",
+          "My arts are not a power with which one can hold back. Let us see whether your time magic can shatter my barrier, Lady Chloe—en garde!",
+          "Interesting! I'll shatter you—barrier and all—to pieces with my time magic!",
+          "Come at me!"
+        ],
+        "post": [
+          "Splendidly done. To think my barrier would be broken... It is my complete defeat. Let us both continue our journeys.",
+          "Phew, that's my win, Kagura. Your barrier was seriously sturdy too, though. Let's both continue our journeys."
+        ]
+      },
+      "late": {
+        "pre": [
+          "I am Kagura! To seal Satan away, I stake my very life and march to the Demon Lord's Castle!",
+          "I'm Chloe! Hold on, Kagura!",
+          "The mana in your talismans is frayed to pieces—they look ready to tear apart any second! You're planning to perform a sealing rite in that condition?!",
+          "Even if this body is torn apart, I must fulfill my duty as an ascetic! Swiftly, by sacred decree—please step aside!",
+          "Duty this, duty that—nothing's left if you end up dead! I'll stop that stubborn oni blood of yours right here with my magic!"
+        ],
+        "post": [
+          "Haa, haa... Even the fingers holding my talismans can no longer... It seems I have no choice but to entrust the peace of this world to you...",
+          "Kagura, your mana to deploy talismans has already run completely dry, and the mana channels throughout your body are wrecked from overload.",
+          "If you go any further, you're definitely going to collapse. Just stay put right here and let your wounds heal.",
+          "Senpai and I will be sure to restore the harmony of the world in your stead, okay?"
+        ]
+      }
+    },
+    "priest": {
+      "early": {
+        "pre": [
+          "...I am Nephty. Intruder who disturbs the stillness of the Royal Tomb. With my ritual knife, I shall purify you...",
+          "I'm Chloe! Who are you calling an intruder?! Let's see if that ritual knife of yours can hold up against my time magic!",
+          "...Intruder. I shall humor you briefly. That time of yours that disrupts the stillness of the Royal Tomb—I will erase it with my ancient curse...",
+          "Try erasing it if you can! I'll freeze you—chilling curse and all—solid with my time magic!"
+        ],
+        "post": [
+          "...Time magic capable of freezing even the hexes of the Royal Tomb... It is my defeat. Your power was splendid...",
+          "Phew, that's my win, Nephty. That knife of yours gave me quite a chill too, though. Let's both continue our journeys."
+        ]
+      },
+      "late": {
+        "pre": [
+          "...I am Nephty. The stillness of the Royal Tomb has been defiled.",
+          "With this knife of mine, I go to pierce his heart...",
+          "I'm Chloe! Hold on, Nephty!",
+          "Your body's completely falling apart from that ancient curse eating away at you! You really think you can pierce the Demon Lord like that?!",
+          "...Hmph, mere erosion. So long as I end the Demon Lord's breath before the flame of my life goes out, the duty of the Royal Tomb is fulfilled...!",
+          "Like I'd ever let you throw your life away like that!",
+          "With my time magic, I'm shutting down both you and that curse!"
+        ],
+        "post": [
+          "...Guh, ah...! The curse's erosion... Has my flesh reached its limit...? Does the peace of the Royal Tomb... end here...?",
+          "Nephty, your whole body's gone so ice-cold it's a miracle you're even standing.",
+          "If you go any further, you're definitely going to collapse. Just stay put right here and let your wounds heal.",
+          "Senpai and I will make sure Demon Lord Satan is laid to rest for good, okay?"
+        ]
+      }
+    },
+    "witch": {
+      "early": {
+        "pre": [
+          "I'm Chloe! Oh my, you have the exact same face as me. How amusing...",
+          "Hey, if you're just like me, you hate being bored too, right? Come play along!",
+          "I'm Chloe, the Time-Leaping Witch too! I was bored out of my mind anyway, so fine—I accept your challenge!",
+          "I'm definitely not going to hold back! Let's settle right here and now whose time magic is the real deal!",
+          "That's my line! With my time magic, I'll turn that fake watch of yours into junk in an instant!"
+        ],
+        "post": [
+          "Hehe, just as expected of me. My time magic was super accurate too! Complete defeat—let's both continue our journeys!",
+          "Hehe, that's my win! Your watch was super accurate too, though. Let's both continue our journeys."
+        ]
+      },
+      "late": {
+        "pre": [
+          "I'm Chloe! I'm on my way to defeat Demon Lord Satan, so stay out of my way!",
+          "Even if my body is battered to pieces, like heck I'm ever backing down!",
+          "Hold on, Chloe! You're covered in wounds and barely have the strength left to grip your pocket watch!",
+          "You're seriously planning to challenge the Demon Lord battered like that?!",
+          "Upon my pride as a time witch, I can't back down here! Get out of my way!",
+          "Don't be ridiculous! Precisely because you're me, there's no way I'm letting you march into a reckless death you can't rewind!",
+          "I'll stop you by force!"
+        ],
+        "post": [
+          "Haaah... I can't even move a single finger anymore. So my time... ends right here, huh...",
+          "Chloe, you don't even have the strength left to hold up your pocket watch.",
+          "If you push any further, you really will collapse. Just stay put on standby here and let your wounds heal.",
+          "Senpai and I will wrap up taking out Satan quick in your place, okay?"
+        ]
+      }
+    },
+    "shadow": {
+      "early": {
+        "pre": [
+          "...",
+          "What is that dreadful presence drifting over from there...?!",
+          "An eerie shadow holding the exact same pocket watch as mine just appeared!",
+          "...",
+          "Not even going to speak, huh... Don't think a fake can beat the real deal at time manipulation!",
+          "I'll rewind you—creepy shadow and all—straight beyond the edge of time!"
+        ],
+        "post": [
+          "...",
+          "This is the end, shadow of mine. Go right back to whatever crack in time you crawled out of.",
+          "G-Gaaah...! Kukuku... Rejoice not so soon. I am merely a dreg of Demon Lord Satan's mana—a 'servant avatar' given shape by his dark will...!",
+          "The Demon Lord...?! You've got to be kidding me—a monstrous being like that has truly returned at full power...?",
+          "Demon Lord Satan has already achieved his full resurrection—and within the innermost depths of the Demon Lord's Castle, all is ready to plunge the entire world into the darkness of despair and nothingness...!"
+        ]
+      }
+    },
+    "void": {
+      "late": {
+        "pre": [
+          "...(Xenon, Knight of the Void. Cold, emotionless eyes devoid of will lock onto your souls.)",
+          "What's with that creepy, spiky black-violet armor? Please step aside.",
+          "...(Without a word, he raises his void greatsword, radiating an absolute bloodlust that warps the very space around him.)",
+          "A creepy demon who can't even be reasoned with, huh.",
+          "I'll freeze you—spiky scrap metal and all—with my time magic and clear you right out!"
+        ],
+        "post": [
+          "...(The jet-black armor crumbles away, fading into the depths of the void...)",
+          "Phew, that's my win.",
+          "I wondered how tough the Demon Lord's watchdog would be, and one tick of my watch dropped him flat."
+        ]
+      }
+    },
+    "succubus": {
+      "late": {
+        "pre": [
+          "Hehe, I am Viola, Queen of Servitude. To think such a feisty, adorable little time witch made it all the way into the depths of the Demon Lord's Castle.",
+          "Care to submit to me and savor a sweet, blissful ruin?",
+          "Like heck I'm submitting to anyone. A cheeky, overexposed demon like you is getting punished.",
+          "Oh my, what a cheeky little mouth. I'll bind you—prized pocket watch and all—tight in my magic chains and pamper you thoroughly.",
+          "I'll punish you—creepy pink miasma and all—with my time magic! Brace yourself."
+        ],
+        "post": [
+          "Kyaaaah! How could I... lose...?! Lord Satan...!",
+          "Phew, that's my win. Before my time magic, those magic chains of yours are nothing more than rusted gears."
+        ]
+      }
+    },
+    "warlock": {
+      "late": {
+        "pre": [
+          "Heh heh heh... Once hailed as the Great Sage, and now master of the evil cult—I am Balthazar.",
+          "Even the Demon Lord's power is nothing more than a tool to realize my ambitions. Fools who dare obstruct me, I shall reduce you to dust.",
+          "Balthazar... You're the Great Sage from a century ago in the Grand Archive's chronicles, aren't you?",
+          "Prolonging your life with Satan's mana and blood sacrifices... what a disgustingly tasteless old man.",
+          "What a sharp-tongued time witch. Only by devouring the flesh and blood of sacrifices and claiming even the Demon Lord's dark blessing as mine can ultimate sorcery be perfected. I shall freeze you—along with the very time you wield—in my ruthless dark sorcery!",
+          "For someone once called a Great Sage, clinging to life by sacrificing others is the absolute worst! I'll freeze you—and that filthy dark sorcery of yours—back into the distant past with my time magic! Let's go, Senpai!"
+        ],
+        "post": [
+          "I-Impossible...! That I, who harnessed even the Demon Lord's mana and offered countless sacrifices, should dissolve into the flow of time...?!",
+          "Phew, that's my win! Alright, next up is finally the Demon Lord's Throne Room. Let's go, Senpai!"
+        ]
+      }
+    },
+    "satan": {
+      "late": {
+        "pre": [
+          "Fwahaha! I am Demon Lord Satan! Sovereign who shall plunge all of creation into the darkness of despair and nothingness!",
+          "So you're Demon Lord Satan.",
+          "Sorry to keep you waiting—we're here to settle this. Let's go, Senpai!",
+          "A frail human and an arrogant time witch believe they can defy my power of despair?! I shall incinerate you both to ash in an instant with my flames!",
+          "Don't underestimate the power of time magic!",
+          "Flames of despair or whatever, my watch will freeze them straight back into the distant past! Let's go, Senpai!"
+        ],
+        "post": [
+          "G-Gwaaaah...! I am to perish...?! I, Demon Lord Satan...?!",
+          "We did it! A total victory for us! Demon Lord Satan, the menace threatening the world—I took him down for good with my magic!"
+        ]
+      }
+    }
+  },
+  "storyEnding": [
+    "A heaven-and-earth-shaking torrent of light pierces straight through Demon Lord Satan, and the very embodiment of despair crumbles away.",
+    "In the blink of an eye, the swirling miasma dissolves into mist, returning stillness to the Demon Lord's Castle.",
+    "Phew...! We did it, Senpai. We blew Demon Lord Satan all the way beyond the edge of time for good.",
+    "The miasma blanketing the world is clearing away right before our eyes... Look, the sky is so beautiful.",
+    "My head feels completely fried from working my watch so hard... Hehe, though honestly, it's not a bad kind of tired.",
+    "I'll be honest with you, Senpai. Traveling all this way with you... when all's said and done, I actually had a lot of fun.",
+    "That wraps up this whole troublesome grand adventure with a picture-perfect happy ending. Come on—let's hold our heads high and head home in triumph, Senpai!"
+  ],
+  "storyRomanticTalk": [
+    "Hey, Senpai... Even now that the battle with Satan is over, I'm never letting you cancel the contract between us, got it?",
+    "You're going to keep planning our next adventures—just for me—from here on out, okay?",
+    "...Hey, what's with that grinning face? I-It's not like I'm saying this because I'd get lonely or anything...",
+    "It's just... when I'm by your side, Senpai, my pocket watch ticks truer than ever. Nobody else will ever do.",
+    "So... keep dragging me along with you from now on too, okay? Otherwise I'll be way too bored to even fall asleep."
+  ]
+}

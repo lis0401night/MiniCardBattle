@@ -1,0 +1,100 @@
+{
+  "preBattleLine": "Hmph, now that I'm here, you've got nothing to worry about! Just sit back and watch!",
+  "mirrorIntro": "Huh?! Copying my look?! Don't mock an elite valkyrie, you fake! I'll prove right now I'm the real deal!",
+  "dialogue": {
+    "intro": {
+      "android": "What's with that flashy light sword? Next to my crimson wings, it's just scrap! ...N-not that I think it looks kinda cool or anything!",
+      "dragon": "A dragon princess? Hah, I'm an elite valkyrie sent straight from heaven! My wings will blow those flames right out!",
+      "knight": "A knight, huh? Playing soldier down on earth is kid stuff to a heavenly elite like me! ...Though your swordsmanship isn't half bad!",
+      "cthulhu": "Eek, wh-what is that slimy thing?! I-I don't think it's gross or anything! An elite valkyrie never flinches!",
+      "elf": "Hmm, an amnesiac elf? Running into an elite like me is your bad luck! ...N-not that I feel sorry for you or anything!",
+      "cleric": "What a shady cleric! The god of Agnica is in a whole different league from phonies like you! I'll deliver true divine punishment!",
+      "devilhunter": "Huh, lugging a coffin around? Pretty morbid. You're a hundred years too early to put me in it—n-no, a thousand years too early!",
+      "witch": "A witch who manipulates time? Hmph, I'm the strongest in any era! Past or future, bring it on!",
+      "oni": "Big mistake thinking paper slips can seal me! Don't underestimate a valkyrie of Agnica!",
+      "priest": "A mummy keeper? Hmph, I'm an elite from the heavens! Like I'd lose to some underground tomb guard! ...I-I'm not scared of the dark, okay?!",
+      "automata": "...What a gloomy-looking doll. You should hold your head high like me! ...N-not that I'm trying to cheer you up!",
+      "default": "Let's get this started! Now that I'm here, victory is already ours! Just stand back and watch in awe!",
+      "void": "What, you don't talk at all? Boring! Still, my elite instincts are telling me you're seriously dangerous... N-not that I'm scared!",
+      "succubus": "Queen of the succubi? Hah, I'm a valkyrie of Agnica! Cheap seduction won't work on me! ...My face is red because I'm angry!",
+      "warlock": "Some old geezer who's lived a hundred years? Hmph, compared to heavenly time you're practically a baby! I'll crush you and your rotten magic!",
+      "satan": "Th-the Demon Lord...?! H-hmph, i-it's not like I'm scared! At last we meet! Prepare yourself!",
+      "knight_assassin": "What's your deal, appearing without a sound?! Are earth's guilds really that good at hiding?! I'll show you an elite valkyrie's true strength!",
+      "cleric_empress": "High Pontiff of the Central Church? Huh, I feel way more genuine divine power from you than that shady cleric! Still, an elite valkyrie like me is on top!",
+      "daughter": "You're Demon Lord Satan's daughter?! P-perfect! Since I missed taking down Satan, beating his daughter will earn me a huge valkyrie commendation!"
+    },
+    "win": {
+      "android": "See? A mechanical doll is no match for me! ...Need to collect your data? N-not like I'm doing it for you!",
+      "dragon": "Dragonfire gets blown straight out by my wings' wind pressure! ...Sure, it was a little hot, but that's nothing to me!",
+      "knight": "Hmph, so that's all earth's knights have! ...Well, facing me head-on to the very end earned you a tiny bit of respect. Just a tiny bit!",
+      "cthulhu": "Th-thank goodness that creepy stuff is over... H-hmph, piece of cake! Obviously, since I'm an elite!",
+      "elf": "If you've got time to hunt memories, spend it training! ...Well, hope your journey goes okay. N-not that I'm worried!",
+      "cleric": "Phony divine punishment can't beat real heavenly power! Now you know the glory of Agnica!",
+      "devilhunter": "Ahahaha! Looks like you're the one going in the coffin! Total victory for me! ...I-I wasn't scared of those bullets, okay?!",
+      "witch": "Rewinding time won't help you beat me! I'm the strongest in every era!",
+      "oni": "Thinking paper slips could seal me was way too naive! ...Sure, my body tingled a bit, but it didn't work at all!",
+      "priest": "Hmph, that's the end of your mummy babysitting! ...I wasn't scared of the dark at all—I'm an elite!",
+      "automata": "...Why don't you try living a little brighter? ...N-not that I care about you or anything!",
+      "default": "H-hmph! That's all it takes when I'm around! ...W-well, I guess you were a little helpful too. I-I'm not praising you!",
+      "void": "...Over without him saying a single word. Oh well, a win is still a win!",
+      "succubus": "Hmph, you're a hundred years too early to win me over with cheap tricks! A valkyrie of Agnica doesn't fall for that!",
+      "warlock": "A hundred years of sorcery or whatever, it stood no chance against my crimson wings! Now you know an elite valkyrie's true power!",
+      "satan": "I-I did it... I beat the Demon Lord! S-see?! Told you I'm an elite! ...My legs are shaking? Th-they're just shaking from excitement!",
+      "knight_assassin": "Heheh! Hide your footsteps all you want—one sweep of heavenly sacred flames burns right through it!",
+      "cleric_empress": "Heheh, even beat an earthly High Pontiff! ...Wait, hey, why do you look so weirdly relieved taking a nap?!",
+      "daughter": "H-hmph! Sending the Demon Lord's daughter packing is basically as huge an honor as slaying Satan himself! Victory for the elite valkyrie!"
+    },
+    "lose": {
+      "android": "N-no way... Losing to a machine...! M-malfunction! That one didn't count!",
+      "dragon": "Hot...! You singed my wings...! Y-you'll pay for this...!",
+      "knight": "Guh... What a heavy blow... B-but next time won't go like this! I just let my guard down!",
+      "cthulhu": "N-nooo... My head's spinning... E-even elites have off days, okay...?!",
+      "elf": "Wh-when did she... That arrow was too fast to see... Th-that was just a fluke!",
+      "cleric": "Ugh... Why does it hurt if you're a phony...?! Where is... Agnica's blessing...?",
+      "devilhunter": "Eek...! A bullet pierced my wing...! E-even elites perform tactical retreats...!",
+      "witch": "W-wait... Time rewound and undid all my attacks...?! Th-that's cheating...!",
+      "oni": "My body... won't move...! Stopped by mere paper slips...! B-but I'm an elite...!",
+      "priest": "Wh-what is this curse... My body's so heavy... It's dark and scary... N-no, I'm not scared!",
+      "automata": "No way... How is a doll this strong... On my honor as an elite, I'll get my revenge...!",
+      "default": "No way... How could I lose...? O-one more time! One more! I haven't even shown my real elite strength yet...!",
+      "void": "Everything's... getting sucked away... My flames, my wings' power... Nobody told me about this...!",
+      "succubus": "M-my head's all fuzzy... Losing to a trick like this... When I'm an elite valkyrie... Ugh...",
+      "warlock": "This darkness... I can't even spread my wings...! Even for an elite, this is way beyond predictions...!",
+      "satan": "Th-the Demon Lord's power... it's the real thing... S-sorry, you... run away... ...I'm not crying!",
+      "knight_assassin": "Kyaaah?! A dagger slipped right between my feathers...! Are earthly assassins really this ruthless...?!",
+      "cleric_empress": "No way... An earthly saint with divine power above a heavenly elite like me...! I-it's frustrating, but you're the real deal...!",
+      "daughter": "Kyaaah?! What's with that great scythe?! Slicing through space AND my greatshield is totally unfair!!"
+    },
+    "damage": {
+      "small": ["Ow!", "Not done yet...!"],
+      "big": ["Not bad...!", "Don't get cocky!"]
+    },
+    "skill": "Divine grace, descend! Grant blessings to our brave warriors!"
+  },
+  "skins": {
+    "summer": {
+      "dialogue": {
+        "intro": "This is special leave straight from God, so don't ruin it! Kneel before an elite valkyrie in her swimsuit!",
+        "win": "Hmph! Beach or battlefield, it's a total win for me! Now go buy me an ice-cold juice!",
+        "lose": "Kyaaaah! My foot just slipped in the sand, okay?!",
+        "damage": {
+          "small": ["Ow!", "Not bad...!"],
+          "big": ["Kyaaah!", "Sand just got in my eyes!"]
+        },
+        "skill": "Midsummer sun, fuel my crimson wings! Receive scorching heavenly wrath!"
+      }
+    },
+    "school": {
+      "dialogue": {
+        "intro": "I'll show you how I run! Beat this Elite Runner if you think you can!",
+        "win": "The finish tape is all mine! ...I-I'm not out of breath at all!",
+        "lose": "N-no way... How could I lose... My shoelace must've come untied, I'm sure of it!",
+        "damage": {
+          "small": ["Kyah!", "I-I didn't trip!"],
+          "big": ["Ow...!", "Now you've done it!"]
+        },
+        "skill": "Full-speed sprint! Nobody on earth can keep up with my legs!"
+      }
+    }
+  }
+}

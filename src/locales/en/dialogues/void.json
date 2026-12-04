@@ -1,0 +1,23 @@
+{
+  "preBattleLine": "...",
+  "dialogue": {
+    "intro": {
+      "default": "..."
+    },
+    "win": {
+      "knight_assassin": "...",
+      "cleric_empress": "...",
+      "default": "..."
+    },
+    "lose": {
+      "knight_assassin": "...",
+      "cleric_empress": "...",
+      "default": "..."
+    },
+    "damage": {
+      "small": ["...", "..."],
+      "big": ["...", "..."]
+    },
+    "skill": "..."
+  }
+}
