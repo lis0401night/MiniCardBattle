@@ -6,6 +6,8 @@ npm-debug.log*
 # Dependencies
 node_modules/
 .env
+.htpasswd
+*.htpasswd
 
 # Vite / React production builds
 dist/

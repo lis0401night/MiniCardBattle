@@ -1,0 +1,25 @@
+# ディレクトリ一覧表示を禁止（api/decks/ 等のプレイヤーJSON一覧露出を防止）
+Options -Indexes
+
+# 管理ツール専用 API（save_news.php / get_all_players.php）に tool/ と同一の Basic 認証を適用
+# ※ AuthUserFile / AuthName を tool/.htaccess と一致させることで、tool 画面ログイン後は自動連携される
+<FilesMatch "^(save_news\.php|get_all_players\.php)$">
+  AuthUserFile /home/arakianonono/www/game/MiniCardBattle/tool/.htpasswd
+  AuthType Basic
+  AuthName "Web access"
+  Require valid-user
+  Satisfy all
+  Order deny,allow
+</FilesMatch>
+
+# PHP 内部からのみ参照するデータ・共通ライブラリへの直接 HTTP アクセスを無条件 403 遮断
+# ※ api/decks/players/{uuid}.json はフロントから直接 GET するため対象外
+<FilesMatch "^(serials\.json|card_order\.json|helpers\.php|news\.json)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>

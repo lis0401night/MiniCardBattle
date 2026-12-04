@@ -1,21 +1,59 @@
-# サービスワーカーファイルのキャッシュを完全に無効化する（即時更新を強制）
-<Files "service-worker.js">
-  Header set Cache-Control "max-age=0, no-cache, no-store, must-revalidate"
-  Header set Pragma "no-cache"
-  Header set Expires "0"
-</Files>
+# ディレクトリ一覧表示を禁止（/api/decks/ や /static/ のファイル一覧露出を防止）
+Options -Indexes
 
-# index.htmlのキャッシュも無効化（新しいJSへの参照を即時反映）
-<Files "index.html">
-  Header set Cache-Control "max-age=0, no-cache, no-store, must-revalidate"
-  Header set Pragma "no-cache"
-  Header set Expires "0"
-</Files>
+# .htaccess / .htpasswd / .news.lock 等のドットファイルへの直接アクセスを無条件拒否
+<FilesMatch "^\.">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
 
-# クローラー・botからの /api/ への直接アクセスを遮断（多重防御）
+# サービスワーカー・HTML・バージョン定義のキャッシュを完全に無効化（即時更新を強制）
+<FilesMatch "^(service-worker\.js|index\.html|version\.json)$">
+  <IfModule mod_headers.c>
+    Header set Cache-Control "max-age=0, no-cache, no-store, must-revalidate"
+    Header set Pragma "no-cache"
+    Header set Expires "0"
+  </IfModule>
+</FilesMatch>
+
+# 基本セキュリティヘッダー
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# 画像・音声・フォントアセットの長期キャッシュ（海外からの再訪ロード高速化）
+<IfModule mod_headers.c>
+  <FilesMatch "\.(webp|png|jpg|jpeg|svg|ico|mp3|ogg|woff2)$">
+    Header set Cache-Control "public, max-age=2592000"
+  </FilesMatch>
+</IfModule>
+
+# Gzip圧縮（英語辞書チャンク・JS/CSSの海外転送量を削減）
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/css application/javascript application/json image/svg+xml
+</IfModule>
+
 <IfModule mod_rewrite.c>
   RewriteEngine On
+
+  # エラーログディレクトリ（logs/）への直接アクセスを無条件 403 遮断
+  RewriteRule ^logs(/|$) - [F,L,NC]
+
+  # ルート直下に残存した旧ツール HTML への直接アクセスを無条件 403 遮断
+  RewriteRule ^(admin_news|cardscore)\.html$ - [F,L,NC]
+
+  # PHP 内部からのみ参照するファイルを UA に関わらず無条件 403 遮断
+  # ※ api/decks/players/{uuid}.json はフロントから直接 GET するため除外
+  RewriteRule ^api/(serials\.json|card_order\.json|helpers\.php|news\.json)$ - [F,L,NC]
+
+  # クローラー・bot からの /api/ への直接アクセスを遮断（多重防御）
   RewriteCond %{REQUEST_URI} ^.*/?api/ [NC]
-  RewriteCond %{HTTP_USER_AGENT} (bot|crawl|spider|slurp|googlebot|bingbot|yandex|baidu|headless) [NC]
+  RewriteCond %{HTTP_USER_AGENT} (bot|crawl|spider|slurp|googlebot|bingbot|yandex|baidu|headless|gptbot|claudebot|ccbot|bytespider|ahrefsbot|semrushbot) [NC]
   RewriteRule ^ - [F,L]
 </IfModule>

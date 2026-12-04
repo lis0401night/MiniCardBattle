@@ -1,0 +1,10 @@
+# 管理・開発ツール（/game/MiniCardBattle/tool/）への Basic 認証
+# ※ .htpasswd 実体はサーバー側管理（.gitignore 対象のためリポジトリには含めない）
+DirectoryIndex index.html index.htm index.shtml index.php index.cgi
+Options -Indexes
+AuthUserFile /home/arakianonono/www/game/MiniCardBattle/tool/.htpasswd
+AuthType Basic
+AuthName "Web access"
+Require valid-user
+Satisfy all
+Order deny,allow

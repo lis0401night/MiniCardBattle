@@ -1,2 +1,7 @@
+# 本番サーバーで検索エンジンに効かせるには、ドメイン直下
+# （/home/arakianonono/www/robots.txt -> https://arakianonono.sakura.ne.jp/robots.txt）
+# にも以下の設定を配置（または既存ファイルへ追記）してください。
 User-agent: *
-Disallow: /api/
+Disallow: /game/MiniCardBattle/api/
+Disallow: /game/MiniCardBattle/tool/
+Disallow: /game/MiniCardBattle/logs/
