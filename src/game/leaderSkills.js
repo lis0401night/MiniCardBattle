@@ -1675,9 +1675,10 @@ export async function executeLeaderSkillAction(
       );
 
       if (window.triggerVfx) {
+        // ゼノン専用VFX（ゼロの理）を自分・相手双方のHPゲージ位置に同時再生
         await Promise.all([
-          window.triggerVfx('anm_abyss_ritual', owner),
-          window.triggerVfx('anm_abyss_ritual', opId),
+          window.triggerVfx('anm_void_purge', owner),
+          window.triggerVfx('anm_void_purge', opId),
         ]);
       }
 
@@ -1695,9 +1696,10 @@ export async function executeLeaderSkillAction(
       }
     } else {
       if (window.triggerVfx) {
+        // ゼノン専用VFX（ゼロの理）を自分・相手双方のHPゲージ位置に同時再生
         await Promise.all([
-          window.triggerVfx('anm_abyss_ritual', owner),
-          window.triggerVfx('anm_abyss_ritual', opId),
+          window.triggerVfx('anm_void_purge', owner),
+          window.triggerVfx('anm_void_purge', opId),
         ]);
       }
     }

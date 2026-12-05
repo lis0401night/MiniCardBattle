@@ -278,6 +278,22 @@ export const VFX_DATA = {
     targetSide: 'enemy', // 相手のレーンがターゲット
   },
 
+  // ゼノンSPスキル「ゼロの理」用VFX
+  anm_void_purge: {
+    type: 'sprite',
+    src: 'assets/vfx/pipo-mapeffect015_192.png',
+    columns: 5,
+    rows: 2,
+    frameCount: 10,
+    duration: 1000,
+    se: 'seSkillCharge',
+    position: 'hp', // HPゲージの高さに合わせて表示
+    offsetY: 0,
+    scale: 1.0,
+    shake: false,
+    targetSide: 'self', // スキル処理から発動側・相手側の両方を指定するためselfベースにする
+  },
+
   // マキナスキル「鉄の行進」用VFX
   anm_march_of_iron: {
     type: 'sprite',
