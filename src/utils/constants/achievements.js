@@ -955,6 +955,9 @@ export function sanitizeLeaderUsageStats(rawUsage) {
     if (!isTrackableLeaderForStats(leaderId)) {
       continue;
     }
+    if (typeof count !== 'number' && typeof count !== 'string') {
+      continue;
+    }
     const numCount = Number(count);
     if (Number.isFinite(numCount) && numCount > 0) {
       cleaned[leaderId] = Math.floor(numCount);

@@ -174,7 +174,7 @@ try {
                 ];
 
                 if ($existing !== null && file_exists($savePath)) {
-                    @copy($savePath, $prevPath);
+                    atomicCopyFile($savePath, $prevPath);
                 }
 
                 if (!atomicWriteJsonFile($savePath, $nextSaveRecord)) {

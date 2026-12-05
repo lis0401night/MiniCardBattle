@@ -63,6 +63,9 @@ const SAVE_SNAPSHOT_KEY_PREFIX = 'mini_card_battle_';
 /** 期限切れ引継ぎコードの自動掃除（GC）実行間隔（秒）: 10分 */
 const TRANSFER_GC_INTERVAL_SECONDS = 600;
 
+/** GC 1回あたりのディレクトリ列挙上限件数（応答時間とCPU負荷を有界化） */
+const TRANSFER_GC_MAX_ENUM_ENTRIES = 5000;
+
 /** スナップショットから除外する一時・認証系メタキー */
 const TRANSFER_EXCLUDED_SAVE_KEYS = [
     'mini_card_battle_device_token',
@@ -74,6 +77,8 @@ const TRANSFER_EXCLUDED_SAVE_KEYS = [
 
 /**
  * 指定ディレクトリに HTTP 直接アクセスを 403 遮断する .htaccess が確実に配置されていることを検証・保証します。
+ * コメント行を除外した実効ディレクティブ（Apache 2.4 / 2.2 双方）が揃っている場合のみ保護済みと判定し、
+ * 不備がある場合は一時ファイル経由でアトミックに正規設定を書き出します。
  * 作成または検証に失敗した場合は false を返し、保護されない状態でのデータ保存・引継ぎを防止します。
  *
  * @param string $dir 対象ディレクトリパス
@@ -87,12 +92,26 @@ function ensureDeniedHtaccess(string $dir): bool {
     $htaccessPath = "{$dir}/.htaccess";
     if (is_file($htaccessPath) && is_readable($htaccessPath)) {
         $existingContent = @file_get_contents($htaccessPath);
-        if (
-            is_string($existingContent)
-            && (strpos($existingContent, 'Require all denied') !== false
-                || strpos($existingContent, 'Deny from all') !== false)
-        ) {
-            return true;
+        if (is_string($existingContent)) {
+            $lines = preg_split('/\R/', $existingContent);
+            if (is_array($lines)) {
+                $hasRequireDenied = false;
+                $hasDenyFromAll = false;
+                foreach ($lines as $line) {
+                    $trimmedLine = trim($line);
+                    if ($trimmedLine === '' || $trimmedLine[0] === '#') {
+                        continue;
+                    }
+                    if (preg_match('/^Require\s+all\s+denied$/i', $trimmedLine) === 1) {
+                        $hasRequireDenied = true;
+                    } elseif (preg_match('/^Deny\s+from\s+all$/i', $trimmedLine) === 1) {
+                        $hasDenyFromAll = true;
+                    }
+                }
+                if ($hasRequireDenied && $hasDenyFromAll) {
+                    return true;
+                }
+            }
         }
     }
 
@@ -106,8 +125,17 @@ function ensureDeniedHtaccess(string $dir): bool {
         . "  Deny from all\n"
         . "</IfModule>\n";
 
-    $written = @file_put_contents($htaccessPath, $content, LOCK_EX);
-    return $written !== false && $written === strlen($content);
+    $tmpPath = $htaccessPath . '.tmp.' . uniqid('', true);
+    $written = @file_put_contents($tmpPath, $content, LOCK_EX);
+    if ($written === false || $written !== strlen($content)) {
+        @unlink($tmpPath);
+        return false;
+    }
+    if (@rename($tmpPath, $htaccessPath)) {
+        return true;
+    }
+    @unlink($tmpPath);
+    return false;
 }
 
 /**
@@ -392,6 +420,38 @@ function atomicWriteJsonFile(string $filePath, array $payload): bool {
 }
 
 /**
+ * 既存ファイルを一時ファイルへ完全書き出しした後、rename でアトミック置換してバックアップを作成します。
+ * 書き込み途中で障害が発生しても既存のバックアップ先ファイル（.prev.json 等）を破壊・欠損させません。
+ *
+ * @param string $srcPath コピー元ファイルパス
+ * @param string $dstPath コピー先（バックアップ先）ファイルパス
+ * @return bool 完全に書き出し・置換できた場合は true
+ */
+function atomicCopyFile(string $srcPath, string $dstPath): bool {
+    if (!is_file($srcPath) || !is_readable($srcPath)) {
+        return false;
+    }
+    $bytes = @file_get_contents($srcPath);
+    if ($bytes === false) {
+        return false;
+    }
+
+    $tmpPath = $dstPath . '.tmp.' . uniqid('', true);
+    $written = @file_put_contents($tmpPath, $bytes, LOCK_EX);
+    if ($written === false || $written !== strlen($bytes)) {
+        @unlink($tmpPath);
+        return false;
+    }
+
+    if (@rename($tmpPath, $dstPath)) {
+        return true;
+    }
+
+    @unlink($tmpPath);
+    return false;
+}
+
+/**
  * 未衝突の新規引継ぎIDを排他新規作成モード（fopen 'xb': O_CREAT | O_EXCL）で原子的に予約し、
  * 引継ぎコード JSON ファイルを書き込みます。
  * 異なる UUID の同時発行が同一候補IDを生成しても、OSレベルで1プロセスのみが予約に成功し上書きを防止します。
@@ -553,98 +613,99 @@ function isValidSaveCardIdFormat($rawCardId): bool {
  */
 function validateKnownSaveEntries(array $saveData): array {
     // 1. 所持カード（インベントリ）の検証: 正常な JSON オブジェクトであり、各枚数が妥当な数値であること
+    //    空文字・"null" は既存端末の未設定値として許容し、スナップショット全体の誤拒否を防止する
     if (isset($saveData['mini_card_battle_inventory'])) {
         $rawInv = trim($saveData['mini_card_battle_inventory']);
-        if (strlen($rawInv) < 2 || $rawInv[0] !== '{' || $rawInv[strlen($rawInv) - 1] !== '}') {
-            return ['valid' => false, 'error' => 'Invalid inventory JSON object'];
-        }
-        $decodedInv = json_decode($rawInv, true);
-        if (json_last_error() !== JSON_ERROR_NONE || !is_array($decodedInv)) {
-            return ['valid' => false, 'error' => 'Corrupted inventory JSON'];
-        }
-        foreach ($decodedInv as $cardId => $count) {
-            if (!is_string($cardId) && !is_int($cardId)) {
-                return ['valid' => false, 'error' => 'Invalid card ID type in inventory'];
+        if ($rawInv !== '' && $rawInv !== 'null') {
+            if (strlen($rawInv) < 2 || $rawInv[0] !== '{' || $rawInv[strlen($rawInv) - 1] !== '}') {
+                return ['valid' => false, 'error' => 'Invalid inventory JSON object'];
             }
-            if (!isValidSaveCardIdFormat((string) $cardId)) {
-                return ['valid' => false, 'error' => 'Invalid card ID format in inventory'];
+            $decodedInv = json_decode($rawInv, true);
+            if (json_last_error() !== JSON_ERROR_NONE || !is_array($decodedInv)) {
+                return ['valid' => false, 'error' => 'Corrupted inventory JSON'];
             }
-            if ($count === null) {
-                continue;
-            }
-            if (is_bool($count) || is_array($count)) {
-                return ['valid' => false, 'error' => 'Invalid card count type in inventory'];
-            }
-            if (!is_numeric($count)) {
-                return ['valid' => false, 'error' => 'Invalid card count value in inventory'];
-            }
-            $numCount = (float) $count;
-            if (!is_finite($numCount) || $numCount < 0 || $numCount > SAVE_INVENTORY_MAX_CARD_COUNT) {
-                return ['valid' => false, 'error' => 'Inventory card count out of range'];
+            foreach ($decodedInv as $cardId => $count) {
+                if (!is_string($cardId) && !is_int($cardId)) {
+                    return ['valid' => false, 'error' => 'Invalid card ID type in inventory'];
+                }
+                if (!isValidSaveCardIdFormat((string) $cardId)) {
+                    return ['valid' => false, 'error' => 'Invalid card ID format in inventory'];
+                }
+                if ($count === null) {
+                    continue;
+                }
+                if (is_bool($count) || is_array($count)) {
+                    return ['valid' => false, 'error' => 'Invalid card count type in inventory'];
+                }
+                if (!is_numeric($count)) {
+                    return ['valid' => false, 'error' => 'Invalid card count value in inventory'];
+                }
+                $numCount = (float) $count;
+                if (!is_finite($numCount) || $numCount < 0 || $numCount > SAVE_INVENTORY_MAX_CARD_COUNT) {
+                    return ['valid' => false, 'error' => 'Inventory card count out of range'];
+                }
             }
         }
     }
 
     // 2. 登録デッキ配列（文字列IDと {id, isPremium, isShine} 混在形式対応）の検証
+    //    オブジェクト保持モードでデコードし、cards: {}（空オブジェクト）と cards: []（空配列）を厳密に区別する
     if (isset($saveData['mini_card_battle_decks'])) {
         $rawDecks = trim($saveData['mini_card_battle_decks']);
-        if (strlen($rawDecks) < 2 || $rawDecks[0] !== '[' || $rawDecks[strlen($rawDecks) - 1] !== ']') {
-            return ['valid' => false, 'error' => 'Invalid decks JSON array'];
-        }
-        $decodedDecks = json_decode($rawDecks, true);
-        if (
-            json_last_error() !== JSON_ERROR_NONE
-            || !is_array($decodedDecks)
-            || !isSequentialJsonList($decodedDecks)
-        ) {
-            return ['valid' => false, 'error' => 'Corrupted decks JSON'];
-        }
-        if (count($decodedDecks) > SAVE_MAX_DECK_COUNT) {
-            return ['valid' => false, 'error' => 'Too many decks in save data'];
-        }
-        foreach ($decodedDecks as $deck) {
-            if (!is_array($deck) || (!empty($deck) && isSequentialJsonList($deck))) {
-                return ['valid' => false, 'error' => 'Invalid deck entry structure'];
+        if ($rawDecks !== '' && $rawDecks !== 'null') {
+            if (strlen($rawDecks) < 2 || $rawDecks[0] !== '[' || $rawDecks[strlen($rawDecks) - 1] !== ']') {
+                return ['valid' => false, 'error' => 'Invalid decks JSON array'];
             }
-            if (
-                !array_key_exists('cards', $deck)
-                || !is_array($deck['cards'])
-                || !isSequentialJsonList($deck['cards'])
-                || count($deck['cards']) > SAVE_MAX_CARDS_PER_DECK
-            ) {
-                return ['valid' => false, 'error' => 'Invalid deck cards list'];
+            $decodedDecks = json_decode($rawDecks, false);
+            if (json_last_error() !== JSON_ERROR_NONE || !is_array($decodedDecks)) {
+                return ['valid' => false, 'error' => 'Corrupted decks JSON'];
             }
-            foreach ($deck['cards'] as $cardItem) {
-                if (is_string($cardItem)) {
-                    if (!isValidSaveCardIdFormat($cardItem)) {
-                        return ['valid' => false, 'error' => 'Invalid card ID format in deck'];
-                    }
-                } elseif (is_array($cardItem)) {
-                    if (!isset($cardItem['id']) || !isValidSaveCardIdFormat($cardItem['id'])) {
-                        return ['valid' => false, 'error' => 'Invalid card object in deck'];
-                    }
-                } else {
-                    return ['valid' => false, 'error' => 'Invalid card entry type in deck'];
+            if (count($decodedDecks) > SAVE_MAX_DECK_COUNT) {
+                return ['valid' => false, 'error' => 'Too many decks in save data'];
+            }
+            foreach ($decodedDecks as $deck) {
+                if (!($deck instanceof \stdClass)) {
+                    return ['valid' => false, 'error' => 'Invalid deck entry structure'];
                 }
-            }
-            if (array_key_exists('leaderId', $deck) && $deck['leaderId'] !== null && !is_string($deck['leaderId'])) {
-                return ['valid' => false, 'error' => 'Invalid leaderId type in deck'];
-            }
-            if (array_key_exists('name', $deck) && $deck['name'] !== null && !is_string($deck['name']) && !is_numeric($deck['name'])) {
-                return ['valid' => false, 'error' => 'Invalid deck name type'];
-            }
-            foreach (['premiumCards', 'shineCards'] as $cardListField) {
-                if (!array_key_exists($cardListField, $deck) || $deck[$cardListField] === null) {
-                    continue;
+                if (
+                    !property_exists($deck, 'cards')
+                    || !is_array($deck->cards)
+                    || count($deck->cards) > SAVE_MAX_CARDS_PER_DECK
+                ) {
+                    return ['valid' => false, 'error' => 'Invalid deck cards list'];
                 }
-                if (!is_array($deck[$cardListField]) || !isSequentialJsonList($deck[$cardListField])) {
-                    return ['valid' => false, 'error' => "Invalid {$cardListField} list in deck"];
+                foreach ($deck->cards as $cardItem) {
+                    if (is_string($cardItem)) {
+                        if (!isValidSaveCardIdFormat($cardItem)) {
+                            return ['valid' => false, 'error' => 'Invalid card ID format in deck'];
+                        }
+                    } elseif ($cardItem instanceof \stdClass) {
+                        if (!property_exists($cardItem, 'id') || !isValidSaveCardIdFormat($cardItem->id)) {
+                            return ['valid' => false, 'error' => 'Invalid card object in deck'];
+                        }
+                    } else {
+                        return ['valid' => false, 'error' => 'Invalid card entry type in deck'];
+                    }
+                }
+                if (property_exists($deck, 'leaderId') && $deck->leaderId !== null && !is_string($deck->leaderId)) {
+                    return ['valid' => false, 'error' => 'Invalid leaderId type in deck'];
+                }
+                if (property_exists($deck, 'name') && $deck->name !== null && !is_string($deck->name) && !is_numeric($deck->name)) {
+                    return ['valid' => false, 'error' => 'Invalid deck name type'];
+                }
+                foreach (['premiumCards', 'shineCards'] as $cardListField) {
+                    if (!property_exists($deck, $cardListField) || $deck->$cardListField === null) {
+                        continue;
+                    }
+                    if (!is_array($deck->$cardListField)) {
+                        return ['valid' => false, 'error' => "Invalid {$cardListField} list in deck"];
+                    }
                 }
             }
         }
     }
 
-    // 3. プレミアム・シャイン・解放要素ID配列の JSON 配列構造検証
+    // 3. プレミアム・シャイン・解放要素ID配列の JSON 配列構造検証（空文字・"null" は未設定扱いとして許容）
     $arrayListKeys = [
         'mini_card_battle_unlocked_premium',
         'mini_card_battle_unlocked_premium_cards',
@@ -665,7 +726,7 @@ function validateKnownSaveEntries(array $saveData): array {
         // 旧データにゼロ幅スペースが混入しているケース（stages.js 既存対策）にも対応して構文検証する
         $cleanedList = preg_replace('/[\x{200B}-\x{200D}\x{FEFF}]/u', '', $saveData[$key]);
         $rawList = trim(is_string($cleanedList) ? $cleanedList : $saveData[$key]);
-        if ($rawList === '') {
+        if ($rawList === '' || $rawList === 'null') {
             continue;
         }
         if (strlen($rawList) < 2 || $rawList[0] !== '[' || $rawList[strlen($rawList) - 1] !== ']') {
@@ -711,7 +772,7 @@ function validateKnownSaveEntries(array $saveData): array {
     foreach ($saveData as $key => $val) {
         if (in_array($key, $numericKeys, true) || strncmp($key, $bpPointsPrefix, $bpPointsPrefixLen) === 0) {
             $trimmed = trim($val);
-            if ($trimmed === '') {
+            if ($trimmed === '' || $trimmed === 'null') {
                 continue;
             }
             if (!is_numeric($trimmed)) {
@@ -1108,9 +1169,9 @@ function syncPlayerSaveSnapshot(
                         'saveData' => $cleanSaveData,
                     ];
 
-                    // 既存正常ファイルが存在する場合は直前1世代バックアップ（.prev.json）を退避
+                    // 既存正常ファイルが存在する場合は直前1世代バックアップ（.prev.json）をアトミック退避
                     if ($existing !== null && file_exists($savePath)) {
-                        @copy($savePath, $prevPath);
+                        atomicCopyFile($savePath, $prevPath);
                     }
 
                     if (!atomicWriteJsonFile($savePath, $nextRecord)) {
@@ -1241,32 +1302,66 @@ function cleanupExpiredTransferFiles(?string $transfersDir = null, int $maxScan 
         }
 
         $idPattern = '/^[' . TRANSFER_CODE_ALPHABET . ']{' . TRANSFER_ID_LENGTH . '}\.json$/';
-        $afterCursor = [];
-        $fromStart = [];
+        // メモリ消費を最大 $safeMaxScan 件に制限する固定サイズ最大ヒープで辞書順先頭候補のみ保持し、
+        // さらに総列挙件数にも上限を設けて応答遅延を防止する
+        $afterHeap = new \SplMaxHeap();
+        $fromStartHeap = new \SplMaxHeap();
+        $hasMoreAfter = false;
+        $hasMoreFromStart = false;
+        $enumeratedCount = 0;
+
         while (($entry = readdir($dh)) !== false) {
+            $enumeratedCount++;
+            if ($enumeratedCount > TRANSFER_GC_MAX_ENUM_ENTRIES) {
+                $hasMoreAfter = true;
+                $hasMoreFromStart = true;
+                break;
+            }
             if (preg_match($idPattern, $entry) !== 1) {
                 continue;
             }
             if ($cursor !== '' && strcmp($entry, $cursor) > 0) {
-                $afterCursor[] = $entry;
+                if ($afterHeap->count() < $safeMaxScan) {
+                    $afterHeap->insert($entry);
+                } else {
+                    $hasMoreAfter = true;
+                    if (strcmp($entry, $afterHeap->top()) < 0) {
+                        $afterHeap->extract();
+                        $afterHeap->insert($entry);
+                    }
+                }
             } else {
-                $fromStart[] = $entry;
+                if ($fromStartHeap->count() < $safeMaxScan) {
+                    $fromStartHeap->insert($entry);
+                } else {
+                    $hasMoreFromStart = true;
+                    if (strcmp($entry, $fromStartHeap->top()) < 0) {
+                        $fromStartHeap->extract();
+                        $fromStartHeap->insert($entry);
+                    }
+                }
             }
         }
         closedir($dh);
 
         $nextCursor = '';
-        if (!empty($afterCursor)) {
-            sort($afterCursor, SORT_STRING);
-            $batchFiles = array_slice($afterCursor, 0, $safeMaxScan);
+        if ($afterHeap->count() > 0) {
+            $desc = [];
+            while (!$afterHeap->isEmpty()) {
+                $desc[] = $afterHeap->extract();
+            }
+            $batchFiles = array_reverse($desc);
             // 後続にまだ未走査ファイルが残っていれば最後のファイル名をカーソル保存、末尾到達なら先頭へ周回
-            $nextCursor = count($afterCursor) > $safeMaxScan
+            $nextCursor = $hasMoreAfter
                 ? $batchFiles[count($batchFiles) - 1]
                 : '';
-        } elseif (!empty($fromStart)) {
-            sort($fromStart, SORT_STRING);
-            $batchFiles = array_slice($fromStart, 0, $safeMaxScan);
-            $nextCursor = count($fromStart) > $safeMaxScan
+        } elseif ($fromStartHeap->count() > 0) {
+            $desc = [];
+            while (!$fromStartHeap->isEmpty()) {
+                $desc[] = $fromStartHeap->extract();
+            }
+            $batchFiles = array_reverse($desc);
+            $nextCursor = $hasMoreFromStart
                 ? $batchFiles[count($batchFiles) - 1]
                 : '';
         }

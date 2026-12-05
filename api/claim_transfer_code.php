@@ -20,6 +20,104 @@ header('Content-Type: application/json');
 require_once __DIR__ . '/helpers.php';
 require_once __DIR__ . '/transfer_helpers.php';
 
+/**
+ * セーブファイル読み込み失敗時の状態（不存在・破損・読込障害）に応じたエラー応答を生成します。
+ *
+ * @param array{status: string, data: array|null} $saveLoaded loadJsonFileForUpdate() の戻り値
+ * @return array{success: bool, errorCode: string, error: string} エラー応答配列
+ */
+function buildSaveLoadFailurePayload(array $saveLoaded): array {
+    $status = $saveLoaded['status'] ?? '';
+    if ($status === 'new') {
+        return [
+            'success' => false,
+            'errorCode' => 'SAVE_NOT_FOUND',
+            'error' => 'Linked save data was not found',
+        ];
+    }
+    if ($status === 'corrupted') {
+        return [
+            'success' => false,
+            'errorCode' => 'CORRUPTED_SAVE',
+            'error' => 'Stored save data is corrupted',
+        ];
+    }
+    return [
+        'success' => false,
+        'errorCode' => 'SAVE_LOAD_FAILED',
+        'error' => 'Failed to load linked save data',
+    ];
+}
+
+/**
+ * セーブレコード側の lastClaimed を根拠に、同一移行先からの冪等再取得可否を検証し応答を生成します。
+ * 資格情報・世代・再取得期限のいずれかが一致しない場合は null を返します。
+ *
+ * @param array $saveRecord 読み込み済みのセーブレコード
+ * @param string $uuid 正規化済み UUID
+ * @param string $transferId 正規化済み引継ぎID
+ * @param string $claimRequestId 正規化済み再試行識別子
+ * @param int $expectedGeneration この引継ぎ確定で期待される世代番号
+ * @param int $nowAfterLock セーブロック取得後に再取得した現在UNIX時刻
+ * @return array|null 再取得許可時の応答配列（正常または CORRUPTED_SAVE）、不一致時は null
+ */
+function buildIdempotentClaimResponse(
+    array $saveRecord,
+    string $uuid,
+    string $transferId,
+    string $claimRequestId,
+    int $expectedGeneration,
+    int $nowAfterLock
+): ?array {
+    if ($claimRequestId === '' || $expectedGeneration <= 0) {
+        return null;
+    }
+
+    $lastClaimed = is_array($saveRecord['lastClaimed'] ?? null) ? $saveRecord['lastClaimed'] : null;
+    $saveClaimReqId = sanitizeClaimRequestId($lastClaimed['requestId'] ?? '');
+    $saveClaimExpiresAt = intval($lastClaimed['expiresAt'] ?? 0);
+    $saveGen = intval($saveRecord['transferGeneration'] ?? 0);
+    $storedDeviceToken = sanitizeDeviceToken($saveRecord['deviceToken'] ?? '');
+
+    if (
+        $lastClaimed === null
+        || $saveClaimReqId === ''
+        || !hash_equals($saveClaimReqId, $claimRequestId)
+        || ($lastClaimed['transferId'] ?? '') !== $transferId
+        || $saveClaimExpiresAt <= $nowAfterLock
+        || $saveGen !== $expectedGeneration
+        || $storedDeviceToken === ''
+    ) {
+        return null;
+    }
+
+    $rawRestoreData = is_array($saveRecord['saveData'] ?? null) ? $saveRecord['saveData'] : [];
+    $sanitizedRestore = sanitizeSaveSnapshot($rawRestoreData, $uuid);
+    if (!$sanitizedRestore['valid']) {
+        return [
+            'success' => false,
+            'errorCode' => 'CORRUPTED_SAVE',
+            'error' => 'Stored save data is invalid',
+        ];
+    }
+
+    $restoreSaveData = $sanitizedRestore['data'];
+    $summary = is_array($saveRecord['summary'] ?? null)
+        ? $saveRecord['summary']
+        : buildSaveSummary($restoreSaveData);
+
+    // 世代番号を再加算せず、確定済みのトークンとセーブデータをそのまま再返却する
+    return [
+        'success' => true,
+        'uuid' => $uuid,
+        'deviceToken' => $storedDeviceToken,
+        'transferGeneration' => $saveGen,
+        'saveData' => $restoreSaveData,
+        'summary' => $summary,
+        'updatedAt' => intval($saveRecord['updatedAt'] ?? $nowAfterLock),
+    ];
+}
+
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     echo json_encode(['success' => false, 'errorCode' => 'INVALID_METHOD', 'error' => 'Invalid request method']);
     exit;
@@ -107,10 +205,8 @@ try {
                 'errorCode' => 'ATTEMPTS_EXCEEDED',
                 'error' => 'Transfer code has been revoked due to too many failed attempts',
             ];
-        } elseif ($passwordHash === '' || !password_verify($password, $passwordHash)) {
-            $responsePayload = recordTransferPasswordFailure($transferPath, $transferRecord, $maxAttempts);
         } elseif ($isAlreadyClaimed) {
-            // 確定直後の応答ロストに対する同一移行先からの冪等再取得のみを許可（別端末・別キーは拒否）
+            // 確定済みコードでは先に claimRequestId の一致を要求し、別リクエストの認証失敗で再取得を失効させない
             $storedClaimReqId = sanitizeClaimRequestId($transferRecord['claimRequestId'] ?? '');
             $uuid = sanitizeTransferUuid($transferRecord['uuid'] ?? '');
 
@@ -125,6 +221,8 @@ try {
                     'errorCode' => 'INVALID_CREDENTIALS',
                     'error' => 'Transfer code not found or already used',
                 ];
+            } elseif ($passwordHash === '' || !password_verify($password, $passwordHash)) {
+                $responsePayload = recordTransferPasswordFailure($transferPath, $transferRecord, $maxAttempts);
             } else {
                 $saveLock = acquireTransferResourceLock($savesDir, $uuid);
                 if (!$saveLock) {
@@ -135,65 +233,40 @@ try {
                     ];
                 } else {
                     try {
-                        $savePath = "{$savesDir}/{$uuid}.json";
-                        $saveLoaded = loadJsonFileForUpdate($savePath);
-
-                        if ($saveLoaded['status'] !== 'loaded' || !is_array($saveLoaded['data'])) {
+                        // セーブロック取得後の現在時刻で有効期限を再確認（ロック待機中の期限超過を防止）
+                        $nowAfterLock = time();
+                        if ($expiresAt <= $nowAfterLock) {
+                            @unlink($transferPath);
                             $responsePayload = [
                                 'success' => false,
-                                'errorCode' => 'SAVE_NOT_FOUND',
-                                'error' => 'Linked save data was not found',
+                                'errorCode' => 'INVALID_CREDENTIALS',
+                                'error' => 'Transfer code not found or already used',
                             ];
                         } else {
-                            $saveRecord = $saveLoaded['data'];
-                            $lastClaimed = is_array($saveRecord['lastClaimed'] ?? null) ? $saveRecord['lastClaimed'] : null;
-                            $saveClaimReqId = sanitizeClaimRequestId($lastClaimed['requestId'] ?? '');
-                            $saveClaimExpiresAt = intval($lastClaimed['expiresAt'] ?? 0);
-                            $claimedGen = intval($transferRecord['claimedGeneration'] ?? 0);
-                            $saveGen = intval($saveRecord['transferGeneration'] ?? 0);
-                            $storedDeviceToken = sanitizeDeviceToken($saveRecord['deviceToken'] ?? '');
+                            $savePath = "{$savesDir}/{$uuid}.json";
+                            $saveLoaded = loadJsonFileForUpdate($savePath);
 
-                            if (
-                                $lastClaimed === null
-                                || $saveClaimReqId === ''
-                                || !hash_equals($saveClaimReqId, $claimRequestId)
-                                || ($lastClaimed['transferId'] ?? '') !== $transferId
-                                || $saveClaimExpiresAt <= $now
-                                || $claimedGen <= 0
-                                || $saveGen !== $claimedGen
-                                || $storedDeviceToken === ''
-                            ) {
-                                @unlink($transferPath);
-                                $responsePayload = [
-                                    'success' => false,
-                                    'errorCode' => 'INVALID_CREDENTIALS',
-                                    'error' => 'Transfer code is no longer valid',
-                                ];
+                            if ($saveLoaded['status'] !== 'loaded' || !is_array($saveLoaded['data'])) {
+                                $responsePayload = buildSaveLoadFailurePayload($saveLoaded);
                             } else {
-                                $rawRestoreData = is_array($saveRecord['saveData'] ?? null) ? $saveRecord['saveData'] : [];
-                                $sanitizedRestore = sanitizeSaveSnapshot($rawRestoreData, $uuid);
-                                if (!$sanitizedRestore['valid']) {
+                                $claimedGen = intval($transferRecord['claimedGeneration'] ?? 0);
+                                $idempotentResponse = buildIdempotentClaimResponse(
+                                    $saveLoaded['data'],
+                                    $uuid,
+                                    $transferId,
+                                    $claimRequestId,
+                                    $claimedGen,
+                                    $nowAfterLock
+                                );
+                                if ($idempotentResponse === null) {
+                                    @unlink($transferPath);
                                     $responsePayload = [
                                         'success' => false,
-                                        'errorCode' => 'CORRUPTED_SAVE',
-                                        'error' => 'Stored save data is invalid',
+                                        'errorCode' => 'INVALID_CREDENTIALS',
+                                        'error' => 'Transfer code is no longer valid',
                                     ];
                                 } else {
-                                    $restoreSaveData = $sanitizedRestore['data'];
-                                    $summary = is_array($saveRecord['summary'] ?? null)
-                                        ? $saveRecord['summary']
-                                        : buildSaveSummary($restoreSaveData);
-
-                                    // 世代番号を再加算せず、確定済みのトークンとセーブデータをそのまま再返却する
-                                    $responsePayload = [
-                                        'success' => true,
-                                        'uuid' => $uuid,
-                                        'deviceToken' => $storedDeviceToken,
-                                        'transferGeneration' => $saveGen,
-                                        'saveData' => $restoreSaveData,
-                                        'summary' => $summary,
-                                        'updatedAt' => intval($saveRecord['updatedAt'] ?? $now),
-                                    ];
+                                    $responsePayload = $idempotentResponse;
                                 }
                             }
                         }
@@ -202,6 +275,8 @@ try {
                     }
                 }
             }
+        } elseif ($passwordHash === '' || !password_verify($password, $passwordHash)) {
+            $responsePayload = recordTransferPasswordFailure($transferPath, $transferRecord, $maxAttempts);
         } else {
             $uuid = sanitizeTransferUuid($transferRecord['uuid'] ?? '');
             if ($uuid === '') {
@@ -221,16 +296,14 @@ try {
                     ];
                 } else {
                     try {
+                        // セーブロック取得後の現在時刻を再取得して期限・確定時刻を正確に評価する
+                        $nowAfterLock = time();
                         $savePath = "{$savesDir}/{$uuid}.json";
                         $prevPath = "{$savesDir}/{$uuid}.prev.json";
                         $saveLoaded = loadJsonFileForUpdate($savePath);
 
                         if ($saveLoaded['status'] !== 'loaded' || !is_array($saveLoaded['data'])) {
-                            $responsePayload = [
-                                'success' => false,
-                                'errorCode' => 'SAVE_NOT_FOUND',
-                                'error' => 'Linked save data was not found',
-                            ];
+                            $responsePayload = buildSaveLoadFailurePayload($saveLoaded);
                         } else {
                             $saveRecord = $saveLoaded['data'];
                             $codeGen = intval($transferRecord['transferGeneration'] ?? 0);
@@ -238,11 +311,45 @@ try {
                             $activeId = $saveRecord['activeTransferId'] ?? null;
 
                             if ($codeGen !== $saveGen || $activeId !== $transferId) {
+                                // セーブ確定直後にコード側マーカー保存が失敗していた場合でも、
+                                // セーブ側 lastClaimed を確定の根拠として同一移行先の再試行を安全に救済する
+                                $expectedClaimedGen = max(1, $codeGen) + 1;
+                                $idempotentResponse = buildIdempotentClaimResponse(
+                                    $saveRecord,
+                                    $uuid,
+                                    $transferId,
+                                    $claimRequestId,
+                                    $expectedClaimedGen,
+                                    $nowAfterLock
+                                );
+                                if ($idempotentResponse !== null) {
+                                    // 可能であればコード側の確定済みマーカーも修復しておく（失敗しても削除しない）
+                                    if (!empty($idempotentResponse['success'])) {
+                                        $lastClaimed = is_array($saveRecord['lastClaimed'] ?? null) ? $saveRecord['lastClaimed'] : [];
+                                        $repairedTransferRecord = $transferRecord;
+                                        $repairedTransferRecord['claimed'] = true;
+                                        $repairedTransferRecord['claimRequestId'] = $claimRequestId;
+                                        $repairedTransferRecord['claimedAt'] = intval($lastClaimed['claimedAt'] ?? $nowAfterLock);
+                                        $repairedTransferRecord['claimedGeneration'] = $saveGen;
+                                        $repairedTransferRecord['expiresAt'] = intval($lastClaimed['expiresAt'] ?? ($nowAfterLock + TRANSFER_CLAIM_RETRY_TTL_SECONDS));
+                                        atomicWriteJsonFile($transferPath, $repairedTransferRecord);
+                                    }
+                                    $responsePayload = $idempotentResponse;
+                                } else {
+                                    @unlink($transferPath);
+                                    $responsePayload = [
+                                        'success' => false,
+                                        'errorCode' => 'INVALID_CREDENTIALS',
+                                        'error' => 'Transfer code is no longer valid',
+                                    ];
+                                }
+                            } elseif ($expiresAt <= $nowAfterLock) {
+                                // セーブロック待機中にコード有効期限が切れていた場合は確定せず拒否する
                                 @unlink($transferPath);
                                 $responsePayload = [
                                     'success' => false,
-                                    'errorCode' => 'INVALID_CREDENTIALS',
-                                    'error' => 'Transfer code is no longer valid',
+                                    'errorCode' => 'EXPIRED',
+                                    'error' => 'Transfer code has expired',
                                 ];
                             } else {
                                 $rawRestoreData = is_array($saveRecord['saveData'] ?? null) ? $saveRecord['saveData'] : [];
@@ -266,16 +373,16 @@ try {
                                     $updatedSaveRecord['transferGeneration'] = $nextGeneration;
                                     $updatedSaveRecord['deviceToken'] = $nextDeviceToken;
                                     $updatedSaveRecord['activeTransferId'] = null;
-                                    $updatedSaveRecord['lastTransferredAt'] = $now;
+                                    $updatedSaveRecord['lastTransferredAt'] = $nowAfterLock;
                                     $updatedSaveRecord['saveData'] = $restoreSaveData;
                                     $updatedSaveRecord['summary'] = $summary;
 
-                                    $claimRetryExpiresAt = $now + TRANSFER_CLAIM_RETRY_TTL_SECONDS;
+                                    $claimRetryExpiresAt = $nowAfterLock + TRANSFER_CLAIM_RETRY_TTL_SECONDS;
                                     if ($claimRequestId !== '') {
                                         $updatedSaveRecord['lastClaimed'] = [
                                             'requestId' => $claimRequestId,
                                             'transferId' => $transferId,
-                                            'claimedAt' => $now,
+                                            'claimedAt' => $nowAfterLock,
                                             'expiresAt' => $claimRetryExpiresAt,
                                         ];
                                     } else {
@@ -283,7 +390,7 @@ try {
                                     }
 
                                     if (file_exists($savePath)) {
-                                        @copy($savePath, $prevPath);
+                                        atomicCopyFile($savePath, $prevPath);
                                     }
 
                                     if (!atomicWriteJsonFile($savePath, $updatedSaveRecord)) {
@@ -294,16 +401,16 @@ try {
                                         ];
                                     } else {
                                         if ($claimRequestId !== '') {
-                                            // 応答ロスト時に同一移行先のみ短期間再開できるよう確定済みマーカーを保持する
+                                            // 応答ロスト時に同一移行先のみ短期間再開できるよう確定済みマーカーを保持する。
+                                            // コード側マーカー保存に失敗した場合も旧コードを削除せず残すことで、
+                                            // セーブ側 lastClaimed を根拠とした同一移行先の再取得経路を維持する。
                                             $claimedTransferRecord = $transferRecord;
                                             $claimedTransferRecord['claimed'] = true;
                                             $claimedTransferRecord['claimRequestId'] = $claimRequestId;
-                                            $claimedTransferRecord['claimedAt'] = $now;
+                                            $claimedTransferRecord['claimedAt'] = $nowAfterLock;
                                             $claimedTransferRecord['claimedGeneration'] = $nextGeneration;
                                             $claimedTransferRecord['expiresAt'] = $claimRetryExpiresAt;
-                                            if (!atomicWriteJsonFile($transferPath, $claimedTransferRecord)) {
-                                                @unlink($transferPath);
-                                            }
+                                            atomicWriteJsonFile($transferPath, $claimedTransferRecord);
                                         } else {
                                             @unlink($transferPath);
                                         }
@@ -316,7 +423,7 @@ try {
                                             'transferGeneration' => $nextGeneration,
                                             'saveData' => $restoreSaveData,
                                             'summary' => $summary,
-                                            'updatedAt' => intval($saveRecord['updatedAt'] ?? $now),
+                                            'updatedAt' => intval($saveRecord['updatedAt'] ?? $nowAfterLock),
                                         ];
                                     }
                                 }

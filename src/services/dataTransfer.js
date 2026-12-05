@@ -38,6 +38,9 @@ const PWA_STORAGE_FLUSH_WAIT_MS = 1200;
 /** 完了モーダル表示から自動リロードまでの待機時間 (ms) */
 const RELOAD_AFTER_DONE_DELAY_MS = 800;
 
+/** 同一ブラウザ複数タブ間での復元書き込みと旧世代初期化を直列化する Web Locks 名 */
+const TRANSFER_STORAGE_LOCK_NAME = 'mini_card_battle_transfer_storage';
+
 /** 旧端末移行済み検知ハンドラの多重発火を防止するガードフラグ */
 let isHandlingDeviceTransfer = false;
 
@@ -284,32 +287,127 @@ export function clearAllLocalGameData(
 }
 
 /**
- * サーバーから「別端末へ移行済み（transferred: true）」を受信した際の共通ハンドラです。
- * 多重発火を防ぎつつ、移行元端末のデータを即時初期化した上で案内モーダルを表示し再起動します。
+ * Web Locks API が利用可能な環境で、同一ブラウザ複数タブ間のセーブ復元書き込みと
+ * 旧世代初期化処理を同一ロック名で直列化実行します。
+ * Web Locks 非対応環境やロック取得不可時はフォールバックとしてそのまま実行します。
  *
- * @returns {void}
+ * @template T
+ * @param {() => T | Promise<T>} task - 排他区間内で実行する処理
+ * @returns {Promise<T>} 処理結果
  */
-export function handleDeviceTransferred() {
-  if (isHandlingDeviceTransfer) return;
-  isHandlingDeviceTransfer = true;
-
-  // モーダル無視でのタスクキル・オフライン再起動による旧データ残存を防ぐため先行削除する
-  clearAllLocalGameData();
-
-  const reloadApp = () => {
-    if (
-      typeof location !== 'undefined' &&
-      typeof location.reload === 'function'
-    ) {
-      location.reload();
+async function runWithTransferStorageLock(task) {
+  if (
+    typeof navigator !== 'undefined' &&
+    navigator.locks &&
+    typeof navigator.locks.request === 'function'
+  ) {
+    try {
+      return await navigator.locks.request(TRANSFER_STORAGE_LOCK_NAME, () =>
+        task()
+      );
+    } catch (lockErr) {
+      // task 自体が投げた例外は呼び出し元へそのまま伝播し、ロック機構固有のエラーのみフォールバック
+      if (
+        !lockErr ||
+        (lockErr.name !== 'SecurityError' &&
+          lockErr.name !== 'NotSupportedError' &&
+          lockErr.name !== 'AbortError')
+      ) {
+        throw lockErr;
+      }
     }
+  }
+  return await task();
+}
+
+/**
+ * サーバーから「別端末へ移行済み（transferred: true）」を受信した際の共通ハンドラです。
+ * リクエスト送信時の UUID・端末トークンと現在の LocalStorage 内容をタブ間排他ロック下で照合し、
+ * 別タブで既に新世代セーブへ復元済みの場合は復元データを削除せず安全にスキップします。
+ * 一致した場合のみ移行元端末のデータを即時初期化した上で案内モーダルを表示し再起動します。
+ *
+ * @param {object} [requestContext={}] - 送信時資格情報とテスト用ストレージ指定
+ * @param {string} [requestContext.uuid] - リクエスト送信時に使用した UUID
+ * @param {string} [requestContext.deviceToken] - リクエスト送信時に使用した端末世代トークン
+ * @param {Storage|null} [requestContext.storage] - 対象ストレージ（省略時はブラウザの localStorage）
+ * @returns {boolean|Promise<boolean>} 初期化を実行した場合は true、別世代切替済み等でスキップした場合は false
+ */
+export function handleDeviceTransferred(requestContext = {}) {
+  if (isHandlingDeviceTransfer) return false;
+
+  const storage =
+    requestContext?.storage !== undefined
+      ? requestContext.storage
+      : typeof localStorage !== 'undefined'
+        ? localStorage
+        : null;
+  const expectedUuid =
+    typeof requestContext?.uuid === 'string' ? requestContext.uuid.trim() : '';
+  const expectedToken =
+    typeof requestContext?.deviceToken === 'string'
+      ? requestContext.deviceToken.trim().toLowerCase()
+      : '';
+
+  /**
+   * 現在のストレージが送信時と同じ旧世代アカウントである場合のみ初期化と再起動を実行する。
+   *
+   * @returns {boolean} 初期化を実行した場合は true、別世代へ切替済みなら false
+   */
+  const executeIfStillMatching = () => {
+    if (isHandlingDeviceTransfer) return false;
+
+    if (storage && (expectedUuid !== '' || expectedToken !== '')) {
+      try {
+        const currentUuid = (
+          storage.getItem('mini_card_battle_uuid') || ''
+        ).trim();
+        const currentToken = getStoredDeviceToken(storage);
+
+        if (expectedUuid !== '' && currentUuid !== expectedUuid) {
+          return false;
+        }
+        if (expectedToken !== '' && currentToken !== expectedToken) {
+          return false;
+        }
+      } catch {
+        // ストレージ読み取り不可時は安全側へ倒し誤削除を回避する
+        return false;
+      }
+    }
+
+    isHandlingDeviceTransfer = true;
+
+    // モーダル無視でのタスクキル・オフライン再起動による旧データ残存を防ぐため先行削除する
+    clearAllLocalGameData(storage);
+
+    const reloadApp = () => {
+      if (
+        typeof location !== 'undefined' &&
+        typeof location.reload === 'function'
+      ) {
+        location.reload();
+      }
+    };
+
+    try {
+      showAlertModal(t('modes:services.data.transferredNotice'), reloadApp);
+    } catch {
+      reloadApp();
+    }
+    return true;
   };
 
-  try {
-    showAlertModal(t('modes:services.data.transferredNotice'), reloadApp);
-  } catch {
-    reloadApp();
+  if (
+    typeof navigator !== 'undefined' &&
+    navigator.locks &&
+    typeof navigator.locks.request === 'function'
+  ) {
+    return navigator.locks
+      .request(TRANSFER_STORAGE_LOCK_NAME, () => executeIfStillMatching())
+      .catch(() => executeIfStillMatching());
   }
+
+  return executeIfStillMatching();
 }
 
 /**
@@ -466,7 +564,7 @@ export async function createTransferCode() {
   );
 
   if (result?.transferred) {
-    handleDeviceTransferred();
+    handleDeviceTransferred({ uuid, deviceToken });
     return {
       success: false,
       transferred: true,
@@ -583,30 +681,41 @@ export async function claimTransferCode(
 
   onProgress?.('writing');
 
-  // ロールバック保護付きでローカルストレージへ一括書き込み
-  applyRestoredSaveData(result.saveData, result.uuid, result.deviceToken);
+  // 他タブの旧世代 transferred 応答による誤削除と競合しないようタブ間排他ロック下で復元を書き込む
+  await runWithTransferStorageLock(() => {
+    applyRestoredSaveData(result.saveData, result.uuid, result.deviceToken);
+  });
 
   // iOS / Safari PWA の非同期ディスクフラッシュ完了を確実に待つため、
   // 書き込み中通知を表示した状態で 1200ms 待機してから完了通知 → 800ms 後に再起動する
-  if (typeof showAlertModal === 'function') {
-    showAlertModal(t('modes:services.data.transferWriting'));
+  try {
+    if (typeof showAlertModal === 'function') {
+      showAlertModal(t('modes:services.data.transferWriting'));
+    }
+  } catch (error) {
+    console.warn('引継ぎ書き込み中モーダルの表示に失敗しました:', error);
   }
 
   await new Promise((resolve) => {
     setTimeout(() => {
-      onProgress?.('done');
-      if (typeof showAlertModal === 'function') {
-        showAlertModal(t('modes:services.data.transferDone'));
-      }
-      setTimeout(() => {
-        resolve();
-        if (
-          typeof location !== 'undefined' &&
-          typeof location.reload === 'function'
-        ) {
-          location.reload();
+      try {
+        onProgress?.('done');
+        if (typeof showAlertModal === 'function') {
+          showAlertModal(t('modes:services.data.transferDone'));
         }
-      }, RELOAD_AFTER_DONE_DELAY_MS);
+      } catch (error) {
+        console.warn('引継ぎ完了の表示に失敗しました:', error);
+      } finally {
+        setTimeout(() => {
+          resolve();
+          if (
+            typeof location !== 'undefined' &&
+            typeof location.reload === 'function'
+          ) {
+            location.reload();
+          }
+        }, RELOAD_AFTER_DONE_DELAY_MS);
+      }
     }, PWA_STORAGE_FLUSH_WAIT_MS);
   });
 

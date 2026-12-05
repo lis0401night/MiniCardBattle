@@ -112,6 +112,7 @@ if (typeof globalThis.Audio === 'undefined') {
 
 const {
   applyRestoredSaveData,
+  claimTransferCode,
   clearAllLocalGameData,
   collectLocalSaveSnapshot,
   computeSnapshotSignature,
@@ -119,6 +120,7 @@ const {
   generateClaimRequestId,
   getOrCreateDeviceToken,
   getStoredDeviceToken,
+  handleDeviceTransferred,
   isValidTransferIdFormat,
   isValidTransferPasswordFormat,
   normalizeTransferIdInput,
@@ -131,6 +133,7 @@ const {
   getSaveSyncSchedulerStateForTest,
   resetSaveSyncSchedulerForTest,
   scheduleSaveSync,
+  sendHeartbeat,
   setupAutoSaveSyncListeners,
   syncSaveSnapshotToServer,
 } = await import('../src/utils/apiUtils.js');
@@ -895,6 +898,218 @@ await runTest(
       '["android_summer"]'
     );
     assert.equal(storage.getItem('mini_card_battle_version'), '0.7.2');
+  }
+);
+
+await runTest(
+  'handleDeviceTransferred が旧世代応答で別タブ復元済みの新セーブを誤削除しないこと（#6）',
+  () => {
+    resetTransferHandlerGuardForTest();
+    const oldUuid = 'old-uuid-1111111111';
+    const oldToken = 'a'.repeat(64);
+    const newUuid = 'new-uuid-2222222222';
+    const newToken = 'b'.repeat(64);
+    const storage = createMockStorage({
+      mini_card_battle_uuid: newUuid,
+      mini_card_battle_player_name: '復元済み新データ',
+      mini_card_battle_inventory: '{"golem":5}',
+      [DEVICE_TOKEN_KEY]: newToken,
+    });
+
+    // 旧世代の資格情報で呼ばれた場合は削除せずスキップすること
+    const skipped = handleDeviceTransferred({
+      uuid: oldUuid,
+      deviceToken: oldToken,
+      storage,
+    });
+    assert.equal(skipped, false);
+    assert.equal(storage.getItem('mini_card_battle_uuid'), newUuid);
+    assert.equal(
+      storage.getItem('mini_card_battle_player_name'),
+      '復元済み新データ'
+    );
+    assert.equal(storage.getItem(DEVICE_TOKEN_KEY), newToken);
+
+    // 新世代自身の資格情報と一致した場合のみ初期化が実行されること
+    const executed = handleDeviceTransferred({
+      uuid: newUuid,
+      deviceToken: newToken,
+      storage,
+    });
+    assert.equal(executed, true);
+    assert.equal(storage.getItem('mini_card_battle_uuid'), null);
+    assert.equal(storage.getItem('mini_card_battle_player_name'), null);
+    resetTransferHandlerGuardForTest();
+  }
+);
+
+await runTest(
+  '古いハートビートの遅延成功で新しい失敗再試行を消さず、未完了送信中は旧署名一致で省略しないこと（#7, #8, #16）',
+  async () => {
+    const origPost = apiClient.post;
+    resetSaveSyncSchedulerForTest();
+    resetTransferHandlerGuardForTest();
+
+    globalThis.localStorage.clear();
+    globalThis.localStorage.setItem(
+      'mini_card_battle_uuid',
+      'test-uuid-7777777777'
+    );
+    globalThis.localStorage.setItem(
+      'mini_card_battle_player_name',
+      '競合テスター'
+    );
+    globalThis.localStorage.setItem(
+      'mini_card_battle_inventory',
+      '{"golem":1}'
+    );
+
+    try {
+      // 1. #7: ハートビート A 送信中に新しい keepalive 同期 B が一時失敗し、その後 A が成功しても B の失敗状態が残ること
+      const resolvers = [];
+      apiClient.post = () =>
+        new Promise((resolve, reject) => {
+          resolvers.push({ resolve, reject });
+        });
+
+      const hbA = sendHeartbeat({ forceSaveSnapshot: true });
+      assert.equal(getSaveSyncSchedulerStateForTest().inFlightSaveSyncCount, 1);
+
+      globalThis.localStorage.setItem(
+        'mini_card_battle_inventory',
+        '{"golem":2}'
+      );
+      const syncB = syncSaveSnapshotToServer({ force: true, keepalive: true });
+      assert.equal(getSaveSyncSchedulerStateForTest().inFlightSaveSyncCount, 2);
+
+      // 新しい B が先に通信失敗する
+      resolvers[1].reject(new Error('Temporary network error for B'));
+      assert.equal(await syncB, false);
+      assert.equal(getSaveSyncSchedulerStateForTest().hasFailedSaveSync, true);
+
+      // その後、古い A の成功応答が遅延到着しても B の失敗フラグが消されないこと
+      resolvers[0].resolve({ success: true, saveSynced: true });
+      assert.equal(await hbA, true);
+      assert.equal(getSaveSyncSchedulerStateForTest().hasFailedSaveSync, true);
+
+      // 2. #8: A 同期済み -> B をハートビート送信中にローカルを A へ戻すと、旧署名一致で省略されず保留→再同期予約されること
+      resetSaveSyncSchedulerForTest();
+      globalThis.localStorage.setItem(
+        'mini_card_battle_inventory',
+        '{"golem":10}'
+      );
+      apiClient.post = async () => ({ success: true, saveSynced: true });
+      assert.equal(await syncSaveSnapshotToServer({ force: true }), true);
+
+      const hbResolvers = [];
+      apiClient.post = () =>
+        new Promise((resolve) => {
+          hbResolvers.push(resolve);
+        });
+      // ローカルを B へ変更してハートビート送信開始
+      globalThis.localStorage.setItem(
+        'mini_card_battle_inventory',
+        '{"golem":20}'
+      );
+      const hbB = sendHeartbeat({ forceSaveSnapshot: false });
+      assert.equal(getSaveSyncSchedulerStateForTest().inFlightSaveSyncCount, 1);
+
+      // 応答前にローカルを A へ戻して通常同期を呼ぶと、省略せず保留されること
+      globalThis.localStorage.setItem(
+        'mini_card_battle_inventory',
+        '{"golem":10}'
+      );
+      const syncBackToA = await syncSaveSnapshotToServer({ force: false });
+      assert.equal(syncBackToA, false);
+      assert.equal(getSaveSyncSchedulerStateForTest().hasPendingSaveSync, true);
+
+      // ハートビート B が完了すると保留分の再同期デバウンスタイマーが自動予約されること
+      hbResolvers.shift()({ success: true, saveSynced: true });
+      assert.equal(await hbB, true);
+      assert.equal(getSaveSyncSchedulerStateForTest().hasDebounceTimer, true);
+
+      // 3. #16: setupAutoSaveSyncListeners() 解除後に旧同期が一時失敗しても再試行タイマーを予約しないこと
+      resetSaveSyncSchedulerForTest();
+      const pendingFail = [];
+      apiClient.post = () =>
+        new Promise((_, reject) => {
+          pendingFail.push(reject);
+        });
+      const cleanup = setupAutoSaveSyncListeners();
+      const inFlight = syncSaveSnapshotToServer({ force: true });
+      cleanup();
+      pendingFail.shift()(new Error('Failed after unmount'));
+      assert.equal(await inFlight, false);
+      const afterCleanup = getSaveSyncSchedulerStateForTest();
+      assert.equal(afterCleanup.hasRetryTimer, false);
+      assert.equal(afterCleanup.hasDebounceTimer, false);
+    } finally {
+      resetSaveSyncSchedulerForTest();
+      resetTransferHandlerGuardForTest();
+      apiClient.post = origPost;
+    }
+  }
+);
+
+await runTest(
+  'claimTransferCode の完了通知で例外が発生しても Promise が正常終了すること（#15）',
+  async () => {
+    const origPost = apiClient.post;
+    const origSetTimeout = globalThis.setTimeout;
+    const origWarn = console.warn;
+    globalThis.localStorage.clear();
+    globalThis.localStorage.setItem(
+      'mini_card_battle_uuid',
+      'orig-uuid-3333333333'
+    );
+    apiClient.post = async () => ({
+      success: true,
+      uuid: 'restored-uuid-4444444444',
+      deviceToken: 'c'.repeat(64),
+      saveData: {
+        mini_card_battle_player_name: '復元テスト',
+        mini_card_battle_inventory: '{"golem":3}',
+      },
+    });
+    // テストを高速化するため setTimeout を即時キュー実行に差し替え
+    globalThis.setTimeout = (fn) => {
+      queueMicrotask(fn);
+      return 1;
+    };
+    console.warn = () => {};
+    try {
+      const res = await claimTransferCode('A7K9M2XP', 'K7M2P9', (phase) => {
+        if (phase === 'done') {
+          throw new Error('Simulated UI callback failure');
+        }
+      });
+      assert.equal(res.success, true);
+      assert.equal(
+        globalThis.localStorage.getItem('mini_card_battle_uuid'),
+        'restored-uuid-4444444444'
+      );
+    } finally {
+      apiClient.post = origPost;
+      globalThis.setTimeout = origSetTimeout;
+      console.warn = origWarn;
+    }
+  }
+);
+
+await runTest(
+  'sanitizeLeaderUsageStats がプリミティブ変換不可な不正オブジェクトでも例外を投げないこと（#17）',
+  () => {
+    const hostileObj = Object.create(null);
+    hostileObj.valueOf = null;
+    hostileObj.toString = null;
+    const cleaned = sanitizeLeaderUsageStats({
+      android: hostileObj,
+      dragon: '15',
+      knight: 7,
+      elf: true,
+      witch: null,
+    });
+    assert.deepEqual(cleaned, { dragon: 15, knight: 7 });
   }
 );
 

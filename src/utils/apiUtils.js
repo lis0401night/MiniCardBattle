@@ -93,7 +93,7 @@ let lastSaveSyncTimestamp = 0;
 /** 進行中のハートビート送信フラグ（並列重複送信防止） */
 let isHeartbeatInFlight = false;
 
-/** 進行中の軽量スナップショット同期件数（keepalive 並行送信中も未完了状態を正確に維持） */
+/** 進行中のスナップショット送信件数（ハートビート・keepalive 並行送信中も未完了状態を正確に維持） */
 let inFlightSaveSyncCount = 0;
 
 /** 送信中に発火した未処理の通常同期要求を保持するフラグ */
@@ -108,6 +108,21 @@ let needsSaveSyncRetrySchedule = false;
 /** 一時失敗時の連続自動リトライ回数 */
 let saveSyncRetryCount = 0;
 
+/** スナップショットを伴う送信開始ごとに採番する単調増加リビジョン番号 */
+let saveSyncDispatchSeq = 0;
+
+/** サーバーへの保存成功が確認された最大のリビジョン番号 */
+let lastSyncedDispatchSeq = 0;
+
+/** 一時失敗として記録された最新のリビジョン番号（古い送信の成功で誤解除しないために使用） */
+let latestFailedDispatchSeq = 0;
+
+/** setupAutoSaveSyncListeners() の登録セッション採番カウンタ */
+let listenerSessionSeq = 0;
+
+/** 現在有効な setupAutoSaveSyncListeners() のセッションID（未登録・解除済みの場合は null） */
+let activeListenerSessionId = null;
+
 /**
  * 予約中の一時失敗バックオフ再試行タイマーを解除します。
  *
@@ -117,6 +132,95 @@ function clearSaveSyncRetryTimer() {
   if (saveSyncRetryTimer !== null) {
     clearTimeout(saveSyncRetryTimer);
     saveSyncRetryTimer = null;
+  }
+}
+
+/**
+ * 一時失敗状態と再試行タイマーをすべて初期化します。
+ *
+ * @returns {void}
+ */
+function clearSaveSyncFailureState() {
+  hasFailedSaveSync = false;
+  latestFailedDispatchSeq = 0;
+  needsSaveSyncRetrySchedule = false;
+  saveSyncRetryCount = 0;
+  clearSaveSyncRetryTimer();
+}
+
+/**
+ * 指定リビジョンのスナップショット送信成功を反映します。
+ * より新しいリビジョンの成功署名や失敗状態を古い送信の遅延成功で巻き戻し・解除しません。
+ *
+ * @param {number} dispatchSeq - 送信開始時に採番されたリビジョン番号
+ * @param {string} signature - 送信したスナップショットの署名
+ * @param {boolean} [updateSignature=true] - サーバー側で保存が行われ署名を更新すべきか
+ * @returns {void}
+ */
+function markSaveSnapshotSynced(
+  dispatchSeq,
+  signature,
+  updateSignature = true
+) {
+  if (updateSignature && dispatchSeq >= lastSyncedDispatchSeq) {
+    lastSyncedDispatchSeq = dispatchSeq;
+    lastSyncedSnapshotSignature = signature;
+  }
+  if (dispatchSeq >= latestFailedDispatchSeq) {
+    clearSaveSyncFailureState();
+  }
+}
+
+/**
+ * 指定リビジョンのスナップショット送信失敗を記録します。
+ * 既に後続リビジョンが成功済みであれば古い失敗で再試行を再燃させません。
+ *
+ * @param {number} dispatchSeq - 送信開始時に採番されたリビジョン番号
+ * @param {boolean} shouldScheduleRetry - 全送信完了後にバックオフ再試行を予約するか
+ * @returns {void}
+ */
+function markSaveSnapshotFailed(dispatchSeq, shouldScheduleRetry) {
+  if (dispatchSeq <= lastSyncedDispatchSeq) {
+    return;
+  }
+  hasFailedSaveSync = true;
+  if (dispatchSeq > latestFailedDispatchSeq) {
+    latestFailedDispatchSeq = dispatchSeq;
+  }
+  if (shouldScheduleRetry) {
+    needsSaveSyncRetrySchedule = true;
+  }
+}
+
+/**
+ * スナップショットを伴う進行中リクエストの完了後処理（保留同期・バックオフ再試行の予約）を実行します。
+ * リスナー登録スコープが解除済みの場合は、アンマウント後の旧スコープから新規タイマーを予約しません。
+ *
+ * @param {number|null} startedListenerSessionId - 送信開始時点のリスナーセッションID
+ * @returns {void}
+ */
+function finalizeInFlightSaveSync(startedListenerSessionId) {
+  inFlightSaveSyncCount = Math.max(0, inFlightSaveSyncCount - 1);
+  if (inFlightSaveSyncCount !== 0) {
+    return;
+  }
+
+  const isListenerScopeStillValid =
+    startedListenerSessionId === null ||
+    activeListenerSessionId === startedListenerSessionId;
+  if (!isListenerScopeStillValid) {
+    hasPendingSaveSync = false;
+    needsSaveSyncRetrySchedule = false;
+    return;
+  }
+
+  if (hasPendingSaveSync) {
+    hasPendingSaveSync = false;
+    needsSaveSyncRetrySchedule = false;
+    scheduleSaveSync({ immediate: false, keepalive: false });
+  } else if (needsSaveSyncRetrySchedule && hasFailedSaveSync) {
+    needsSaveSyncRetrySchedule = false;
+    scheduleSaveSyncRetry();
   }
 }
 
@@ -1269,6 +1373,9 @@ export async function sendHeartbeat({
     return false;
   }
   isHeartbeatInFlight = true;
+  let trackedSaveSync = false;
+  let dispatchSeq = 0;
+  const startedListenerSessionId = activeListenerSessionId;
   try {
     // クローラー・bot・自動操作ツールの場合はサーバーデータ作成を完全に抑止
     if (isBotOrAutomatedEnvironment()) {
@@ -1285,7 +1392,16 @@ export async function sendHeartbeat({
     const shouldIncludeSaveData =
       forceSaveSnapshot ||
       !lastSyncedSnapshotSignature ||
-      currentSignature !== lastSyncedSnapshotSignature;
+      currentSignature !== lastSyncedSnapshotSignature ||
+      inFlightSaveSyncCount > 0 ||
+      hasFailedSaveSync;
+
+    // スナップショットを伴うハートビートも軽量同期と同一の未完了カウンタ・リビジョン管理へ参加させる
+    if (shouldIncludeSaveData) {
+      inFlightSaveSyncCount++;
+      trackedSaveSync = true;
+      dispatchSeq = ++saveSyncDispatchSeq;
+    }
 
     // プロフィール情報をLocalStorageから取得（不正値はデフォルトにフォールバック）
     const name = resolvePlayerName();
@@ -1475,23 +1591,26 @@ export async function sendHeartbeat({
       keepalive: useKeepalive,
     });
 
-    if (!result) return false;
+    if (!result) {
+      if (trackedSaveSync) {
+        markSaveSnapshotFailed(dispatchSeq, !keepalive);
+      }
+      return false;
+    }
     if (result.transferred) {
-      hasPendingSaveSync = false;
-      hasFailedSaveSync = false;
-      needsSaveSyncRetrySchedule = false;
-      saveSyncRetryCount = 0;
-      clearSaveSyncRetryTimer();
-      handleDeviceTransferred();
+      const currentUuid = (
+        localStorage.getItem('mini_card_battle_uuid') || ''
+      ).trim();
+      if (currentUuid === uuid) {
+        hasPendingSaveSync = false;
+        clearSaveSyncFailureState();
+      }
+      handleDeviceTransferred({ uuid, deviceToken });
       return false;
     }
     if (result.success && !result.bot) {
       if (shouldIncludeSaveData && result.saveSynced !== false) {
-        lastSyncedSnapshotSignature = currentSignature;
-        hasFailedSaveSync = false;
-        needsSaveSyncRetrySchedule = false;
-        saveSyncRetryCount = 0;
-        clearSaveSyncRetryTimer();
+        markSaveSnapshotSynced(dispatchSeq, currentSignature, true);
       }
       // 送信成功時にタイムスタンプを記録
       localStorage.setItem(LAST_HEARTBEAT_KEY, String(Date.now()));
@@ -1504,13 +1623,30 @@ export async function sendHeartbeat({
       console.warn(
         'ハートビート送信はbotまたは無効なUser-Agent環境としてサーバー側でスキップされました'
       );
+      if (trackedSaveSync && dispatchSeq >= latestFailedDispatchSeq) {
+        clearSaveSyncFailureState();
+      }
+    } else if (trackedSaveSync) {
+      if (NON_RETRYABLE_SAVE_SYNC_ERROR_CODES.has(result.errorCode || '')) {
+        if (dispatchSeq >= latestFailedDispatchSeq) {
+          clearSaveSyncFailureState();
+        }
+      } else {
+        markSaveSnapshotFailed(dispatchSeq, !keepalive);
+      }
     }
     return false;
   } catch (err) {
     console.error('ハートビート送信で通信エラーが発生しました:', err);
+    if (trackedSaveSync) {
+      markSaveSnapshotFailed(dispatchSeq, !keepalive);
+    }
     return false;
   } finally {
     isHeartbeatInFlight = false;
+    if (trackedSaveSync) {
+      finalizeInFlightSaveSync(startedListenerSessionId);
+    }
   }
 }
 
@@ -1519,7 +1655,7 @@ export async function sendHeartbeat({
  * 公開データ（api/decks/players/{uuid}.json）へは書き込まず、api/saves/{uuid}.json のみを更新することで
  * 個別APIとの2重書き込みおよびペイロードの二重送信を排除します。
  *
- * - 未完了の送信件数をカウンタ管理し、keepalive 並行送信時も含めて完了まで通常同期の多重開始を抑止します。
+ * - スナップショット付きハートビートと共通の未完了カウンタ・リビジョン番号で直列化および前後関係を管理します。
  * - 送信中に通常同期が要求された場合は破棄せず保留し、すべての送信完了後に最新状態を再収集して再予約します。
  * - 一時的な通信障害等で失敗した場合は未同期として保持し、回数上限付きバックオフまたは回線復帰時に再送します。
  *
@@ -1537,7 +1673,9 @@ export async function syncSaveSnapshotToServer({
     hasPendingSaveSync = true;
     return false;
   }
+  const startedListenerSessionId = activeListenerSessionId;
   inFlightSaveSyncCount++;
+  let dispatchSeq = 0;
   try {
     if (typeof localStorage === 'undefined' || isBotOrAutomatedEnvironment()) {
       return false;
@@ -1553,17 +1691,19 @@ export async function syncSaveSnapshotToServer({
     saveSnapshot.mini_card_battle_uuid = uuid;
     const currentSignature = computeSnapshotSignature(saveSnapshot);
 
+    // 他の未完了送信および未解決の失敗状態がない場合のみ、前回署名一致による省略を行う
     if (
       !force &&
+      !hasFailedSaveSync &&
+      inFlightSaveSyncCount === 1 &&
       currentSignature &&
       currentSignature === lastSyncedSnapshotSignature
     ) {
-      hasFailedSaveSync = false;
-      needsSaveSyncRetrySchedule = false;
-      saveSyncRetryCount = 0;
-      clearSaveSyncRetryTimer();
+      clearSaveSyncFailureState();
       return true;
     }
+
+    dispatchSeq = ++saveSyncDispatchSeq;
 
     const payload = {
       uuid,
@@ -1581,68 +1721,48 @@ export async function syncSaveSnapshotToServer({
     });
 
     if (!result) {
-      hasFailedSaveSync = true;
-      if (!keepalive) {
-        needsSaveSyncRetrySchedule = true;
-      }
+      markSaveSnapshotFailed(dispatchSeq, !keepalive);
       return false;
     }
     if (result.transferred) {
-      // 引継ぎ済み端末は再試行対象から外し、旧端末初期化ハンドラを起動する
-      hasPendingSaveSync = false;
-      hasFailedSaveSync = false;
-      needsSaveSyncRetrySchedule = false;
-      saveSyncRetryCount = 0;
-      clearSaveSyncRetryTimer();
-      handleDeviceTransferred();
+      // 引継ぎ済み端末は送信時 UUID が現行と一致する場合のみ再試行対象から外し、旧端末初期化ハンドラを起動する
+      const currentUuid = (
+        localStorage.getItem('mini_card_battle_uuid') || ''
+      ).trim();
+      if (currentUuid === uuid) {
+        hasPendingSaveSync = false;
+        clearSaveSyncFailureState();
+      }
+      handleDeviceTransferred({ uuid, deviceToken });
       return false;
     }
     if (result.success && !result.bot) {
-      if (result.saveSynced !== false) {
-        lastSyncedSnapshotSignature = currentSignature;
-      }
-      hasFailedSaveSync = false;
-      needsSaveSyncRetrySchedule = false;
-      saveSyncRetryCount = 0;
-      clearSaveSyncRetryTimer();
+      markSaveSnapshotSynced(
+        dispatchSeq,
+        currentSignature,
+        result.saveSynced !== false
+      );
       return true;
     }
     if (
       result.bot ||
       NON_RETRYABLE_SAVE_SYNC_ERROR_CODES.has(result.errorCode || '')
     ) {
-      hasFailedSaveSync = false;
-      needsSaveSyncRetrySchedule = false;
-      saveSyncRetryCount = 0;
-      clearSaveSyncRetryTimer();
+      if (dispatchSeq >= latestFailedDispatchSeq) {
+        clearSaveSyncFailureState();
+      }
       return false;
     }
 
     // サーバー一時エラー（LOCK_FAILED 等）は未同期として保持し再送対象とする
-    hasFailedSaveSync = true;
-    if (!keepalive) {
-      needsSaveSyncRetrySchedule = true;
-    }
+    markSaveSnapshotFailed(dispatchSeq, !keepalive);
     return false;
   } catch (err) {
     console.error('セーブスナップショット同期で通信エラーが発生しました:', err);
-    hasFailedSaveSync = true;
-    if (!keepalive) {
-      needsSaveSyncRetrySchedule = true;
-    }
+    markSaveSnapshotFailed(dispatchSeq, !keepalive);
     return false;
   } finally {
-    inFlightSaveSyncCount = Math.max(0, inFlightSaveSyncCount - 1);
-    if (inFlightSaveSyncCount === 0) {
-      if (hasPendingSaveSync) {
-        hasPendingSaveSync = false;
-        needsSaveSyncRetrySchedule = false;
-        scheduleSaveSync({ immediate: false, keepalive: false });
-      } else if (needsSaveSyncRetrySchedule && hasFailedSaveSync) {
-        needsSaveSyncRetrySchedule = false;
-        scheduleSaveSyncRetry();
-      }
-    }
+    finalizeInFlightSaveSync(startedListenerSessionId);
   }
 }
 
@@ -1715,6 +1835,9 @@ export function setupAutoSaveSyncListeners() {
     return () => {};
   }
 
+  const sessionId = ++listenerSessionSeq;
+  activeListenerSessionId = sessionId;
+
   const handleVisibilityChange = () => {
     if (document.visibilityState === 'hidden') {
       scheduleSaveSync({ immediate: true, keepalive: true });
@@ -1738,6 +1861,9 @@ export function setupAutoSaveSyncListeners() {
   window.addEventListener('online', handleOnline);
 
   return () => {
+    if (activeListenerSessionId === sessionId) {
+      activeListenerSessionId = null;
+    }
     document.removeEventListener('visibilitychange', handleVisibilityChange);
     window.removeEventListener('pagehide', handlePageHide);
     window.removeEventListener('online', handleOnline);
@@ -1768,6 +1894,10 @@ export function resetSaveSyncSchedulerForTest() {
   hasFailedSaveSync = false;
   needsSaveSyncRetrySchedule = false;
   saveSyncRetryCount = 0;
+  saveSyncDispatchSeq = 0;
+  lastSyncedDispatchSeq = 0;
+  latestFailedDispatchSeq = 0;
+  activeListenerSessionId = null;
 }
 
 /**

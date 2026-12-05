@@ -129,42 +129,65 @@ try {
                     ];
                 } else {
                     try {
-                        $savePath = "{$savesDir}/{$uuid}.json";
-                        $saveLoaded = loadJsonFileForUpdate($savePath);
-
-                        if ($saveLoaded['status'] !== 'loaded' || !is_array($saveLoaded['data'])) {
+                        // セーブロック取得後の現在時刻で有効期限を再確認（ロック待機中の期限超過を防止）
+                        $nowAfterLock = time();
+                        if ($expiresAt <= $nowAfterLock) {
+                            @unlink($transferPath);
                             $responsePayload = [
                                 'success' => false,
-                                'errorCode' => 'SAVE_NOT_FOUND',
-                                'error' => 'Linked save data was not found',
+                                'errorCode' => 'EXPIRED',
+                                'error' => 'Transfer code has expired',
                             ];
                         } else {
-                            $saveRecord = $saveLoaded['data'];
-                            $codeGen = intval($transferRecord['transferGeneration'] ?? 0);
-                            $saveGen = intval($saveRecord['transferGeneration'] ?? 0);
-                            $activeId = $saveRecord['activeTransferId'] ?? null;
+                            $savePath = "{$savesDir}/{$uuid}.json";
+                            $saveLoaded = loadJsonFileForUpdate($savePath);
 
-                            // 既に別コードへ再発行済み・または引継ぎ成立済みのコードは無効化
-                            if ($codeGen !== $saveGen || $activeId !== $transferId) {
-                                @unlink($transferPath);
+                            if ($saveLoaded['status'] === 'new') {
                                 $responsePayload = [
                                     'success' => false,
-                                    'errorCode' => 'INVALID_CREDENTIALS',
-                                    'error' => 'Transfer code is no longer valid',
+                                    'errorCode' => 'SAVE_NOT_FOUND',
+                                    'error' => 'Linked save data was not found',
+                                ];
+                            } elseif ($saveLoaded['status'] === 'corrupted') {
+                                $responsePayload = [
+                                    'success' => false,
+                                    'errorCode' => 'CORRUPTED_SAVE',
+                                    'error' => 'Stored save data is corrupted',
+                                ];
+                            } elseif ($saveLoaded['status'] !== 'loaded' || !is_array($saveLoaded['data'])) {
+                                $responsePayload = [
+                                    'success' => false,
+                                    'errorCode' => 'SAVE_LOAD_FAILED',
+                                    'error' => 'Failed to load linked save data',
                                 ];
                             } else {
-                                $saveData = is_array($saveRecord['saveData'] ?? null) ? $saveRecord['saveData'] : [];
-                                $summary = is_array($saveRecord['summary'] ?? null)
-                                    ? $saveRecord['summary']
-                                    : buildSaveSummary($saveData);
+                                $saveRecord = $saveLoaded['data'];
+                                $codeGen = intval($transferRecord['transferGeneration'] ?? 0);
+                                $saveGen = intval($saveRecord['transferGeneration'] ?? 0);
+                                $activeId = $saveRecord['activeTransferId'] ?? null;
 
-                                $responsePayload = [
-                                    'success' => true,
-                                    'transferId' => formatTransferIdForDisplay($transferId),
-                                    'summary' => $summary,
-                                    'updatedAt' => intval($saveRecord['updatedAt'] ?? $now),
-                                    'expiresAt' => $expiresAt,
-                                ];
+                                // 既に別コードへ再発行済み・または引継ぎ成立済みのコードは無効化
+                                if ($codeGen !== $saveGen || $activeId !== $transferId) {
+                                    @unlink($transferPath);
+                                    $responsePayload = [
+                                        'success' => false,
+                                        'errorCode' => 'INVALID_CREDENTIALS',
+                                        'error' => 'Transfer code is no longer valid',
+                                    ];
+                                } else {
+                                    $saveData = is_array($saveRecord['saveData'] ?? null) ? $saveRecord['saveData'] : [];
+                                    $summary = is_array($saveRecord['summary'] ?? null)
+                                        ? $saveRecord['summary']
+                                        : buildSaveSummary($saveData);
+
+                                    $responsePayload = [
+                                        'success' => true,
+                                        'transferId' => formatTransferIdForDisplay($transferId),
+                                        'summary' => $summary,
+                                        'updatedAt' => intval($saveRecord['updatedAt'] ?? $nowAfterLock),
+                                        'expiresAt' => $expiresAt,
+                                    ];
+                                }
                             }
                         }
                     } finally {
