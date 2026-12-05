@@ -865,6 +865,75 @@ const syncPlayerConfigImages = (charDetailData, skinId) => {
 };
 
 /**
+ * カード詳細モーダルと対応カード一覧モーダルの重なり順（z-index）を算出する。
+ * 両者が同時に表示されている場合は後から開かれた側（layerOrder が大きい側）を前面に配置し、
+ * パック詳細モーダル表示中のみ収録カード一覧（4500）の背面（4000）を維持する。
+ *
+ * @param {object|null} enemyDeck - 敵デッキ／収録カード一覧モーダル状態
+ * @param {object|null} preview - カード詳細モーダル状態
+ * @param {object|null} cardList - 対応カード一覧モーダル状態
+ * @returns {{ previewZIndex: number, listZIndex: number }} 各モーダルの z-index 値
+ */
+function resolveCardModalZIndices(enemyDeck, preview, cardList) {
+  const baseZ = enemyDeck ? 5000 : 4000;
+  const previewOrder = preview?.layerOrder || 0;
+  const listOrder = cardList?.layerOrder || 0;
+
+  // パック詳細モーダルは収録カード一覧（zIndex: 4500）の背面（4000）を維持する
+  if (preview?.styleProps?.isPack) {
+    return {
+      previewZIndex: 4000,
+      listZIndex: baseZ + 200,
+    };
+  }
+
+  // 両方が同時に開いている場合は後から開いた側を前面（baseZ + 300）に配置する
+  if (preview && cardList) {
+    if (previewOrder >= listOrder) {
+      return {
+        previewZIndex: baseZ + 300,
+        listZIndex: baseZ + 200,
+      };
+    }
+    return {
+      previewZIndex: baseZ,
+      listZIndex: baseZ + 300,
+    };
+  }
+
+  return {
+    previewZIndex: baseZ,
+    listZIndex: baseZ + 200,
+  };
+}
+
+/**
+ * カード詳細モーダルを閉じた際の復帰先プレビュー状態を解決する。
+ * 親プレビュー（パック詳細等）がある場合はそこへ復帰し、
+ * 対応カード一覧モーダルより前面で開かれていた詳細（多段リンク遷移を含む）の場合は
+ * 履歴を辿って一覧表示前のプレビュー状態（なければ null）へ復帰する。
+ *
+ * @param {object|null} prev - 閉じる直前のカード詳細状態
+ * @param {number} activeListOrder - 表示中の対応カード一覧モーダルの層順（未表示時は 0）
+ * @returns {object|null} 閉じた後に設定するカード詳細状態
+ */
+function resolveClosedCardPreviewState(prev, activeListOrder) {
+  // 親プレビュー（パック詳細等）が存在する場合は親プレビューへ復帰
+  if (prev?.parentPreview) {
+    return prev.parentPreview;
+  }
+  // 対応カード一覧より前面にあったカード詳細を閉じる場合は、一覧の背後にあった状態まで戻す
+  if (activeListOrder > 0 && (prev?.layerOrder || 0) >= activeListOrder) {
+    let cursor = prev?.previousPreview || null;
+    while (cursor && (cursor.layerOrder || 0) >= activeListOrder) {
+      cursor = cursor.previousPreview || null;
+    }
+    return cursor;
+  }
+  return null;
+}
+
+/**
  * グローバルモーダルコンポーネント
  * アプリケーション全体で使用される各種モーダル（確認ダイアログ、詳細情報、プレビュー等）を一括描画します。
  * @returns {import('react').ReactElement} グローバルモーダル群
@@ -883,6 +952,9 @@ export default function GlobalModals() {
   }, []);
 
   const confirmModalSeqRef = useRef(0);
+  // カード詳細・対応カード一覧の前後関係を後から開いた順に保つための単調増加カウンタ
+  const modalLayerSeqRef = useRef(0);
+  const activeCardListLayerOrderRef = useRef(0);
   const [confirmData, setConfirmData] = useState(null);
   const [errorData, setErrorData] = useState(null);
   const [enemyDeckData, setEnemyDeckData] = useState(null);
@@ -928,25 +1000,52 @@ export default function GlobalModals() {
   }, [favCardModalOpen, profileModalVisible]);
 
   /**
+   * カード詳細・対応カード一覧モーダル用の単調増加する表示順番号を採番する。
+   *
+   * @returns {number} 新しい表示順番号
+   */
+  const nextModalLayerOrder = () => {
+    modalLayerSeqRef.current += 1;
+    return modalLayerSeqRef.current;
+  };
+
+  /**
+   * 対応カード一覧モーダルを最前面の表示順番号付きで開く。
+   *
+   * @param {object} nextData - 対応カード一覧モーダルの表示データ
+   * @returns {void}
+   */
+  const openCardListModal = (nextData) => {
+    const order = nextModalLayerOrder();
+    activeCardListLayerOrderRef.current = order;
+    setCardListModalData({ ...nextData, layerOrder: order });
+  };
+
+  /**
+   * 対応カード一覧モーダルを閉じ、表示順参照をリセットする。
+   *
+   * @returns {void}
+   */
+  const closeCardListModal = () => {
+    activeCardListLayerOrderRef.current = 0;
+    setCardListModalData(null);
+  };
+
+  /**
    * カードプレビューモーダルを閉じます。
    * 親プレビューが存在する場合は親プレビューへ復帰し、
-   * カード一覧モーダルから開かれたプレビューの場合は直前のプレビュー状態に復帰します。
+   * カード一覧モーダルより前面から開かれたプレビュー（多段リンク遷移を含む）の場合は
+   * 一覧表示前のプレビュー状態（なければ null）に復帰します。
    *
    * @param {React.MouseEvent} [e] クリックイベント
+   * @returns {void}
    */
   const handleCloseCardPreview = (e) => {
     if (e && e.target.classList.contains('preview-content')) return;
     playSound?.(SOUNDS?.seClick);
-    setCardPreviewData((prev) => {
-      // 親プレビュー（パック詳細等）が存在する場合は親プレビューへ復帰
-      if (prev?.parentPreview) {
-        return prev.parentPreview;
-      }
-      if (prev?.parentCard?.isListParent && prev?.previousPreview) {
-        return prev.previousPreview;
-      }
-      return null;
-    });
+    setCardPreviewData((prev) =>
+      resolveClosedCardPreviewState(prev, activeCardListLayerOrderRef.current)
+    );
   };
 
   const closeEnemyDeckModal = () => {
@@ -1074,10 +1173,12 @@ export default function GlobalModals() {
 
     setOpenCardPreviewHook((card, styleProps = {}) => {
       playSound?.(SOUNDS?.seClick);
+      const order = nextModalLayerOrder();
       setCardPreviewData((prev) => ({
         card,
         styleProps: { ...styleProps, showPreviewActions: true },
         parentPreview: prev,
+        layerOrder: order,
       }));
     });
 
@@ -1274,6 +1375,7 @@ export default function GlobalModals() {
       }
 
       setCardPreviewData({
+        layerOrder: nextModalLayerOrder(),
         card: {
           ...(validItemObj || {
             id: data.id,
@@ -1714,10 +1816,12 @@ export default function GlobalModals() {
         isRevealed={true}
         onEquipClick={(eqCard) => {
           playSound?.(SOUNDS?.seClick);
+          const order = nextModalLayerOrder();
           setCardPreviewData((prev) => ({
             card: eqCard,
             parentCard: card,
             previousPreview: prev,
+            layerOrder: order,
           }));
         }}
         onLinkClick={(targetId, seg) => {
@@ -1731,7 +1835,7 @@ export default function GlobalModals() {
                 !hasSkill(c, 'all_forms') &&
                 matchesCardKeyword(c, keyword)
             );
-            setCardListModalData({
+            openCardListModal({
               title: t('ui:cardDetail.keywordCardsModalTitle', {
                 keyword: getKeywordLabel(keyword),
               }),
@@ -1747,7 +1851,7 @@ export default function GlobalModals() {
             const matchedCards = (CARD_MASTER || []).filter(
               (c) => !c.isToken && hasSkillDeep(c, sId)
             );
-            setCardListModalData({
+            openCardListModal({
               title: t('ui:cardDetail.skillCardsModalTitle', {
                 skill: skName,
               }),
@@ -1758,10 +1862,12 @@ export default function GlobalModals() {
           }
           const tObj = CARD_MASTER.find((c) => c.id === targetId);
           if (tObj) {
+            const order = nextModalLayerOrder();
             setCardPreviewData((prev) => ({
               card: tObj,
               parentCard: card,
               previousPreview: prev,
+              layerOrder: order,
             }));
           }
         }}
@@ -1772,7 +1878,10 @@ export default function GlobalModals() {
             cardPreviewData?.parentCard &&
             !cardPreviewData?.parentCard?.isListParent
           ) {
-            setCardPreviewData({ card: cardPreviewData.parentCard });
+            setCardPreviewData({
+              card: cardPreviewData.parentCard,
+              layerOrder: nextModalLayerOrder(),
+            });
           } else {
             setCardPreviewData(null);
           }
@@ -1807,6 +1916,12 @@ export default function GlobalModals() {
       />
     );
   };
+
+  const { previewZIndex, listZIndex } = resolveCardModalZIndices(
+    enemyDeckData,
+    cardPreviewData,
+    cardListModalData
+  );
 
   return (
     <>
@@ -2257,12 +2372,12 @@ export default function GlobalModals() {
         <div
           className="modal-overlay"
           style={{
-            zIndex: enemyDeckData ? 5200 : 4200,
+            zIndex: listZIndex,
             display: 'flex',
           }}
           onClick={() => {
             playSound?.(SOUNDS?.seClick);
-            setCardListModalData(null);
+            closeCardListModal();
           }}
         >
           <div
@@ -2311,10 +2426,12 @@ export default function GlobalModals() {
                       className="deck-card-item gallery-card-wrapper"
                       onClick={() => {
                         playSound?.(SOUNDS?.seClick);
+                        const order = nextModalLayerOrder();
                         setCardPreviewData((prev) => ({
                           card: displayCard,
                           parentCard: { isListParent: true },
                           previousPreview: prev,
+                          layerOrder: order,
                         }));
                       }}
                     >
@@ -2350,7 +2467,7 @@ export default function GlobalModals() {
               }}
               onClick={() => {
                 playSound?.(SOUNDS?.seClick);
-                setCardListModalData(null);
+                closeCardListModal();
               }}
             >
               {t('common:actions.close')}
@@ -2364,15 +2481,7 @@ export default function GlobalModals() {
         <div
           className="modal-overlay"
           style={{
-            zIndex: cardPreviewData?.styleProps?.isPack
-              ? 4000
-              : cardPreviewData?.parentCard?.isListParent
-                ? enemyDeckData
-                  ? 5300
-                  : 4300
-                : enemyDeckData
-                  ? 5000
-                  : 4000,
+            zIndex: previewZIndex,
             display: 'flex',
           }}
           onClick={handleCloseCardPreview}
@@ -3979,7 +4088,8 @@ export default function GlobalModals() {
             width: '100%',
             height: '100%',
             background: 'rgba(0,0,0,0.85)',
-            zIndex: 100,
+            // カード選択モーダル(3500)と同格にし、戦闘演出(1000〜2000)やバトルボーナス一覧(3000)より前面かつカード詳細(4000〜)より背面に配置
+            zIndex: 3500,
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
@@ -4089,7 +4199,7 @@ export default function GlobalModals() {
                                           !hasSkill(c, 'all_forms') &&
                                           matchesCardKeyword(c, keyword)
                                       );
-                                      setCardListModalData({
+                                      openCardListModal({
                                         title: t(
                                           'ui:cardDetail.keywordCardsModalTitle',
                                           { keyword: getKeywordLabel(keyword) }
@@ -4109,7 +4219,7 @@ export default function GlobalModals() {
                                         (c) =>
                                           !c.isToken && hasSkillDeep(c, sId)
                                       );
-                                      setCardListModalData({
+                                      openCardListModal({
                                         title: t(
                                           'ui:cardDetail.skillCardsModalTitle',
                                           { skill: skName }
@@ -4122,7 +4232,10 @@ export default function GlobalModals() {
                                       (c) => c.id === part.targetId
                                     );
                                     if (tObj)
-                                      setCardPreviewData({ card: tObj });
+                                      setCardPreviewData({
+                                        card: tObj,
+                                        layerOrder: nextModalLayerOrder(),
+                                      });
                                   }}
                                 >
                                   {part.value}
@@ -4303,7 +4416,10 @@ export default function GlobalModals() {
                     discardHasLongPressedRef.current = false;
                     discardLongPressTimerRef.current = setTimeout(() => {
                       discardHasLongPressedRef.current = true;
-                      setCardPreviewData({ card: cardItem });
+                      setCardPreviewData({
+                        card: cardItem,
+                        layerOrder: nextModalLayerOrder(),
+                      });
                     }, 600);
                   };
 
@@ -4325,7 +4441,10 @@ export default function GlobalModals() {
                     if (discardHasLongPressedRef.current) return;
                     playSound?.(SOUNDS?.seClick);
                     if (discardSelectionData.isViewOnly) {
-                      setCardPreviewData({ card: cardItem });
+                      setCardPreviewData({
+                        card: cardItem,
+                        layerOrder: nextModalLayerOrder(),
+                      });
                       return;
                     }
                     // 選択状態をセットする

@@ -48,7 +48,8 @@ export default function DamageOverlay() {
         width: '100vw',
         height: '100vh',
         pointerEvents: 'none',
-        zIndex: 9999,
+        // カットイン(1000)・VFX(1001)より上、かつ戦闘中モーダル群(2000〜6000)を突き抜けない階層に配置
+        zIndex: 1500,
       }}
     >
       {popups.map((p) => (

@@ -1349,9 +1349,9 @@ h2 {
   .card-list-container.battle-card-list-scroll {
   width: 100%;
   max-width: 100%;
-  height: auto;
-  flex: 1 1 auto;
-  min-height: 140px;
+  height: 400px;
+  flex: 0 1 auto;
+  min-height: 0;
   max-height: 55vh;
   max-height: 55dvh;
   overflow-y: auto;
@@ -4591,6 +4591,7 @@ body.vfx-shake {
   font-size: clamp(1.05rem, 4.4vw, 1.35rem);
   line-height: 1.25;
   overflow-wrap: break-word;
+  flex-shrink: 0;
 }
 
 .discard-selection-desc {
@@ -4601,6 +4602,7 @@ body.vfx-shake {
   width: 100%;
   text-align: center;
   overflow-wrap: break-word;
+  flex-shrink: 0;
 }
 
 .discard-dual-tabs {
@@ -4609,6 +4611,7 @@ body.vfx-shake {
   width: 100%;
   margin-bottom: 12px;
   box-sizing: border-box;
+  flex-shrink: 0;
 }
 
 .skill-modal-box.discard-selection-modal .btn.discard-dual-tab-btn {
@@ -4650,11 +4653,11 @@ html[lang='en']
   .card-list-container.discard-selection-list {
   width: 100%;
   max-width: 100%;
-  height: auto;
-  flex: 1 1 auto;
-  min-height: 140px;
-  max-height: 48vh;
-  max-height: 48dvh;
+  height: 400px;
+  flex: 0 1 auto;
+  min-height: 0;
+  max-height: 50vh;
+  max-height: 50dvh;
   overflow-y: auto;
   overflow-x: hidden;
   padding: 8px 6px;
