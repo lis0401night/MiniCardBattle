@@ -62,11 +62,9 @@ export default function MissionListModal({ onClose }) {
                   {getBattleMissionName(m)}
                 </span>
                 <div className="mission-row-status">
-                  <div className="mission-clear-badge-wrap">
-                    {m.isAchieved && (
-                      <span className="mission-clear-text">CLEAR!</span>
-                    )}
-                  </div>
+                  {m.isAchieved && (
+                    <span className="mission-clear-text">CLEAR!</span>
+                  )}
                   <span className="mission-row-points">
                     {t('battle:missions.pointsFormat', {
                       points: m.points || 1,
@@ -94,21 +92,33 @@ export default function MissionListModal({ onClose }) {
         .mission-list-box {
           width: 95%;
           max-width: 440px;
-          padding: 20px;
+          max-height: 92vh;
+          max-height: 92dvh;
+          padding: 16px 14px;
+          overflow: hidden;
         }
         .mission-list-title {
           color: #facc15;
-          margin-bottom: 15px;
+          margin: 0 0 12px;
+          width: 100%;
           text-align: center;
+          font-size: clamp(1.1rem, 4.5vw, 1.35rem);
+          flex-shrink: 0;
         }
         .mission-list-scroll {
           display: flex;
           flex-direction: column;
           gap: 8px;
           width: 100%;
-          height: 60dvh;
-          max-height: 500px;
-          padding-right: 5px;
+          flex: 1 1 auto;
+          min-height: 140px;
+          height: auto;
+          max-height: 55vh;
+          max-height: 55dvh;
+          overflow-y: auto;
+          overflow-x: hidden;
+          padding: 8px 6px;
+          margin: 0;
         }
         .mission-row {
           background: rgba(255, 255, 255, 0.05);
@@ -118,6 +128,7 @@ export default function MissionListModal({ onClose }) {
           display: flex;
           justify-content: space-between;
           align-items: center;
+          gap: 8px;
         }
         .mission-row.achieved {
           background: rgba(34, 197, 94, 0.15);
@@ -125,8 +136,11 @@ export default function MissionListModal({ onClose }) {
         }
         .mission-row-name {
           color: #cbd5e1;
-          font-size: 0.9rem;
-          flex: 1;
+          font-size: clamp(0.8rem, 3.4vw, 0.9rem);
+          line-height: 1.35;
+          flex: 1 1 auto;
+          min-width: 0;
+          overflow-wrap: break-word;
         }
         .mission-row.achieved .mission-row-name {
           color: #fff;
@@ -136,34 +150,37 @@ export default function MissionListModal({ onClose }) {
           display: flex;
           align-items: center;
           justify-content: flex-end;
-          width: 120px;
-        }
-        .mission-clear-badge-wrap {
-          width: 65px;
-          text-align: center;
+          gap: 8px;
+          flex-shrink: 0;
         }
         .mission-clear-text {
           color: #22c55e;
-          font-size: 1rem;
+          font-size: 0.9rem;
           font-weight: 900;
+          white-space: nowrap;
           text-shadow: 0 0 8px rgba(34, 197, 94, 0.5);
         }
         .mission-row-points {
           color: #fbbf24;
           font-size: 0.85rem;
-          width: 45px;
+          font-weight: 700;
+          white-space: nowrap;
           text-align: right;
+          flex-shrink: 0;
         }
         .mission-list-note {
-          margin-top: 15px;
+          margin-top: 12px;
           color: #94a3b8;
-          font-size: 0.85rem;
+          font-size: 0.82rem;
           line-height: 1.4;
           text-align: center;
+          flex-shrink: 0;
         }
         .mission-list-close-btn {
           margin-top: 10px;
+          margin-bottom: 0;
           width: 100%;
+          flex-shrink: 0;
         }
       `}</style>
     </div>

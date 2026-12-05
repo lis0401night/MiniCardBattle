@@ -42,10 +42,9 @@ import {
   setShowSkinAcquisitionModalHook,
   setShowStageAcquisitionModalHook,
 } from '../services/uiGallery.js';
+import DataTransferModal from './common/DataTransferModal.jsx';
 import {
-  backupDataToXML,
   confirmCharSelect,
-  importDataFromXML,
   reloadGame,
   setCloseEnemyDeckModalHook,
 } from '../services/uiMainCore.js';
@@ -1841,6 +1840,9 @@ export default function GlobalModals() {
               style={{
                 color: confirmData.isDanger ? '#f87171' : '#facc15',
                 marginBottom: '10px',
+                width: '100%',
+                textAlign: 'center',
+                overflowWrap: 'break-word',
               }}
             >
               {confirmData.title ||
@@ -1856,15 +1858,17 @@ export default function GlobalModals() {
                 marginBottom: '15px',
                 lineHeight: 1.6,
                 whiteSpace: 'pre-line',
+                width: '100%',
+                overflowWrap: 'break-word',
               }}
             >
               {confirmData.message}
             </p>
-            <div style={{ display: 'flex', gap: '10px', width: '100%' }}>
+            <div className="skill-modal-actions-row">
               {!confirmData.isAlert && (
                 <button
                   className="btn"
-                  style={{ flex: 1, background: '#475569', margin: 0 }}
+                  style={{ background: '#475569' }}
                   onClick={handleConfirmCancel}
                 >
                   {t('common:actions.cancel')}
@@ -1873,11 +1877,9 @@ export default function GlobalModals() {
               <button
                 className="btn"
                 style={{
-                  flex: 1,
                   background: confirmData.isDanger
                     ? 'linear-gradient(45deg, #ef4444, #b91c1c)'
                     : 'linear-gradient(45deg, #0ea5e9, #0284c7)',
-                  margin: 0,
                 }}
                 onClick={handleConfirmOk}
               >
@@ -1914,7 +1916,15 @@ export default function GlobalModals() {
             className="skill-modal-box modal-pop-animation"
             style={{ borderColor: '#ef4444', maxWidth: '400px' }}
           >
-            <h2 style={{ color: '#ef4444', marginBottom: '15px' }}>
+            <h2
+              style={{
+                color: '#ef4444',
+                marginBottom: '15px',
+                width: '100%',
+                textAlign: 'center',
+                overflowWrap: 'break-word',
+              }}
+            >
               {t('screens:modals.errorTitle')}
             </h2>
             <p
@@ -1922,7 +1932,7 @@ export default function GlobalModals() {
                 color: '#cbd5e1',
                 fontSize: '0.9rem',
                 textAlign: 'left',
-                marginBottom: '25px',
+                marginBottom: '20px',
                 lineHeight: 1.6,
                 width: '100%',
                 maxHeight: '200px',
@@ -1930,6 +1940,8 @@ export default function GlobalModals() {
                 background: 'rgba(0,0,0,0.3)',
                 padding: '10px',
                 borderRadius: '8px',
+                wordBreak: 'break-word',
+                overflowWrap: 'anywhere',
               }}
             >
               {errorData.message || t('screens:modals.errorDefaultMessage')}
@@ -1938,8 +1950,10 @@ export default function GlobalModals() {
               style={{
                 color: '#94a3b8',
                 fontSize: '0.75rem',
-                marginBottom: '20px',
+                marginBottom: '16px',
                 textAlign: 'center',
+                width: '100%',
+                overflowWrap: 'break-word',
               }}
             >
               {t('screens:modals.errorCacheHintLine1')}
@@ -1950,6 +1964,7 @@ export default function GlobalModals() {
               className="btn"
               style={{
                 width: '100%',
+                margin: 0,
                 background: 'linear-gradient(135deg, #3b82f6, #8b5cf6)',
               }}
               onClick={reloadGame}
@@ -1971,23 +1986,24 @@ export default function GlobalModals() {
           onClick={closeEnemyDeckModal}
         >
           <div
-            className="skill-modal-box modal-pop-animation"
-            style={{ width: '95%', maxWidth: '440px', padding: '20px' }}
+            className="skill-modal-box battle-card-list-modal modal-pop-animation"
             onClick={(e) => e.stopPropagation()}
           >
             <h2
               style={{
                 color: '#facc15',
                 fontSize: '1.1rem',
-                marginBottom: '12px',
+                margin: '0 0 10px',
+                width: '100%',
                 textAlign: 'center',
                 wordBreak: 'break-word',
+                flexShrink: 0,
               }}
             >
               {enemyDeckData.title}
             </h2>
-            <div className="card-list-container">
-              <div className="card-list-grid-3col" style={{ padding: '10px' }}>
+            <div className="card-list-container battle-card-list-scroll">
+              <div className="card-list-grid-3col">
                 {(() => {
                   const grouped = {};
                   enemyDeckData.deck.forEach((cardItem) => {
@@ -2141,12 +2157,13 @@ export default function GlobalModals() {
               type="button"
               className="btn"
               style={{
-                marginTop: '20px',
+                marginTop: '12px',
                 width: '100%',
-                fontSize: '1rem',
-                padding: '8px',
+                fontSize: '0.95rem',
+                padding: '8px 10px',
                 marginBottom: '0',
                 fontWeight: 'bold',
+                flexShrink: 0,
                 cursor: 'pointer',
                 transition: 'all 0.25s ease',
                 background: showOwnershipMode
@@ -2194,12 +2211,13 @@ export default function GlobalModals() {
                   <button
                     className="btn"
                     style={{
-                      marginTop: '10px',
+                      marginTop: '8px',
                       width: '100%',
                       background: '#475569',
-                      fontSize: '1rem',
-                      padding: '8px',
+                      fontSize: '0.95rem',
+                      padding: '8px 10px',
                       marginBottom: '0',
+                      flexShrink: 0,
                     }}
                     onClick={() => {
                       playSound?.(SOUNDS?.seClick);
@@ -2220,7 +2238,12 @@ export default function GlobalModals() {
 
             <button
               className="btn"
-              style={{ marginTop: '10px', width: '100%' }}
+              style={{
+                marginTop: '8px',
+                width: '100%',
+                marginBottom: 0,
+                flexShrink: 0,
+              }}
               onClick={closeEnemyDeckModal}
             >
               {t('common:actions.close')}
@@ -2243,23 +2266,24 @@ export default function GlobalModals() {
           }}
         >
           <div
-            className="skill-modal-box modal-pop-animation"
-            style={{ width: '95%', maxWidth: '440px', padding: '20px' }}
+            className="skill-modal-box battle-card-list-modal modal-pop-animation"
             onClick={(e) => e.stopPropagation()}
           >
             <h2
               style={{
                 color: '#facc15',
                 fontSize: '1.1rem',
-                marginBottom: '12px',
+                margin: '0 0 10px',
+                width: '100%',
                 textAlign: 'center',
                 wordBreak: 'break-word',
+                flexShrink: 0,
               }}
             >
               {cardListModalData.title}
             </h2>
-            <div className="card-list-container">
-              <div className="card-list-grid-3col" style={{ padding: '10px' }}>
+            <div className="card-list-container battle-card-list-scroll">
+              <div className="card-list-grid-3col">
                 {cardListModalData.cards.length === 0 && (
                   <div
                     style={{
@@ -2318,7 +2342,12 @@ export default function GlobalModals() {
             </div>
             <button
               className="btn"
-              style={{ marginTop: '10px', width: '100%' }}
+              style={{
+                marginTop: '10px',
+                marginBottom: 0,
+                width: '100%',
+                flexShrink: 0,
+              }}
               onClick={() => {
                 playSound?.(SOUNDS?.seClick);
                 setCardListModalData(null);
@@ -2977,92 +3006,13 @@ export default function GlobalModals() {
 
       {/* Exchange Detail Modal (Deleted, now unified with Card Preview Modal) */}
 
-      {/* Sync Data Modal */}
-      {syncDataVisible && (
-        <div
-          className="screen"
-          style={{
-            background: 'rgba(0,0,0,0.85)',
-            zIndex: 70,
-            display: 'flex',
-            position: 'fixed',
-            top: 0,
-            left: 0,
-            width: '100%',
-            height: '100%',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <div
-            style={{
-              background: 'var(--panel-bg, #1e293b)',
-              border: '2px solid #94a3b8',
-              borderRadius: '12px',
-              padding: '30px',
-              width: '90%',
-              maxWidth: '350px',
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              boxShadow: '0 0 30px rgba(0,0,0,0.8)',
-            }}
-          >
-            <h2 style={{ color: '#f8fafc', marginBottom: '20px' }}>
-              {t('screens:modals.syncDataTitle')}
-            </h2>
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '15px',
-                width: '100%',
-              }}
-            >
-              <button
-                className="btn"
-                style={{
-                  background: 'linear-gradient(45deg, #0ea5e9, #2563eb)',
-                  margin: 0,
-                }}
-                onClick={backupDataToXML}
-              >
-                {t('screens:modals.backup')}
-              </button>
-              <button
-                className="btn"
-                style={{
-                  background: 'linear-gradient(45deg, #10b981, #059669)',
-                  margin: 0,
-                }}
-                onClick={importDataFromXML}
-              >
-                {t('screens:modals.importData')}
-              </button>
-              <button
-                className="btn"
-                style={{ background: '#475569', marginTop: '5px' }}
-                onClick={(e) => {
-                  window.closeSyncDataModalState(e);
-                }}
-              >
-                {t('common:actions.back')}
-              </button>
-            </div>
-            <p
-              style={{
-                color: '#94a3b8',
-                fontSize: '0.75rem',
-                marginTop: '20px',
-                textAlign: 'center',
-                lineHeight: 1.4,
-              }}
-            >
-              {t('screens:modals.syncDataNote')}
-            </p>
-          </div>
-        </div>
-      )}
+      {/* Data Transfer Modal (ワンタイム引継ぎコード方式) */}
+      <DataTransferModal
+        visible={syncDataVisible}
+        onClose={() => {
+          window.closeSyncDataModalState?.();
+        }}
+      />
 
       {/* Player Name Modal */}
       {playerNameVisible && (
@@ -3951,7 +3901,13 @@ export default function GlobalModals() {
           >
             <h2
               id="skill-confirm-name"
-              style={{ color: '#facc15', marginBottom: '10px' }}
+              style={{
+                color: '#facc15',
+                marginBottom: '10px',
+                width: '100%',
+                textAlign: 'center',
+                overflowWrap: 'break-word',
+              }}
             >
               {getLeaderSkillName(skillConfirmData.skill)}
             </h2>
@@ -3962,7 +3918,9 @@ export default function GlobalModals() {
                 fontSize: '0.9rem',
                 textAlign: 'center',
                 marginBottom: '15px',
-                lineHeight: 1.4,
+                lineHeight: 1.45,
+                width: '100%',
+                overflowWrap: 'break-word',
               }}
             >
               {getLeaderSkillDesc(skillConfirmData.skill)}
@@ -3970,18 +3928,22 @@ export default function GlobalModals() {
             <div
               id="skill-confirm-status"
               style={{
-                margin: '10px 0 20px 0',
+                margin: '6px 0 18px 0',
                 fontWeight: 'bold',
-                fontSize: '1.1rem',
+                fontSize: 'clamp(0.92rem, 3.8vw, 1.08rem)',
+                lineHeight: 1.35,
+                textAlign: 'center',
+                width: '100%',
+                overflowWrap: 'break-word',
                 color: skillConfirmData.color,
               }}
             >
               {skillConfirmData.statusText}
             </div>
-            <div style={{ display: 'flex', gap: '10px', width: '100%' }}>
+            <div className="skill-modal-actions-row">
               <button
                 className="btn"
-                style={{ flex: 1, background: '#475569', marginTop: 0 }}
+                style={{ background: '#475569' }}
                 onClick={window.closeSkillConfirmModalReact}
               >
                 {t('ui:leaderSkillModal.close')}
@@ -3991,9 +3953,7 @@ export default function GlobalModals() {
                   id="btn-execute-skill"
                   className="btn"
                   style={{
-                    flex: 1,
                     background: 'linear-gradient(45deg, #ef4444, #b91c1c)',
-                    marginTop: 0,
                   }}
                   onClick={() => {
                     window.closeSkillConfirmModalReact();
@@ -4024,26 +3984,12 @@ export default function GlobalModals() {
             flexDirection: 'column',
             alignItems: 'center',
             justifyContent: 'center',
-            padding: '20px',
+            padding: '16px',
             boxSizing: 'border-box',
           }}
         >
-          <div
-            className="skill-modal-box modal-pop-animation"
-            style={{
-              maxHeight: '80vh',
-              display: 'flex',
-              flexDirection: 'column',
-            }}
-          >
-            <h2
-              style={{
-                color: '#facc15',
-                marginBottom: '20px',
-                textAlign: 'center',
-                flexShrink: 0,
-              }}
-            >
+          <div className="skill-modal-box skill-choice-modal modal-pop-animation">
+            <h2 className="skill-choice-title">
               {skillChoiceData.isForce
                 ? t('battle:modals.selectOpponentSkill')
                 : t('battle:modals.selectSkill')}{' '}
@@ -4051,17 +3997,7 @@ export default function GlobalModals() {
                 ? `(${skillChoiceData.selectedIndices.length}/${skillChoiceData.maxChoices})`
                 : ''}
             </h2>
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '15px',
-                width: '100%',
-                overflowY:
-                  skillChoiceData.choices.length > 3 ? 'auto' : 'visible',
-                paddingRight: skillChoiceData.choices.length > 3 ? '5px' : '0',
-              }}
-            >
+            <div className="skill-choice-list">
               {skillChoiceData.choices.map((sk, idx) => {
                 const badgeInfo = getSkillBadgeInfo(sk);
                 const isSelected =
@@ -4114,18 +4050,7 @@ export default function GlobalModals() {
                       }
                     }}
                   >
-                    <div
-                      className="preview-skill-badge"
-                      style={{
-                        display: 'flex',
-                        justifyContent: 'center',
-                        alignItems: 'center',
-                        gap: '8px',
-                        margin: '0 auto 10px auto',
-                        width: 'fit-content',
-                        minWidth: '120px',
-                      }}
-                    >
+                    <div className="preview-skill-badge skill-choice-badge">
                       <SkillIcon icon={badgeInfo.icon} />
                       <span>{badgeInfo.fullName}</span>
                     </div>
@@ -4135,6 +4060,7 @@ export default function GlobalModals() {
                         textAlign: 'center',
                         margin: 0,
                         fontSize: '0.85rem',
+                        overflowWrap: 'break-word',
                       }}
                     >
                       {(() => {
@@ -4267,24 +4193,17 @@ export default function GlobalModals() {
           style={{ zIndex: 3500, display: 'flex' }}
         >
           <div
-            className="skill-modal-box modal-pop-animation"
-            style={{ width: '95%', maxWidth: '440px', padding: '20px' }}
+            className="skill-modal-box discard-selection-modal modal-pop-animation"
             onClick={(e) => e.stopPropagation()}
           >
-            <h2 style={{ color: '#facc15', marginBottom: '10px' }}>
+            <h2 className="discard-selection-title">
               {discardSelectionData.isViewOnly
                 ? t('battle:modals.graveyardTitle')
                 : discardSelectionData.title ||
                   t('battle:modals.resurrectDefaultTitle')}
             </h2>
             {!discardSelectionData.isViewOnly && (
-              <p
-                style={{
-                  color: '#cbd5e1',
-                  fontSize: '0.85rem',
-                  marginBottom: '15px',
-                }}
-              >
+              <p className="discard-selection-desc">
                 {discardSelectionData.desc ||
                   t('battle:modals.resurrectDefaultDesc', {
                     power: discardSelectionData.maxPow,
@@ -4292,20 +4211,10 @@ export default function GlobalModals() {
               </p>
             )}
             {discardSelectionData.isDual && (
-              <div
-                style={{ display: 'flex', gap: '10px', marginBottom: '15px' }}
-              >
+              <div className="discard-dual-tabs">
                 <button
-                  className="btn"
-                  style={{
-                    flex: 1,
-                    margin: 0,
-                    padding: '8px',
-                    background:
-                      discardSelectionData.currentTab === 'blue'
-                        ? 'linear-gradient(45deg, #38bdf8, #0284c7)'
-                        : '#475569',
-                  }}
+                  type="button"
+                  className={`btn discard-dual-tab-btn${discardSelectionData.currentTab === 'blue' ? ' is-active-blue' : ''}`}
                   onClick={() => {
                     playSound?.(SOUNDS?.seClick);
                     setDiscardSelectionData((prev) => ({
@@ -4317,16 +4226,8 @@ export default function GlobalModals() {
                   {t('battle:modals.myGraveyard')}
                 </button>
                 <button
-                  className="btn"
-                  style={{
-                    flex: 1,
-                    margin: 0,
-                    padding: '8px',
-                    background:
-                      discardSelectionData.currentTab === 'red'
-                        ? 'linear-gradient(45deg, #ef4444, #b91c1c)'
-                        : '#475569',
-                  }}
+                  type="button"
+                  className={`btn discard-dual-tab-btn${discardSelectionData.currentTab === 'red' ? ' is-active-red' : ''}`}
                   onClick={() => {
                     playSound?.(SOUNDS?.seClick);
                     setDiscardSelectionData((prev) => ({
@@ -4339,10 +4240,7 @@ export default function GlobalModals() {
                 </button>
               </div>
             )}
-            <div
-              className="card-list-container"
-              style={{ maxHeight: '50vh', overflowY: 'auto' }}
-            >
+            <div className="card-list-container discard-selection-list">
               {(() => {
                 const hasSections = Array.isArray(
                   discardSelectionData.sections
@@ -4631,10 +4529,9 @@ export default function GlobalModals() {
 
                 return (
                   <button
-                    className="btn ok-button"
+                    type="button"
+                    className="btn ok-button discard-selection-action-btn"
                     style={{
-                      marginTop: '15px',
-                      width: '100%',
                       background: btnColor,
                       color: btnTextColor,
                       pointerEvents: canSubmit ? 'auto' : 'none',
@@ -4701,10 +4598,9 @@ export default function GlobalModals() {
             {!discardSelectionData.isViewOnly &&
               discardSelectionData.canCancel !== false && (
                 <button
-                  className="btn"
+                  type="button"
+                  className="btn discard-selection-action-btn"
                   style={{
-                    marginTop: '10px',
-                    width: '100%',
                     background: '#475569',
                   }}
                   onClick={() => {
@@ -4721,10 +4617,9 @@ export default function GlobalModals() {
               )}
             {discardSelectionData.isViewOnly && (
               <button
-                className="btn"
+                type="button"
+                className="btn discard-selection-action-btn"
                 style={{
-                  marginTop: '10px',
-                  width: '100%',
                   background: '#475569',
                 }}
                 onClick={() => {

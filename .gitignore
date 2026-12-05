@@ -41,3 +41,12 @@ backup/
 
 # AI assistant project instructions (local only)
 CLAUDE.md
+
+# Data transfer runtime files (keep .htaccess tracked)
+api/saves/*.json
+api/saves/*.lock
+api/saves/*.tmp.*
+api/transfers/*.json
+api/transfers/*.lock
+api/transfers/*.tmp.*
+api/transfers/.gc_last

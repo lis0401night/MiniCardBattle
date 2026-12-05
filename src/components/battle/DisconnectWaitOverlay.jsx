@@ -59,6 +59,8 @@ export default function DisconnectWaitOverlay() {
         style={{
           width: '90%',
           maxWidth: '420px',
+          maxHeight: '92dvh',
+          overflowY: 'auto',
           background: 'linear-gradient(180deg, #1e2230 0%, #11141c 100%)',
           border: isReconnectedNotice
             ? '2px solid #48bb78'

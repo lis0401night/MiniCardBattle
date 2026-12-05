@@ -14,7 +14,7 @@ Options -Indexes
 
 # PHP 内部からのみ参照するデータ・共通ライブラリへの直接 HTTP アクセスを無条件 403 遮断
 # ※ api/decks/players/{uuid}.json はフロントから直接 GET するため対象外
-<FilesMatch "^(serials\.json|card_order\.json|helpers\.php|news\.json)$">
+<FilesMatch "^(serials\.json|card_order\.json|helpers\.php|transfer_helpers\.php|news\.json)$">
   <IfModule mod_authz_core.c>
     Require all denied
   </IfModule>

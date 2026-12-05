@@ -32,6 +32,12 @@ import {
   calculateHandicapPointsFromMap,
   loadFortuneClearedData,
 } from './constants/fortuneRewards.js';
+import {
+  collectLocalSaveSnapshot,
+  computeSnapshotSignature,
+  getOrCreateDeviceToken,
+  handleDeviceTransferred,
+} from '../services/dataTransfer.js';
 import { asyncGet, asyncPost, DEFAULT_API_TIMEOUT_MS } from './fetch.js';
 import {
   getOrCreateUUID,
@@ -46,6 +52,50 @@ const FETCH_DECKS_TIMEOUT_MS = 10000;
 
 /** ハートビート送信のタイムアウト時間 (ms): 全デッキ・所持カード・インベントリを確実に送信するための余裕値 */
 const HEARTBEAT_TIMEOUT_MS = 10000;
+
+/** 自動スナップショット同期のデバウンス待機時間 (ms) */
+const SAVE_SYNC_DEBOUNCE_MS = 3000;
+
+/** 自動スナップショット同期の最短送信間隔 (ms) */
+const SAVE_SYNC_MIN_INTERVAL_MS = 5000;
+
+/** Fetch keepalive 送信時の安全上限バイト数（ブラウザ64KB制約に対する余裕値） */
+const KEEPALIVE_MAX_BYTES = 60000;
+
+/** 前回サーバーへ正常同期したセーブスナップショット署名（差分なし重複送信の抑止用） */
+let lastSyncedSnapshotSignature = '';
+
+/** 自動同期デバウンスタイマーID */
+let saveSyncDebounceTimer = null;
+
+/** 前回の自動同期送信開始タイムスタンプ (ms) */
+let lastSaveSyncTimestamp = 0;
+
+/** 進行中のハートビート送信フラグ（並列重複送信防止） */
+let isHeartbeatInFlight = false;
+
+/** 進行中の軽量スナップショット同期フラグ（並列重複送信防止） */
+let isSaveSyncInFlight = false;
+
+/**
+ * 送信ペイロードの UTF-8 バイト長が Fetch keepalive の安全上限未満かを判定します。
+ * ブラウザ仕様上 64KB を超える keepalive リクエストは失敗するため、上限未満時のみ有効化します。
+ *
+ * @param {Object} payload - 送信予定の JSON ペイロード
+ * @returns {boolean} keepalive を安全に使用できる場合は true
+ */
+function canUseKeepalivePayload(payload) {
+  try {
+    const serialized = JSON.stringify(payload);
+    const bytes =
+      typeof TextEncoder !== 'undefined'
+        ? new TextEncoder().encode(serialized).length
+        : serialized.length;
+    return bytes < KEEPALIVE_MAX_BYTES;
+  } catch {
+    return false;
+  }
+}
 
 /** 防衛戦結果送信のタイムアウト時間 (ms): 対戦結果およびデッキ構成を確実に送信するための余裕値 */
 const DEFENSE_RECORD_TIMEOUT_MS = 8000;
@@ -95,6 +145,8 @@ export async function savePointsToServer(
       return false;
     }
     console.log(`サーバーへのポイント同期（${endpoint}）に成功しました。`);
+    // ポイント変更後の最新セーブスナップショットもデバウンス付きでサーバーへ自動同期する
+    scheduleSaveSync();
     return true;
   } catch (err) {
     console.error(
@@ -1127,15 +1179,26 @@ export function isBotOrAutomatedEnvironment() {
 
 /**
  * ゲームプレイ時のハートビートをサーバに送信します。
- * プレイヤーの存在・プロフィール・所持カード・プレミアム解放・全登録デッキをサーバに登録・同期し、
- * 最終アクセス日時（タイムスタンプ）を更新します。
+ * プレイヤーの存在・プロフィール・所持カード・プレミアム解放・全登録デッキに加え、
+ * 引継ぎ用の全セーブスナップショットをサーバへ同期し、端末世代トークンの検証・更新を行います。
  *
  * 【ガード仕様】
  * - クローラー・bot・ヘッドレス環境の場合は送信を即座にスキップします。
+ * - 別端末へ引継ぎ済み（transferred: true）が返却された場合は、即座に旧端末初期化ハンドラを起動します。
  *
+ * @param {Object} [options={}] - 送信オプション
+ * @param {boolean} [options.forceSaveSnapshot=false] - 前回送信から差分がなくても save_data を強制付与するか
+ * @param {boolean} [options.keepalive=false] - 画面離脱時の keepalive 送信を試行するか（60KB未満時のみ適用）
  * @returns {Promise<boolean>} 送信成功したかどうか
  */
-export async function sendHeartbeat() {
+export async function sendHeartbeat({
+  forceSaveSnapshot = false,
+  keepalive = false,
+} = {}) {
+  if (isHeartbeatInFlight && !keepalive) {
+    return false;
+  }
+  isHeartbeatInFlight = true;
   try {
     // クローラー・bot・自動操作ツールの場合はサーバーデータ作成を完全に抑止
     if (isBotOrAutomatedEnvironment()) {
@@ -1144,6 +1207,15 @@ export async function sendHeartbeat() {
 
     const uuid = getOrCreateUUID();
     if (!uuid) return false;
+
+    const deviceToken = getOrCreateDeviceToken();
+    const saveSnapshot = collectLocalSaveSnapshot();
+    saveSnapshot.mini_card_battle_uuid = uuid;
+    const currentSignature = computeSnapshotSignature(saveSnapshot);
+    const shouldIncludeSaveData =
+      forceSaveSnapshot ||
+      !lastSyncedSnapshotSignature ||
+      currentSignature !== lastSyncedSnapshotSignature;
 
     // プロフィール情報をLocalStorageから取得（不正値はデフォルトにフォールバック）
     const name = resolvePlayerName();
@@ -1305,31 +1377,43 @@ export async function sendHeartbeat() {
       shineTickets = 0;
     }
 
-    const result = await asyncPost(
-      'heartbeat.php',
-      {
-        uuid,
-        name,
-        icon,
-        quick_rating: quickRating,
-        inventory,
-        unlocked_premium_cards: unlockedPremiumCards,
-        unlocked_shine_cards: unlockedShineCards,
-        shine_tickets: shineTickets,
-        unlocked_icons: unlockedIcons,
-        unlocked_skins: unlockedSkins,
-        owned_playmats: ownedPlaymats,
-        unlocked_battle_passes: unlockedBattlePasses,
-        battle_pass_points: battlePassPoints,
-        registered_decks: registeredDecks,
-      },
-      {
-        timeout: HEARTBEAT_TIMEOUT_MS,
-      }
-    );
+    const payload = {
+      uuid,
+      name,
+      icon,
+      device_token: deviceToken || null,
+      quick_rating: quickRating,
+      inventory,
+      unlocked_premium_cards: unlockedPremiumCards,
+      unlocked_shine_cards: unlockedShineCards,
+      shine_tickets: shineTickets,
+      unlocked_icons: unlockedIcons,
+      unlocked_skins: unlockedSkins,
+      owned_playmats: ownedPlaymats,
+      unlocked_battle_passes: unlockedBattlePasses,
+      battle_pass_points: battlePassPoints,
+      registered_decks: registeredDecks,
+      ...(shouldIncludeSaveData ? { save_data: saveSnapshot } : {}),
+    };
+
+    // Fetch keepalive はブラウザ仕様上 64KB 超過で失敗するため、安全閾値未満時のみ有効化する
+    const useKeepalive = keepalive && canUseKeepalivePayload(payload);
+
+    lastSaveSyncTimestamp = Date.now();
+    const result = await asyncPost('heartbeat.php', payload, {
+      timeout: HEARTBEAT_TIMEOUT_MS,
+      keepalive: useKeepalive,
+    });
 
     if (!result) return false;
+    if (result.transferred) {
+      handleDeviceTransferred();
+      return false;
+    }
     if (result.success && !result.bot) {
+      if (shouldIncludeSaveData && result.saveSynced !== false) {
+        lastSyncedSnapshotSignature = currentSignature;
+      }
       // 送信成功時にタイムスタンプを記録
       localStorage.setItem(LAST_HEARTBEAT_KEY, String(Date.now()));
       console.log(
@@ -1346,7 +1430,163 @@ export async function sendHeartbeat() {
   } catch (err) {
     console.error('ハートビート送信で通信エラーが発生しました:', err);
     return false;
+  } finally {
+    isHeartbeatInFlight = false;
   }
+}
+
+/**
+ * 引継ぎ用の最新セーブスナップショットのみを軽量エンドポイント（sync_save.php）へ送信します。
+ * 公開データ（api/decks/players/{uuid}.json）へは書き込まず、api/saves/{uuid}.json のみを更新することで
+ * 個別APIとの2重書き込みおよびペイロードの二重送信を排除します。
+ *
+ * @param {Object} [options={}] - 送信オプション
+ * @param {boolean} [options.force=false] - 前回同期から差分がなくても強制送信するか
+ * @param {boolean} [options.keepalive=false] - 画面離脱時の keepalive 送信を試行するか（60KB未満時のみ適用）
+ * @returns {Promise<boolean>} 送信成功したかどうか
+ */
+export async function syncSaveSnapshotToServer({
+  force = false,
+  keepalive = false,
+} = {}) {
+  if (isSaveSyncInFlight && !keepalive) {
+    return false;
+  }
+  isSaveSyncInFlight = true;
+  try {
+    if (typeof localStorage === 'undefined' || isBotOrAutomatedEnvironment()) {
+      return false;
+    }
+
+    const uuid = getOrCreateUUID();
+    if (!uuid) return false;
+
+    const deviceToken = getOrCreateDeviceToken();
+    if (!deviceToken) return false;
+
+    const saveSnapshot = collectLocalSaveSnapshot();
+    saveSnapshot.mini_card_battle_uuid = uuid;
+    const currentSignature = computeSnapshotSignature(saveSnapshot);
+
+    if (
+      !force &&
+      currentSignature &&
+      currentSignature === lastSyncedSnapshotSignature
+    ) {
+      return true;
+    }
+
+    const payload = {
+      uuid,
+      name: resolvePlayerName(),
+      device_token: deviceToken,
+      save_data: saveSnapshot,
+    };
+
+    const useKeepalive = keepalive && canUseKeepalivePayload(payload);
+    lastSaveSyncTimestamp = Date.now();
+
+    const result = await asyncPost('sync_save.php', payload, {
+      timeout: HEARTBEAT_TIMEOUT_MS,
+      keepalive: useKeepalive,
+    });
+
+    if (!result) return false;
+    if (result.transferred) {
+      handleDeviceTransferred();
+      return false;
+    }
+    if (result.success && !result.bot) {
+      if (result.saveSynced !== false) {
+        lastSyncedSnapshotSignature = currentSignature;
+      }
+      return true;
+    }
+    return false;
+  } catch (err) {
+    console.error('セーブスナップショット同期で通信エラーが発生しました:', err);
+    return false;
+  } finally {
+    isSaveSyncInFlight = false;
+  }
+}
+
+/**
+ * ローカルセーブデータに未同期の差分がある場合のみ、デバウンス付きで sync_save.php へ自動同期します。
+ * 連続操作時の過剰なリクエストや公開データ側への2重書き込みを防ぎつつ、常に最新状態を維持します。
+ *
+ * @param {Object} [options={}] - 同期オプション
+ * @param {boolean} [options.immediate=false] - デバウンスを待たず即時送信するか
+ * @param {boolean} [options.keepalive=false] - 画面離脱時の keepalive 送信を行うか
+ * @returns {void}
+ */
+export function scheduleSaveSync({
+  immediate = false,
+  keepalive = false,
+} = {}) {
+  if (typeof localStorage === 'undefined' || isBotOrAutomatedEnvironment()) {
+    return;
+  }
+
+  const triggerIfDirty = () => {
+    saveSyncDebounceTimer = null;
+    syncSaveSnapshotToServer({ force: false, keepalive });
+  };
+
+  if (immediate) {
+    if (saveSyncDebounceTimer !== null) {
+      clearTimeout(saveSyncDebounceTimer);
+      saveSyncDebounceTimer = null;
+    }
+    triggerIfDirty();
+    return;
+  }
+
+  if (saveSyncDebounceTimer !== null) {
+    clearTimeout(saveSyncDebounceTimer);
+  }
+
+  const elapsed = Date.now() - lastSaveSyncTimestamp;
+  const delay = Math.max(
+    SAVE_SYNC_DEBOUNCE_MS,
+    SAVE_SYNC_MIN_INTERVAL_MS - elapsed
+  );
+  saveSyncDebounceTimer = setTimeout(triggerIfDirty, delay);
+}
+
+/**
+ * タブ非表示化（visibilitychange）およびページ離脱（pagehide）時に、
+ * 未同期のセーブ差分をサーバーへ自動送信するライフサイクルリスナーを登録します。
+ * React の useEffect クリーンアップ互換の解除関数を返します。
+ *
+ * @returns {() => void} リスナーおよび保留タイマーのクリーンアップ関数
+ */
+export function setupAutoSaveSyncListeners() {
+  if (typeof window === 'undefined' || typeof document === 'undefined') {
+    return () => {};
+  }
+
+  const handleVisibilityChange = () => {
+    if (document.visibilityState === 'hidden') {
+      scheduleSaveSync({ immediate: true, keepalive: true });
+    }
+  };
+
+  const handlePageHide = () => {
+    scheduleSaveSync({ immediate: true, keepalive: true });
+  };
+
+  document.addEventListener('visibilitychange', handleVisibilityChange);
+  window.addEventListener('pagehide', handlePageHide);
+
+  return () => {
+    document.removeEventListener('visibilitychange', handleVisibilityChange);
+    window.removeEventListener('pagehide', handlePageHide);
+    if (saveSyncDebounceTimer !== null) {
+      clearTimeout(saveSyncDebounceTimer);
+      saveSyncDebounceTimer = null;
+    }
+  };
 }
 
 /**

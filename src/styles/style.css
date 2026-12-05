@@ -1252,6 +1252,9 @@ h2 {
   padding: 20px;
   width: 90%;
   max-width: 350px;
+  max-height: 92vh;
+  max-height: 92dvh;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1260,8 +1263,107 @@ h2 {
 
 .skill-modal-box .btn {
   padding: 12px 10px;
-  font-size: 1.1rem;
-  white-space: nowrap;
+  font-size: clamp(0.88rem, 3.8vw, 1.08rem);
+  line-height: 1.25;
+  white-space: normal;
+  word-break: break-word;
+  overflow-wrap: break-word;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* モーダル内横並びアクションボタン（Confirm / SkillConfirm 共通） */
+.skill-modal-actions-row {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  flex-shrink: 0;
+}
+
+.skill-modal-box .skill-modal-actions-row .btn {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+}
+
+/* スキル選択モーダル（選択・命令・覇道等：英語長文でも常時スクロール可能にして決定ボタン押し出しを防止） */
+.skill-modal-box.skill-choice-modal {
+  width: 95%;
+  max-width: 400px;
+  max-height: 88vh;
+  max-height: 88dvh;
+  padding: 18px 16px;
+  overflow: hidden;
+}
+
+.skill-choice-title {
+  color: #facc15;
+  margin: 0 0 14px;
+  width: 100%;
+  text-align: center;
+  font-size: clamp(1.05rem, 4.4vw, 1.3rem);
+  line-height: 1.25;
+  overflow-wrap: break-word;
+  flex-shrink: 0;
+}
+
+.skill-choice-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 2px 4px 2px 2px;
+}
+
+.skill-modal-box.skill-choice-modal .preview-skill-badge.skill-choice-badge {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 auto 8px auto;
+  width: fit-content;
+  max-width: 100%;
+  min-width: min(120px, 100%);
+  text-align: center;
+  line-height: 1.25;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+
+/* 敵デッキ確認・対応カード一覧の共通縦収容レイアウト */
+.skill-modal-box.battle-card-list-modal {
+  width: 95%;
+  max-width: 440px;
+  max-height: 92vh;
+  max-height: 92dvh;
+  padding: 16px 14px;
+  overflow: hidden;
+}
+
+.skill-modal-box.battle-card-list-modal
+  .card-list-container.battle-card-list-scroll {
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  flex: 1 1 auto;
+  min-height: 140px;
+  max-height: 55vh;
+  max-height: 55dvh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 8px 6px;
+  margin: 0;
+}
+
+.skill-modal-box.battle-card-list-modal .card-list-grid-3col {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 4px;
 }
 
 .hp-area {
@@ -4470,6 +4572,130 @@ body.vfx-shake {
   transform: rotate(90deg);
 }
 
+/* 墓地・デッキ・手札選択モーダル（再帰などのデュアル墓地タブ・英語表示の見切れ対策） */
+.skill-modal-box.discard-selection-modal {
+  box-sizing: border-box;
+  width: 95%;
+  max-width: 440px;
+  max-height: 92vh;
+  max-height: 92dvh;
+  padding: 16px 14px;
+  overflow: hidden;
+}
+
+.discard-selection-title {
+  color: #facc15;
+  margin: 0 0 8px;
+  width: 100%;
+  text-align: center;
+  font-size: clamp(1.05rem, 4.4vw, 1.35rem);
+  line-height: 1.25;
+  overflow-wrap: break-word;
+}
+
+.discard-selection-desc {
+  color: #cbd5e1;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  margin: 0 0 12px;
+  width: 100%;
+  text-align: center;
+  overflow-wrap: break-word;
+}
+
+.discard-dual-tabs {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  margin-bottom: 12px;
+  box-sizing: border-box;
+}
+
+.skill-modal-box.discard-selection-modal .btn.discard-dual-tab-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+  padding: 8px 6px;
+  font-size: clamp(0.76rem, 3.2vw, 0.94rem);
+  line-height: 1.2;
+  white-space: normal;
+  word-break: break-word;
+  overflow-wrap: break-word;
+  text-transform: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: #475569;
+}
+
+.skill-modal-box.discard-selection-modal
+  .btn.discard-dual-tab-btn.is-active-blue {
+  background: linear-gradient(45deg, #38bdf8, #0284c7);
+}
+
+.skill-modal-box.discard-selection-modal
+  .btn.discard-dual-tab-btn.is-active-red {
+  background: linear-gradient(45deg, #ef4444, #b91c1c);
+}
+
+html[lang='en']
+  .skill-modal-box.discard-selection-modal
+  .btn.discard-dual-tab-btn {
+  font-size: clamp(0.72rem, 2.95vw, 0.88rem);
+  padding: 8px 5px;
+}
+
+.skill-modal-box.discard-selection-modal
+  .card-list-container.discard-selection-list {
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  flex: 1 1 auto;
+  min-height: 140px;
+  max-height: 48vh;
+  max-height: 48dvh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 8px 6px;
+  margin: 0 0 12px;
+  box-sizing: border-box;
+}
+
+.skill-modal-box.discard-selection-modal .card-list-grid-3col {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.skill-modal-box.discard-selection-modal
+  .card-list-grid-3col
+  .deck-card-item.discard-selection-card {
+  min-width: 0;
+  width: 100%;
+}
+
+.skill-modal-box.discard-selection-modal
+  .card-list-grid-3col
+  .deck-card-item.discard-selection-card:hover {
+  transform: scale(1.03);
+}
+
+.skill-modal-box.discard-selection-modal .btn.discard-selection-action-btn {
+  width: 100%;
+  margin: 0;
+  padding: 11px 12px;
+  font-size: clamp(0.92rem, 3.8vw, 1.05rem);
+  line-height: 1.25;
+  white-space: normal;
+  flex-shrink: 0;
+}
+
+.skill-modal-box.discard-selection-modal
+  .btn.discard-selection-action-btn
+  + .btn.discard-selection-action-btn {
+  margin-top: 8px;
+}
+
 /* 墓地・デッキ・手札選択モーダルのカードアイテムホバー表示（3列グリッド内の詳細度 0,3,0 にも対応） */
 .deck-card-item.discard-selection-card,
 .card-list-grid-3col .deck-card-item.discard-selection-card {
@@ -4753,4 +4979,251 @@ html[lang='en'] #enemy-name {
   text-shadow:
     0 0 10px rgba(239, 68, 68, 0.9),
     0 2px 2px #000000;
+}
+
+/* ==========================================
+   データ引継ぎモーダル（ワンタイム引継ぎコード方式）
+   ========================================== */
+.data-transfer-overlay {
+  display: flex;
+  z-index: 2100;
+}
+
+.data-transfer-panel {
+  width: 92%;
+  max-width: 390px;
+  max-height: 90vh;
+  max-height: 90dvh;
+  overflow-y: auto;
+  padding: 24px 22px;
+  background: var(--panel-bg, #1e293b);
+  border: 2px solid #94a3b8;
+  border-radius: 14px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.85);
+  box-sizing: border-box;
+  outline: none;
+}
+
+.data-transfer-title {
+  margin: 0 0 16px;
+  color: #f8fafc;
+  font-size: 1.25rem;
+  text-align: center;
+}
+
+.data-transfer-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+}
+
+.data-transfer-note {
+  margin: 0;
+  color: #cbd5e1;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.data-transfer-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
+.data-transfer-actions .btn {
+  width: 100%;
+  margin: 0;
+}
+
+.data-transfer-btn-primary {
+  background: linear-gradient(45deg, #0ea5e9, #2563eb);
+}
+
+.data-transfer-btn-success {
+  background: linear-gradient(45deg, #10b981, #059669);
+}
+
+.data-transfer-btn-danger {
+  background: linear-gradient(45deg, #ef4444, #b91c1c);
+}
+
+.data-transfer-btn-secondary {
+  background: #475569;
+}
+
+.data-transfer-btn-outline {
+  background: rgba(15, 23, 42, 0.7);
+  border: 1px solid #64748b;
+  color: #e2e8f0;
+}
+
+.data-transfer-actions .btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.data-transfer-notice-box {
+  background: rgba(15, 23, 42, 0.75);
+  border: 1px solid #334155;
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+
+.data-transfer-notice-heading {
+  color: #fbbf24;
+  font-size: 0.85rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.data-transfer-notice-list {
+  margin: 0;
+  padding-left: 18px;
+  color: #cbd5e1;
+  font-size: 0.8rem;
+  line-height: 1.55;
+}
+
+.data-transfer-notice-list li + li {
+  margin-top: 4px;
+}
+
+.data-transfer-credential-card {
+  background: rgba(15, 23, 42, 0.92);
+  border: 2px solid #38bdf8;
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.data-transfer-credential-row {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.data-transfer-credential-label {
+  font-size: 0.75rem;
+  color: #94a3b8;
+}
+
+.data-transfer-credential-value {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 1.55rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: #f8fafc;
+  user-select: all;
+}
+
+.data-transfer-credential-expire {
+  border-top: 1px solid #334155;
+  padding-top: 8px;
+  text-align: center;
+  font-size: 0.78rem;
+  color: #cbd5e1;
+}
+
+.data-transfer-copy-failed {
+  margin: 0;
+  color: #fca5a5;
+  font-size: 0.78rem;
+  text-align: center;
+}
+
+.data-transfer-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.data-transfer-field-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #cbd5e1;
+}
+
+.data-transfer-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid #475569;
+  background: rgba(15, 23, 42, 0.9);
+  color: #f8fafc;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 1.1rem;
+  letter-spacing: 0.1em;
+  text-align: center;
+}
+
+.data-transfer-input:focus {
+  outline: 2px solid #38bdf8;
+  border-color: #38bdf8;
+}
+
+.data-transfer-input:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.data-transfer-error {
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(127, 29, 29, 0.65);
+  border: 1px solid #ef4444;
+  color: #fecaca;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  text-align: center;
+}
+
+.data-transfer-summary-card {
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid #475569;
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.data-transfer-summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.85rem;
+}
+
+.data-transfer-summary-label {
+  color: #94a3b8;
+  flex-shrink: 0;
+}
+
+.data-transfer-summary-value {
+  color: #f8fafc;
+  font-weight: 700;
+  text-align: right;
+  word-break: break-word;
+}
+
+.data-transfer-warning-box {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(120, 53, 15, 0.55);
+  border: 1px solid #f59e0b;
+  color: #fde68a;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  text-align: center;
 }

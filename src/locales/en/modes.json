@@ -336,18 +336,13 @@
     },
     "data": {
       "resetConfirm1": "Are you sure you want to delete ALL save data?\nYour decks and owned cards will be reset. (This cannot be undone.)",
-      "resetConfirm2": "[FINAL CONFIRMATION]\nAll save data—including cards, decks, unlocked characters, skins, achievements, and points—will be permanently erased.\nUnless you saved a backup via \"Data Transfer\", it cannot be recovered.\n\nAre you truly sure you want to delete all data?",
+      "resetConfirm2": "[FINAL CONFIRMATION]\nAll save data—including cards, decks, unlocked characters, skins, achievements, and points—will be permanently erased.\nUnless you have issued a transfer code via \"Data Transfer\", it cannot be recovered.\n\nAre you truly sure you want to delete all data?",
       "resetFinalTitle": "⚠️ Final Warning",
       "resetConfirmButton": "Delete",
       "resetDone": "Save data has been reset. Returning to the title screen.",
-      "invalidBackupEntry": "Invalid backup entry detected. key: {{key}}",
-      "noValidBackup": "No valid backup data was found.",
-      "importConfirm": "Overwrite your current save data?\nYour current progress will be replaced and the app will reload automatically.",
-      "importWriting": "Writing and syncing backup data...\nPlease do not close the app until completion.",
-      "importDone": "Backup data imported successfully!\nRestarting the app.",
-      "importFailed": "Import failed.\nError: {{message}}",
-      "parseFailed": "Failed to parse file. Error: {{message}}",
-      "fileReadFailed": "Failed to read the file."
+      "transferWriting": "Writing and syncing transferred data...\nPlease do not close the app until completion.",
+      "transferDone": "Data transfer completed!\nRestarting the app.",
+      "transferredNotice": "This account's data has been transferred to another device.\nLocal data on this device will be reset and the app will restart."
     },
     "uiMain": {
       "battleLoadFailed": "Failed to load battle data.",

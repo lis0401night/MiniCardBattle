@@ -1,12 +1,15 @@
 <?php
 /**
  * Mini Card Battle - Heartbeat API
- * 
- * プレイヤーの存在登録・最終アクセス日時更新を行う軽量エンドポイント。
+ *
+ * プレイヤーの存在登録・最終アクセス日時更新・コレクション同期に加え、
+ * 引継ぎ用セーブスナップショット（api/saves/{uuid}.json）の常時自動保存および
+ * 世代トークンによる移行済み旧端末の検知・ブロックを行います。
  */
 
 header('Content-Type: application/json');
 require_once __DIR__ . '/helpers.php';
+require_once __DIR__ . '/transfer_helpers.php';
 
 // POSTリクエストのみ許可
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -15,11 +18,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 // User-Agent によるクローラー・bot判定（botアクセス時はデータ保存を行わず即時終了）
-$userAgent = $_SERVER['HTTP_USER_AGENT'] ?? '';
-if (
-    empty($userAgent) ||
-    preg_match('/bot|crawl|spider|slurp|googlebot|bingbot|yandex|baidu|headless|lighthouse|ptst/i', $userAgent)
-) {
+if (isTransferBotRequest()) {
     echo json_encode([
         'success' => false,
         'bot' => true,
@@ -27,7 +26,6 @@ if (
     ]);
     exit;
 }
-
 
 // JSONデータを取得
 $input = file_get_contents('php://input');
@@ -39,17 +37,44 @@ if (!$data || !isset($data['uuid'])) {
 }
 
 // パラメータのバリデーション・サニタイズ
-$uuid = preg_replace('/[^a-z0-9-]/', '', $data['uuid']);
+$uuid = sanitizeTransferUuid($data['uuid']);
 $name = isset($data['name']) ? sanitizePlayerDisplayName($data['name']) : 'プレイヤー';
-$icon = isset($data['icon']) ? preg_replace('/[^a-z0-9_]/', '', $data['icon']) : 'player';
+$icon = isset($data['icon']) ? preg_replace('/[^a-z0-9_]/', '', (string) $data['icon']) : 'player';
+$clientDeviceToken = isset($data['device_token']) && is_string($data['device_token'])
+    ? trim($data['device_token'])
+    : null;
+$rawSaveData = array_key_exists('save_data', $data) ? $data['save_data'] : null;
 
-if (strlen($uuid) < 10) {
+if ($uuid === '') {
     echo json_encode(['success' => false, 'error' => 'Invalid data format']);
+    exit;
+}
+
+// 1. 公開プロフィール更新より先に、引継ぎ用スナップショットの世代トークン照合と常時保存を実行
+//    別端末へ移行済みの旧端末や未認可リクエストであれば、players/{uuid}.json の上書きもここで完全に阻止する
+$snapshotResult = syncPlayerSaveSnapshot($uuid, $clientDeviceToken, $rawSaveData, $name);
+$snapshotStatus = $snapshotResult['status'] ?? '';
+if ($snapshotStatus === 'transferred') {
+    echo json_encode([
+        'success' => false,
+        'transferred' => true,
+        'errorCode' => 'TRANSFERRED',
+        'error' => 'Account has been transferred to another device',
+    ]);
+    exit;
+}
+if ($snapshotStatus === 'auth_failed') {
+    echo json_encode([
+        'success' => false,
+        'errorCode' => 'AUTH_FAILED',
+        'error' => 'Invalid device token',
+    ]);
     exit;
 }
 
 $timestamp = time();
 
+// 2. 既存のプレイヤー公開データ（api/decks/players/{uuid}.json）を更新
 $updateResult = modifyPlayerDataWithLock($uuid, function (array &$player_data, array $playerResult) use ($name, $icon, $timestamp, $data) {
     $player_data['lastAccessAt'] = $timestamp;
 
@@ -70,8 +95,15 @@ $updateResult = modifyPlayerDataWithLock($uuid, function (array &$player_data, a
 
 if ($updateResult['success']) {
     $isNewPlayer = ($updateResult['status'] === 'new');
-    echo json_encode(['success' => true, 'isNewPlayer' => $isNewPlayer]);
+    $response = [
+        'success' => true,
+        'isNewPlayer' => $isNewPlayer,
+        'saveSynced' => ($snapshotStatus === 'ok' && empty($snapshotResult['saveSkipped'])),
+    ];
+    if (!empty($snapshotResult['transferGeneration'])) {
+        $response['transferGeneration'] = $snapshotResult['transferGeneration'];
+    }
+    echo json_encode($response);
 } else {
     echo json_encode(['success' => false, 'error' => $updateResult['error']]);
 }
-

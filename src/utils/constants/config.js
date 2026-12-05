@@ -4,7 +4,7 @@
 import { CARD_MASTER } from './cards.js';
 import { SKIN_MASTER, buildPlaymatId, buildSkinId } from './skins.js';
 
-export const GAME_VERSION = '0.7.0';
+export const GAME_VERSION = '0.7.1';
 export const GAME_KEY_PREFIX = 'mini_card_battle_';
 export const DEFAULT_PLAYER_NAME = 'プレイヤー';
 export const DEFAULT_PLAYER_ICON = 'player';
@@ -216,6 +216,16 @@ export const HIGH_DIFFICULTY_REWARD_POINTS = Object.freeze({
 });
 export const DUNGEON_MAX_STREAK_KEY = 'mini_card_battle_dungeon_max_streak';
 export const LAST_HEARTBEAT_KEY = 'mini_card_battle_last_heartbeat'; // ハートビート最終送信日時記録キー
+/** サーバー側セーブスナップショットと端末世代を紐付ける認証トークン保存キー */
+export const DEVICE_TOKEN_KEY = 'mini_card_battle_device_token';
+/** 引継ぎスナップショット収集から除外する一時・認証系メタキー一覧 */
+export const TRANSFER_EXCLUDED_KEYS = Object.freeze([
+  DEVICE_TOKEN_KEY,
+  LAST_HEARTBEAT_KEY,
+  'mini_card_battle_last_write_t',
+  DECKS_BACKUP_KEY,
+  'mini_card_battle_active_online_session',
+]);
 export const DECK_EDIT_GRID_DENSITY_KEY =
   'mini_card_battle_deck_edit_grid_density';
 export const GALLERY_GRID_DENSITY_KEY = 'mini_card_battle_gallery_grid_density';

@@ -1,6 +1,9 @@
 import { t } from '../i18n/index.js';
 import { stopAllBGM } from '../utils/gameUtils.js';
-import { COMMON_POINTS_KEY } from '../utils/constants/config.js';
+import {
+  COMMON_POINTS_KEY,
+  DEVICE_TOKEN_KEY,
+} from '../utils/constants/config.js';
 
 // ==========================================
 // UI Modal Logic Bridge (Confirm, Alert, Error)
@@ -49,7 +52,8 @@ export function showConfirmModal(
       const backup = {};
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
-        if (k && k.startsWith('mini_card_battle_')) {
+        // 端末認証トークンはエラーログへ送信しない
+        if (k && k.startsWith('mini_card_battle_') && k !== DEVICE_TOKEN_KEY) {
           backup[k] = localStorage.getItem(k);
         }
       }

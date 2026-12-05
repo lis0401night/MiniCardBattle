@@ -88,6 +88,10 @@ import {
   executeGameOver,
   showNextDialogue,
 } from './services/uiDialogue.js';
+import {
+  scheduleSaveSync,
+  setupAutoSaveSyncListeners,
+} from './utils/apiUtils.js';
 import { appendVersionQuery } from './utils/constants/config.js';
 import {
   executeSwitchScreen,
@@ -307,6 +311,18 @@ export default function App() {
     if (typeof window.loadAchievements === 'function')
       window.loadAchievements();
   }, []);
+
+  // バックグラウンド移行・離脱時の未同期セーブデータ自動送信リスナーを登録
+  useEffect(() => {
+    return setupAutoSaveSyncListeners();
+  }, []);
+
+  // タイトル画面以外の画面遷移時に、セーブデータ差分があればデバウンス付きでサーバーへ自動同期する
+  useEffect(() => {
+    if (currentScreen && currentScreen !== 'screen-title') {
+      scheduleSaveSync();
+    }
+  }, [currentScreen]);
 
   const screenEntry = SCREEN_COMPONENTS[currentScreen];
   const ScreenComponent = screenEntry?.component || screenEntry;

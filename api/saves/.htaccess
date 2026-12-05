@@ -1,0 +1,9 @@
+# 引継ぎ用セーブスナップショットへの直接 HTTP アクセスを無条件 403 遮断
+Options -Indexes
+<IfModule mod_authz_core.c>
+  Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+  Order allow,deny
+  Deny from all
+</IfModule>

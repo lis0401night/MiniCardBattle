@@ -48,9 +48,10 @@ Options -Indexes
   # ルート直下に残存した旧ツール HTML への直接アクセスを無条件 403 遮断
   RewriteRule ^(admin_news|cardscore)\.html$ - [F,L,NC]
 
-  # PHP 内部からのみ参照するファイルを UA に関わらず無条件 403 遮断
+  # PHP 内部からのみ参照するファイル・ディレクトリを UA に関わらず無条件 403 遮断
   # ※ api/decks/players/{uuid}.json はフロントから直接 GET するため除外
-  RewriteRule ^api/(serials\.json|card_order\.json|helpers\.php|news\.json)$ - [F,L,NC]
+  RewriteRule ^api/(saves|transfers)(/|$) - [F,L,NC]
+  RewriteRule ^api/(serials\.json|card_order\.json|helpers\.php|transfer_helpers\.php|news\.json)$ - [F,L,NC]
 
   # クローラー・bot からの /api/ への直接アクセスを遮断（多重防御）
   RewriteCond %{REQUEST_URI} ^.*/?api/ [NC]

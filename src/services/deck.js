@@ -32,6 +32,7 @@ import {
   ownedPlaymats,
   setOwnedPlaymats,
 } from '../utils/constants/playmats.js';
+import { scheduleSaveSync } from '../utils/apiUtils.js';
 import { asyncPost } from '../utils/fetch.js';
 import {
   VALID_PREMIUM_CARDS,
@@ -474,6 +475,7 @@ export function saveSafeNormalDecks(decks) {
     const serialized = JSON.stringify(cleanDecks);
     localStorage.setItem(DECKS_BACKUP_KEY, serialized);
     localStorage.setItem(DECKS_KEY, serialized);
+    scheduleSaveSync();
     return true;
   } catch (e) {
     console.error('[saveSafeNormalDecks] 通常デッキの保存に失敗しました:', e);
