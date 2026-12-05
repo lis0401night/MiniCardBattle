@@ -4,6 +4,7 @@ import {
   claimTransferCode,
   copyTextToClipboard,
   createTransferCode,
+  generateClaimRequestId,
   isValidTransferIdFormat,
   isValidTransferPasswordFormat,
   normalizeTransferIdInput,
@@ -67,6 +68,8 @@ function resolveTransferErrorMessage(result, t) {
     case 'AUTH_FAILED':
       return t('screens:modals.dataTransfer.errors.authFailed');
     case 'LOCK_FAILED':
+    case 'SERVER_ERROR':
+    case 'STORAGE_PROTECTION_FAILED':
       return t('screens:modals.dataTransfer.errors.serverBusy');
     case 'NETWORK_ERROR':
       return t('screens:modals.dataTransfer.errors.networkError');
@@ -101,9 +104,11 @@ export default function DataTransferModal({ visible, onClose }) {
   const [previewInfo, setPreviewInfo] = useState(null);
 
   const modalPanelRef = useRef(null);
+  const openerRef = useRef(null);
   const copyTimerRef = useRef(null);
+  const claimRequestIdRef = useRef('');
 
-  // モーダル開閉時の状態初期化・フォーカス移動・タイマークリーンアップ
+  // モーダル開閉時の状態初期化・起動元フォーカス保持＆復帰・タイマークリーンアップ
   useEffect(() => {
     if (!visible) {
       if (copyTimerRef.current) {
@@ -112,6 +117,12 @@ export default function DataTransferModal({ visible, onClose }) {
       }
       return undefined;
     }
+
+    openerRef.current =
+      document.activeElement &&
+      typeof document.activeElement.focus === 'function'
+        ? document.activeElement
+        : null;
 
     setView('menu');
     setIsBusy(false);
@@ -122,6 +133,7 @@ export default function DataTransferModal({ visible, onClose }) {
     setInputId('');
     setInputPassword('');
     setPreviewInfo(null);
+    claimRequestIdRef.current = '';
 
     const focusTimer = setTimeout(() => {
       modalPanelRef.current?.focus();
@@ -133,13 +145,49 @@ export default function DataTransferModal({ visible, onClose }) {
         clearTimeout(copyTimerRef.current);
         copyTimerRef.current = null;
       }
+      if (
+        openerRef.current &&
+        openerRef.current.isConnected &&
+        typeof openerRef.current.focus === 'function'
+      ) {
+        openerRef.current.focus();
+      }
+      openerRef.current = null;
     };
   }, [visible]);
 
-  // Escape キーによるモーダル閉鎖（通信中・復元処理中・発行コード表示中は誤操作防止のため無効）
+  // モーダル内フォーカストラップ（Tab/Shift+Tab循環）および Escape キー閉鎖
   useEffect(() => {
     if (!visible) return undefined;
     const handleKeyDown = (e) => {
+      if (e.key === 'Tab') {
+        const panel = modalPanelRef.current;
+        if (!panel) return;
+        const controls = Array.from(
+          panel.querySelectorAll(
+            'button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href], [tabindex]:not([tabindex="-1"])'
+          )
+        ).filter((el) => el.offsetParent !== null);
+
+        e.preventDefault();
+        // 通信中などで操作可能要素が存在しない場合はパネル内へフォーカスを保持する
+        if (controls.length === 0) {
+          panel.focus();
+          return;
+        }
+
+        const index = controls.indexOf(document.activeElement);
+        const nextIndex = e.shiftKey
+          ? index <= 0
+            ? controls.length - 1
+            : index - 1
+          : index === -1 || index >= controls.length - 1
+            ? 0
+            : index + 1;
+        controls[nextIndex]?.focus();
+        return;
+      }
+
       if (e.key === 'Escape' && !isBusy && !isRestoring) {
         e.preventDefault();
         onClose?.();
@@ -162,6 +210,9 @@ export default function DataTransferModal({ visible, onClose }) {
     playSound?.(SOUNDS?.seClick);
     setErrorMessage('');
     setCopyFeedback('');
+    if (nextView !== 'preview') {
+      claimRequestIdRef.current = '';
+    }
     setView(nextView);
   };
 
@@ -273,6 +324,8 @@ export default function DataTransferModal({ visible, onClose }) {
           updatedAt: result.updatedAt,
           expiresAt: result.expiresAt,
         });
+        // 応答ロスト時の冪等再試行に使う再試行キーをプレビュー確定単位で新規採番する
+        claimRequestIdRef.current = generateClaimRequestId();
         setView('preview');
       } else {
         setErrorMessage(resolveTransferErrorMessage(result, t));
@@ -286,6 +339,8 @@ export default function DataTransferModal({ visible, onClose }) {
 
   /**
    * プレビュー確認後にワンタイム引継ぎコードを消費し、本端末へデータを復元します。
+   * 通信障害で応答が失われた場合は同じ claimRequestId を維持したまま再試行でき、
+   * サーバー側で確定済みの結果を安全に再取得します。
    *
    * @returns {Promise<void>}
    */
@@ -295,6 +350,10 @@ export default function DataTransferModal({ visible, onClose }) {
     setErrorMessage('');
     setIsBusy(true);
 
+    if (!claimRequestIdRef.current) {
+      claimRequestIdRef.current = generateClaimRequestId();
+    }
+
     try {
       const result = await claimTransferCode(
         inputId,
@@ -303,7 +362,8 @@ export default function DataTransferModal({ visible, onClose }) {
           if (phase === 'writing') {
             setIsRestoring(true);
           }
-        }
+        },
+        claimRequestIdRef.current
       );
 
       if (!result?.success) {

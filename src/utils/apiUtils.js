@@ -59,6 +59,22 @@ const SAVE_SYNC_DEBOUNCE_MS = 3000;
 /** 自動スナップショット同期の最短送信間隔 (ms) */
 const SAVE_SYNC_MIN_INTERVAL_MS = 5000;
 
+/** 一時的な通信失敗時の自動リトライ最大回数 */
+const SAVE_SYNC_MAX_RETRIES = 3;
+
+/** 一時失敗時の初回リトライ待機時間 (ms): 指数バックオフ（10秒 -> 20秒 -> 40秒） */
+const SAVE_SYNC_RETRY_BASE_DELAY_MS = 10000;
+
+/** 再試行しても解消しない・またはデータ保護のため自動リトライを停止すべきエラーコード集合 */
+const NON_RETRYABLE_SAVE_SYNC_ERROR_CODES = new Set([
+  'TRANSFERRED',
+  'AUTH_FAILED',
+  'CORRUPTED_SAVE',
+  'INVALID_UUID',
+  'INVALID_SAVE_DATA',
+  'FORBIDDEN',
+]);
+
 /** Fetch keepalive 送信時の安全上限バイト数（ブラウザ64KB制約に対する余裕値） */
 const KEEPALIVE_MAX_BYTES = 60000;
 
@@ -68,14 +84,68 @@ let lastSyncedSnapshotSignature = '';
 /** 自動同期デバウンスタイマーID */
 let saveSyncDebounceTimer = null;
 
+/** 一時失敗後のバックオフ再試行タイマーID */
+let saveSyncRetryTimer = null;
+
 /** 前回の自動同期送信開始タイムスタンプ (ms) */
 let lastSaveSyncTimestamp = 0;
 
 /** 進行中のハートビート送信フラグ（並列重複送信防止） */
 let isHeartbeatInFlight = false;
 
-/** 進行中の軽量スナップショット同期フラグ（並列重複送信防止） */
-let isSaveSyncInFlight = false;
+/** 進行中の軽量スナップショット同期件数（keepalive 並行送信中も未完了状態を正確に維持） */
+let inFlightSaveSyncCount = 0;
+
+/** 送信中に発火した未処理の通常同期要求を保持するフラグ */
+let hasPendingSaveSync = false;
+
+/** 一時的な通信障害等により未同期のまま残っている再送待ちフラグ */
+let hasFailedSaveSync = false;
+
+/** 進行中の全送信完了後にバックオフ再試行を予約すべきかどうかの保留フラグ */
+let needsSaveSyncRetrySchedule = false;
+
+/** 一時失敗時の連続自動リトライ回数 */
+let saveSyncRetryCount = 0;
+
+/**
+ * 予約中の一時失敗バックオフ再試行タイマーを解除します。
+ *
+ * @returns {void}
+ */
+function clearSaveSyncRetryTimer() {
+  if (saveSyncRetryTimer !== null) {
+    clearTimeout(saveSyncRetryTimer);
+    saveSyncRetryTimer = null;
+  }
+}
+
+/**
+ * 一時的な通信失敗後に、回数制限付きの指数バックオフで未同期データの再送を予約します。
+ * 既に再試行タイマーが予約済み、または上限回数到達済みの場合は新規予約を行いません。
+ *
+ * @returns {void}
+ */
+function scheduleSaveSyncRetry() {
+  if (
+    !hasFailedSaveSync ||
+    saveSyncRetryTimer !== null ||
+    saveSyncRetryCount >= SAVE_SYNC_MAX_RETRIES
+  ) {
+    return;
+  }
+  const delay = SAVE_SYNC_RETRY_BASE_DELAY_MS * 2 ** saveSyncRetryCount;
+  saveSyncRetryCount++;
+  saveSyncRetryTimer = setTimeout(() => {
+    saveSyncRetryTimer = null;
+    if (!hasFailedSaveSync) return;
+    if (inFlightSaveSyncCount > 0) {
+      hasPendingSaveSync = true;
+      return;
+    }
+    syncSaveSnapshotToServer({ force: false, keepalive: false });
+  }, delay);
+}
 
 /**
  * 送信ペイロードの UTF-8 バイト長が Fetch keepalive の安全上限未満かを判定します。
@@ -1407,12 +1477,21 @@ export async function sendHeartbeat({
 
     if (!result) return false;
     if (result.transferred) {
+      hasPendingSaveSync = false;
+      hasFailedSaveSync = false;
+      needsSaveSyncRetrySchedule = false;
+      saveSyncRetryCount = 0;
+      clearSaveSyncRetryTimer();
       handleDeviceTransferred();
       return false;
     }
     if (result.success && !result.bot) {
       if (shouldIncludeSaveData && result.saveSynced !== false) {
         lastSyncedSnapshotSignature = currentSignature;
+        hasFailedSaveSync = false;
+        needsSaveSyncRetrySchedule = false;
+        saveSyncRetryCount = 0;
+        clearSaveSyncRetryTimer();
       }
       // 送信成功時にタイムスタンプを記録
       localStorage.setItem(LAST_HEARTBEAT_KEY, String(Date.now()));
@@ -1440,6 +1519,10 @@ export async function sendHeartbeat({
  * 公開データ（api/decks/players/{uuid}.json）へは書き込まず、api/saves/{uuid}.json のみを更新することで
  * 個別APIとの2重書き込みおよびペイロードの二重送信を排除します。
  *
+ * - 未完了の送信件数をカウンタ管理し、keepalive 並行送信時も含めて完了まで通常同期の多重開始を抑止します。
+ * - 送信中に通常同期が要求された場合は破棄せず保留し、すべての送信完了後に最新状態を再収集して再予約します。
+ * - 一時的な通信障害等で失敗した場合は未同期として保持し、回数上限付きバックオフまたは回線復帰時に再送します。
+ *
  * @param {Object} [options={}] - 送信オプション
  * @param {boolean} [options.force=false] - 前回同期から差分がなくても強制送信するか
  * @param {boolean} [options.keepalive=false] - 画面離脱時の keepalive 送信を試行するか（60KB未満時のみ適用）
@@ -1449,10 +1532,12 @@ export async function syncSaveSnapshotToServer({
   force = false,
   keepalive = false,
 } = {}) {
-  if (isSaveSyncInFlight && !keepalive) {
+  if (inFlightSaveSyncCount > 0 && !keepalive) {
+    // 送信中に発火した同期要求は破棄せず保留し、全送信完了後に最新差分を再評価する
+    hasPendingSaveSync = true;
     return false;
   }
-  isSaveSyncInFlight = true;
+  inFlightSaveSyncCount++;
   try {
     if (typeof localStorage === 'undefined' || isBotOrAutomatedEnvironment()) {
       return false;
@@ -1473,6 +1558,10 @@ export async function syncSaveSnapshotToServer({
       currentSignature &&
       currentSignature === lastSyncedSnapshotSignature
     ) {
+      hasFailedSaveSync = false;
+      needsSaveSyncRetrySchedule = false;
+      saveSyncRetryCount = 0;
+      clearSaveSyncRetryTimer();
       return true;
     }
 
@@ -1491,8 +1580,20 @@ export async function syncSaveSnapshotToServer({
       keepalive: useKeepalive,
     });
 
-    if (!result) return false;
+    if (!result) {
+      hasFailedSaveSync = true;
+      if (!keepalive) {
+        needsSaveSyncRetrySchedule = true;
+      }
+      return false;
+    }
     if (result.transferred) {
+      // 引継ぎ済み端末は再試行対象から外し、旧端末初期化ハンドラを起動する
+      hasPendingSaveSync = false;
+      hasFailedSaveSync = false;
+      needsSaveSyncRetrySchedule = false;
+      saveSyncRetryCount = 0;
+      clearSaveSyncRetryTimer();
       handleDeviceTransferred();
       return false;
     }
@@ -1500,20 +1601,56 @@ export async function syncSaveSnapshotToServer({
       if (result.saveSynced !== false) {
         lastSyncedSnapshotSignature = currentSignature;
       }
+      hasFailedSaveSync = false;
+      needsSaveSyncRetrySchedule = false;
+      saveSyncRetryCount = 0;
+      clearSaveSyncRetryTimer();
       return true;
+    }
+    if (
+      result.bot ||
+      NON_RETRYABLE_SAVE_SYNC_ERROR_CODES.has(result.errorCode || '')
+    ) {
+      hasFailedSaveSync = false;
+      needsSaveSyncRetrySchedule = false;
+      saveSyncRetryCount = 0;
+      clearSaveSyncRetryTimer();
+      return false;
+    }
+
+    // サーバー一時エラー（LOCK_FAILED 等）は未同期として保持し再送対象とする
+    hasFailedSaveSync = true;
+    if (!keepalive) {
+      needsSaveSyncRetrySchedule = true;
     }
     return false;
   } catch (err) {
     console.error('セーブスナップショット同期で通信エラーが発生しました:', err);
+    hasFailedSaveSync = true;
+    if (!keepalive) {
+      needsSaveSyncRetrySchedule = true;
+    }
     return false;
   } finally {
-    isSaveSyncInFlight = false;
+    inFlightSaveSyncCount = Math.max(0, inFlightSaveSyncCount - 1);
+    if (inFlightSaveSyncCount === 0) {
+      if (hasPendingSaveSync) {
+        hasPendingSaveSync = false;
+        needsSaveSyncRetrySchedule = false;
+        scheduleSaveSync({ immediate: false, keepalive: false });
+      } else if (needsSaveSyncRetrySchedule && hasFailedSaveSync) {
+        needsSaveSyncRetrySchedule = false;
+        scheduleSaveSyncRetry();
+      }
+    }
   }
 }
 
 /**
  * ローカルセーブデータに未同期の差分がある場合のみ、デバウンス付きで sync_save.php へ自動同期します。
  * 連続操作時の過剰なリクエストや公開データ側への2重書き込みを防ぎつつ、常に最新状態を維持します。
+ * 通常タイマー発火時にも直前の送信開始時刻（ハートビート含む）から最短間隔（5秒）を再確認し、
+ * 未達の場合は残り時間だけ再予約します。
  *
  * @param {Object} [options={}] - 同期オプション
  * @param {boolean} [options.immediate=false] - デバウンスを待たず即時送信するか
@@ -1528,8 +1665,20 @@ export function scheduleSaveSync({
     return;
   }
 
+  // 新規の保存契機が発生したため、旧失敗に対するバックオフ待機をリセットして新しい同期を優先する
+  saveSyncRetryCount = 0;
+  clearSaveSyncRetryTimer();
+
   const triggerIfDirty = () => {
     saveSyncDebounceTimer = null;
+    if (!immediate && !keepalive) {
+      const currentElapsed = Date.now() - lastSaveSyncTimestamp;
+      if (currentElapsed < SAVE_SYNC_MIN_INTERVAL_MS) {
+        const remaining = SAVE_SYNC_MIN_INTERVAL_MS - currentElapsed;
+        saveSyncDebounceTimer = setTimeout(triggerIfDirty, remaining);
+        return;
+      }
+    }
     syncSaveSnapshotToServer({ force: false, keepalive });
   };
 
@@ -1555,7 +1704,7 @@ export function scheduleSaveSync({
 }
 
 /**
- * タブ非表示化（visibilitychange）およびページ離脱（pagehide）時に、
+ * タブ非表示化（visibilitychange）、ページ離脱（pagehide）、およびオンライン復帰（online）時に、
  * 未同期のセーブ差分をサーバーへ自動送信するライフサイクルリスナーを登録します。
  * React の useEffect クリーンアップ互換の解除関数を返します。
  *
@@ -1576,16 +1725,75 @@ export function setupAutoSaveSyncListeners() {
     scheduleSaveSync({ immediate: true, keepalive: true });
   };
 
+  const handleOnline = () => {
+    if (hasFailedSaveSync || hasPendingSaveSync) {
+      saveSyncRetryCount = 0;
+      clearSaveSyncRetryTimer();
+      scheduleSaveSync({ immediate: false, keepalive: false });
+    }
+  };
+
   document.addEventListener('visibilitychange', handleVisibilityChange);
   window.addEventListener('pagehide', handlePageHide);
+  window.addEventListener('online', handleOnline);
 
   return () => {
     document.removeEventListener('visibilitychange', handleVisibilityChange);
     window.removeEventListener('pagehide', handlePageHide);
+    window.removeEventListener('online', handleOnline);
     if (saveSyncDebounceTimer !== null) {
       clearTimeout(saveSyncDebounceTimer);
       saveSyncDebounceTimer = null;
     }
+    clearSaveSyncRetryTimer();
+  };
+}
+
+/**
+ * テスト用に自動セーブ同期スケジューラの内部状態をすべて初期化します。
+ *
+ * @returns {void}
+ */
+export function resetSaveSyncSchedulerForTest() {
+  if (saveSyncDebounceTimer !== null) {
+    clearTimeout(saveSyncDebounceTimer);
+    saveSyncDebounceTimer = null;
+  }
+  clearSaveSyncRetryTimer();
+  lastSyncedSnapshotSignature = '';
+  lastSaveSyncTimestamp = 0;
+  isHeartbeatInFlight = false;
+  inFlightSaveSyncCount = 0;
+  hasPendingSaveSync = false;
+  hasFailedSaveSync = false;
+  needsSaveSyncRetrySchedule = false;
+  saveSyncRetryCount = 0;
+}
+
+/**
+ * テスト用に自動セーブ同期スケジューラの内部状態スナップショットを返却します。
+ *
+ * @returns {{
+ *   inFlightSaveSyncCount: number,
+ *   hasPendingSaveSync: boolean,
+ *   hasFailedSaveSync: boolean,
+ *   saveSyncRetryCount: number,
+ *   hasDebounceTimer: boolean,
+ *   hasRetryTimer: boolean,
+ *   lastSaveSyncTimestamp: number,
+ *   lastSyncedSnapshotSignature: string
+ * }} 現在のスケジューラ内部状態
+ */
+export function getSaveSyncSchedulerStateForTest() {
+  return {
+    inFlightSaveSyncCount,
+    hasPendingSaveSync,
+    hasFailedSaveSync,
+    saveSyncRetryCount,
+    hasDebounceTimer: saveSyncDebounceTimer !== null,
+    hasRetryTimer: saveSyncRetryTimer !== null,
+    lastSaveSyncTimestamp,
+    lastSyncedSnapshotSignature,
   };
 }
 

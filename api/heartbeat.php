@@ -39,7 +39,14 @@ if (!$data || !isset($data['uuid'])) {
 // パラメータのバリデーション・サニタイズ
 $uuid = sanitizeTransferUuid($data['uuid']);
 $name = isset($data['name']) ? sanitizePlayerDisplayName($data['name']) : 'プレイヤー';
-$icon = isset($data['icon']) ? preg_replace('/[^a-z0-9_]/', '', (string) $data['icon']) : 'player';
+$hasValidIconInput = isset($data['icon']) && is_string($data['icon']);
+$icon = 'player';
+if ($hasValidIconInput) {
+    $sanitizedIcon = preg_replace('/[^a-z0-9_]/', '', $data['icon']);
+    if ($sanitizedIcon !== '') {
+        $icon = $sanitizedIcon;
+    }
+}
 $clientDeviceToken = isset($data['device_token']) && is_string($data['device_token'])
     ? trim($data['device_token'])
     : null;
@@ -50,9 +57,38 @@ if ($uuid === '') {
     exit;
 }
 
-// 1. 公開プロフィール更新より先に、引継ぎ用スナップショットの世代トークン照合と常時保存を実行
-//    別端末へ移行済みの旧端末や未認可リクエストであれば、players/{uuid}.json の上書きもここで完全に阻止する
-$snapshotResult = syncPlayerSaveSnapshot($uuid, $clientDeviceToken, $rawSaveData, $name);
+$timestamp = time();
+
+// 1. 端末トークン照合・セーブスナップショット保存・公開プロフィール更新を同一の saveLock 排他区間内で実行
+//    - 本人確認完了（authVerified === true）を確認できた場合のみ、ロック順序 saveLock -> playerLock を保って
+//      api/decks/players/{uuid}.json を更新する（旧端末の後追い書き戻しおよび未認証・破損時の公開更新を完全阻止）
+$snapshotResult = syncPlayerSaveSnapshot(
+    $uuid,
+    $clientDeviceToken,
+    $rawSaveData,
+    $name,
+    null,
+    function () use ($uuid, $name, $icon, $hasValidIconInput, $timestamp, $data) {
+        return modifyPlayerDataWithLock($uuid, function (array &$player_data, array $playerResult) use ($name, $icon, $hasValidIconInput, $timestamp, $data) {
+            $player_data['lastAccessAt'] = $timestamp;
+
+            if ($playerResult['status'] === 'new') {
+                $player_data['icon'] = $icon;
+            } else {
+                if (isset($data['name'])) {
+                    $player_data['name'] = $name;
+                }
+                if ($hasValidIconInput) {
+                    $player_data['icon'] = $icon;
+                }
+            }
+
+            // インベントリ・プレミアム解放・登録デッキの更新を一元適用
+            applyPlayerCollectionUpdates($player_data, $data);
+        }, $name);
+    }
+);
+
 $snapshotStatus = $snapshotResult['status'] ?? '';
 if ($snapshotStatus === 'transferred') {
     echo json_encode([
@@ -72,29 +108,22 @@ if ($snapshotStatus === 'auth_failed') {
     exit;
 }
 
-$timestamp = time();
+// 非公開セーブ破損やロック取得失敗等で本人確認を完了できなかった場合は公開プロフィールを更新せずエラー終了
+if (empty($snapshotResult['authVerified'])) {
+    echo json_encode([
+        'success' => false,
+        'errorCode' => $snapshotResult['errorCode'] ?? 'AUTH_UNVERIFIED',
+        'error' => $snapshotResult['error'] ?? 'Failed to verify device authorization',
+    ]);
+    exit;
+}
 
-// 2. 既存のプレイヤー公開データ（api/decks/players/{uuid}.json）を更新
-$updateResult = modifyPlayerDataWithLock($uuid, function (array &$player_data, array $playerResult) use ($name, $icon, $timestamp, $data) {
-    $player_data['lastAccessAt'] = $timestamp;
+$updateResult = is_array($snapshotResult['callbackResult'] ?? null)
+    ? $snapshotResult['callbackResult']
+    : ['success' => false, 'error' => 'Failed to update player profile'];
 
-    if ($playerResult['status'] === 'new') {
-        $player_data['icon'] = $icon;
-    } else {
-        if (isset($data['name'])) {
-            $player_data['name'] = $name;
-        }
-        if (isset($data['icon'])) {
-            $player_data['icon'] = $icon;
-        }
-    }
-
-    // インベントリ・プレミアム解放・登録デッキの更新を一元適用
-    applyPlayerCollectionUpdates($player_data, $data);
-}, $name);
-
-if ($updateResult['success']) {
-    $isNewPlayer = ($updateResult['status'] === 'new');
+if (!empty($updateResult['success'])) {
+    $isNewPlayer = (($updateResult['status'] ?? '') === 'new');
     $response = [
         'success' => true,
         'isNewPlayer' => $isNewPlayer,
@@ -105,5 +134,5 @@ if ($updateResult['success']) {
     }
     echo json_encode($response);
 } else {
-    echo json_encode(['success' => false, 'error' => $updateResult['error']]);
+    echo json_encode(['success' => false, 'error' => $updateResult['error'] ?? 'Failed to update player profile']);
 }

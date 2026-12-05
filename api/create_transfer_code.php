@@ -10,7 +10,7 @@
  * @param string uuid プレイヤーのUUID
  * @param string|null device_token 端末世代トークン
  * @param array save_data LocalStorage の mini_card_battle_* 全エントリ
- * @return json 発行結果（transferId, password, expiresAt, deviceToken, summary 等）
+ * @return json 発行結果（transferId, password, expiresAt, transferGeneration, summary 等）
  */
 
 header('Content-Type: application/json');
@@ -52,7 +52,7 @@ if ($clientToken === '') {
 }
 $fallbackName = isset($data['name']) ? sanitizePlayerDisplayName($data['name']) : 'プレイヤー';
 
-$sanitized = sanitizeSaveSnapshot($data['save_data']);
+$sanitized = sanitizeSaveSnapshot($data['save_data'], $uuid);
 if (!$sanitized['valid']) {
     echo json_encode([
         'success' => false,
@@ -62,10 +62,18 @@ if (!$sanitized['valid']) {
     exit;
 }
 $cleanSaveData = $sanitized['data'];
-$cleanSaveData['mini_card_battle_uuid'] = $uuid;
 
 $savesDir = getSavesDirectory();
 $transfersDir = getTransfersDirectory();
+if ($savesDir === null || $transfersDir === null) {
+    echo json_encode([
+        'success' => false,
+        'errorCode' => 'STORAGE_PROTECTION_FAILED',
+        'error' => 'Protected storage directory could not be initialized',
+    ]);
+    exit;
+}
+
 $saveLock = acquireTransferResourceLock($savesDir, $uuid);
 if (!$saveLock) {
     echo json_encode(['success' => false, 'errorCode' => 'LOCK_FAILED', 'error' => 'Server busy, please retry']);
@@ -73,6 +81,7 @@ if (!$saveLock) {
 }
 
 $previousTransferId = null;
+$rollbackTransferId = null;
 $responsePayload = null;
 
 try {
@@ -129,80 +138,63 @@ try {
                 ? $existing['activeTransferId']
                 : null;
 
-            // 既存の未使用コードと衝突しない新規8桁引継ぎIDを生成
-            $transferId = '';
-            for ($attempt = 0; $attempt < 10; $attempt++) {
-                $candidate = generateRandomTransferString(TRANSFER_ID_LENGTH);
-                if (!file_exists("{$transfersDir}/{$candidate}.json")) {
-                    $transferId = $candidate;
-                    break;
-                }
-            }
+            $plainPassword = generateRandomTransferString(TRANSFER_PASSWORD_LENGTH);
+            $passwordHash = password_hash($plainPassword, PASSWORD_DEFAULT);
+            $summary = buildSaveSummary($cleanSaveData, $fallbackName);
 
-            if ($transferId === '') {
+            $transferRecordTemplate = [
+                'uuid' => $uuid,
+                'transferGeneration' => $generation,
+                'passwordHash' => $passwordHash,
+                'createdAt' => $now,
+                'expiresAt' => $expiresAt,
+                'failedAttempts' => 0,
+                'maxAttempts' => TRANSFER_MAX_FAILED_ATTEMPTS,
+            ];
+
+            // 空き引継ぎIDの確認と確保を排他新規作成（fopen 'xb'）による単一の原子的操作で実行
+            $allocated = createExclusiveTransferCodeFile($transfersDir, $transferRecordTemplate, 10);
+            if (empty($allocated['success']) || empty($allocated['transferId'])) {
                 $responsePayload = [
                     'success' => false,
-                    'errorCode' => 'CODE_GENERATION_FAILED',
-                    'error' => 'Failed to allocate unique transfer ID',
+                    'errorCode' => $allocated['errorCode'] ?? 'CODE_GENERATION_FAILED',
+                    'error' => $allocated['error'] ?? 'Failed to allocate unique transfer ID',
                 ];
             } else {
-                $plainPassword = generateRandomTransferString(TRANSFER_PASSWORD_LENGTH);
-                $passwordHash = password_hash($plainPassword, PASSWORD_DEFAULT);
-                $summary = buildSaveSummary($cleanSaveData, $fallbackName);
-
-                $transferRecord = [
-                    'transferId' => $transferId,
+                $transferId = $allocated['transferId'];
+                $nextSaveRecord = [
+                    'schemaVersion' => TRANSFER_SCHEMA_VERSION,
                     'uuid' => $uuid,
+                    'deviceToken' => $deviceToken,
                     'transferGeneration' => $generation,
-                    'passwordHash' => $passwordHash,
-                    'createdAt' => $now,
-                    'expiresAt' => $expiresAt,
-                    'failedAttempts' => 0,
-                    'maxAttempts' => TRANSFER_MAX_FAILED_ATTEMPTS,
+                    'activeTransferId' => $transferId,
+                    'updatedAt' => $now,
+                    'summary' => $summary,
+                    'saveData' => $cleanSaveData,
                 ];
 
-                $transferPath = "{$transfersDir}/{$transferId}.json";
-                if (!atomicWriteJsonFile($transferPath, $transferRecord)) {
+                if ($existing !== null && file_exists($savePath)) {
+                    @copy($savePath, $prevPath);
+                }
+
+                if (!atomicWriteJsonFile($savePath, $nextSaveRecord)) {
+                    // セーブ側保存失敗時はロック順序遵守のため saveLock 解放後にバケットロック下でクリーンアップする
+                    $rollbackTransferId = $transferId;
                     $responsePayload = [
                         'success' => false,
-                        'errorCode' => 'TRANSFER_WRITE_FAILED',
-                        'error' => 'Failed to store transfer code',
+                        'errorCode' => 'SAVE_WRITE_FAILED',
+                        'error' => 'Failed to store save snapshot',
                     ];
                 } else {
-                    $nextSaveRecord = [
-                        'schemaVersion' => TRANSFER_SCHEMA_VERSION,
-                        'uuid' => $uuid,
-                        'deviceToken' => $deviceToken,
+                    $responsePayload = [
+                        'success' => true,
+                        'transferId' => formatTransferIdForDisplay($transferId),
+                        'rawTransferId' => $transferId,
+                        'password' => $plainPassword,
+                        'expiresAt' => $expiresAt,
                         'transferGeneration' => $generation,
-                        'activeTransferId' => $transferId,
-                        'updatedAt' => $now,
                         'summary' => $summary,
-                        'saveData' => $cleanSaveData,
                     ];
-
-                    if ($existing !== null && file_exists($savePath)) {
-                        @copy($savePath, $prevPath);
-                    }
-
-                    if (!atomicWriteJsonFile($savePath, $nextSaveRecord)) {
-                        // セーブ側保存失敗時は作成したコードファイルをクリーンアップ
-                        @unlink($transferPath);
-                        $responsePayload = [
-                            'success' => false,
-                            'errorCode' => 'SAVE_WRITE_FAILED',
-                            'error' => 'Failed to store save snapshot',
-                        ];
-                    } else {
-                        $responsePayload = [
-                            'success' => true,
-                            'transferId' => formatTransferIdForDisplay($transferId),
-                            'rawTransferId' => $transferId,
-                            'password' => $plainPassword,
-                            'expiresAt' => $expiresAt,
-                            'transferGeneration' => $generation,
-                            'summary' => $summary,
-                        ];
-                    }
                 }
             }
         }
@@ -211,10 +203,13 @@ try {
     releaseTransferResourceLock($saveLock);
 }
 
-// デッドロック防止のため、旧コードの物理削除と期限切れGCは saveLock 解放後に実行
+// デッドロック防止のため、コードファイルのバケットロック付き削除と期限切れGCは saveLock 解放後に実行
+if ($rollbackTransferId !== null && $rollbackTransferId !== '') {
+    deleteTransferCodeFile($rollbackTransferId, $transfersDir, $uuid);
+}
 if (!empty($responsePayload['success'])) {
     if ($previousTransferId !== null && $previousTransferId !== '' && $previousTransferId !== ($responsePayload['rawTransferId'] ?? '')) {
-        deleteTransferCodeFile($previousTransferId, $transfersDir);
+        deleteTransferCodeFile($previousTransferId, $transfersDir, $uuid);
     }
     cleanupExpiredTransferFiles($transfersDir);
 }

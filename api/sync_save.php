@@ -12,7 +12,7 @@
  * @param string|null name プレイヤー表示名（サマリー用フォールバック）
  * @param string|null device_token 端末世代トークン
  * @param array save_data LocalStorage の mini_card_battle_* 全エントリ
- * @return json 同期結果（success, saveSynced, deviceToken, transferGeneration, transferred 等）
+ * @return json 同期結果（success, saveSynced, transferGeneration, updatedAt, transferred 等）
  */
 
 header('Content-Type: application/json');
@@ -88,7 +88,7 @@ if ($status === 'corrupted') {
 if ($status !== 'ok') {
     echo json_encode([
         'success' => false,
-        'errorCode' => 'SAVE_SYNC_FAILED',
+        'errorCode' => $snapshotResult['errorCode'] ?? 'SAVE_SYNC_FAILED',
         'error' => $snapshotResult['error'] ?? 'Failed to sync save snapshot',
     ]);
     exit;

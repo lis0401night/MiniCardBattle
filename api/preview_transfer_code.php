@@ -48,9 +48,17 @@ if ($transferId === '' || $password === '') {
 
 $transfersDir = getTransfersDirectory();
 $savesDir = getSavesDirectory();
+if ($transfersDir === null || $savesDir === null) {
+    echo json_encode([
+        'success' => false,
+        'errorCode' => 'STORAGE_PROTECTION_FAILED',
+        'error' => 'Protected storage directory could not be initialized',
+    ]);
+    exit;
+}
 
-// デッドロック防止のため、ロック順序は常に transferLock -> saveLock に固定
-$transferLock = acquireTransferResourceLock($transfersDir, $transferId);
+// デッドロック防止のため、ロック順序は常に transferLock（固定バケット） -> saveLock に固定
+$transferLock = acquireTransferBucketLock($transfersDir, $transferId);
 if (!$transferLock) {
     echo json_encode(['success' => false, 'errorCode' => 'LOCK_FAILED', 'error' => 'Server busy, please retry']);
     exit;
@@ -76,14 +84,24 @@ try {
         $maxAttempts = max(1, intval($transferRecord['maxAttempts'] ?? TRANSFER_MAX_FAILED_ATTEMPTS));
         $passwordHash = is_string($transferRecord['passwordHash'] ?? null) ? $transferRecord['passwordHash'] : '';
 
-        if ($expiresAt <= $now) {
+        if (!empty($transferRecord['claimed'])) {
+            // 確定済みコードはプレビュー不可（期限切れ時のみ清掃し、猶予期間中は同一移行先の再試行のため残す）
+            if ($expiresAt <= $now) {
+                @unlink($transferPath);
+            }
+            $responsePayload = [
+                'success' => false,
+                'errorCode' => 'INVALID_CREDENTIALS',
+                'error' => 'Transfer code not found or already used',
+            ];
+        } elseif ($expiresAt <= $now) {
             @unlink($transferPath);
             $responsePayload = [
                 'success' => false,
                 'errorCode' => 'EXPIRED',
                 'error' => 'Transfer code has expired',
             ];
-        } elseif ($failedAttempts >= $maxAttempts) {
+        } elseif (!empty($transferRecord['revoked']) || $failedAttempts >= $maxAttempts) {
             @unlink($transferPath);
             $responsePayload = [
                 'success' => false,
@@ -91,24 +109,7 @@ try {
                 'error' => 'Transfer code has been revoked due to too many failed attempts',
             ];
         } elseif ($passwordHash === '' || !password_verify($password, $passwordHash)) {
-            $failedAttempts++;
-            if ($failedAttempts >= $maxAttempts) {
-                @unlink($transferPath);
-                $responsePayload = [
-                    'success' => false,
-                    'errorCode' => 'ATTEMPTS_EXCEEDED',
-                    'error' => 'Transfer code has been revoked due to too many failed attempts',
-                ];
-            } else {
-                $transferRecord['failedAttempts'] = $failedAttempts;
-                atomicWriteJsonFile($transferPath, $transferRecord);
-                $responsePayload = [
-                    'success' => false,
-                    'errorCode' => 'INVALID_CREDENTIALS',
-                    'remainingAttempts' => $maxAttempts - $failedAttempts,
-                    'error' => 'Invalid transfer ID or password',
-                ];
-            }
+            $responsePayload = recordTransferPasswordFailure($transferPath, $transferRecord, $maxAttempts);
         } else {
             $uuid = sanitizeTransferUuid($transferRecord['uuid'] ?? '');
             if ($uuid === '') {

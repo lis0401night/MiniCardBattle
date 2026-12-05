@@ -33,11 +33,23 @@ const TRANSFER_CODE_TTL_SECONDS = 604800;
 /** 同一コードに対するパスワード試行失敗の上限回数（超過で即失効） */
 const TRANSFER_MAX_FAILED_ATTEMPTS = 5;
 
+/** 引継ぎコード排他制御用の固定バケットロック数（存在しないIDへの永続ファイル増殖を防止） */
+const TRANSFER_LOCK_BUCKET_COUNT = 64;
+
+/** 引継ぎ確定後の応答ロスト時に同一移行先からの再取得を許可する猶予時間（秒）: 10分 */
+const TRANSFER_CLAIM_RETRY_TTL_SECONDS = 600;
+
 /** セーブスナップショットに含められる最大キー数 */
 const SAVE_SNAPSHOT_MAX_KEYS = 200;
 
 /** セーブスナップショットの最大ペイロードバイト数（1MB） */
 const SAVE_SNAPSHOT_MAX_BYTES = 1048576;
+
+/** インベントリ内の1カードあたり許可最大所持枚数 */
+const SAVE_INVENTORY_MAX_CARD_COUNT = 9999;
+
+/** セーブスナップショット内のポイント・カウント系数値の許可上限 */
+const SAVE_MAX_NUMERIC_VALUE = 10000000;
 
 /** LocalStorage セーブキーの必須プレフィックス */
 const SAVE_SNAPSHOT_KEY_PREFIX = 'mini_card_battle_';
@@ -55,16 +67,29 @@ const TRANSFER_EXCLUDED_SAVE_KEYS = [
 ];
 
 /**
- * 指定ディレクトリに HTTP 直接アクセスを 403 遮断する .htaccess が存在することを保証します。
+ * 指定ディレクトリに HTTP 直接アクセスを 403 遮断する .htaccess が確実に配置されていることを検証・保証します。
+ * 作成または検証に失敗した場合は false を返し、保護されない状態でのデータ保存・引継ぎを防止します。
  *
  * @param string $dir 対象ディレクトリパス
- * @return void
+ * @return bool 保護用 .htaccess が有効に配置されていれば true
  */
-function ensureDeniedHtaccess(string $dir): void {
-    $htaccessPath = "{$dir}/.htaccess";
-    if (file_exists($htaccessPath)) {
-        return;
+function ensureDeniedHtaccess(string $dir): bool {
+    if (!is_dir($dir)) {
+        return false;
     }
+
+    $htaccessPath = "{$dir}/.htaccess";
+    if (is_file($htaccessPath) && is_readable($htaccessPath)) {
+        $existingContent = @file_get_contents($htaccessPath);
+        if (
+            is_string($existingContent)
+            && (strpos($existingContent, 'Require all denied') !== false
+                || strpos($existingContent, 'Deny from all') !== false)
+        ) {
+            return true;
+        }
+    }
+
     $content = "# 直接 HTTP アクセスを無条件 403 遮断\n"
         . "Options -Indexes\n"
         . "<IfModule mod_authz_core.c>\n"
@@ -74,36 +99,44 @@ function ensureDeniedHtaccess(string $dir): void {
         . "  Order allow,deny\n"
         . "  Deny from all\n"
         . "</IfModule>\n";
-    @file_put_contents($htaccessPath, $content, LOCK_EX);
+
+    $written = @file_put_contents($htaccessPath, $content, LOCK_EX);
+    return $written !== false && $written === strlen($content);
 }
 
 /**
- * 引継ぎ用セーブスナップショット保存ディレクトリ（api/saves）を取得し、未存在時は作成します。
+ * 引継ぎ用セーブスナップショット保存ディレクトリ（api/saves）を取得し、
+ * ディレクトリ作成および .htaccess によるアクセス遮断の配置を保証します。
  *
  * @param string|null $overrideDir テスト等で使用する差し替えディレクトリ
- * @return string ディレクトリ絶対パス
+ * @return string|null ディレクトリ絶対パス（保護構成の保証に失敗した場合は null）
  */
-function getSavesDirectory(?string $overrideDir = null): string {
+function getSavesDirectory(?string $overrideDir = null): ?string {
     $dir = $overrideDir ?? (__DIR__ . '/saves');
-    if (!is_dir($dir)) {
-        @mkdir($dir, 0755, true);
+    if (!is_dir($dir) && !@mkdir($dir, 0755, true) && !is_dir($dir)) {
+        return null;
     }
-    ensureDeniedHtaccess($dir);
+    if (!ensureDeniedHtaccess($dir)) {
+        return null;
+    }
     return $dir;
 }
 
 /**
- * ワンタイム引継ぎコード保存ディレクトリ（api/transfers）を取得し、未存在時は作成します。
+ * ワンタイム引継ぎコード保存ディレクトリ（api/transfers）を取得し、
+ * ディレクトリ作成および .htaccess によるアクセス遮断の配置を保証します。
  *
  * @param string|null $overrideDir テスト等で使用する差し替えディレクトリ
- * @return string ディレクトリ絶対パス
+ * @return string|null ディレクトリ絶対パス（保護構成の保証に失敗した場合は null）
  */
-function getTransfersDirectory(?string $overrideDir = null): string {
+function getTransfersDirectory(?string $overrideDir = null): ?string {
     $dir = $overrideDir ?? (__DIR__ . '/transfers');
-    if (!is_dir($dir)) {
-        @mkdir($dir, 0755, true);
+    if (!is_dir($dir) && !@mkdir($dir, 0755, true) && !is_dir($dir)) {
+        return null;
     }
-    ensureDeniedHtaccess($dir);
+    if (!ensureDeniedHtaccess($dir)) {
+        return null;
+    }
     return $dir;
 }
 
@@ -229,6 +262,17 @@ function sanitizeDeviceToken($rawToken): string {
 }
 
 /**
+ * 引継ぎ確定時の再試行識別子（claimRequestId）の形式を検証し、小文字正規化します。
+ * 32〜128文字の16進数文字列のみを許可し、それ以外は空文字を返します。
+ *
+ * @param mixed $rawId 入力された再試行識別子
+ * @return string 正規化済み再試行識別子（不正・空時は空文字）
+ */
+function sanitizeClaimRequestId($rawId): string {
+    return sanitizeDeviceToken($rawId);
+}
+
+/**
  * 指定リソース用の排他ロックファイル（LOCK_EX | LOCK_NB + 最大2秒リトライ）を取得します。
  *
  * @param string $dir ロックファイルを配置するディレクトリ
@@ -257,7 +301,27 @@ function acquireTransferResourceLock(string $dir, string $resourceKey) {
 }
 
 /**
- * acquireTransferResourceLock() で取得した排他ロックを解放します。
+ * 引継ぎIDを固定数のロックバケット（bucket_00.lock 〜 bucket_63.lock）へ割り当てて排他ロックを取得します。
+ * 存在しない引継ぎIDが大量に送信されてもロックファイル数が増殖しないようにし、
+ * ロックファイルを削除しない安全な直列化を実現します。
+ *
+ * @param string $transfersDir 引継ぎコード保存ディレクトリ
+ * @param string $transferId 正規化済みまたは生の引継ぎID
+ * @return resource|null ロック済みファイルハンドル（取得失敗・ID不正時は null）
+ */
+function acquireTransferBucketLock(string $transfersDir, string $transferId) {
+    $cleanId = normalizeTransferId($transferId);
+    if ($cleanId === '') {
+        return null;
+    }
+    $hashPrefix = substr(hash('sha256', $cleanId), 0, 4);
+    $bucketIndex = hexdec($hashPrefix) % TRANSFER_LOCK_BUCKET_COUNT;
+    $bucketKey = sprintf('bucket_%02d', $bucketIndex);
+    return acquireTransferResourceLock($transfersDir, $bucketKey);
+}
+
+/**
+ * acquireTransferResourceLock() / acquireTransferBucketLock() で取得した排他ロックを解放します。
  *
  * @param resource|null $fp ロックハンドル
  * @return void
@@ -293,7 +357,8 @@ function loadJsonFileForUpdate(string $filePath): array {
 
 /**
  * 連想配列を JSON 文字列として一時ファイルへ完全書き込み後、rename でアトミック置換します。
- * Windows 環境等で rename が失敗した場合はロック下での直接書き込み＋退避ロールバックにフォールバックします。
+ * rename が失敗した場合は既存ファイルへ一切手を触れず（ftruncate による切り詰めを行わず）、
+ * 一時ファイルを削除して false を返すことで既存セーブデータの破損を構造的に防止します。
  *
  * @param string $filePath 保存先ファイルパス
  * @param array $payload 保存データ配列
@@ -316,67 +381,423 @@ function atomicWriteJsonFile(string $filePath, array $payload): bool {
         return true;
     }
 
-    // rename 失敗時のフォールバック（既存内容を退避し、部分書き込み時はロールバック）
     @unlink($tmpPath);
-    $fp = @fopen($filePath, 'c+');
-    if (!$fp) {
-        return false;
-    }
+    return false;
+}
 
-    $saved = false;
-    if (flock($fp, LOCK_EX)) {
-        rewind($fp);
-        $backup = stream_get_contents($fp);
-        rewind($fp);
-        ftruncate($fp, 0);
+/**
+ * 未衝突の新規引継ぎIDを排他新規作成モード（fopen 'xb': O_CREAT | O_EXCL）で原子的に予約し、
+ * 引継ぎコード JSON ファイルを書き込みます。
+ * 異なる UUID の同時発行が同一候補IDを生成しても、OSレベルで1プロセスのみが予約に成功し上書きを防止します。
+ * また saveLock 保持中に transferLock を取得しないため、ロック順序違反（デッドロック）も発生しません。
+ *
+ * @param string $transfersDir 引継ぎコード保存ディレクトリ
+ * @param array $recordTemplate transferId を除く引継ぎレコード配列
+ * @param int $maxAttempts ID 候補生成のリトライ上限回数
+ * @return array{success: bool, transferId?: string, path?: string, errorCode?: string, error?: string} 予約・保存結果
+ */
+function createExclusiveTransferCodeFile(string $transfersDir, array $recordTemplate, int $maxAttempts = 10): array {
+    for ($attempt = 0; $attempt < $maxAttempts; $attempt++) {
+        $candidate = generateRandomTransferString(TRANSFER_ID_LENGTH);
+        $transferPath = "{$transfersDir}/{$candidate}.json";
+
+        // 排他新規作成モード（'xb'）により、存在確認と予約を単一の原子的操作として実行する
+        $fp = @fopen($transferPath, 'xb');
+        if (!$fp) {
+            continue;
+        }
+
+        $record = $recordTemplate;
+        $record['transferId'] = $candidate;
+        $jsonString = json_encode($record, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        if ($jsonString === false) {
+            @fclose($fp);
+            @unlink($transferPath);
+            return [
+                'success' => false,
+                'errorCode' => 'TRANSFER_WRITE_FAILED',
+                'error' => 'Failed to encode transfer code record',
+            ];
+        }
 
         $offset = 0;
         $totalLen = strlen($jsonString);
         while ($offset < $totalLen) {
-            $chunk = fwrite($fp, substr($jsonString, $offset));
+            $chunk = @fwrite($fp, substr($jsonString, $offset));
             if ($chunk === false || $chunk === 0) {
                 break;
             }
             $offset += $chunk;
         }
-        $flushed = fflush($fp);
-        $saved = ($offset === $totalLen) && $flushed;
+        $flushed = @fflush($fp);
+        @fclose($fp);
 
-        if (!$saved && $backup !== false && $backup !== '') {
-            ftruncate($fp, 0);
-            rewind($fp);
-            $bOffset = 0;
-            $bLen = strlen($backup);
-            while ($bOffset < $bLen) {
-                $chunk = fwrite($fp, substr($backup, $bOffset));
-                if ($chunk === false || $chunk === 0) {
-                    break;
-                }
-                $bOffset += $chunk;
-            }
-            fflush($fp);
+        if ($offset !== $totalLen || !$flushed) {
+            @unlink($transferPath);
+            return [
+                'success' => false,
+                'errorCode' => 'TRANSFER_WRITE_FAILED',
+                'error' => 'Failed to store transfer code',
+            ];
         }
-        flock($fp, LOCK_UN);
-    }
-    fclose($fp);
 
-    return $saved;
+        return [
+            'success' => true,
+            'transferId' => $candidate,
+            'path' => $transferPath,
+        ];
+    }
+
+    return [
+        'success' => false,
+        'errorCode' => 'CODE_GENERATION_FAILED',
+        'error' => 'Failed to allocate unique transfer ID',
+    ];
+}
+
+/**
+ * パスワード照合失敗時の試行回数カウントアップおよび上限到達時の永続失効を一元処理します。
+ * 必ずロック下で最新状態をファイルへ永続保存してから応答を決定し、保存失敗時は
+ * 残り回数や失効済みを確定値として返さず一時サーバーエラーを返却します。
+ * 上限到達時は revoked: true を先に永続化してからファイル削除を清掃として試行するため、
+ * unlink に失敗しても次回アクセスで確実に拒否されます。
+ *
+ * @param string $transferPath 引継ぎコード JSON ファイルパス
+ * @param array $transferRecord 現在の引継ぎコードレコード
+ * @param int $maxAttempts 最大許容試行回数
+ * @return array API レスポンス用エラー配列
+ */
+function recordTransferPasswordFailure(string $transferPath, array $transferRecord, int $maxAttempts): array {
+    $safeMaxAttempts = max(1, $maxAttempts);
+    $nextFailedAttempts = intval($transferRecord['failedAttempts'] ?? 0) + 1;
+    $isExceeded = ($nextFailedAttempts >= $safeMaxAttempts);
+
+    $updatedRecord = $transferRecord;
+    $updatedRecord['failedAttempts'] = $isExceeded ? $safeMaxAttempts : $nextFailedAttempts;
+    if ($isExceeded) {
+        $updatedRecord['revoked'] = true;
+        $updatedRecord['revokedAt'] = time();
+    }
+
+    // 上限到達・未到達を問わず、まず状態更新を永続保存する（失敗時は誤った残り回数・失効通知を返さない）
+    if (!atomicWriteJsonFile($transferPath, $updatedRecord)) {
+        return [
+            'success' => false,
+            'errorCode' => 'SERVER_ERROR',
+            'error' => 'Failed to persist transfer attempt state',
+        ];
+    }
+
+    if ($isExceeded) {
+        // 失効状態は既に永続化済みのため、ファイル削除は後処理の清掃として試行する
+        @unlink($transferPath);
+        return [
+            'success' => false,
+            'errorCode' => 'ATTEMPTS_EXCEEDED',
+            'error' => 'Transfer code has been revoked due to too many failed attempts',
+        ];
+    }
+
+    return [
+        'success' => false,
+        'errorCode' => 'INVALID_CREDENTIALS',
+        'remainingAttempts' => $safeMaxAttempts - $nextFailedAttempts,
+        'error' => 'Invalid transfer ID or password',
+    ];
+}
+
+/**
+ * PHP 配列が JSON 配列相当の 0 始まり連続整数キー（リスト）であるかを判定します（PHP 7.4 互換）。
+ *
+ * @param array $arr 判定対象配列
+ * @return bool リスト形式であれば true
+ */
+function isSequentialJsonList(array $arr): bool {
+    $expected = 0;
+    foreach ($arr as $key => $_) {
+        if ($key !== $expected) {
+            return false;
+        }
+        $expected++;
+    }
+    return true;
+}
+
+/**
+ * カードID（旧カードID含む）が安全な文字種かつカードマスタに存在するかを検証します。
+ *
+ * @param mixed $rawCardId 検証対象のカードID
+ * @param array<string, int> $cardOrderMap getCardOrderMap() の結果
+ * @return bool 有効なカードIDであれば true
+ */
+function isValidSaveCardId($rawCardId, array $cardOrderMap): bool {
+    if (!is_string($rawCardId) || preg_match('/^[a-zA-Z0-9_]{1,64}$/', $rawCardId) !== 1) {
+        return false;
+    }
+    $migratedId = migrateCardIdPhp($rawCardId);
+    if (!empty($cardOrderMap) && !isset($cardOrderMap[$migratedId])) {
+        return false;
+    }
+    return true;
+}
+
+/**
+ * 既知のセーブデータキー（インベントリ・デッキ・解放要素・ポイント等）の内容と構造を厳格に検証します。
+ * 壊れた JSON や不正な型・範囲・未許可カードIDを含むスナップショットを保存前に拒否し、
+ * サーバー上の正常な既存セーブデータの上書き破損を防止します。
+ * 旧カードID（CARD_ID_MIGRATION_MAP）および文字列／オブジェクト混在の既存デッキ形式を正規形式として受理します。
+ *
+ * @param array<string, string> $saveData 基本検証済みのセーブデータ連想配列
+ * @return array{valid: bool, error: string|null} 検証結果
+ */
+function validateKnownSaveEntries(array $saveData): array {
+    $cardOrderMap = getCardOrderMap();
+
+    // 1. 所持カード（インベントリ）の検証
+    if (isset($saveData['mini_card_battle_inventory'])) {
+        $rawInv = trim($saveData['mini_card_battle_inventory']);
+        if (strlen($rawInv) < 2 || $rawInv[0] !== '{' || $rawInv[strlen($rawInv) - 1] !== '}') {
+            return ['valid' => false, 'error' => 'Invalid inventory JSON object'];
+        }
+        $decodedInv = json_decode($rawInv, true);
+        if (json_last_error() !== JSON_ERROR_NONE || !is_array($decodedInv)) {
+            return ['valid' => false, 'error' => 'Corrupted inventory JSON'];
+        }
+        foreach ($decodedInv as $cardId => $count) {
+            if (!isValidSaveCardId($cardId, $cardOrderMap)) {
+                return ['valid' => false, 'error' => 'Invalid card ID in inventory'];
+            }
+            if (is_bool($count) || is_array($count) || $count === null) {
+                return ['valid' => false, 'error' => 'Invalid card count type in inventory'];
+            }
+            if (is_int($count)) {
+                $intCount = $count;
+            } elseif (is_string($count) && preg_match('/^\d{1,4}$/', $count) === 1) {
+                $intCount = intval($count);
+            } elseif (is_float($count) && is_finite($count) && floor($count) === $count) {
+                $intCount = intval($count);
+            } else {
+                return ['valid' => false, 'error' => 'Invalid card count value in inventory'];
+            }
+            if ($intCount < 0 || $intCount > SAVE_INVENTORY_MAX_CARD_COUNT) {
+                return ['valid' => false, 'error' => 'Inventory card count out of range'];
+            }
+        }
+    }
+
+    // 2. 登録デッキ配列（文字列IDと {id, isPremium, isShine} 混在形式対応）の検証
+    if (isset($saveData['mini_card_battle_decks'])) {
+        $rawDecks = trim($saveData['mini_card_battle_decks']);
+        if (strlen($rawDecks) < 2 || $rawDecks[0] !== '[' || $rawDecks[strlen($rawDecks) - 1] !== ']') {
+            return ['valid' => false, 'error' => 'Invalid decks JSON array'];
+        }
+        $decodedDecks = json_decode($rawDecks, true);
+        if (
+            json_last_error() !== JSON_ERROR_NONE
+            || !is_array($decodedDecks)
+            || !isSequentialJsonList($decodedDecks)
+        ) {
+            return ['valid' => false, 'error' => 'Corrupted decks JSON'];
+        }
+        if (count($decodedDecks) > MAX_REGISTERED_DECKS) {
+            return ['valid' => false, 'error' => 'Too many decks in save data'];
+        }
+        foreach ($decodedDecks as $deck) {
+            if (!is_array($deck) || (!empty($deck) && isSequentialJsonList($deck))) {
+                return ['valid' => false, 'error' => 'Invalid deck entry structure'];
+            }
+            if (
+                !array_key_exists('cards', $deck)
+                || !is_array($deck['cards'])
+                || !isSequentialJsonList($deck['cards'])
+                || count($deck['cards']) > MAX_RECORDED_DECK_SIZE
+            ) {
+                return ['valid' => false, 'error' => 'Invalid deck cards list'];
+            }
+            foreach ($deck['cards'] as $cardItem) {
+                if (is_string($cardItem)) {
+                    if (!isValidSaveCardId($cardItem, $cardOrderMap)) {
+                        return ['valid' => false, 'error' => 'Invalid card ID in deck'];
+                    }
+                } elseif (is_array($cardItem)) {
+                    if (!isset($cardItem['id']) || !isValidSaveCardId($cardItem['id'], $cardOrderMap)) {
+                        return ['valid' => false, 'error' => 'Invalid card object in deck'];
+                    }
+                    if (array_key_exists('isPremium', $cardItem) && !is_bool($cardItem['isPremium'])) {
+                        return ['valid' => false, 'error' => 'Invalid isPremium flag in deck card'];
+                    }
+                    if (array_key_exists('isShine', $cardItem) && !is_bool($cardItem['isShine'])) {
+                        return ['valid' => false, 'error' => 'Invalid isShine flag in deck card'];
+                    }
+                } else {
+                    return ['valid' => false, 'error' => 'Invalid card entry type in deck'];
+                }
+            }
+            if (array_key_exists('leaderId', $deck) && $deck['leaderId'] !== null) {
+                if (!is_string($deck['leaderId']) || preg_match('/^[a-z0-9_]{1,64}$/', $deck['leaderId']) !== 1) {
+                    return ['valid' => false, 'error' => 'Invalid leaderId in deck'];
+                }
+            }
+            if (array_key_exists('name', $deck) && $deck['name'] !== null && !is_string($deck['name']) && !is_numeric($deck['name'])) {
+                return ['valid' => false, 'error' => 'Invalid deck name type'];
+            }
+            foreach (['premiumCards', 'shineCards'] as $cardListField) {
+                if (!array_key_exists($cardListField, $deck) || $deck[$cardListField] === null) {
+                    continue;
+                }
+                if (!is_array($deck[$cardListField]) || !isSequentialJsonList($deck[$cardListField])) {
+                    return ['valid' => false, 'error' => "Invalid {$cardListField} list in deck"];
+                }
+                foreach ($deck[$cardListField] as $entry) {
+                    $entryId = is_array($entry) ? ($entry['id'] ?? null) : $entry;
+                    if (!isValidSaveCardId($entryId, $cardOrderMap)) {
+                        return ['valid' => false, 'error' => "Invalid card ID in deck {$cardListField}"];
+                    }
+                }
+            }
+        }
+    }
+
+    // 3. プレミアム・シャインカードID配列の検証
+    $cardIdListKeys = [
+        'mini_card_battle_unlocked_premium',
+        'mini_card_battle_unlocked_premium_cards',
+        'mini_card_battle_premium_cards',
+        'mini_card_battle_shine_cards',
+        'mini_card_battle_unlocked_shine_cards',
+    ];
+    foreach ($cardIdListKeys as $key) {
+        if (!isset($saveData[$key])) {
+            continue;
+        }
+        $rawList = trim($saveData[$key]);
+        if (strlen($rawList) < 2 || $rawList[0] !== '[' || $rawList[strlen($rawList) - 1] !== ']') {
+            return ['valid' => false, 'error' => "Invalid JSON array for {$key}"];
+        }
+        $decoded = json_decode($rawList, true);
+        if (json_last_error() !== JSON_ERROR_NONE || !is_array($decoded) || !isSequentialJsonList($decoded)) {
+            return ['valid' => false, 'error' => "Corrupted JSON array for {$key}"];
+        }
+        foreach ($decoded as $cardId) {
+            if (!isValidSaveCardId($cardId, $cardOrderMap)) {
+                return ['valid' => false, 'error' => "Invalid card ID in {$key}"];
+            }
+        }
+    }
+
+    // 4. スキン・アイコン・プレイマット・キャラ・ステージ・バトルパス解放ID配列の検証
+    $identifierListKeys = [
+        'mini_card_battle_unlocked_skins',
+        'mini_card_battle_unlocked_icons',
+        'mini_card_battle_owned_playmats',
+        'mini_card_battle_unlocked_characters',
+        'mini_card_battle_unlocked_stages',
+        'mini_card_battle_unlocked_battle_passes',
+    ];
+    foreach ($identifierListKeys as $key) {
+        if (!isset($saveData[$key])) {
+            continue;
+        }
+        $rawList = trim($saveData[$key]);
+        if (strlen($rawList) < 2 || $rawList[0] !== '[' || $rawList[strlen($rawList) - 1] !== ']') {
+            return ['valid' => false, 'error' => "Invalid JSON array for {$key}"];
+        }
+        $decoded = json_decode($rawList, true);
+        if (json_last_error() !== JSON_ERROR_NONE || !is_array($decoded) || !isSequentialJsonList($decoded)) {
+            return ['valid' => false, 'error' => "Corrupted JSON array for {$key}"];
+        }
+        foreach ($decoded as $itemId) {
+            if (!is_string($itemId) || preg_match('/^[a-zA-Z0-9_\-]{1,64}$/', $itemId) !== 1) {
+                return ['valid' => false, 'error' => "Invalid identifier in {$key}"];
+            }
+        }
+    }
+
+    // 5. 既知の非負整数ポイント・カウント系キーの検証
+    $nonNegativeIntKeys = [
+        'mini_card_battle_challenge_points',
+        'mini_card_battle_challenge_total_points',
+        'mini_card_battle_tournament_points',
+        'mini_card_battle_tournament_total_points',
+        'mini_card_battle_defense_points',
+        'mini_card_battle_defense_total_points',
+        'mini_card_battle_defense_wins',
+        'mini_card_battle_fortune_points',
+        'mini_card_battle_fortune_total_points',
+        'mini_card_battle_high_difficulty_points',
+        'mini_card_battle_high_difficulty_total_points',
+        'mini_card_battle_common_points',
+        'mini_card_battle_common_total_points',
+        'mini_card_battle_defense_converted_points',
+        'mini_card_battle_challenge_converted_points',
+        'mini_card_battle_tournament_converted_points',
+        'mini_card_battle_high_difficulty_converted_points',
+        'mini_card_battle_shine_tickets',
+        'mini_card_battle_dungeon_max_streak',
+        'mini_card_battle_quick_rating',
+    ];
+    $bpPointsPrefix = 'mini_card_battle_battle_pass_points_';
+    $bpPointsPrefixLen = strlen($bpPointsPrefix);
+
+    foreach ($saveData as $key => $val) {
+        if (in_array($key, $nonNegativeIntKeys, true) || strncmp($key, $bpPointsPrefix, $bpPointsPrefixLen) === 0) {
+            $trimmed = trim($val);
+            if (preg_match('/^\d{1,8}$/', $trimmed) !== 1 || intval($trimmed) > SAVE_MAX_NUMERIC_VALUE) {
+                return ['valid' => false, 'error' => "Invalid numeric value for {$key}"];
+            }
+        }
+    }
+
+    // 6. その他既知のJSON構造キーの構文検証
+    $jsonStructKeys = [
+        'mini_card_battle_high_difficulty_cleared',
+        'mini_card_battle_dungeon_save',
+        'mini_card_battle_story_save',
+        'mini_card_battle_tournament_save',
+        'mini_card_battle_daily_missions',
+        'mini_card_battle_tutorial_progress',
+    ];
+    foreach ($jsonStructKeys as $key) {
+        if (!isset($saveData[$key])) {
+            continue;
+        }
+        $decoded = json_decode($saveData[$key], true);
+        if (json_last_error() !== JSON_ERROR_NONE || !is_array($decoded)) {
+            return ['valid' => false, 'error' => "Corrupted JSON structure for {$key}"];
+        }
+    }
+
+    return ['valid' => true, 'error' => null];
 }
 
 /**
  * クライアントから送信された LocalStorage スナップショット（save_data）を厳格に検証・サニタイズします。
+ * $enforcedUuid が指定された場合はサーバー側で設定する mini_card_battle_uuid を含めた最終スナップショットに対して
+ * キー数上限・バイト上限および既知キーの内容検証を適用し、発行時と復元時の判定不一致を防ぎます。
  *
  * @param mixed $rawSaveData 入力された連想配列（key => string）
+ * @param string|null $enforcedUuid サーバー側で強制設定する正規化対象 UUID（省略時は入力のまま検証）
  * @return array{valid: bool, data: array, error: string|null} 検証結果
  */
-function sanitizeSaveSnapshot($rawSaveData): array {
+function sanitizeSaveSnapshot($rawSaveData, ?string $enforcedUuid = null): array {
     if (!is_array($rawSaveData)) {
         return ['valid' => false, 'data' => [], 'error' => 'Invalid save data format'];
     }
 
+    $cleanEnforcedUuid = '';
+    if ($enforcedUuid !== null) {
+        $cleanEnforcedUuid = sanitizeTransferUuid($enforcedUuid);
+        if ($cleanEnforcedUuid === '') {
+            return ['valid' => false, 'data' => [], 'error' => 'Invalid UUID'];
+        }
+    }
+
+    // 過剰な配列長によるメモリ・CPU浪費を早期遮断する（除外キー分を考慮した余裕幅）
+    if (count($rawSaveData) > SAVE_SNAPSHOT_MAX_KEYS + count(TRANSFER_EXCLUDED_SAVE_KEYS) + 16) {
+        return ['valid' => false, 'data' => [], 'error' => 'Too many save data entries'];
+    }
+
     $sanitized = [];
-    $totalBytes = 0;
-    $count = 0;
     $prefixLen = strlen(SAVE_SNAPSHOT_KEY_PREFIX);
 
     foreach ($rawSaveData as $key => $value) {
@@ -401,20 +822,37 @@ function sanitizeSaveSnapshot($rawSaveData): array {
             return ['valid' => false, 'data' => [], 'error' => 'Invalid save data value type'];
         }
 
-        $strVal = is_bool($value) ? ($value ? 'true' : 'false') : (string) $value;
-        $count++;
-        if ($count > SAVE_SNAPSHOT_MAX_KEYS) {
-            return ['valid' => false, 'data' => [], 'error' => 'Too many save data entries'];
-        }
-        $totalBytes += strlen($key) + strlen($strVal);
-        if ($totalBytes > SAVE_SNAPSHOT_MAX_BYTES) {
-            return ['valid' => false, 'data' => [], 'error' => 'Save data exceeds maximum allowed size'];
-        }
-        $sanitized[$key] = $strVal;
+        $sanitized[$key] = is_bool($value) ? ($value ? 'true' : 'false') : (string) $value;
     }
 
     if (empty($sanitized)) {
         return ['valid' => false, 'data' => [], 'error' => 'Empty save data'];
+    }
+
+    // サーバー側の正規 UUID を反映した最終スナップショットに対して件数・バイト上限を一貫適用する
+    if ($cleanEnforcedUuid !== '') {
+        $sanitized['mini_card_battle_uuid'] = $cleanEnforcedUuid;
+    }
+
+    if (count($sanitized) > SAVE_SNAPSHOT_MAX_KEYS) {
+        return ['valid' => false, 'data' => [], 'error' => 'Too many save data entries'];
+    }
+
+    $totalBytes = 0;
+    foreach ($sanitized as $finalKey => $finalVal) {
+        $totalBytes += strlen($finalKey) + strlen($finalVal);
+        if ($totalBytes > SAVE_SNAPSHOT_MAX_BYTES) {
+            return ['valid' => false, 'data' => [], 'error' => 'Save data exceeds maximum allowed size'];
+        }
+    }
+
+    $contentCheck = validateKnownSaveEntries($sanitized);
+    if (!$contentCheck['valid']) {
+        return [
+            'valid' => false,
+            'data' => [],
+            'error' => $contentCheck['error'] ?? 'Invalid save data content',
+        ];
     }
 
     return ['valid' => true, 'data' => $sanitized, 'error' => null];
@@ -510,17 +948,26 @@ function evaluateDeviceTokenAuth(array $existingRecord, ?string $clientToken): s
  * クライアントが先行生成して保持する device_token を初回登録時にバインドし、
  * 登録済みレコードに対しては完全一致のみを許可します（deviceToken はレスポンスへ返却しません）。
  *
+ * $onAuthorized が指定された場合は、本人確認が完了した同一の saveLock 排他区間内で実行するため、
+ * 旧端末による公開プロフィール（api/decks/players/{uuid}.json）への後追い書き戻しを構造的に防止します。
+ * また戻り値に明示的な authVerified フラグを含め、本人確認未完了（破損・ロック失敗等）と
+ * 本人確認後のスナップショット書き込み失敗を明確に区別します。
+ *
  * @param string $uuid プレイヤー UUID
  * @param string|null $clientToken クライアント保持の device_token
  * @param mixed $rawSaveData クライアント送信の save_data（null の場合は検証のみ実施）
  * @param string $fallbackName プレイヤー名フォールバック
  * @param string|null $savesDir 保存ディレクトリ（省略時は api/saves）
+ * @param callable|null $onAuthorized 本人確認完了後に同一 saveLock 区間内で実行するコールバック
  * @return array{
  *   status: string,
+ *   authVerified: bool,
  *   transferGeneration?: int,
  *   updatedAt?: int,
- *   summary?: array,
+ *   summary?: array|null,
  *   saveSkipped?: bool,
+ *   callbackResult?: mixed,
+ *   errorCode?: string,
  *   error?: string
  * }
  */
@@ -529,19 +976,39 @@ function syncPlayerSaveSnapshot(
     ?string $clientToken,
     $rawSaveData,
     string $fallbackName = 'プレイヤー',
-    ?string $savesDir = null
+    ?string $savesDir = null,
+    ?callable $onAuthorized = null
 ): array {
     $cleanUuid = sanitizeTransferUuid($uuid);
     if ($cleanUuid === '') {
-        return ['status' => 'error', 'error' => 'Invalid UUID'];
+        return [
+            'status' => 'error',
+            'authVerified' => false,
+            'errorCode' => 'INVALID_UUID',
+            'error' => 'Invalid UUID',
+        ];
     }
 
     $providedToken = sanitizeDeviceToken($clientToken);
 
     $dir = getSavesDirectory($savesDir);
+    if ($dir === null) {
+        return [
+            'status' => 'error',
+            'authVerified' => false,
+            'errorCode' => 'STORAGE_PROTECTION_FAILED',
+            'error' => 'Failed to initialize protected save directory',
+        ];
+    }
+
     $lock = acquireTransferResourceLock($dir, $cleanUuid);
     if (!$lock) {
-        return ['status' => 'error', 'error' => 'Failed to acquire save lock'];
+        return [
+            'status' => 'error',
+            'authVerified' => false,
+            'errorCode' => 'LOCK_FAILED',
+            'error' => 'Failed to acquire save lock',
+        ];
     }
 
     try {
@@ -549,9 +1016,14 @@ function syncPlayerSaveSnapshot(
         $prevPath = "{$dir}/{$cleanUuid}.prev.json";
         $loaded = loadJsonFileForUpdate($savePath);
 
-        // 既存ファイル破損時は絶対に初期値で上書きしない
+        // 既存ファイル破損時は本人確認不能とみなし、絶対に初期値上書きや後続更新を行わない
         if ($loaded['status'] === 'corrupted') {
-            return ['status' => 'corrupted', 'error' => 'Save snapshot file is corrupted'];
+            return [
+                'status' => 'corrupted',
+                'authVerified' => false,
+                'errorCode' => 'CORRUPTED_SAVE',
+                'error' => 'Save snapshot file is corrupted',
+            ];
         }
 
         $existing = $loaded['data'];
@@ -562,128 +1034,194 @@ function syncPlayerSaveSnapshot(
             if ($authStatus === 'transferred') {
                 return [
                     'status' => 'transferred',
+                    'authVerified' => false,
+                    'errorCode' => 'TRANSFERRED',
                     'error' => 'Account has been transferred to another device',
                 ];
             }
             if ($authStatus !== 'ok') {
                 return [
                     'status' => 'auth_failed',
+                    'authVerified' => false,
+                    'errorCode' => 'AUTH_FAILED',
                     'error' => 'Invalid device token',
                 ];
             }
+        } elseif ($rawSaveData !== null && $providedToken === '') {
+            // 新規スナップショット登録時は有効なクライアント生成 device_token の提示を必須とする
+            return [
+                'status' => 'auth_failed',
+                'authVerified' => false,
+                'errorCode' => 'AUTH_FAILED',
+                'error' => 'Missing or invalid device token',
+            ];
         }
 
-        // save_data が送信されていない場合（旧クライアント互換・差分なしハートビート）
+        // ここまで通過した時点で本人確認は完了（authVerified = true）
+        $result = null;
+
         if ($rawSaveData === null) {
+            // save_data が送信されていない場合（旧クライアント互換・差分なしハートビート）
             if ($existing !== null) {
-                return [
+                $result = [
                     'status' => 'ok',
+                    'authVerified' => true,
                     'transferGeneration' => intval($existing['transferGeneration'] ?? 1),
                     'updatedAt' => intval($existing['updatedAt'] ?? time()),
                     'summary' => is_array($existing['summary'] ?? null) ? $existing['summary'] : null,
                     'saveSkipped' => true,
                 ];
+            } else {
+                $result = [
+                    'status' => 'ok',
+                    'authVerified' => true,
+                    'saveSkipped' => true,
+                ];
             }
-            return [
-                'status' => 'ok',
-                'saveSkipped' => true,
-            ];
+        } else {
+            // サーバー設定 UUID を含めた最終スナップショットに対する厳格サニタイズと内容検証
+            $sanitizedResult = sanitizeSaveSnapshot($rawSaveData, $cleanUuid);
+            if (!$sanitizedResult['valid']) {
+                $result = [
+                    'status' => 'error',
+                    'authVerified' => true,
+                    'saveSkipped' => true,
+                    'errorCode' => 'INVALID_SAVE_DATA',
+                    'error' => $sanitizedResult['error'] ?? 'Invalid save data',
+                ];
+            } else {
+                $cleanSaveData = $sanitizedResult['data'];
+
+                // 空データによる既存健全スナップショットの誤上書き防止ガード
+                if (
+                    $existing !== null
+                    && is_array($existing['saveData'] ?? null)
+                    && hasSubstantialSaveContent($existing['saveData'])
+                    && !hasSubstantialSaveContent($cleanSaveData)
+                ) {
+                    $result = [
+                        'status' => 'ok',
+                        'authVerified' => true,
+                        'transferGeneration' => intval($existing['transferGeneration'] ?? 1),
+                        'updatedAt' => intval($existing['updatedAt'] ?? time()),
+                        'summary' => is_array($existing['summary'] ?? null) ? $existing['summary'] : null,
+                        'saveSkipped' => true,
+                    ];
+                } else {
+                    $now = time();
+                    $deviceToken = $existing !== null
+                        ? sanitizeDeviceToken($existing['deviceToken'] ?? '')
+                        : $providedToken;
+                    $generation = $existing !== null ? max(1, intval($existing['transferGeneration'] ?? 1)) : 1;
+                    $activeTransferId = $existing !== null ? ($existing['activeTransferId'] ?? null) : null;
+                    $summary = buildSaveSummary($cleanSaveData, $fallbackName);
+
+                    // 新端末から通常セーブ同期が届いた時点で引継ぎ確定の応答は到達済みのため lastClaimed は保持しない
+                    $nextRecord = [
+                        'schemaVersion' => TRANSFER_SCHEMA_VERSION,
+                        'uuid' => $cleanUuid,
+                        'deviceToken' => $deviceToken,
+                        'transferGeneration' => $generation,
+                        'activeTransferId' => $activeTransferId,
+                        'updatedAt' => $now,
+                        'summary' => $summary,
+                        'saveData' => $cleanSaveData,
+                    ];
+
+                    // 既存正常ファイルが存在する場合は直前1世代バックアップ（.prev.json）を退避
+                    if ($existing !== null && file_exists($savePath)) {
+                        @copy($savePath, $prevPath);
+                    }
+
+                    if (!atomicWriteJsonFile($savePath, $nextRecord)) {
+                        $result = [
+                            'status' => 'error',
+                            'authVerified' => true,
+                            'saveSkipped' => true,
+                            'errorCode' => 'SAVE_WRITE_FAILED',
+                            'error' => 'Failed to save snapshot',
+                        ];
+                    } else {
+                        $result = [
+                            'status' => 'ok',
+                            'authVerified' => true,
+                            'transferGeneration' => $generation,
+                            'updatedAt' => $now,
+                            'summary' => $summary,
+                            'saveSkipped' => false,
+                        ];
+                    }
+                }
+            }
         }
 
-        // 新規登録時も含め、有効なクライアント生成 device_token の提示を必須とする
-        if ($existing === null && $providedToken === '') {
-            return [
-                'status' => 'auth_failed',
-                'error' => 'Missing or invalid device token',
-            ];
+        // 本人確認完了後、同一の saveLock 排他区間内で後続コールバック（公開プロフィール更新等）を実行する
+        // ロック順序は常に transferLock -> saveLock -> playerLock となりデッドロックしない
+        if ($onAuthorized !== null) {
+            $result['callbackResult'] = $onAuthorized($result);
         }
 
-        // save_data の厳格サニタイズ
-        $sanitizedResult = sanitizeSaveSnapshot($rawSaveData);
-        if (!$sanitizedResult['valid']) {
-            return ['status' => 'error', 'error' => $sanitizedResult['error'] ?? 'Invalid save data'];
-        }
-        $cleanSaveData = $sanitizedResult['data'];
-        $cleanSaveData['mini_card_battle_uuid'] = $cleanUuid;
-
-        // 空データによる既存健全スナップショットの誤上書き防止ガード
-        if (
-            $existing !== null
-            && is_array($existing['saveData'] ?? null)
-            && hasSubstantialSaveContent($existing['saveData'])
-            && !hasSubstantialSaveContent($cleanSaveData)
-        ) {
-            return [
-                'status' => 'ok',
-                'transferGeneration' => intval($existing['transferGeneration'] ?? 1),
-                'updatedAt' => intval($existing['updatedAt'] ?? time()),
-                'summary' => is_array($existing['summary'] ?? null) ? $existing['summary'] : null,
-                'saveSkipped' => true,
-            ];
-        }
-
-        $now = time();
-        $deviceToken = $existing !== null
-            ? sanitizeDeviceToken($existing['deviceToken'] ?? '')
-            : $providedToken;
-        $generation = $existing !== null ? max(1, intval($existing['transferGeneration'] ?? 1)) : 1;
-        $activeTransferId = $existing !== null ? ($existing['activeTransferId'] ?? null) : null;
-        $summary = buildSaveSummary($cleanSaveData, $fallbackName);
-
-        $nextRecord = [
-            'schemaVersion' => TRANSFER_SCHEMA_VERSION,
-            'uuid' => $cleanUuid,
-            'deviceToken' => $deviceToken,
-            'transferGeneration' => $generation,
-            'activeTransferId' => $activeTransferId,
-            'updatedAt' => $now,
-            'summary' => $summary,
-            'saveData' => $cleanSaveData,
-        ];
-
-        // 既存正常ファイルが存在する場合は直前1世代バックアップ（.prev.json）を退避
-        if ($existing !== null && file_exists($savePath)) {
-            @copy($savePath, $prevPath);
-        }
-
-        if (!atomicWriteJsonFile($savePath, $nextRecord)) {
-            return ['status' => 'error', 'error' => 'Failed to save snapshot'];
-        }
-
-        return [
-            'status' => 'ok',
-            'transferGeneration' => $generation,
-            'updatedAt' => $now,
-            'summary' => $summary,
-            'saveSkipped' => false,
-        ];
+        return $result;
     } finally {
         releaseTransferResourceLock($lock);
     }
 }
 
 /**
- * 指定された引継ぎコードファイルおよびロックファイルを安全に削除します。
+ * 指定された引継ぎコード JSON ファイルを、固定バケットロックで直列化した上で安全に削除します。
+ * 削除前にレコードを再読込し、期待 UUID が指定されている場合は一致を確認した上で JSON のみを削除します。
+ * ロックファイル（bucket_XX.lock）は共有リソースのため絶対に削除しません。
  *
  * @param string $transferId 正規化済み引継ぎID
  * @param string|null $transfersDir 保存ディレクトリ（省略時は api/transfers）
+ * @param string|null $expectedUuid 削除対象の所有者 UUID（指定時は一致するレコードのみ削除）
  * @return void
  */
-function deleteTransferCodeFile(string $transferId, ?string $transfersDir = null): void {
+function deleteTransferCodeFile(string $transferId, ?string $transfersDir = null, ?string $expectedUuid = null): void {
     $cleanId = normalizeTransferId($transferId);
     if ($cleanId === '') {
         return;
     }
     $dir = getTransfersDirectory($transfersDir);
-    $jsonPath = "{$dir}/{$cleanId}.json";
-    if (file_exists($jsonPath)) {
-        @unlink($jsonPath);
+    if ($dir === null) {
+        return;
+    }
+
+    $cleanExpectedUuid = $expectedUuid !== null ? sanitizeTransferUuid($expectedUuid) : '';
+    $lock = acquireTransferBucketLock($dir, $cleanId);
+    if (!$lock) {
+        return;
+    }
+
+    try {
+        $jsonPath = "{$dir}/{$cleanId}.json";
+        $loaded = loadJsonFileForUpdate($jsonPath);
+        if ($loaded['status'] === 'new') {
+            return;
+        }
+        if (
+            $cleanExpectedUuid !== ''
+            && $loaded['status'] === 'loaded'
+            && is_array($loaded['data'])
+            && sanitizeTransferUuid($loaded['data']['uuid'] ?? '') !== $cleanExpectedUuid
+        ) {
+            // 別アカウントのレコードが配置されていた場合は誤削除しない
+            return;
+        }
+        if (file_exists($jsonPath)) {
+            @unlink($jsonPath);
+        }
+    } finally {
+        releaseTransferResourceLock($lock);
     }
 }
 
 /**
- * 期限切れの引継ぎコードファイルをスロットル付きで自動掃除（GC）します。
- * リクエスト毎のファイル走査コストを抑えるため、最短 TRANSFER_GC_INTERVAL_SECONDS 間隔でのみ実行します。
+ * 期限切れの引継ぎコードファイルをスロットル付き・走査位置カーソル引き継ぎ方式で自動掃除（GC）します。
+ * - .gc_state.json に前回実行時刻と走査カーソル（最後に検査したファイル名）を保存し、
+ *   先頭件数が有効なまま残っていても後続ファイルへ確実に到達・周回します。
+ * - 削除候補は固定バケットロックを取得してからレコードを再読込し、期限切れを再確認した上で
+ *   JSON ファイルのみを削除します（ロックファイルは絶対に削除しません）。
  *
  * @param string|null $transfersDir 保存ディレクトリ（省略時は api/transfers）
  * @param int $maxScan 1回の掃除で走査する最大ファイル数
@@ -691,29 +1229,80 @@ function deleteTransferCodeFile(string $transferId, ?string $transfersDir = null
  */
 function cleanupExpiredTransferFiles(?string $transfersDir = null, int $maxScan = 100): void {
     $dir = getTransfersDirectory($transfersDir);
-    $markerPath = "{$dir}/.gc_last";
-    $now = time();
-
-    if (file_exists($markerPath)) {
-        $lastRun = intval(@file_get_contents($markerPath));
-        if ($lastRun > 0 && ($now - $lastRun) < TRANSFER_GC_INTERVAL_SECONDS) {
-            return;
-        }
-    }
-    @file_put_contents($markerPath, (string) $now, LOCK_EX);
-
-    $files = @glob("{$dir}/*.json");
-    if (!is_array($files)) {
+    if ($dir === null) {
         return;
     }
 
-    $scanned = 0;
-    foreach ($files as $file) {
-        if ($scanned >= $maxScan) {
-            break;
+    $safeMaxScan = max(1, $maxScan);
+    $now = time();
+    $statePath = "{$dir}/.gc_state.json";
+    $gcLock = acquireTransferResourceLock($dir, '_gc_meta');
+    if (!$gcLock) {
+        return;
+    }
+
+    $batchFiles = [];
+    try {
+        $lastRun = 0;
+        $cursor = '';
+        $stateLoaded = loadJsonFileForUpdate($statePath);
+        if ($stateLoaded['status'] === 'loaded' && is_array($stateLoaded['data'])) {
+            $lastRun = intval($stateLoaded['data']['lastRun'] ?? 0);
+            $cursor = is_string($stateLoaded['data']['cursor'] ?? null) ? $stateLoaded['data']['cursor'] : '';
         }
-        $scanned++;
-        $content = @file_get_contents($file);
+
+        if ($lastRun > 0 && ($now - $lastRun) < TRANSFER_GC_INTERVAL_SECONDS) {
+            return;
+        }
+
+        $dh = @opendir($dir);
+        if (!$dh) {
+            return;
+        }
+
+        $idPattern = '/^[' . TRANSFER_CODE_ALPHABET . ']{' . TRANSFER_ID_LENGTH . '}\.json$/';
+        $afterCursor = [];
+        $fromStart = [];
+        while (($entry = readdir($dh)) !== false) {
+            if (preg_match($idPattern, $entry) !== 1) {
+                continue;
+            }
+            if ($cursor !== '' && strcmp($entry, $cursor) > 0) {
+                $afterCursor[] = $entry;
+            } else {
+                $fromStart[] = $entry;
+            }
+        }
+        closedir($dh);
+
+        $nextCursor = '';
+        if (!empty($afterCursor)) {
+            sort($afterCursor, SORT_STRING);
+            $batchFiles = array_slice($afterCursor, 0, $safeMaxScan);
+            // 後続にまだ未走査ファイルが残っていれば最後のファイル名をカーソル保存、末尾到達なら先頭へ周回
+            $nextCursor = count($afterCursor) > $safeMaxScan
+                ? $batchFiles[count($batchFiles) - 1]
+                : '';
+        } elseif (!empty($fromStart)) {
+            sort($fromStart, SORT_STRING);
+            $batchFiles = array_slice($fromStart, 0, $safeMaxScan);
+            $nextCursor = count($fromStart) > $safeMaxScan
+                ? $batchFiles[count($batchFiles) - 1]
+                : '';
+        }
+
+        atomicWriteJsonFile($statePath, [
+            'lastRun' => $now,
+            'cursor' => $nextCursor,
+        ]);
+    } finally {
+        releaseTransferResourceLock($gcLock);
+    }
+
+    // 各候補を検査し、期限切れ候補のみバケットロック取得後に再確認して JSON のみを削除する
+    foreach ($batchFiles as $entry) {
+        $filePath = "{$dir}/{$entry}";
+        $content = @file_get_contents($filePath);
         if ($content === false || $content === '') {
             continue;
         }
@@ -722,12 +1311,26 @@ function cleanupExpiredTransferFiles(?string $transfersDir = null, int $maxScan 
             continue;
         }
         $expiresAt = intval($decoded['expiresAt'] ?? 0);
-        if ($expiresAt > 0 && $expiresAt <= $now) {
-            @unlink($file);
-            $lockPath = preg_replace('/\.json$/', '.lock', $file);
-            if ($lockPath && file_exists($lockPath)) {
-                @unlink($lockPath);
+        if ($expiresAt <= 0 || $expiresAt > $now) {
+            continue;
+        }
+
+        $transferId = substr($entry, 0, TRANSFER_ID_LENGTH);
+        $bucketLock = acquireTransferBucketLock($dir, $transferId);
+        if (!$bucketLock) {
+            continue;
+        }
+        try {
+            $reloaded = loadJsonFileForUpdate($filePath);
+            if ($reloaded['status'] !== 'loaded' || !is_array($reloaded['data'])) {
+                continue;
             }
+            $reloadedExpiresAt = intval($reloaded['data']['expiresAt'] ?? 0);
+            if ($reloadedExpiresAt > 0 && $reloadedExpiresAt <= time()) {
+                @unlink($filePath);
+            }
+        } finally {
+            releaseTransferResourceLock($bucketLock);
         }
     }
 }

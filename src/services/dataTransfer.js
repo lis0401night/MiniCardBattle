@@ -523,12 +523,23 @@ export async function previewTransferCode(transferId, password) {
 }
 
 /**
+ * 引継ぎ確定リクエストの再試行識別子（claimRequestId）を生成します。
+ * 引継ぎ確定直後の応答ロスト時に、同一移行先からの再試行に限り確定済み結果を安全に再取得するために使用します。
+ *
+ * @returns {string} 64桁の小文字16進数識別子
+ */
+export function generateClaimRequestId() {
+  return generateClientDeviceToken();
+}
+
+/**
  * 引継ぎIDとパスワードを消費してサーバーからセーブデータを取得・復元し、
  * iOS / Safari PWA 向けのフラッシュ待機を経てアプリを再起動します。
  *
  * @param {string} transferId - 確認済み引継ぎID
  * @param {string} password - 確認済みパスワード
  * @param {(phase: 'writing' | 'done') => void} [onProgress] - 進行状態コールバック
+ * @param {string} [claimRequestId=''] - 応答ロスト時の冪等再取得に使用する再試行識別子
  * @returns {Promise<{
  *   success: boolean,
  *   remainingAttempts?: number,
@@ -536,15 +547,26 @@ export async function previewTransferCode(transferId, password) {
  *   error?: string
  * }>} 復元処理結果
  */
-export async function claimTransferCode(transferId, password, onProgress) {
+export async function claimTransferCode(
+  transferId,
+  password,
+  onProgress,
+  claimRequestId = ''
+) {
   const normalizedId = normalizeTransferIdInput(transferId);
   const normalizedPassword = normalizeTransferPasswordInput(password);
+  const normalizedRequestId =
+    typeof claimRequestId === 'string' &&
+    DEVICE_TOKEN_REGEX.test(claimRequestId.trim())
+      ? claimRequestId.trim().toLowerCase()
+      : generateClaimRequestId();
 
   const result = await asyncPost(
     'claim_transfer_code.php',
     {
       transferId: normalizedId,
       password: normalizedPassword,
+      claimRequestId: normalizedRequestId,
     },
     { timeout: TRANSFER_API_TIMEOUT_MS }
   );
