@@ -560,6 +560,56 @@ export function getSafeNormalDecks() {
 }
 
 /**
+ * 現行コード全体で一切参照されなくなった完全廃止済み LocalStorage キー一覧を
+ * ホワイトリスト方式で生成します。
+ *
+ * 【保護対象（本一覧に絶対に含めないこと）】
+ * - mini_card_battle_deck_defense / mini_card_battle_playmat_defense（防衛戦互換コードで使用中）
+ * - mini_card_battle_deck_edit_grid_density（デッキ編集UI設定で使用中）
+ * - mini_card_battle_player_skins / mini_card_battle_unlocked_skins（現行スキン設定で使用中）
+ * - mini_card_battle_version（index.html のバージョン更新判定で使用中）
+ *
+ * @returns {Array<string>} 削除許可された完全廃止キー名配列
+ */
+export function getObsoleteLegacyStorageKeys() {
+  const charIds = Object.keys(CHARACTERS || {});
+  return [
+    ...charIds.map((id) => `mini_card_battle_deck_${id}`),
+    ...charIds.map((id) => `mini_card_battle_playmat_${id}`),
+    'mini_card_battle_skins',
+  ];
+}
+
+/**
+ * 現行コードから完全に参照がなくなった旧バージョンの LocalStorage キーのみを
+ * ホワイトリスト方式で安全に削除（掃除）します。
+ * 過去のキャラ別デッキ（フレーバーテキスト等のマスタ情報丸ごと保存されていた旧形式）を除去し、
+ * セーブデータの不要な肥大化を防ぎます。
+ *
+ * @param {Storage|null} [storage] - 対象ストレージ（省略時はブラウザの localStorage）
+ * @returns {Array<string>} 実際に削除したキー名配列
+ */
+export function cleanupObsoleteLegacyStorageKeys(
+  storage = typeof localStorage !== 'undefined' ? localStorage : null
+) {
+  const removedKeys = [];
+  if (!storage) return removedKeys;
+
+  const obsoleteKeys = getObsoleteLegacyStorageKeys();
+  for (const key of obsoleteKeys) {
+    try {
+      if (storage.getItem(key) !== null) {
+        storage.removeItem(key);
+        removedKeys.push(key);
+      }
+    } catch (e) {
+      console.warn(`[cleanupObsoleteLegacyStorageKeys] ${key} 削除失敗:`, e);
+    }
+  }
+  return removedKeys;
+}
+
+/**
  * ローカルストレージおよび現在のGameState内のセーブデータを安全に新IDに移行します。
  */
 export function migrateAllSaveData() {
@@ -814,6 +864,8 @@ export function migrateAllSaveData() {
         );
       }
     }
+    // 8. 現行コードで一切参照されていない完全廃止済み旧キー（旧キャラ別デッキ等）を自動掃除
+    cleanupObsoleteLegacyStorageKeys();
   } catch (e) {
     console.error('General migration error:', e);
   }

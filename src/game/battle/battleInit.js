@@ -31,7 +31,10 @@ import {
 } from '../../services/uiBattle.js';
 import { showAlertModal } from '../../services/uiModals.js';
 import { GameState } from '../../state/gameState.js';
-import { incrementStat } from '../../utils/constants/achievements.js';
+import {
+  incrementStat,
+  isTrackableLeaderForStats,
+} from '../../utils/constants/achievements.js';
 import { CARD_MASTER } from '../../utils/constants/cards.js';
 import {
   CHARACTERS,
@@ -1034,11 +1037,11 @@ export function initBattleState() {
     updateCardDetail(null);
     if (updateBattleUIHook) updateBattleUIHook();
 
-    // 実績: リーダー使用率のカウント (プレイヤーが選択したキャラ)
+    // 実績: リーダー使用率のカウント (統計対象の正規プレイアブルリーダーのみ記録し、試練の宮殿モブID等の増殖を防止)
     if (
       typeof incrementStat === 'function' &&
       GameState.playerConfig &&
-      GameState.playerConfig.id &&
+      isTrackableLeaderForStats(GameState.playerConfig.id) &&
       GameState.gameMode !== 'practice' &&
       GameState.gameMode !== 'tutorial'
     ) {

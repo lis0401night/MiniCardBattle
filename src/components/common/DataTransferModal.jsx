@@ -73,8 +73,10 @@ function resolveTransferErrorMessage(result, t) {
       return t('screens:modals.dataTransfer.errors.serverBusy');
     case 'NETWORK_ERROR':
       return t('screens:modals.dataTransfer.errors.networkError');
-    default:
-      return t('screens:modals.dataTransfer.errors.unknown');
+    default: {
+      const baseMsg = t('screens:modals.dataTransfer.errors.unknown');
+      return /^[A-Z0-9_]{1,40}$/.test(code) ? `${baseMsg} (${code})` : baseMsg;
+    }
   }
 }
 

@@ -24,6 +24,7 @@ import {
   checkAndFixMissingRewards,
   checkCollectionAchievements,
   claimAchievementReward,
+  isTrackableLeaderForStats,
   saveAchievements,
 } from '../utils/constants/achievements.js';
 import { CARD_MASTER } from '../utils/constants/cards.js';
@@ -37,16 +38,32 @@ import { SOUNDS } from '../utils/sounds.js';
 
 const DEBUG_MODE_CLICK_THRESHOLD = import.meta.env.DEV ? 10 : Infinity;
 
-// リーダー統計から除外すべきキャラクターを判定
-// satan: 特殊キャラクター、void/succubus/warlock: トーナメント除外キャラ
-const shouldExcludeFromLeaderStats = (charId) => {
-  return (
-    charId === 'satan' ||
-    charId === 'void' ||
-    charId === 'succubus' ||
-    charId === 'warlock'
+/**
+ * 統計対象の正規プレイアブルリーダー使用率一覧と合計回数を算出します。
+ * 表示対象外キー（過去の dungeon_* 等）を分母に含めず、正確な利用率％を計算します。
+ *
+ * @param {Record<string, number>|null|undefined} rawUsageObj - stats.leaderUsage マップ
+ * @returns {{ totalUsage: number, chars: Array<Object> }} 集計済みリーダー利用率データ
+ */
+function buildLeaderUsageViewModel(rawUsageObj) {
+  const usageObj = rawUsageObj || {};
+  const trackableChars = Object.values(CHARACTERS || {}).filter((c) =>
+    isTrackableLeaderForStats(c.id)
   );
-};
+  const totalUsage = trackableChars.reduce(
+    (sum, char) => sum + (usageObj[char.id] || 0),
+    0
+  );
+  const sortedChars = [...trackableChars]
+    .sort((a, b) => (usageObj[b.id] || 0) - (usageObj[a.id] || 0))
+    .map((char) => {
+      const count = usageObj[char.id] || 0;
+      const percentage =
+        totalUsage > 0 ? Math.floor((count / totalUsage) * 100) : 0;
+      return { ...char, count, percentage };
+    });
+  return { totalUsage, chars: sortedChars };
+}
 
 export default function AchievementsScreen() {
   const { t } = useI18n();
@@ -57,25 +74,10 @@ export default function AchievementsScreen() {
   const computeInitialData = () => {
     const _achievements = ACHIEVEMENT_MASTER || [];
     const _data = achievementData || { achievements: {}, stats: {} };
-    const usageObj = _data.stats?.leaderUsage || {};
-    const totalUsage = Object.values(usageObj).reduce(
-      (sum, count) => sum + count,
-      0
-    );
-    const sortedChars = Object.values(CHARACTERS || {})
-      .filter((c) => !shouldExcludeFromLeaderStats(c.id))
-      .sort((a, b) => (usageObj[b.id] || 0) - (usageObj[a.id] || 0))
-      .map((char) => {
-        const count = usageObj[char.id] || 0;
-        const percentage =
-          totalUsage > 0 ? Math.floor((count / totalUsage) * 100) : 0;
-        return { ...char, count, percentage };
-      });
-
     return {
       achievements: [..._achievements],
       stats: _data.stats || {},
-      leaderUsage: { totalUsage, chars: sortedChars },
+      leaderUsage: buildLeaderUsageViewModel(_data.stats?.leaderUsage),
     };
   };
 
@@ -124,24 +126,8 @@ export default function AchievementsScreen() {
     setAchievements([..._achievements]);
     setStats(_data.stats || {});
 
-    // リーダー使用率の計算
-    const usageObj = _data.stats?.leaderUsage || {};
-    const totalUsage = Object.values(usageObj).reduce(
-      (sum, count) => sum + count,
-      0
-    );
-
-    const sortedChars = Object.values(CHARACTERS || {})
-      .filter((c) => !shouldExcludeFromLeaderStats(c.id))
-      .sort((a, b) => (usageObj[b.id] || 0) - (usageObj[a.id] || 0))
-      .map((char) => {
-        const count = usageObj[char.id] || 0;
-        const percentage =
-          totalUsage > 0 ? Math.floor((count / totalUsage) * 100) : 0;
-        return { ...char, count, percentage };
-      });
-
-    setLeaderUsage({ totalUsage, chars: sortedChars });
+    // リーダー使用率の計算（統計対象キャラのみを分母・表示対象に統一）
+    setLeaderUsage(buildLeaderUsageViewModel(_data.stats?.leaderUsage));
   }, []);
 
   useEffect(() => {

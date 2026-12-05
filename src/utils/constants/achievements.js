@@ -1,7 +1,12 @@
 import { saveDeck } from '../../services/deck.js';
 import { GameState } from '../../state/gameState.js';
 import { CARD_MASTER } from './cards.js';
-import { UNLOCKED_ICONS_KEY, UNLOCKED_SKINS_KEY } from './config.js';
+import { CHARACTERS } from './characters.js';
+import {
+  BOSS_CHARACTER_IDS,
+  UNLOCKED_ICONS_KEY,
+  UNLOCKED_SKINS_KEY,
+} from './config.js';
 import { loadFortuneClearedData } from './fortuneRewards.js';
 import { INITIAL_PLAYER_CARD } from './initial_cards.js';
 import { ownedPlaymats } from './playmats.js';
@@ -916,6 +921,48 @@ export const achievementData = {
 
 export const ACHIEVEMENTS_STORAGE_KEY = 'mini_card_battle_achievements';
 
+/**
+ * リーダー使用率統計（stats.leaderUsage）へ記録・集計する正規プレイアブルリーダーかを
+ * ホワイトリスト方式で判定します。
+ * 試練の宮殿の使い捨てモブリーダーID（dungeon_<cardId>_<timestamp>_<random>）や
+ * 統計対象外ボスキャラIDの混入・無制限増殖を防止します。
+ *
+ * @param {string|null|undefined} leaderId - 判定対象のリーダーID
+ * @returns {boolean} 統計記録・集計対象であれば true
+ */
+export function isTrackableLeaderForStats(leaderId) {
+  return (
+    typeof leaderId === 'string' &&
+    Object.prototype.hasOwnProperty.call(CHARACTERS, leaderId) &&
+    !BOSS_CHARACTER_IDS.includes(leaderId)
+  );
+}
+
+/**
+ * リーダー使用率統計マップ（stats.leaderUsage）から、過去に蓄積した
+ * 試練の宮殿モブリーダーの使い捨てID（dungeon_*）等の統計対象外キーを除去し、
+ * 正規プレイアブルリーダーの使用回数のみを保全して返却します。
+ *
+ * @param {Record<string, number>|null|undefined} rawUsage - 読み込み元の leaderUsage オブジェクト
+ * @returns {Record<string, number>} クリーンアップ済みの leaderUsage オブジェクト
+ */
+export function sanitizeLeaderUsageStats(rawUsage) {
+  const cleaned = {};
+  if (!rawUsage || typeof rawUsage !== 'object' || Array.isArray(rawUsage)) {
+    return cleaned;
+  }
+  for (const [leaderId, count] of Object.entries(rawUsage)) {
+    if (!isTrackableLeaderForStats(leaderId)) {
+      continue;
+    }
+    const numCount = Number(count);
+    if (Number.isFinite(numCount) && numCount > 0) {
+      cleaned[leaderId] = Math.floor(numCount);
+    }
+  }
+  return cleaned;
+}
+
 // 実績データの初期化・ロード（メインメニュー遷移時などに呼ぶ）
 export function loadAchievements() {
   const saved = localStorage.getItem(ACHIEVEMENTS_STORAGE_KEY);
@@ -934,8 +981,10 @@ export function loadAchievements() {
         succubusDefeated: 0,
         warlockDefeated: 0,
       };
-      if (!achievementData.stats.leaderUsage)
-        achievementData.stats.leaderUsage = {};
+      // 試練の宮殿モブリーダーの使い捨てID（dungeon_*）等の不要キーを自動掃除し正規リーダーのみ保全
+      achievementData.stats.leaderUsage = sanitizeLeaderUsageStats(
+        achievementData.stats.leaderUsage
+      );
       if (!achievementData.stats.storyClears)
         achievementData.stats.storyClears = {};
       if (!achievementData.stats.storyClearsHard)
@@ -979,9 +1028,21 @@ export function saveAchievements() {
   );
 }
 
-// 統計データの更新
+/**
+ * 実績およびプレイ統計カウンタを加算し永続化します。
+ * leaderUsage についてはホワイトリスト判定（isTrackableLeaderForStats）を通過した
+ * 正規プレイアブルリーダーIDのみを記録します。
+ *
+ * @param {string} type - 統計種別（'leaderUsage' | 'storyClears' 等）
+ * @param {string|null} [key=null] - サブキー（リーダーIDやイベントID等）
+ * @param {number} [amount=1] - 加算量または更新値
+ * @returns {void}
+ */
 export function incrementStat(type, key = null, amount = 1) {
-  if (type === 'leaderUsage' && key) {
+  if (type === 'leaderUsage') {
+    if (!isTrackableLeaderForStats(key)) {
+      return;
+    }
     achievementData.stats.leaderUsage[key] =
       (achievementData.stats.leaderUsage[key] || 0) + amount;
   } else if (type === 'storyClears' && key) {

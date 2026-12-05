@@ -39,17 +39,23 @@ const TRANSFER_LOCK_BUCKET_COUNT = 64;
 /** 引継ぎ確定後の応答ロスト時に同一移行先からの再取得を許可する猶予時間（秒）: 10分 */
 const TRANSFER_CLAIM_RETRY_TTL_SECONDS = 600;
 
-/** セーブスナップショットに含められる最大キー数 */
-const SAVE_SNAPSHOT_MAX_KEYS = 200;
+/** セーブスナップショットに含められる最大キー数（全キャラ・全モード実績キーを余裕をもって収容） */
+const SAVE_SNAPSHOT_MAX_KEYS = 500;
 
 /** セーブスナップショットの最大ペイロードバイト数（1MB） */
 const SAVE_SNAPSHOT_MAX_BYTES = 1048576;
 
 /** インベントリ内の1カードあたり許可最大所持枚数 */
-const SAVE_INVENTORY_MAX_CARD_COUNT = 9999;
+const SAVE_INVENTORY_MAX_CARD_COUNT = 99999;
 
 /** セーブスナップショット内のポイント・カウント系数値の許可上限 */
-const SAVE_MAX_NUMERIC_VALUE = 10000000;
+const SAVE_MAX_NUMERIC_VALUE = 100000000;
+
+/** セーブスナップショット内のデッキ件数安全上限（旧データ混在も許容しつつ極端な異常値を遮断） */
+const SAVE_MAX_DECK_COUNT = 200;
+
+/** セーブスナップショット内の1デッキあたりカード要素数の安全上限 */
+const SAVE_MAX_CARDS_PER_DECK = 100;
 
 /** LocalStorage セーブキーの必須プレフィックス */
 const SAVE_SNAPSHOT_KEY_PREFIX = 'mini_card_battle_';
@@ -524,36 +530,29 @@ function isSequentialJsonList(array $arr): bool {
 }
 
 /**
- * カードID（旧カードID含む）が安全な文字種かつカードマスタに存在するかを検証します。
+ * セーブデータ内のカードID（旧カードIDや過去バージョンで廃止されたカードIDを含む）が
+ * 安全な識別子文字列形式であるかを検証します。
+ * 既存プレイヤーの端末に残存する過去バージョンの廃止カードIDによって
+ * セーブ全体の保存が拒否される事故を防ぐため、現行マスタ外のIDも安全な文字列形式であれば許容します。
  *
  * @param mixed $rawCardId 検証対象のカードID
- * @param array<string, int> $cardOrderMap getCardOrderMap() の結果
- * @return bool 有効なカードIDであれば true
+ * @return bool 安全なカードID形式であれば true
  */
-function isValidSaveCardId($rawCardId, array $cardOrderMap): bool {
-    if (!is_string($rawCardId) || preg_match('/^[a-zA-Z0-9_]{1,64}$/', $rawCardId) !== 1) {
-        return false;
-    }
-    $migratedId = migrateCardIdPhp($rawCardId);
-    if (!empty($cardOrderMap) && !isset($cardOrderMap[$migratedId])) {
-        return false;
-    }
-    return true;
+function isValidSaveCardIdFormat($rawCardId): bool {
+    return is_string($rawCardId) && preg_match('/^[a-zA-Z0-9_\-]{1,64}$/', $rawCardId) === 1;
 }
 
 /**
- * 既知のセーブデータキー（インベントリ・デッキ・解放要素・ポイント等）の内容と構造を厳格に検証します。
- * 壊れた JSON や不正な型・範囲・未許可カードIDを含むスナップショットを保存前に拒否し、
- * サーバー上の正常な既存セーブデータの上書き破損を防止します。
- * 旧カードID（CARD_ID_MIGRATION_MAP）および文字列／オブジェクト混在の既存デッキ形式を正規形式として受理します。
+ * 既知のセーブデータキー（インベントリ・デッキ・解放要素・ポイント等）の構造と整合性を検証します。
+ * 壊れた JSON 文字列や配列／オブジェクトの構造破損など、正常なサーバーセーブを破壊する恐れがあるデータのみを確実に拒否し、
+ * 過去バージョン由来の廃止カードID・旧デッキ形式（文字列とオブジェクト混在）・空文字／null 等の既存互換データは
+ * 誤拒否せず安全に保護・保存します。
  *
  * @param array<string, string> $saveData 基本検証済みのセーブデータ連想配列
  * @return array{valid: bool, error: string|null} 検証結果
  */
 function validateKnownSaveEntries(array $saveData): array {
-    $cardOrderMap = getCardOrderMap();
-
-    // 1. 所持カード（インベントリ）の検証
+    // 1. 所持カード（インベントリ）の検証: 正常な JSON オブジェクトであり、各枚数が妥当な数値であること
     if (isset($saveData['mini_card_battle_inventory'])) {
         $rawInv = trim($saveData['mini_card_battle_inventory']);
         if (strlen($rawInv) < 2 || $rawInv[0] !== '{' || $rawInv[strlen($rawInv) - 1] !== '}') {
@@ -564,22 +563,23 @@ function validateKnownSaveEntries(array $saveData): array {
             return ['valid' => false, 'error' => 'Corrupted inventory JSON'];
         }
         foreach ($decodedInv as $cardId => $count) {
-            if (!isValidSaveCardId($cardId, $cardOrderMap)) {
-                return ['valid' => false, 'error' => 'Invalid card ID in inventory'];
+            if (!is_string($cardId) && !is_int($cardId)) {
+                return ['valid' => false, 'error' => 'Invalid card ID type in inventory'];
             }
-            if (is_bool($count) || is_array($count) || $count === null) {
+            if (!isValidSaveCardIdFormat((string) $cardId)) {
+                return ['valid' => false, 'error' => 'Invalid card ID format in inventory'];
+            }
+            if ($count === null) {
+                continue;
+            }
+            if (is_bool($count) || is_array($count)) {
                 return ['valid' => false, 'error' => 'Invalid card count type in inventory'];
             }
-            if (is_int($count)) {
-                $intCount = $count;
-            } elseif (is_string($count) && preg_match('/^\d{1,4}$/', $count) === 1) {
-                $intCount = intval($count);
-            } elseif (is_float($count) && is_finite($count) && floor($count) === $count) {
-                $intCount = intval($count);
-            } else {
+            if (!is_numeric($count)) {
                 return ['valid' => false, 'error' => 'Invalid card count value in inventory'];
             }
-            if ($intCount < 0 || $intCount > SAVE_INVENTORY_MAX_CARD_COUNT) {
+            $numCount = (float) $count;
+            if (!is_finite($numCount) || $numCount < 0 || $numCount > SAVE_INVENTORY_MAX_CARD_COUNT) {
                 return ['valid' => false, 'error' => 'Inventory card count out of range'];
             }
         }
@@ -599,7 +599,7 @@ function validateKnownSaveEntries(array $saveData): array {
         ) {
             return ['valid' => false, 'error' => 'Corrupted decks JSON'];
         }
-        if (count($decodedDecks) > MAX_REGISTERED_DECKS) {
+        if (count($decodedDecks) > SAVE_MAX_DECK_COUNT) {
             return ['valid' => false, 'error' => 'Too many decks in save data'];
         }
         foreach ($decodedDecks as $deck) {
@@ -610,33 +610,25 @@ function validateKnownSaveEntries(array $saveData): array {
                 !array_key_exists('cards', $deck)
                 || !is_array($deck['cards'])
                 || !isSequentialJsonList($deck['cards'])
-                || count($deck['cards']) > MAX_RECORDED_DECK_SIZE
+                || count($deck['cards']) > SAVE_MAX_CARDS_PER_DECK
             ) {
                 return ['valid' => false, 'error' => 'Invalid deck cards list'];
             }
             foreach ($deck['cards'] as $cardItem) {
                 if (is_string($cardItem)) {
-                    if (!isValidSaveCardId($cardItem, $cardOrderMap)) {
-                        return ['valid' => false, 'error' => 'Invalid card ID in deck'];
+                    if (!isValidSaveCardIdFormat($cardItem)) {
+                        return ['valid' => false, 'error' => 'Invalid card ID format in deck'];
                     }
                 } elseif (is_array($cardItem)) {
-                    if (!isset($cardItem['id']) || !isValidSaveCardId($cardItem['id'], $cardOrderMap)) {
+                    if (!isset($cardItem['id']) || !isValidSaveCardIdFormat($cardItem['id'])) {
                         return ['valid' => false, 'error' => 'Invalid card object in deck'];
-                    }
-                    if (array_key_exists('isPremium', $cardItem) && !is_bool($cardItem['isPremium'])) {
-                        return ['valid' => false, 'error' => 'Invalid isPremium flag in deck card'];
-                    }
-                    if (array_key_exists('isShine', $cardItem) && !is_bool($cardItem['isShine'])) {
-                        return ['valid' => false, 'error' => 'Invalid isShine flag in deck card'];
                     }
                 } else {
                     return ['valid' => false, 'error' => 'Invalid card entry type in deck'];
                 }
             }
-            if (array_key_exists('leaderId', $deck) && $deck['leaderId'] !== null) {
-                if (!is_string($deck['leaderId']) || preg_match('/^[a-z0-9_]{1,64}$/', $deck['leaderId']) !== 1) {
-                    return ['valid' => false, 'error' => 'Invalid leaderId in deck'];
-                }
+            if (array_key_exists('leaderId', $deck) && $deck['leaderId'] !== null && !is_string($deck['leaderId'])) {
+                return ['valid' => false, 'error' => 'Invalid leaderId type in deck'];
             }
             if (array_key_exists('name', $deck) && $deck['name'] !== null && !is_string($deck['name']) && !is_numeric($deck['name'])) {
                 return ['valid' => false, 'error' => 'Invalid deck name type'];
@@ -648,45 +640,17 @@ function validateKnownSaveEntries(array $saveData): array {
                 if (!is_array($deck[$cardListField]) || !isSequentialJsonList($deck[$cardListField])) {
                     return ['valid' => false, 'error' => "Invalid {$cardListField} list in deck"];
                 }
-                foreach ($deck[$cardListField] as $entry) {
-                    $entryId = is_array($entry) ? ($entry['id'] ?? null) : $entry;
-                    if (!isValidSaveCardId($entryId, $cardOrderMap)) {
-                        return ['valid' => false, 'error' => "Invalid card ID in deck {$cardListField}"];
-                    }
-                }
             }
         }
     }
 
-    // 3. プレミアム・シャインカードID配列の検証
-    $cardIdListKeys = [
+    // 3. プレミアム・シャイン・解放要素ID配列の JSON 配列構造検証
+    $arrayListKeys = [
         'mini_card_battle_unlocked_premium',
         'mini_card_battle_unlocked_premium_cards',
         'mini_card_battle_premium_cards',
         'mini_card_battle_shine_cards',
         'mini_card_battle_unlocked_shine_cards',
-    ];
-    foreach ($cardIdListKeys as $key) {
-        if (!isset($saveData[$key])) {
-            continue;
-        }
-        $rawList = trim($saveData[$key]);
-        if (strlen($rawList) < 2 || $rawList[0] !== '[' || $rawList[strlen($rawList) - 1] !== ']') {
-            return ['valid' => false, 'error' => "Invalid JSON array for {$key}"];
-        }
-        $decoded = json_decode($rawList, true);
-        if (json_last_error() !== JSON_ERROR_NONE || !is_array($decoded) || !isSequentialJsonList($decoded)) {
-            return ['valid' => false, 'error' => "Corrupted JSON array for {$key}"];
-        }
-        foreach ($decoded as $cardId) {
-            if (!isValidSaveCardId($cardId, $cardOrderMap)) {
-                return ['valid' => false, 'error' => "Invalid card ID in {$key}"];
-            }
-        }
-    }
-
-    // 4. スキン・アイコン・プレイマット・キャラ・ステージ・バトルパス解放ID配列の検証
-    $identifierListKeys = [
         'mini_card_battle_unlocked_skins',
         'mini_card_battle_unlocked_icons',
         'mini_card_battle_owned_playmats',
@@ -694,11 +658,16 @@ function validateKnownSaveEntries(array $saveData): array {
         'mini_card_battle_unlocked_stages',
         'mini_card_battle_unlocked_battle_passes',
     ];
-    foreach ($identifierListKeys as $key) {
+    foreach ($arrayListKeys as $key) {
         if (!isset($saveData[$key])) {
             continue;
         }
-        $rawList = trim($saveData[$key]);
+        // 旧データにゼロ幅スペースが混入しているケース（stages.js 既存対策）にも対応して構文検証する
+        $cleanedList = preg_replace('/[\x{200B}-\x{200D}\x{FEFF}]/u', '', $saveData[$key]);
+        $rawList = trim(is_string($cleanedList) ? $cleanedList : $saveData[$key]);
+        if ($rawList === '') {
+            continue;
+        }
         if (strlen($rawList) < 2 || $rawList[0] !== '[' || $rawList[strlen($rawList) - 1] !== ']') {
             return ['valid' => false, 'error' => "Invalid JSON array for {$key}"];
         }
@@ -706,15 +675,15 @@ function validateKnownSaveEntries(array $saveData): array {
         if (json_last_error() !== JSON_ERROR_NONE || !is_array($decoded) || !isSequentialJsonList($decoded)) {
             return ['valid' => false, 'error' => "Corrupted JSON array for {$key}"];
         }
-        foreach ($decoded as $itemId) {
-            if (!is_string($itemId) || preg_match('/^[a-zA-Z0-9_\-]{1,64}$/', $itemId) !== 1) {
-                return ['valid' => false, 'error' => "Invalid identifier in {$key}"];
+        foreach ($decoded as $item) {
+            if ($item !== null && !is_scalar($item)) {
+                return ['valid' => false, 'error' => "Invalid entry type in {$key}"];
             }
         }
     }
 
-    // 5. 既知の非負整数ポイント・カウント系キーの検証
-    $nonNegativeIntKeys = [
+    // 4. 既知の数値ポイント・カウント系キーの形式・範囲検証
+    $numericKeys = [
         'mini_card_battle_challenge_points',
         'mini_card_battle_challenge_total_points',
         'mini_card_battle_tournament_points',
@@ -740,15 +709,22 @@ function validateKnownSaveEntries(array $saveData): array {
     $bpPointsPrefixLen = strlen($bpPointsPrefix);
 
     foreach ($saveData as $key => $val) {
-        if (in_array($key, $nonNegativeIntKeys, true) || strncmp($key, $bpPointsPrefix, $bpPointsPrefixLen) === 0) {
+        if (in_array($key, $numericKeys, true) || strncmp($key, $bpPointsPrefix, $bpPointsPrefixLen) === 0) {
             $trimmed = trim($val);
-            if (preg_match('/^\d{1,8}$/', $trimmed) !== 1 || intval($trimmed) > SAVE_MAX_NUMERIC_VALUE) {
+            if ($trimmed === '') {
+                continue;
+            }
+            if (!is_numeric($trimmed)) {
                 return ['valid' => false, 'error' => "Invalid numeric value for {$key}"];
+            }
+            $numVal = (float) $trimmed;
+            if (!is_finite($numVal) || $numVal < 0 || $numVal > SAVE_MAX_NUMERIC_VALUE) {
+                return ['valid' => false, 'error' => "Numeric value out of range for {$key}"];
             }
         }
     }
 
-    // 6. その他既知のJSON構造キーの構文検証
+    // 5. その他既知のJSON構造キーの構文検証（空文字・"null" は未設定扱いとして許容）
     $jsonStructKeys = [
         'mini_card_battle_high_difficulty_cleared',
         'mini_card_battle_dungeon_save',
@@ -761,7 +737,11 @@ function validateKnownSaveEntries(array $saveData): array {
         if (!isset($saveData[$key])) {
             continue;
         }
-        $decoded = json_decode($saveData[$key], true);
+        $trimmed = trim($saveData[$key]);
+        if ($trimmed === '' || $trimmed === 'null') {
+            continue;
+        }
+        $decoded = json_decode($trimmed, true);
         if (json_last_error() !== JSON_ERROR_NONE || !is_array($decoded)) {
             return ['valid' => false, 'error' => "Corrupted JSON structure for {$key}"];
         }

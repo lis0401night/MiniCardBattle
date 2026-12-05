@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mini-card-battle-v0.7.1';
+const CACHE_NAME = 'mini-card-battle-v0.7.2.2';
 
 // プリキャッシュする基本リソース
 const PRECACHE_ASSETS = [

@@ -97,8 +97,21 @@ export function resolveAssetPath(path) {
   return path;
 }
 
+/**
+ * 起動時の自動フェッチによる帯域・接続枠の圧迫（全BGM/SEの一斉ダウンロード）を防ぐため、
+ * preload='none' を設定した HTMLAudioElement を生成します。
+ * 起動時に必要な音声は resourceLoader.js（Web Audio API）またはレガシー初期化処理で、
+ * バトルBGMや各画面BGMは prepareBattle() / playSound() で必要時にロードされます。
+ *
+ * @param {string} path - 音声アセットの相対パスまたはURL
+ * @returns {HTMLAudioElement} 生成された HTMLAudioElement インスタンス
+ */
 function createAudioInstance(path) {
-  return new Audio(resolveAssetPath(path));
+  const audio = new Audio();
+  // src 代入前に preload='none' を設定し、コンストラクタ経由の即時HTTPフェッチを抑止する
+  audio.preload = 'none';
+  audio.src = resolveAssetPath(path);
+  return audio;
 }
 
 export const AUDIO_INSTANCES = {
@@ -244,7 +257,12 @@ Object.keys(AUDIO_INSTANCES).forEach((key) => {
   }
 
   // 起動時に不要な音声は初期ロードをスキップ（必要時にロード）
-  if (!shouldSkipAudioPreload(key)) {
+  // Web Audio API (audioCtx) が有効な環境では、タイトルBGMおよびSEは
+  // resourceLoader.js 側で同時接続数を制限しながら fetch＋デコードされるため、
+  // ここでの HTML5 Audio 一斉ロード（二重ダウンロード）を抑止する。
+  // Web Audio API 非対応環境（audioCtx === null）のみフォールバック用に事前ロードする。
+  if (!audioCtx && !shouldSkipAudioPreload(key)) {
+    audio.preload = 'auto';
     audio.load(); // 事前ロード
   }
 });
@@ -675,17 +693,23 @@ export async function recreateAudioSystem() {
   // アンロックを実行（SEアセットの再読み込み＆デコードも内部で走る）
   await unlockAudio();
 
-  // 5. HTML5 Audio (AUDIO_INSTANCES) の強制リロード
-  Object.keys(AUDIO_INSTANCES).forEach((key) => {
-    const audio = AUDIO_INSTANCES[key];
-    if (audio instanceof Audio) {
-      try {
-        audio.load(); // 再読み込みをブラウザに命じる
-      } catch (e) {
-        console.warn(`[Sound] HTML5 Audio load failed: ${key}`, e);
+  // 5. HTML5 Audio (AUDIO_INSTANCES) の強制リロード（Web Audio API 非対応時のみ）
+  // Web Audio API が有効な環境では直前の unlockAudio() と呼び出し元で再デコードされるため、
+  // 全 BGM/SE への不要な一斉 HTTP リクエストを防ぐ。
+  if (!audioCtx) {
+    Object.keys(AUDIO_INSTANCES).forEach((key) => {
+      if (shouldSkipAudioPreload(key)) return;
+      const audio = AUDIO_INSTANCES[key];
+      if (audio instanceof Audio) {
+        try {
+          audio.preload = 'auto';
+          audio.load(); // 再読み込みをブラウザに命じる
+        } catch (e) {
+          console.warn(`[Sound] HTML5 Audio load failed: ${key}`, e);
+        }
       }
-    }
-  });
+    });
+  }
 
   console.log('[Sound] サウンドシステムの再構築が完了しました。');
 }

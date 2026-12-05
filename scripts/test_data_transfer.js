@@ -136,6 +136,14 @@ const {
 } = await import('../src/utils/apiUtils.js');
 
 const { apiClient } = await import('../src/utils/fetch.js');
+const {
+  achievementData,
+  incrementStat,
+  isTrackableLeaderForStats,
+  sanitizeLeaderUsageStats,
+} = await import('../src/utils/constants/achievements.js');
+const { cleanupObsoleteLegacyStorageKeys, getObsoleteLegacyStorageKeys } =
+  await import('../src/services/deck.js');
 
 const { DECKS_BACKUP_KEY, DECKS_KEY, DEVICE_TOKEN_KEY, LAST_HEARTBEAT_KEY } =
   await import('../src/utils/constants/config.js');
@@ -775,6 +783,118 @@ await runTest(
       resetTransferHandlerGuardForTest();
       apiClient.post = origPost;
     }
+  }
+);
+
+await runTest(
+  'leaderUsage の dungeon_* 使い捨てモブID掃除と新規記録抑止が正しく動作すること',
+  () => {
+    assert.equal(isTrackableLeaderForStats('android'), true);
+    assert.equal(isTrackableLeaderForStats('daughter'), true);
+    assert.equal(isTrackableLeaderForStats('satan'), false);
+    assert.equal(isTrackableLeaderForStats('void'), false);
+    assert.equal(
+      isTrackableLeaderForStats(
+        'dungeon_necromancer_1774139260985_0.8978878006527529'
+      ),
+      false
+    );
+
+    const cleaned = sanitizeLeaderUsageStats({
+      android: 418,
+      dragon: 493,
+      'dungeon_necromancer_1774139260985_0.8978878006527529': 2,
+      'dungeon_archdaemon_1795247658968_0.9406423394672143': 1,
+      satan: 5,
+    });
+    assert.deepEqual(cleaned, { android: 418, dragon: 493 });
+
+    // incrementStat('leaderUsage', ...) でも dungeon_* が追加されないこと
+    const prevUsage = { ...achievementData.stats.leaderUsage };
+    try {
+      achievementData.stats.leaderUsage = { android: 10 };
+      incrementStat('leaderUsage', 'dungeon_golem_1774154742110_0.123', 1);
+      incrementStat('leaderUsage', 'android', 1);
+      assert.deepEqual(achievementData.stats.leaderUsage, { android: 11 });
+    } finally {
+      achievementData.stats.leaderUsage = prevUsage;
+    }
+  }
+);
+
+await runTest(
+  '完全廃止された旧ストレージキーのみ削除され、現役互換キーは保護されること',
+  () => {
+    const obsoleteList = getObsoleteLegacyStorageKeys();
+    assert.equal(obsoleteList.includes('mini_card_battle_deck_android'), true);
+    assert.equal(obsoleteList.includes('mini_card_battle_deck_witch'), true);
+    assert.equal(
+      obsoleteList.includes('mini_card_battle_playmat_android'),
+      true
+    );
+    assert.equal(obsoleteList.includes('mini_card_battle_skins'), true);
+    // 現役キーが誤って削除リストに含まれていないこと
+    assert.equal(obsoleteList.includes('mini_card_battle_deck_defense'), false);
+    assert.equal(
+      obsoleteList.includes('mini_card_battle_playmat_defense'),
+      false
+    );
+    assert.equal(
+      obsoleteList.includes('mini_card_battle_deck_edit_grid_density'),
+      false
+    );
+    assert.equal(obsoleteList.includes('mini_card_battle_player_skins'), false);
+    assert.equal(obsoleteList.includes('mini_card_battle_version'), false);
+
+    const storage = createMockStorage({
+      mini_card_battle_deck_android: '[{"id":"golem","flavor":"old"}]',
+      mini_card_battle_deck_witch: '[{"id":"gargoyle","flavor":"old"}]',
+      mini_card_battle_playmat_android: 'pm_android_high',
+      mini_card_battle_skins: '{"android":"summer"}',
+      // 保護すべき現役・互換キー
+      mini_card_battle_decks: '[{"id":"d1","cards":["golem"]}]',
+      mini_card_battle_deck_defense: '["golem"]',
+      mini_card_battle_playmat_defense: 'android',
+      mini_card_battle_deck_edit_grid_density: '1',
+      mini_card_battle_player_skins: '{"android":"summer"}',
+      mini_card_battle_unlocked_skins: '["android_summer"]',
+      mini_card_battle_version: '0.7.2',
+    });
+
+    const removed = cleanupObsoleteLegacyStorageKeys(storage);
+    assert.deepEqual(removed.sort(), [
+      'mini_card_battle_deck_android',
+      'mini_card_battle_deck_witch',
+      'mini_card_battle_playmat_android',
+      'mini_card_battle_skins',
+    ]);
+    assert.equal(storage.getItem('mini_card_battle_deck_android'), null);
+    assert.equal(storage.getItem('mini_card_battle_deck_witch'), null);
+    assert.equal(storage.getItem('mini_card_battle_playmat_android'), null);
+    assert.equal(storage.getItem('mini_card_battle_skins'), null);
+    // 現役・互換キーがすべて無傷で残っていること
+    assert.equal(
+      storage.getItem('mini_card_battle_decks'),
+      '[{"id":"d1","cards":["golem"]}]'
+    );
+    assert.equal(storage.getItem('mini_card_battle_deck_defense'), '["golem"]');
+    assert.equal(
+      storage.getItem('mini_card_battle_playmat_defense'),
+      'android'
+    );
+    assert.equal(
+      storage.getItem('mini_card_battle_deck_edit_grid_density'),
+      '1'
+    );
+    assert.equal(
+      storage.getItem('mini_card_battle_player_skins'),
+      '{"android":"summer"}'
+    );
+    assert.equal(
+      storage.getItem('mini_card_battle_unlocked_skins'),
+      '["android_summer"]'
+    );
+    assert.equal(storage.getItem('mini_card_battle_version'), '0.7.2');
   }
 );
 
