@@ -125,6 +125,31 @@ import {
 } from './ai_normal.js';
 
 /**
+ * トークンを生成・追加する親カードがシャイン状態かどうかを解決する共通ヘルパー。
+ * カード個別の isShine フラグを優先し、未定義時は非トークンの青側（プレイヤー）カードのみ shineCards 設定へフォールバックする。
+ *
+ * @param {object|null|undefined} parentCard - トークンを生成する元のカードオブジェクト
+ * @param {'blue'|'red'} owner - 親カードの所有者陣営
+ * @returns {boolean} 親カードがシャイン状態であれば true
+ */
+function resolveParentCardShine(parentCard, owner) {
+  if (!parentCard) return false;
+  if (parentCard.isShine !== undefined) {
+    return Boolean(parentCard.isShine);
+  }
+  if (parentCard.isToken) {
+    return false;
+  }
+  return (
+    owner === 'blue' &&
+    Boolean(
+      GameState.shineCards &&
+      GameState.shineCards.includes(parentCard.baseId || parentCard.id)
+    )
+  );
+}
+
+/**
  * 既存カードの「起動(startup)」スキルによる配置消滅処理を実行する共通ヘルパー。
  * 消滅するカード本体および保持している付属物（装備カード・合体素材等）を安全に墓地へ返却・初期化します。
  * @param {string} owner - 起動カードの所有者 ('blue' | 'red')
@@ -1012,6 +1037,7 @@ export async function resolveActiveSkillEffect(
         voiceCategory: voidTpl.voiceCategory || 'stone',
         isToken: true,
         isMorphToken: true,
+        isShine: resolveParentCardShine(c, o),
       };
       const currentHand =
         o === 'blue' ? GameState.playerHand : GameState.enemyHand;
@@ -1145,6 +1171,7 @@ export async function resolveActiveSkillEffect(
         voiceCategory: voidTpl.voiceCategory || 'stone',
         isToken: true,
         isMorphToken: true,
+        isShine: resolveParentCardShine(c, o),
       };
       h.push(voidToken);
       renderHand();
@@ -1189,6 +1216,7 @@ export async function resolveActiveSkillEffect(
       voiceCategory: voidTpl.voiceCategory || 'stone',
       isToken: true,
       isMorphToken: true,
+      isShine: resolveParentCardShine(c, o),
     });
 
     let chosenHandIndices = [];
@@ -2406,6 +2434,7 @@ export async function resolveActiveSkillEffect(
         owner: oppOwner,
         isToken: true,
         isMorphToken: true,
+        isShine: resolveParentCardShine(c, o),
         isSkillResolving: true, // 保護フラグ
       };
 
@@ -3162,10 +3191,8 @@ export async function resolveActiveSkillEffect(
                 (existingCard && existingCard.isPremium) ||
                 (selectedCard && selectedCard.isPremium)
               );
-              unionCard.isShine = Boolean(
-                (existingCard && existingCard.isShine) ||
-                (selectedCard && selectedCard.isShine)
-              );
+              // 合体能力を発動させた側（重ねたカード）のシャインのみを引き継ぐ
+              unionCard.isShine = Boolean(selectedCard && selectedCard.isShine);
               unionCard.baseId = unionCard.id;
               unionCard.basePower = unionCard.power;
               unionCard.currentPower = unionCard.power;
@@ -3376,10 +3403,8 @@ export async function resolveActiveSkillEffect(
                 (existingCard2 && existingCard2.isPremium) ||
                 (selectedCard && selectedCard.isPremium)
               );
-              unionCard.isShine = Boolean(
-                (existingCard2 && existingCard2.isShine) ||
-                (selectedCard && selectedCard.isShine)
-              );
+              // 合体能力を発動させた側（重ねたカード）のシャインのみを引き継ぐ
+              unionCard.isShine = Boolean(selectedCard && selectedCard.isShine);
               unionCard.baseId = unionCard.id;
               unionCard.basePower = unionCard.power;
               unionCard.currentPower = unionCard.power;
@@ -3926,6 +3951,7 @@ export async function resolveActiveSkillEffect(
           owner: o,
           ...voidTpl,
           isToken: true,
+          isShine: resolveParentCardShine(c, o),
           power: voidTpl.power ?? 0,
           basePower: voidTpl.power ?? 0,
           currentPower: voidTpl.power ?? 0,
@@ -5351,6 +5377,7 @@ async function triggerExtortInAction(c, o) {
         voiceCategory: voidTpl.voiceCategory || 'undead',
         isToken: true,
         isMorphToken: true,
+        isShine: resolveParentCardShine(c, o),
       };
       eHandRef.push(voidToken);
       discardedAmount++;

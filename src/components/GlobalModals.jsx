@@ -96,6 +96,7 @@ import {
   PLAYMAT_MASTER,
 } from '../utils/constants/playmats.js';
 import {
+  checkIsShineActive,
   checkIsShineUnlocked,
   consumeShineTicket,
   getCardImgUrl,
@@ -104,6 +105,7 @@ import {
   getSkillBadgeInfo,
   hasSkill,
   hasSkillDeep,
+  isTokenCardId,
   matchesCardKeyword,
   playSound,
   resolvePlayerName,
@@ -1474,11 +1476,22 @@ export default function GlobalModals() {
       setSkillConfirmData(null);
     };
 
+    /**
+     * スキル選択（選択／強制）モーダルを表示する。
+     *
+     * @param {Array<object>} choices - 提示するスキル候補配列
+     * @param {Function} onSelect - 選択確定時のコールバック
+     * @param {number} [maxChoices=1] - 選択可能数
+     * @param {boolean} [isForce=false] - 相手が強制選択させるモードかどうか
+     * @param {object|null} [sourceCard=null] - スキル発動元カード（能力説明からトークン詳細へ飛ぶ際のシャイン継承に使用）
+     * @returns {void}
+     */
     window.showSkillChoiceModalReact = (
       choices,
       onSelect,
       maxChoices = 1,
-      isForce = false
+      isForce = false,
+      sourceCard = null
     ) => {
       setSkillChoiceData({
         choices,
@@ -1486,6 +1499,7 @@ export default function GlobalModals() {
         maxChoices,
         selectedIndices: [],
         isForce,
+        sourceCard,
       });
     };
 
@@ -1619,6 +1633,11 @@ export default function GlobalModals() {
    */
   const handleToggleShine = (e, cardId) => {
     e.stopPropagation();
+
+    // トークンカードは単独でシャイン化・チケット消費できない仕様のため操作を拒否する
+    if (!cardId || isTokenCardId(cardId)) {
+      return;
+    }
 
     const isUnlocked = checkIsShineUnlocked(cardId);
     if (!isUnlocked) {
@@ -1863,8 +1882,13 @@ export default function GlobalModals() {
           const tObj = CARD_MASTER.find((c) => c.id === targetId);
           if (tObj) {
             const order = nextModalLayerOrder();
+            // 能力説明からトークン詳細へ遷移する場合のみ、遷移元の親カードのシャイン状態を引き継ぐ
+            // （「精霊」「傭兵」等の他通常カード一覧や非トークンカードへは引き継がない）
+            const nextCard = tObj.isToken
+              ? { ...tObj, isShine: checkIsShineActive(card) }
+              : tObj;
             setCardPreviewData((prev) => ({
-              card: tObj,
+              card: nextCard,
               parentCard: card,
               previousPreview: prev,
               layerOrder: order,
@@ -4231,11 +4255,21 @@ export default function GlobalModals() {
                                     const tObj = CARD_MASTER.find(
                                       (c) => c.id === part.targetId
                                     );
-                                    if (tObj)
+                                    if (tObj) {
+                                      // スキル選択モーダル内の能力説明からトークン詳細へ飛ぶ場合のみ発動元カードのシャインを引き継ぐ
+                                      const nextCard = tObj.isToken
+                                        ? {
+                                            ...tObj,
+                                            isShine: checkIsShineActive(
+                                              skillChoiceData.sourceCard
+                                            ),
+                                          }
+                                        : tObj;
                                       setCardPreviewData({
-                                        card: tObj,
+                                        card: nextCard,
                                         layerOrder: nextModalLayerOrder(),
                                       });
+                                    }
                                   }}
                                 >
                                   {part.value}

@@ -82,10 +82,11 @@ import { waitAIThinkingDelay } from './thinkingState.js';
 /**
  * 2枚のカードを合体させた新しいカードインスタンスを生成する共通ヘルパー関数。
  * DRY原則に基づき、手札からの召喚による合体および移動時の合体の両経路から利用される。
+ * シャイン属性（isShine）は他のトークン生成スキルと統一し、合体能力を発動させた側（consumedCard）のみを参照する。
  *
  * @param {string} owner - 合体カードの所有者 ('blue' | 'red')
  * @param {object} existingCard - 盤面に存在する合体対象の土台カード
- * @param {object} consumedCard - 手札または移動元から重ねられた消費カード
+ * @param {object} consumedCard - 手札または移動元から重ねて合体能力を発動させたカード
  * @param {object} masterData - 合体後のマスターデータ
  * @returns {object} 生成された合体カードオブジェクト
  */
@@ -103,7 +104,8 @@ export function createUnionCard(owner, existingCard, consumedCard, masterData) {
     skills: JSON.parse(JSON.stringify(masterClone.skills || [])),
     unionMaterials: [existingCard, consumedCard],
     isPremium: !!consumedCard.isPremium || !!existingCard.isPremium,
-    isShine: !!consumedCard.isShine || !!existingCard.isShine,
+    // 他のトークン生成スキルと統一し、合体能力を発動させた側（重ねたカード）のシャインのみを引き継ぐ
+    isShine: Boolean(consumedCard?.isShine),
   };
   return unionCard;
 }
@@ -667,6 +669,7 @@ export async function checkAndTriggerCounter(
   if (selectedIdx === -1 || chosenLane === -1) return false;
 
   // 手札に「虚空（パワー0）」トークンを追加（playCardの前に追加し、召喚時スキル発動前に手札にある状態にする）
+  const triggerSourceCard = triggerHand[selectedIdx];
   const voidTpl = CARD_MASTER.find((m) => m.id === 'token_void') || {
     name: '虚空',
     power: 0,
@@ -683,6 +686,7 @@ export async function checkAndTriggerCounter(
     voiceCategory: voidTpl.voiceCategory || 'stone',
     isToken: true,
     isMorphToken: true,
+    isShine: Boolean(triggerSourceCard?.isShine),
   };
   triggerHand.push(voidToken);
   renderHand();

@@ -1258,10 +1258,8 @@ export async function executeLeaderSkillAction(
           (existingCard && existingCard.isPremium) ||
           (selectedCard && selectedCard.isPremium)
         );
-        resurrectedCard.isShine = Boolean(
-          (existingCard && existingCard.isShine) ||
-          (selectedCard && selectedCard.isShine)
-        );
+        // 合体能力を発動させた側（重ねたカード）のシャインのみを引き継ぐ
+        resurrectedCard.isShine = Boolean(selectedCard && selectedCard.isShine);
         resurrectedCard.baseId = resurrectedCard.id;
         resurrectedCard.basePower = resurrectedCard.power;
         resurrectedCard.currentPower = resurrectedCard.power;
@@ -1472,10 +1470,8 @@ export async function executeLeaderSkillAction(
           (existingCard && existingCard.isPremium) ||
           (selectedCard && selectedCard.isPremium)
         );
-        resurrectedCard.isShine = Boolean(
-          (existingCard && existingCard.isShine) ||
-          (selectedCard && selectedCard.isShine)
-        );
+        // 合体能力を発動させた側（重ねたカード）のシャインのみを引き継ぐ
+        resurrectedCard.isShine = Boolean(selectedCard && selectedCard.isShine);
         resurrectedCard.baseId = resurrectedCard.id;
         resurrectedCard.basePower = resurrectedCard.power;
         resurrectedCard.currentPower = resurrectedCard.power;

@@ -292,9 +292,8 @@ export function applyActiveSkillLogic(
             newInstance.isPremium = Boolean(
               existingCard.isPremium || stolenCard.isPremium
             );
-            newInstance.isShine = Boolean(
-              existingCard.isShine || stolenCard.isShine
-            );
+            // 合体能力を発動させた側（重ねたカード）のシャインのみを引き継ぐ
+            newInstance.isShine = Boolean(stolenCard?.isShine);
             newInstance.basePower = mergedCard.power;
             newInstance.currentPower = mergedCard.power;
             newInstance.skillTriggered = true; // 支配による配置のため召喚時スキルは不発
@@ -849,6 +848,7 @@ export function applyActiveSkillLogic(
               voiceCategory: voidTpl.voiceCategory || 'undead',
               isToken: true,
               isMorphToken: true,
+              isShine: Boolean(c?.isShine),
             };
             newTokens.push(voidToken);
             events.push({
@@ -1250,6 +1250,7 @@ export function applyActiveSkillLogic(
         const newToken = {
           ...voidTpl,
           isToken: true,
+          isShine: Boolean(c?.isShine),
           power: voidTpl.power,
           basePower: voidTpl.power,
           currentPower: voidTpl.power,
@@ -1462,9 +1463,8 @@ export function applyActiveSkillLogic(
           unionCard.isPremium = Boolean(
             existingCard.isPremium || simResCard.isPremium
           );
-          unionCard.isShine = Boolean(
-            existingCard.isShine || simResCard.isShine
-          );
+          // 合体能力を発動させた側（重ねたカード）のシャインのみを引き継ぐ
+          unionCard.isShine = Boolean(simResCard?.isShine);
           unionCard.baseId = unionCard.id;
           unionCard.basePower = unionCard.power;
           unionCard.currentPower = unionCard.power;
@@ -1649,7 +1649,8 @@ export function applyActiveSkillLogic(
             unionCard.isPremium = Boolean(
               existingCard.isPremium || c.isPremium
             );
-            unionCard.isShine = Boolean(existingCard.isShine || c.isShine);
+            // 合体能力を発動させた側（分身トークンの親カード）のシャインのみを引き継ぐ
+            unionCard.isShine = Boolean(c?.isShine);
             unionCard.baseId = unionCard.id;
             unionCard.basePower = unionCard.power;
             unionCard.currentPower = unionCard.power;
@@ -1713,6 +1714,7 @@ export function applyActiveSkillLogic(
           basePower: statueTpl.basePower || statueTpl.power,
           currentPower: statueTpl.power,
           isToken: true,
+          isShine: Boolean(c?.isShine),
           skills: JSON.parse(JSON.stringify(statueTpl.skills || [])),
           voiceCategory: statueTpl.voiceCategory || 'stone',
           originalRevertTarget: targetOriginal, // 石像破壊時に墓地へ行く元カード
@@ -2240,6 +2242,7 @@ export function applyActiveSkillLogic(
       myHand.push({
         ...voidTpl,
         isToken: true,
+        isShine: Boolean(c?.isShine),
         baseId: 'token_void',
         uid: `${owner}_sim_void_${Math.floor(getSeededRandom() * 1000000000)}`,
       });
@@ -2266,6 +2269,7 @@ export function applyActiveSkillLogic(
       myHand.push({
         ...voidTpl,
         isToken: true,
+        isShine: Boolean(c?.isShine),
         baseId: 'token_void',
         uid: `${owner}_sim_void_${Math.floor(getSeededRandom() * 1000000000)}`,
       });

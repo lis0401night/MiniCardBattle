@@ -2411,7 +2411,8 @@ export async function waitSkillChoice(
         choices,
         handleSelect,
         maxChoices,
-        isForce
+        isForce,
+        card
       );
     } else {
       // フォールバック（通常は発生しない）

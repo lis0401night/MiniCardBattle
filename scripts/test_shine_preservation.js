@@ -50,7 +50,12 @@ const { GameState } = await import('../src/state/gameState.js');
 const { CARD_MASTER } = await import('../src/utils/constants/cards.js');
 const { ENEMY_DECKS } = await import('../src/utils/constants/enemy_decks.js');
 
-const { checkIsShineActive } = await import('../src/utils/gameUtils.js');
+const {
+  checkIsShineActive,
+  consumeShineTicket,
+  isTokenCardId,
+  toggleShineCard,
+} = await import('../src/utils/gameUtils.js');
 const { generateDeck } = await import('../src/services/deck.js');
 const { createUnionCard, restoreCardForDiscard } =
   await import('../src/game/battle/battleCombat.js');
@@ -186,28 +191,64 @@ console.log('--- 1. restoreCardForDiscard 検証 ---');
 console.log('\n--- 2. createUnionCard 検証 ---');
 {
   const gearC = CARD_MASTER.find((m) => m.id === 'token_gearC');
-  const matA = makeCard('gearA', {
+  const baseShine = makeCard('gearA', {
+    owner: 'red',
+    isPremium: true,
+    isShine: true,
+  });
+  const basePlain = makeCard('gearA', {
+    owner: 'red',
+    isPremium: false,
+    isShine: false,
+  });
+  const triggerShine = makeCard('gearB', {
     owner: 'red',
     isPremium: false,
     isShine: true,
   });
-  const matB = makeCard('gearB', {
+  const triggerPlain = makeCard('gearB', {
     owner: 'red',
     isPremium: false,
     isShine: false,
   });
-  const unionShine = createUnionCard('red', matA, matB, gearC);
+
+  // 土台シャイン × 合体発動側（重ねた側）非シャイン -> 非シャイン（プレミアムは既存仕様通り引き継ぐ）
+  const unionBaseOnlyShine = createUnionCard(
+    'red',
+    baseShine,
+    triggerPlain,
+    gearC
+  );
   assert(
-    unionShine.isShine === true,
-    '片方がシャインの合体素材から生成された合体カードが isShine: true になること'
+    unionBaseOnlyShine.isShine === false,
+    '土台のみがシャインで合体発動側（重ねたカード）が非シャインの場合、合体カードは isShine: false になること'
+  );
+  assert(
+    unionBaseOnlyShine.isPremium === true,
+    '合体の isPremium は既存仕様どおり片方がプレミアムなら true を維持すること'
   );
 
-  const matAPlain = makeCard('gearA', {
-    owner: 'red',
-    isPremium: false,
-    isShine: false,
-  });
-  const unionPlain = createUnionCard('red', matAPlain, matB, gearC);
+  // 土台非シャイン × 合体発動側（重ねた側）シャイン -> シャイン
+  const unionTriggerShine = createUnionCard(
+    'red',
+    basePlain,
+    triggerShine,
+    gearC
+  );
+  assert(
+    unionTriggerShine.isShine === true,
+    '合体発動側（重ねたカード）がシャインの場合、土台が非シャインでも合体カードが isShine: true になること'
+  );
+
+  // 両方シャイン -> シャイン
+  const unionBothShine = createUnionCard('red', baseShine, triggerShine, gearC);
+  assert(
+    unionBothShine.isShine === true,
+    '合体素材が両方シャインの場合、合体カードが isShine: true になること'
+  );
+
+  // 両方非シャイン -> 非シャイン
+  const unionPlain = createUnionCard('red', basePlain, triggerPlain, gearC);
   assert(
     unionPlain.isShine === false,
     '両方とも非シャインの合体素材から生成された合体カードが isShine: false になること'
@@ -271,7 +312,9 @@ console.log('\n--- 3. エンジン側カード復元・トークン生成検証 
   simState.enemyBoard[1] = awakeCard;
   applyActiveSkillLogic(simState, 'red', 1, 'awake', 6, []);
   assert(
-    simState.enemyBoard[1]?.isShine === true,
+    simState.enemyBoard[1]?.baseId === 'token_dragon' &&
+      simState.enemyBoard[1]?.isToken === true &&
+      simState.enemyBoard[1]?.isShine === true,
     'エンジン awake で親カードの isShine: true が覚醒トークンに引き継がれること'
   );
 
@@ -284,7 +327,8 @@ console.log('\n--- 3. エンジン側カード復元・トークン生成検証 
   });
   applyActiveSkillLogic(simState, 'red', 1, 'clone', 1, [], [0]);
   assert(
-    simState.enemyBoard[0]?.isShine === true,
+    simState.enemyBoard[0]?.isToken === true &&
+      simState.enemyBoard[0]?.isShine === true,
     'エンジン clone で親カードの isShine: true が分身トークンに引き継がれること'
   );
 
@@ -299,9 +343,86 @@ console.log('\n--- 3. エンジン側カード復元・トークン生成検証 
   });
   processDestructionTriggers(simState, []);
   assert(
-    simState.enemyBoard[2]?.isShine === true &&
+    simState.enemyBoard[2]?.baseId === 'token_legs' &&
+      simState.enemyBoard[2]?.isToken === true &&
+      simState.enemyBoard[2]?.isShine === true &&
       simState.enemyBoard[2]?.isPremium === true,
     'エンジン split（processDestructionTriggers）で親カードの isShine / isPremium が分裂トークンに引き継がれること'
+  );
+
+  // morph（変化：相手手札へ加える虚空トークン）
+  simState.enemyHand = [makeCard('golem', { owner: 'red', isShine: false })];
+  simState.playerBoard = [
+    makeCard('sniper', { owner: 'blue', isShine: true }),
+    null,
+    null,
+  ];
+  applyActiveSkillLogic(simState, 'blue', 0, 'morph', 1, []);
+  assert(
+    simState.enemyHand[0]?.baseId === 'token_void' &&
+      simState.enemyHand[0]?.isToken === true &&
+      simState.enemyHand[0]?.isShine === true,
+    'エンジン morph で親カードがシャインのとき生成された虚空トークンも isShine: true になること'
+  );
+
+  // convert（変換：自分の手札へ加える虚空トークン）
+  simState.playerHand = [makeCard('golem', { owner: 'blue', isShine: false })];
+  simState.playerBoard = [
+    makeCard('sniper', { owner: 'blue', isShine: true }),
+    null,
+    null,
+  ];
+  applyActiveSkillLogic(simState, 'blue', 0, 'convert', 1, []);
+  const addedConvertVoid = simState.playerHand[simState.playerHand.length - 1];
+  assert(
+    addedConvertVoid?.baseId === 'token_void' &&
+      addedConvertVoid?.isToken === true &&
+      addedConvertVoid?.isShine === true,
+    'エンジン convert で親カードがシャインのとき生成された虚空トークンも isShine: true になること'
+  );
+
+  // petrify（石化：正面の敵カードを置換する石像トークン）
+  simState.playerBoard = [
+    makeCard('sniper', { owner: 'blue', isShine: true }),
+    null,
+    null,
+  ];
+  simState.enemyBoard = [
+    makeCard('golem', { owner: 'red', isShine: false }),
+    null,
+    null,
+  ];
+  applyActiveSkillLogic(simState, 'blue', 0, 'petrify', 1, []);
+  assert(
+    simState.enemyBoard[0]?.baseId === 'token_statue' &&
+      simState.enemyBoard[0]?.isToken === true &&
+      simState.enemyBoard[0]?.isShine === true,
+    'エンジン petrify で親カードがシャインのとき生成された石像トークンも isShine: true になること'
+  );
+
+  // summon / forge（手札へ加える虚空トークン）
+  simState.playerHand = [makeCard('golem', { owner: 'blue', isShine: false })];
+  simState.playerBoard = [
+    makeCard('sniper', { owner: 'blue', isShine: true }),
+    null,
+    null,
+  ];
+  applyActiveSkillLogic(simState, 'blue', 0, 'summon', 1, []);
+  const addedSummonVoid = simState.playerHand[simState.playerHand.length - 1];
+  assert(
+    addedSummonVoid?.baseId === 'token_void' &&
+      addedSummonVoid?.isToken === true &&
+      addedSummonVoid?.isShine === true,
+    'エンジン summon で親カードがシャインのとき手札に加わる虚空トークンも isShine: true になること'
+  );
+
+  applyActiveSkillLogic(simState, 'blue', 0, 'forge', 1, []);
+  const addedForgeVoid = simState.playerHand[simState.playerHand.length - 1];
+  assert(
+    addedForgeVoid?.baseId === 'token_void' &&
+      addedForgeVoid?.isToken === true &&
+      addedForgeVoid?.isShine === true,
+    'エンジン forge で親カードがシャインのとき手札に加わる虚空トークンも isShine: true になること'
   );
 }
 
@@ -402,12 +523,174 @@ console.log('\n--- 5. ソースコード静的整合性検証 ---');
     'utf8'
   );
   const lsUnionShineMatches = leaderSkillsSrc.match(
-    /resurrectedCard\.isShine = Boolean\(/g
+    /resurrectedCard\.isShine = Boolean\(selectedCard && selectedCard\.isShine\);/g
   );
   assert(
     lsUnionShineMatches && lsUnionShineMatches.length >= 2,
-    'leaderSkills.js の overdrive / devilhunter_resurrect 合体分岐で isShine が引き継がれていること'
+    'leaderSkills.js の overdrive / devilhunter_resurrect 合体分岐で合体発動側（selectedCard）の isShine のみが引き継がれていること'
   );
+
+  const engineLeaderSkillsSrc = fs.readFileSync(
+    path.join(PROJECT_ROOT, 'src/game/engine/leaderSkills.js'),
+    'utf8'
+  );
+  assert(
+    !/\.isShine\s*=\s*Boolean\(\s*existingCard\.isShine\s*\|\|/.test(
+      engineLeaderSkillsSrc
+    ),
+    'engine/leaderSkills.js の全合体分岐で土台側 existingCard.isShine との OR 判定が残っていないこと'
+  );
+
+  const engineActiveSkillsSrc = fs.readFileSync(
+    path.join(PROJECT_ROOT, 'src/game/engine/activeSkills.js'),
+    'utf8'
+  );
+  assert(
+    !/\.isShine\s*=\s*Boolean\(\s*existingCard\.isShine\s*\|\|/.test(
+      engineActiveSkillsSrc
+    ),
+    'engine/activeSkills.js の全合体分岐で土台側 existingCard.isShine との OR 判定が残っていないこと'
+  );
+
+  const skillLogicTokenShineMatches = skillLogicSrc.match(
+    /isShine:\s*resolveParentCardShine\(c,\s*o\)/g
+  );
+  assert(
+    skillLogicTokenShineMatches && skillLogicTokenShineMatches.length >= 6,
+    'skillLogic.js の summon / forge / invoke / petrify / convert / extort 全6箇所で resolveParentCardShine が使われていること'
+  );
+
+  const battleCombatSrc = fs.readFileSync(
+    path.join(PROJECT_ROOT, 'src/game/battle/battleCombat.js'),
+    'utf8'
+  );
+  assert(
+    battleCombatSrc.includes('isShine: Boolean(triggerSourceCard?.isShine)'),
+    'battleCombat.js の trigger（誘発）虚空トークン生成で発動元カードの isShine が引き継がれていること'
+  );
+
+  const engineCombatSrc = fs.readFileSync(
+    path.join(PROJECT_ROOT, 'src/game/engine/combat.js'),
+    'utf8'
+  );
+  assert(
+    engineCombatSrc.includes('isShine: Boolean(aC?.isShine)'),
+    'engine/combat.js の applyExtort（簒奪）虚空トークン生成で攻撃元カードの isShine が引き継がれていること'
+  );
+
+  const previewContentSrc = fs.readFileSync(
+    path.join(PROJECT_ROOT, 'src/components/common/CardPreviewContent.jsx'),
+    'utf8'
+  );
+  assert(
+    previewContentSrc.includes('!card.isToken &&') &&
+      previewContentSrc.includes("card.owner === 'red' || card.isToken"),
+    'CardPreviewContent.jsx でトークンのシャイン切替ボタン非表示と非継承時シャイン抑止が実装されていること'
+  );
+
+  const globalModalsSrc = fs.readFileSync(
+    path.join(PROJECT_ROOT, 'src/components/GlobalModals.jsx'),
+    'utf8'
+  );
+  assert(
+    globalModalsSrc.includes('isTokenCardId(cardId)') &&
+      /const nextCard = tObj\.isToken\s*\?\s*\{\s*\.\.\.tObj,\s*isShine:\s*checkIsShineActive\(card\)\s*\}\s*:\s*tObj;/.test(
+        globalModalsSrc
+      ) &&
+      /checkIsShineActive\(\s*skillChoiceData\.sourceCard\s*\)/.test(
+        globalModalsSrc
+      ),
+    'GlobalModals.jsx でトークン単独シャイン化拒否と、能力説明のトークンリンク限定シャイン引き継ぎが実装されていること'
+  );
+}
+
+// ------------------------------------------------------------
+// 6. トークン単独シャイン化禁止・詳細表示シャイン判定検証
+// ------------------------------------------------------------
+console.log('\n--- 6. トークン単独シャイン化禁止・表示判定検証 ---');
+{
+  const prevTickets = GameState.shineTickets;
+  const prevUnlocked = Array.isArray(GameState.unlockedShineCards)
+    ? [...GameState.unlockedShineCards]
+    : [];
+  const prevShineCards = Array.isArray(GameState.shineCards)
+    ? [...GameState.shineCards]
+    : [];
+
+  try {
+    GameState.shineTickets = 3;
+    GameState.unlockedShineCards = [];
+    GameState.shineCards = [];
+
+    // 6-1. トークンID判定
+    assert(
+      isTokenCardId('token_golem') === true &&
+        isTokenCardId('token_void') === true &&
+        isTokenCardId('token_dragon') === true &&
+        isTokenCardId('token_custom_unknown') === true,
+      'isTokenCardId が既存トークンID・token_プレフィックスを true と判定すること'
+    );
+    assert(
+      isTokenCardId('golem') === false &&
+        isTokenCardId('sniper') === false &&
+        isTokenCardId('') === false &&
+        isTokenCardId(null) === false,
+      'isTokenCardId が通常カードID・空値に対して false を返すこと'
+    );
+
+    // 6-2. consumeShineTicket によるトークン単独解放の拒否
+    const unlockResult = consumeShineTicket('token_golem');
+    assert(
+      unlockResult === false &&
+        GameState.shineTickets === 3 &&
+        !GameState.unlockedShineCards.includes('token_golem') &&
+        !GameState.shineCards.includes('token_golem'),
+      'consumeShineTicket がトークンIDを拒否し、チケット数・解放配列を変更しないこと'
+    );
+
+    // 6-3. toggleShineCard によるトークンON切替の拒否
+    toggleShineCard('token_golem', false);
+    assert(
+      !GameState.shineCards.includes('token_golem'),
+      'toggleShineCard がトークンIDを無視し、GameState.shineCards に追加しないこと'
+    );
+
+    // 6-4. checkIsShineActive のトークン判定（明示継承のみ許可、shineCardsフォールバック禁止）
+    GameState.shineCards = ['token_golem', 'golem'];
+    assert(
+      checkIsShineActive({ id: 'token_golem', isToken: true }) === false,
+      'shineCards に誤ってトークンIDが含まれていても、isShine 未指定トークンは false になること'
+    );
+    assert(
+      checkIsShineActive({ id: 'token_golem', baseId: 'token_golem' }) ===
+        false,
+      'isToken フラグ欠落時でも isTokenCardId によりトークンIDは shineCards へフォールバックしないこと'
+    );
+    assert(
+      checkIsShineActive({
+        id: 'token_golem',
+        isToken: true,
+        isShine: true,
+      }) === true,
+      '親カードから引き継いだ isShine: true を持つトークン（バトル中長押し／リンク遷移）は true を返すこと'
+    );
+    assert(
+      checkIsShineActive({
+        id: 'token_golem',
+        isToken: true,
+        isShine: false,
+      }) === false,
+      '親カードが非シャインのトークン（isShine: false）は false を返すこと'
+    );
+    assert(
+      checkIsShineActive({ id: 'golem', baseId: 'golem' }) === true,
+      '通常カードは引き続き GameState.shineCards に基づきシャイン有効判定されること'
+    );
+  } finally {
+    GameState.shineTickets = prevTickets;
+    GameState.unlockedShineCards = prevUnlocked;
+    GameState.shineCards = prevShineCards;
+  }
 }
 
 console.log(`\n結果: ${passed}件成功 / ${failed}件失敗`);

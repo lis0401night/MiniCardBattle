@@ -187,8 +187,9 @@ function CardPreviewContent({
     }
 
     if (card.isShine !== undefined) {
-      isShineActive = card.isShine;
-    } else if (card.owner === 'red') {
+      isShineActive = Boolean(card.isShine);
+    } else if (card.owner === 'red' || card.isToken) {
+      // トークンは単独でシャイン設定を持たないため、親カードからの明示継承（card.isShine）がない限りシャインにしない
       isShineActive = false;
     } else {
       isShineActive = Boolean(
@@ -1323,6 +1324,7 @@ function CardPreviewContent({
           {styleProps.showPreviewActions &&
             isRevealed &&
             isStandardCard &&
+            !card.isToken &&
             canToggleCustomization &&
             card.owner !== 'red' && (
               <button

@@ -1218,6 +1218,7 @@ function applyExtort(aC, oppSide, attackerSide, aLane, events, state) {
         voiceCategory: voidTpl.voiceCategory || 'undead',
         isToken: true,
         isMorphToken: true,
+        isShine: Boolean(aC?.isShine),
       };
       newTokens.push(voidToken);
 

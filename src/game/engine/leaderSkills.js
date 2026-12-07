@@ -1136,9 +1136,8 @@ export function applyLeaderSkillLogic(
           unionCard.isPremium = Boolean(
             existingCard.isPremium || selectedCard.isPremium
           );
-          unionCard.isShine = Boolean(
-            existingCard.isShine || selectedCard.isShine
-          );
+          // 合体能力を発動させた側（重ねたカード）のシャインのみを引き継ぐ
+          unionCard.isShine = Boolean(selectedCard?.isShine);
           unionCard.baseId = unionCard.id;
           unionCard.basePower = unionCard.power;
           unionCard.currentPower = unionCard.power;
@@ -1696,9 +1695,8 @@ export function applyLeaderSkillLogic(
                   unionCard.isPremium = Boolean(
                     existingCard.isPremium || simResCard.isPremium
                   );
-                  unionCard.isShine = Boolean(
-                    existingCard.isShine || simResCard.isShine
-                  );
+                  // 合体能力を発動させた側（重ねたカード）のシャインのみを引き継ぐ
+                  unionCard.isShine = Boolean(simResCard?.isShine);
                   unionCard.baseId = unionCard.id;
                   unionCard.basePower = unionCard.power;
                   unionCard.currentPower = unionCard.power;
@@ -2102,7 +2100,8 @@ export function applyLeaderSkillLogic(
       unionCard.isPremium = Boolean(
         existingCard.isPremium || restoredCard.isPremium
       );
-      unionCard.isShine = Boolean(existingCard.isShine || restoredCard.isShine);
+      // 合体能力を発動させた側（重ねたカード）のシャインのみを引き継ぐ
+      unionCard.isShine = Boolean(restoredCard?.isShine);
       unionCard.baseId = unionCard.id;
       unionCard.basePower = unionCard.power;
       unionCard.currentPower = unionCard.power;
@@ -2352,9 +2351,8 @@ export function applyLeaderSkillLogic(
               unionCard.isPremium = Boolean(
                 existingCard.isPremium || restoredCard.isPremium
               );
-              unionCard.isShine = Boolean(
-                existingCard.isShine || restoredCard.isShine
-              );
+              // 合体能力を発動させた側（重ねたカード）のシャインのみを引き継ぐ
+              unionCard.isShine = Boolean(restoredCard?.isShine);
               unionCard.baseId = unionCard.id;
               unionCard.basePower = unionCard.power;
               unionCard.currentPower = unionCard.power;

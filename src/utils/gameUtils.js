@@ -1699,14 +1699,31 @@ export function addShineTickets(amount = 1) {
 }
 
 /**
+ * 指定カードIDがトークンカードであるかを正本マスタおよびID規約から判定する。
+ * トークンは単独でのシャイン解放・シャイン設定切り替えの対象外とするために使用する。
+ *
+ * @param {string|null|undefined} cardId - 判定対象のカードID
+ * @returns {boolean} トークンカードであれば true
+ */
+export function isTokenCardId(cardId) {
+  if (typeof cardId !== 'string' || !cardId) return false;
+  const master = CARD_MASTER.find((m) => m.id === cardId);
+  if (master) {
+    return Boolean(master.isToken);
+  }
+  return cardId.startsWith('token_');
+}
+
+/**
  * シャインチケットを1枚消費して、対象カードをシャイン化（解放）する。
  * 解放後は自動的にシャインON状態（shineCardsに追加）に設定し、永続化します。
+ * トークンカードは単独でシャイン化できない仕様のため拒否します。
  *
  * @param {string} cardId - シャイン化するカードID
- * @returns {boolean} 消費・解放に成功した場合はtrue、チケット不足や既に解放済みの場合はfalse
+ * @returns {boolean} 消費・解放に成功した場合はtrue、トークン・チケット不足・既に解放済みの場合はfalse
  */
 export function consumeShineTicket(cardId) {
-  if (!cardId) return false;
+  if (!cardId || isTokenCardId(cardId)) return false;
 
   // 既に解放済みの場合は消費不要
   if (checkIsShineUnlocked(cardId)) {
@@ -1786,12 +1803,13 @@ export function consumeShineTicket(cardId) {
 
 /**
  * シャインカード設定（ON/OFF）を切り替える。
+ * トークンカードは単独でのシャイン設定切り替え対象外のため無視する。
  *
  * @param {string} cardId - 切り替え対象のカードID
  * @param {boolean} [saveToGlobal=true] - LocalStorageにグローバル設定として永続化するかどうか
  */
 export function toggleShineCard(cardId, saveToGlobal = true) {
-  if (!cardId) return;
+  if (!cardId || isTokenCardId(cardId)) return;
   if (!Array.isArray(GameState.shineCards)) {
     GameState.shineCards = [];
   }
@@ -1833,6 +1851,10 @@ export function checkIsShineActive(card, fallbackLookupId = '') {
   }
   const lookupId = String(card.baseId || card.id || fallbackLookupId || '');
   if (!lookupId) return false;
+  // トークンは単独でシャイン化できないため、明示的な card.isShine がない限り shineCards へフォールバックしない
+  if (card.isToken || isTokenCardId(lookupId)) {
+    return false;
+  }
   return Boolean(
     GameState.shineCards && GameState.shineCards.includes(lookupId)
   );
