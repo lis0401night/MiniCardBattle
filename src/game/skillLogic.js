@@ -1967,7 +1967,13 @@ export async function resolveActiveSkillEffect(
           isPremium:
             c.isPremium !== undefined
               ? c.isPremium
-              : GameState.premiumCards.includes(c.baseId || c.id),
+              : o === 'blue' &&
+                (GameState.premiumCards || []).includes(c.baseId || c.id),
+          isShine:
+            c.isShine !== undefined
+              ? c.isShine
+              : o === 'blue' &&
+                (GameState.shineCards || []).includes(c.baseId || c.id),
           imgUrl:
             typeof getCardImgUrl === 'function' && tC.imgUrl === undefined
               ? getCardImgUrl(tC)
@@ -2181,7 +2187,13 @@ export async function resolveActiveSkillEffect(
         isPremium:
           c.isPremium !== undefined
             ? c.isPremium
-            : GameState.premiumCards.includes(c.baseId || c.id),
+            : o === 'blue' &&
+              (GameState.premiumCards || []).includes(c.baseId || c.id),
+        isShine:
+          c.isShine !== undefined
+            ? c.isShine
+            : o === 'blue' &&
+              (GameState.shineCards || []).includes(c.baseId || c.id),
         imgUrl: getCardImgUrl(c), // 本体の画像URLを確定させて焼き付ける
         filter: c.filter,
         power: c.power || 0,
@@ -3146,9 +3158,14 @@ export async function resolveActiveSkillEffect(
               let unionCard = JSON.parse(JSON.stringify(masterData));
               unionCard.uid = `union_${existingCard.uid}_${selectedCard.uid}`;
               unionCard.owner = o;
-              unionCard.isPremium =
+              unionCard.isPremium = Boolean(
                 (existingCard && existingCard.isPremium) ||
-                (selectedCard && selectedCard.isPremium);
+                (selectedCard && selectedCard.isPremium)
+              );
+              unionCard.isShine = Boolean(
+                (existingCard && existingCard.isShine) ||
+                (selectedCard && selectedCard.isShine)
+              );
               unionCard.baseId = unionCard.id;
               unionCard.basePower = unionCard.power;
               unionCard.currentPower = unionCard.power;
@@ -3355,9 +3372,14 @@ export async function resolveActiveSkillEffect(
               let unionCard = JSON.parse(JSON.stringify(masterData));
               unionCard.uid = `union_${existingCard2.uid}_${selectedCard.uid}`;
               unionCard.owner = o;
-              unionCard.isPremium =
+              unionCard.isPremium = Boolean(
                 (existingCard2 && existingCard2.isPremium) ||
-                (selectedCard && selectedCard.isPremium);
+                (selectedCard && selectedCard.isPremium)
+              );
+              unionCard.isShine = Boolean(
+                (existingCard2 && existingCard2.isShine) ||
+                (selectedCard && selectedCard.isShine)
+              );
               unionCard.baseId = unionCard.id;
               unionCard.basePower = unionCard.power;
               unionCard.currentPower = unionCard.power;
@@ -3485,10 +3507,14 @@ export async function resolveActiveSkillEffect(
             ? JSON.parse(JSON.stringify(masterData))
             : { ...selectedCard };
           restoredCard.baseId = selectedCard.baseId || selectedCard.id; // 画像URLのための保全
+          restoredCard.owner = selectedCard.owner || o;
           restoredCard.basePower = restoredCard.power;
           restoredCard.currentPower = restoredCard.power;
           if (selectedCard.isPremium !== undefined) {
             restoredCard.isPremium = selectedCard.isPremium;
+          }
+          if (selectedCard.isShine !== undefined) {
+            restoredCard.isShine = selectedCard.isShine;
           }
 
           hand.push({
@@ -3567,10 +3593,14 @@ export async function resolveActiveSkillEffect(
           ? JSON.parse(JSON.stringify(masterData))
           : { ...selectedCard };
         restoredCard.baseId = selectedCard.baseId || selectedCard.id;
+        restoredCard.owner = selectedCard.owner || o;
         restoredCard.basePower = restoredCard.power;
         restoredCard.currentPower = restoredCard.power;
         if (selectedCard.isPremium !== undefined) {
           restoredCard.isPremium = selectedCard.isPremium;
+        }
+        if (selectedCard.isShine !== undefined) {
+          restoredCard.isShine = selectedCard.isShine;
         }
 
         hand.push({
@@ -3850,7 +3880,13 @@ export async function resolveActiveSkillEffect(
           isPremium:
             c.isPremium !== undefined
               ? c.isPremium
-              : GameState.premiumCards.includes(c.baseId || c.id),
+              : o === 'blue' &&
+                (GameState.premiumCards || []).includes(c.baseId || c.id),
+          isShine:
+            c.isShine !== undefined
+              ? c.isShine
+              : o === 'blue' &&
+                (GameState.shineCards || []).includes(c.baseId || c.id),
           name: '増援',
           power: c.currentPower !== undefined ? c.currentPower : c.power || 0,
           currentPower:

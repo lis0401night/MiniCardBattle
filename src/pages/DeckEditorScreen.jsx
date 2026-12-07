@@ -13,7 +13,10 @@ import { useI18n } from '../i18n/index.js';
 import { formatDeckDisplayName, getCardName } from '../i18n/masterAccessors.js';
 import { loadDeck, saveDeck, setRenderDeckEditHook } from '../services/deck.js';
 import { openCardPreview } from '../services/uiGallery.js';
-import { goBackFromDeckEdit } from '../services/uiMainCore.js';
+import {
+  goBackFromDeckEdit,
+  startSimplePreBattleDialogue,
+} from '../services/uiMainCore.js';
 import { showAlertModal, showConfirmModal } from '../services/uiModals.js';
 import { showPlaymatModal } from '../services/uiPlaymat.js';
 import { GameState } from '../state/gameState.js';
@@ -527,6 +530,9 @@ export default function DeckEditorScreen({ switchScreen }) {
     ) {
       // 新規デッキ作成・マイデッキ編集・トーナメント：前の画面へ戻る
       if (typeof goBackFromDeckEdit === 'function') goBackFromDeckEdit(false);
+    } else if (GameState.gameMode === 'defense_attack') {
+      // 防衛戦（攻撃側）：ステージ選択を挟まず、戦闘前会話（敵味方掛け合い）を経てバトルへ遷移
+      startSimplePreBattleDialogue();
     } else {
       // 通常バトル（ストーリー等）：バトル状態に設定し対戦準備を開始
       GameState.appState = 'battle';

@@ -103,6 +103,7 @@ export function createUnionCard(owner, existingCard, consumedCard, masterData) {
     skills: JSON.parse(JSON.stringify(masterClone.skills || [])),
     unionMaterials: [existingCard, consumedCard],
     isPremium: !!consumedCard.isPremium || !!existingCard.isPremium,
+    isShine: !!consumedCard.isShine || !!existingCard.isShine,
   };
   return unionCard;
 }
@@ -111,6 +112,7 @@ export { applyEquipment };
 
 /**
  * カードをマスターデータから初期状態に復元し、傀儡の返却先所有者を確定する。
+ * 元の所有者のプレミアム・シャイン属性（isPremium / isShine）も確実に保持する。
  * @param {object} card - 復元対象のカード
  * @param {string} fallbackOwner - puppetOriginalOwner/owner が無い場合の所有者
  * @returns {{ card: object, owner: string }} 復元済みカードと返却先所有者
@@ -124,6 +126,7 @@ export function restoreCardForDiscard(card, fallbackOwner) {
     restored.uid = card.uid;
     restored.baseId = card.baseId || card.id;
     if (card.isPremium !== undefined) restored.isPremium = card.isPremium;
+    if (card.isShine !== undefined) restored.isShine = card.isShine;
     restored.basePower = restored.power;
     restored.currentPower = restored.power;
   } else {
@@ -1020,6 +1023,9 @@ export async function triggerSplitSkill(owner, lane, card) {
     baseId: tokenId,
     isToken: true,
     owner,
+    // 親カードのプレミアム・シャイン属性を分裂トークンへ引き継ぐ
+    isPremium: Boolean(card.isPremium),
+    isShine: Boolean(card.isShine),
     imgUrl: `assets/cards/card_${tokenId}.webp`,
     power: val,
     currentPower: val,

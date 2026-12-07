@@ -564,6 +564,8 @@ export function processDestructionTriggers(state, events) {
                   id: `sp_${Math.floor(getSeededRandom() * 1000000000)}_${i}_${getSeededRandom().toString(36).substr(2, 5)}`,
                   baseId: tokenId,
                   owner: side,
+                  isPremium: Boolean(deadCard.isPremium),
+                  isShine: Boolean(deadCard.isShine),
                   imgUrl: `assets/cards/card_${tokenId}.webp`,
                   power: val,
                   currentPower: val,

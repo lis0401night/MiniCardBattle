@@ -1133,6 +1133,12 @@ export function applyLeaderSkillLogic(
           let unionCard = JSON.parse(JSON.stringify(masterData));
           unionCard.uid = `ls_un_sim_${Math.floor(getSeededRandom() * 1000000000)}`;
           unionCard.owner = owner;
+          unionCard.isPremium = Boolean(
+            existingCard.isPremium || selectedCard.isPremium
+          );
+          unionCard.isShine = Boolean(
+            existingCard.isShine || selectedCard.isShine
+          );
           unionCard.baseId = unionCard.id;
           unionCard.basePower = unionCard.power;
           unionCard.currentPower = unionCard.power;
@@ -1687,6 +1693,12 @@ export function applyLeaderSkillLogic(
                   let unionCard = JSON.parse(JSON.stringify(masterData));
                   unionCard.uid = `ls_un_sim_${Math.floor(getSeededRandom() * 1000000000)}`;
                   unionCard.owner = owner;
+                  unionCard.isPremium = Boolean(
+                    existingCard.isPremium || simResCard.isPremium
+                  );
+                  unionCard.isShine = Boolean(
+                    existingCard.isShine || simResCard.isShine
+                  );
                   unionCard.baseId = unionCard.id;
                   unionCard.basePower = unionCard.power;
                   unionCard.currentPower = unionCard.power;
@@ -2029,6 +2041,12 @@ export function applyLeaderSkillLogic(
     restoredCard.uid = `${owner}_ls_dc_${Math.floor(getSeededRandom() * 1000000000)}`;
     restoredCard.baseId = rawDeckCard.baseId || rawDeckCard.id;
     restoredCard.owner = owner;
+    if (rawDeckCard.isPremium !== undefined) {
+      restoredCard.isPremium = rawDeckCard.isPremium;
+    }
+    if (rawDeckCard.isShine !== undefined) {
+      restoredCard.isShine = rawDeckCard.isShine;
+    }
     restoredCard.basePower = restoredCard.power;
     restoredCard.currentPower = restoredCard.power;
     restoredCard.rarity = restoredCard.rarity || 1;
@@ -2081,6 +2099,10 @@ export function applyLeaderSkillLogic(
       const unionCard = JSON.parse(JSON.stringify(unionMaster));
       unionCard.uid = `${owner}_ls_dc_un_${Math.floor(getSeededRandom() * 1000000000)}`;
       unionCard.owner = owner;
+      unionCard.isPremium = Boolean(
+        existingCard.isPremium || restoredCard.isPremium
+      );
+      unionCard.isShine = Boolean(existingCard.isShine || restoredCard.isShine);
       unionCard.baseId = unionCard.id;
       unionCard.basePower = unionCard.power;
       unionCard.currentPower = unionCard.power;
@@ -2172,6 +2194,8 @@ export function applyLeaderSkillLogic(
         : JSON.parse(JSON.stringify(card));
       restored.baseId = lookupId;
       restored.owner = owner;
+      if (card.isPremium !== undefined) restored.isPremium = card.isPremium;
+      if (card.isShine !== undefined) restored.isShine = card.isShine;
       restored.basePower = restored.power;
       restored.currentPower = restored.power;
       restored.uid = `${owner}_sim_dk_${Math.floor(getSeededRandom() * 1000000000)}`;
@@ -2271,6 +2295,12 @@ export function applyLeaderSkillLogic(
         restoredCard.uid = `${owner}_ls_dmc_${Math.floor(getSeededRandom() * 1000000000)}`;
         restoredCard.baseId = rawDeckCard.baseId || rawDeckCard.id;
         restoredCard.owner = owner;
+        if (rawDeckCard.isPremium !== undefined) {
+          restoredCard.isPremium = rawDeckCard.isPremium;
+        }
+        if (rawDeckCard.isShine !== undefined) {
+          restoredCard.isShine = rawDeckCard.isShine;
+        }
         restoredCard.basePower = restoredCard.power;
         restoredCard.currentPower = restoredCard.power;
         restoredCard.rarity = restoredCard.rarity || 1;
@@ -2319,6 +2349,12 @@ export function applyLeaderSkillLogic(
               const unionCard = JSON.parse(JSON.stringify(unionMaster));
               unionCard.uid = `${owner}_ls_dmc_un_${Math.floor(getSeededRandom() * 1000000000)}`;
               unionCard.owner = owner;
+              unionCard.isPremium = Boolean(
+                existingCard.isPremium || restoredCard.isPremium
+              );
+              unionCard.isShine = Boolean(
+                existingCard.isShine || restoredCard.isShine
+              );
               unionCard.baseId = unionCard.id;
               unionCard.basePower = unionCard.power;
               unionCard.currentPower = unionCard.power;

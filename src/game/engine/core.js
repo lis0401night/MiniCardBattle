@@ -440,6 +440,7 @@ export function quietDiscardCard(state, cardToSend, fallBackOwner) {
       restoredCard.owner = cOwner;
       restoredCard.baseId = lookupId;
       if (c.isPremium !== undefined) restoredCard.isPremium = c.isPremium;
+      if (c.isShine !== undefined) restoredCard.isShine = c.isShine;
       restoredCard.basePower = restoredCard.power;
       restoredCard.currentPower = restoredCard.power;
     } else {

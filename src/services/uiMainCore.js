@@ -1509,6 +1509,47 @@ export function initStageSelectScreen() {
   // StageSelectScreen.jsx handles the rendering natively.
 }
 
+/**
+ * 敵・プレイヤー各1行の簡易戦闘前会話（intro）を構築し、フェード遷移付きで会話画面を開始する。
+ * フリー対戦および防衛戦（攻撃側）の戦闘開始前会話で共通使用する。
+ *
+ * @returns {void}
+ */
+export function startSimplePreBattleDialogue() {
+  performFadeTransition(() => {
+    GameState.battleCount = 1;
+    GameState.appState = 'pre_dialogue';
+    applySkinToConfig(GameState.playerConfig, GameState.playerSkins);
+    applySkinToConfig(GameState.enemyConfig, GameState.enemySkins, {
+      allowPlayerStorageFallback: false,
+    });
+    const silenceText = isEnglish() ? '...' : '・・・・';
+    GameState.dialogueQueue = [
+      {
+        speaker: 'enemy',
+        text:
+          getDialogue(
+            GameState.enemyConfig,
+            GameState.playerConfig,
+            'intro',
+            'enemy'
+          ) || silenceText,
+      },
+      {
+        speaker: 'player',
+        text:
+          getDialogue(
+            GameState.playerConfig,
+            GameState.enemyConfig,
+            'intro',
+            'player'
+          ) || silenceText,
+      },
+    ];
+    setupDialogueScreen();
+  });
+}
+
 export function confirmStageSelect(stageId) {
   playSound(SOUNDS.seClick);
   if (stageId === 'random') {
@@ -1575,38 +1616,7 @@ export function confirmStageSelect(stageId) {
       prepareBattle();
     });
   } else {
-    performFadeTransition(() => {
-      GameState.battleCount = 1;
-      GameState.appState = 'pre_dialogue';
-      applySkinToConfig(GameState.playerConfig, GameState.playerSkins);
-      applySkinToConfig(GameState.enemyConfig, GameState.enemySkins, {
-        allowPlayerStorageFallback: false,
-      });
-      const silenceText = isEnglish() ? '...' : '・・・・';
-      GameState.dialogueQueue = [
-        {
-          speaker: 'enemy',
-          text:
-            getDialogue(
-              GameState.enemyConfig,
-              GameState.playerConfig,
-              'intro',
-              'enemy'
-            ) || silenceText,
-        },
-        {
-          speaker: 'player',
-          text:
-            getDialogue(
-              GameState.playerConfig,
-              GameState.enemyConfig,
-              'intro',
-              'player'
-            ) || silenceText,
-        },
-      ];
-      setupDialogueScreen();
-    });
+    startSimplePreBattleDialogue();
   }
 }
 

@@ -1188,6 +1188,8 @@ function applyExtort(aC, oppSide, attackerSide, aLane, events, state) {
           restoredCard.baseId = discarded.baseId || discarded.id;
           if (discarded.isPremium !== undefined)
             restoredCard.isPremium = discarded.isPremium;
+          if (discarded.isShine !== undefined)
+            restoredCard.isShine = discarded.isShine;
           restoredCard.basePower = restoredCard.power;
           restoredCard.currentPower = restoredCard.power;
           oppDiscard.push(restoredCard);

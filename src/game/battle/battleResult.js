@@ -84,7 +84,6 @@ import {
   getQuickRating,
   recordQuickMatchWin,
 } from '../../utils/constants/battlePass.js';
-import { showDefenseBattleList } from '../../services/uiMainCore.js';
 import {
   DEFENSE_POINTS_KEY,
   DEFENSE_SUCCESS_POINTS,
@@ -505,11 +504,11 @@ function resolveDefenseResult() {
     }
 
     cleanupBattleState();
-    showDefenseBattleList();
+    setupDialogueScreen();
     return true;
   } else {
     cleanupBattleState();
-    showDefenseBattleList();
+    setupDialogueScreen();
     return true;
   }
 }

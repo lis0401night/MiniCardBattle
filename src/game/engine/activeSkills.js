@@ -289,6 +289,12 @@ export function applyActiveSkillLogic(
             newInstance.uid = `${owner}_union_${Math.floor(getSeededRandom() * 1000000000)}_${targetLane}`;
             newInstance.baseId = mergedCard.id;
             newInstance.owner = owner;
+            newInstance.isPremium = Boolean(
+              existingCard.isPremium || stolenCard.isPremium
+            );
+            newInstance.isShine = Boolean(
+              existingCard.isShine || stolenCard.isShine
+            );
             newInstance.basePower = mergedCard.power;
             newInstance.currentPower = mergedCard.power;
             newInstance.skillTriggered = true; // 支配による配置のため召喚時スキルは不発
@@ -808,6 +814,8 @@ export function applyActiveSkillLogic(
                 restoredCard.baseId = discarded.baseId || discarded.id;
                 if (discarded.isPremium !== undefined)
                   restoredCard.isPremium = discarded.isPremium;
+                if (discarded.isShine !== undefined)
+                  restoredCard.isShine = discarded.isShine;
                 restoredCard.basePower = restoredCard.power;
                 restoredCard.currentPower = restoredCard.power;
                 eD.push(restoredCard);
@@ -1324,6 +1332,7 @@ export function applyActiveSkillLogic(
             baseId: tIdEngine,
             owner,
             isPremium: c?.isPremium || false,
+            isShine: c?.isShine || false,
             imgUrl: `assets/cards/card_${tIdEngine}.webp`,
             power: summonTargetPower,
             basePower: summonTargetPower,
@@ -1373,6 +1382,7 @@ export function applyActiveSkillLogic(
         uid: `${owner}_awake_${Math.floor(getSeededRandom() * 1000000000)}_${l}`,
         owner,
         isPremium: c.isPremium,
+        isShine: c.isShine,
         power: awakeVal,
         basePower: awakeVal,
         currentPower: awakeVal,
@@ -1449,6 +1459,12 @@ export function applyActiveSkillLogic(
           let unionCard = JSON.parse(JSON.stringify(masterData));
           unionCard.uid = `rs_sim_un_${Math.floor(getSeededRandom() * 1000000000)}`;
           unionCard.owner = owner;
+          unionCard.isPremium = Boolean(
+            existingCard.isPremium || simResCard.isPremium
+          );
+          unionCard.isShine = Boolean(
+            existingCard.isShine || simResCard.isShine
+          );
           unionCard.baseId = unionCard.id;
           unionCard.basePower = unionCard.power;
           unionCard.currentPower = unionCard.power;
@@ -1630,6 +1646,10 @@ export function applyActiveSkillLogic(
             let unionCard = JSON.parse(JSON.stringify(masterData));
             unionCard.uid = `cl_sim_un_${Math.floor(getSeededRandom() * 1000000000)}_${i}`;
             unionCard.owner = owner;
+            unionCard.isPremium = Boolean(
+              existingCard.isPremium || c.isPremium
+            );
+            unionCard.isShine = Boolean(existingCard.isShine || c.isShine);
             unionCard.baseId = unionCard.id;
             unionCard.basePower = unionCard.power;
             unionCard.currentPower = unionCard.power;
@@ -1650,6 +1670,7 @@ export function applyActiveSkillLogic(
               baseId: c.baseId || c.id,
               owner,
               isPremium: c.isPremium,
+              isShine: c.isShine,
               imgUrl: c.imgUrl, // シミュ内では元の情報を保持していればOK (UI表示は後で行われる)
               rarity: c.rarity || 1,
               power: c.power || 1,
@@ -1751,6 +1772,7 @@ export function applyActiveSkillLogic(
           owner,
           imgUrl: c.imgUrl,
           isPremium: c.isPremium,
+          isShine: c.isShine,
         });
       }
       break;
@@ -2001,6 +2023,8 @@ export function applyActiveSkillLogic(
                   baseId: tokenId,
                   isToken: true,
                   owner,
+                  isPremium: Boolean(execCard.isPremium),
+                  isShine: Boolean(execCard.isShine),
                   imgUrl: `assets/cards/card_${tokenId}.webp`,
                   power: splitVal,
                   currentPower: splitVal,

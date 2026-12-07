@@ -109,7 +109,10 @@ export function handleProgressionNextStep() {
     handleBattleDungeonProgression();
     return;
   } else if (GameState.gameMode === 'defense_attack') {
-    if (typeof showDefenseBattleList === 'function') {
+    if (GameState.appState === 'pre_dialogue') {
+      // デッキ一覧・デッキ編成を完了しているため、戦闘前会話終了後は直接バトルを開始する
+      startPreparedBattle();
+    } else if (typeof showDefenseBattleList === 'function') {
       showDefenseBattleList();
     } else {
       switchScreen('screen-mode-select');

@@ -50,6 +50,7 @@ import {
   closePlayerNameModal,
   showDefenseMenu,
   showOnlineLobby,
+  startSimplePreBattleDialogue,
 } from './uiMainCore.js';
 import { showAlertModal, showConfirmModal } from './uiModals.js';
 
@@ -220,6 +221,9 @@ export function generateDeck(owner, config, sessionId) {
         id: id,
         isPremium: enemyDeckData.premiumCards
           ? enemyDeckData.premiumCards.includes(id)
+          : false,
+        isShine: enemyDeckData.shineCards
+          ? enemyDeckData.shineCards.includes(id)
           : false,
       }));
     } else if (
@@ -1603,6 +1607,9 @@ export function finishDeckEdit() {
     GameState.appState = 'online';
     if (window.reloadOnlineLobbyConfig) window.reloadOnlineLobbyConfig();
     showOnlineLobby();
+  } else if (GameState.gameMode === 'defense_attack') {
+    // 防衛戦（攻撃側）：戦闘前会話（敵味方掛け合い）を経てバトルへ遷移
+    startSimplePreBattleDialogue();
   } else {
     GameState.appState = 'battle';
     prepareBattle();

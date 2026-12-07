@@ -1254,6 +1254,14 @@ export async function executeLeaderSkillAction(
         const resurrectedCard = JSON.parse(JSON.stringify(masterData));
         resurrectedCard.uid = `ls_od_un_${Math.floor(getSeededRandom() * 1000000000)}`;
         resurrectedCard.owner = owner;
+        resurrectedCard.isPremium = Boolean(
+          (existingCard && existingCard.isPremium) ||
+          (selectedCard && selectedCard.isPremium)
+        );
+        resurrectedCard.isShine = Boolean(
+          (existingCard && existingCard.isShine) ||
+          (selectedCard && selectedCard.isShine)
+        );
         resurrectedCard.baseId = resurrectedCard.id;
         resurrectedCard.basePower = resurrectedCard.power;
         resurrectedCard.currentPower = resurrectedCard.power;
@@ -1460,6 +1468,14 @@ export async function executeLeaderSkillAction(
         resurrectedCard = JSON.parse(JSON.stringify(masterData));
         resurrectedCard.uid = `ls_un_${Math.floor(getSeededRandom() * 1000000000)}`;
         resurrectedCard.owner = owner;
+        resurrectedCard.isPremium = Boolean(
+          (existingCard && existingCard.isPremium) ||
+          (selectedCard && selectedCard.isPremium)
+        );
+        resurrectedCard.isShine = Boolean(
+          (existingCard && existingCard.isShine) ||
+          (selectedCard && selectedCard.isShine)
+        );
         resurrectedCard.baseId = resurrectedCard.id;
         resurrectedCard.basePower = resurrectedCard.power;
         resurrectedCard.currentPower = resurrectedCard.power;

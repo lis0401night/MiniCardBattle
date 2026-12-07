@@ -1108,6 +1108,10 @@ export async function playEvents(events) {
                   restoredEq.uid = eqCard.uid;
                   restoredEq.owner = eqOwner;
                   restoredEq.baseId = eqCard.baseId || eqCard.id;
+                  if (eqCard.isPremium !== undefined)
+                    restoredEq.isPremium = eqCard.isPremium;
+                  if (eqCard.isShine !== undefined)
+                    restoredEq.isShine = eqCard.isShine;
                   restoredEq.basePower = restoredEq.power;
                   restoredEq.currentPower = restoredEq.power;
                 } else {
@@ -1141,6 +1145,10 @@ export async function playEvents(events) {
                   restoredMat.uid = matCard.uid;
                   restoredMat.owner = matOwner;
                   restoredMat.baseId = matCard.baseId || matCard.id;
+                  if (matCard.isPremium !== undefined)
+                    restoredMat.isPremium = matCard.isPremium;
+                  if (matCard.isShine !== undefined)
+                    restoredMat.isShine = matCard.isShine;
                   restoredMat.basePower = restoredMat.power;
                   restoredMat.currentPower = restoredMat.power;
                 } else {
@@ -1175,6 +1183,8 @@ export async function playEvents(events) {
                 restoredCard.baseId = rvTarget.baseId || rvTarget.id;
                 if (rvTarget.isPremium !== undefined)
                   restoredCard.isPremium = rvTarget.isPremium;
+                if (rvTarget.isShine !== undefined)
+                  restoredCard.isShine = rvTarget.isShine;
                 restoredCard.basePower = restoredCard.power;
                 restoredCard.currentPower = restoredCard.power;
               } else {
@@ -1206,6 +1216,8 @@ export async function playEvents(events) {
                 restoredCard.baseId = deadCard.baseId || deadCard.id;
                 if (deadCard.isPremium !== undefined)
                   restoredCard.isPremium = deadCard.isPremium;
+                if (deadCard.isShine !== undefined)
+                  restoredCard.isShine = deadCard.isShine;
                 restoredCard.basePower = restoredCard.power;
                 restoredCard.currentPower = restoredCard.power;
               } else {
