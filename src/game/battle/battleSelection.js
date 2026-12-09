@@ -1689,6 +1689,391 @@ export async function waitPlayerHandSelection(
   });
 }
 
+/** 単一墓地・山札選択のオンライン同期で UID 未設定カードを位置付き識別するトークン接頭辞 */
+const SINGLE_DISCARD_TOKEN_PREFIX = '__card__:';
+
+/** 両墓地選択（再帰等）のオンライン同期で UID 未設定カードを出所・位置付き識別するトークン接頭辞 */
+const DUAL_DISCARD_TOKEN_PREFIX = '__dual__:';
+
+/**
+ * URL エンコードされたカードIDトークンを安全にデコードする。
+ * 不正なエスケープ文字列を受信した場合でも例外を投げず生文字列を返す。
+ *
+ * @param {string} raw - デコード対象文字列
+ * @returns {string} デコード結果文字列
+ */
+function safeDecodeSelectionTokenPart(raw) {
+  try {
+    return decodeURIComponent(raw);
+  } catch {
+    return raw;
+  }
+}
+
+/**
+ * オンライン受信ペイロード（文字列・配列・オブジェクト）を1選択ごとのトークン配列へ正規化する。
+ *
+ * @param {string|Array<*>|object|null|undefined} choicePayload - リモートから受信した選択データ
+ * @returns {Array<string|object>} 正規化されたトークン配列
+ */
+function normalizeRemoteChoiceTokens(choicePayload) {
+  if (Array.isArray(choicePayload)) {
+    return choicePayload.filter(
+      (item) => item !== null && item !== undefined && item !== ''
+    );
+  }
+  if (typeof choicePayload === 'string' && choicePayload) {
+    return choicePayload.split(',').filter((part) => part.length > 0);
+  }
+  if (choicePayload && typeof choicePayload === 'object') {
+    return [choicePayload];
+  }
+  return [];
+}
+
+/**
+ * 指定カード配列内から、まだ消費されていない対象カードのインデックスを特定する。
+ * 明示位置（preferredIndex）→ 参照一致 → UID一致 → ID+個体属性一致 → ID一致の順で検索する。
+ *
+ * @param {Array<object>} pool - 検索対象のカード配列
+ * @param {object} targetCard - 対象カード
+ * @param {Set<number>} usedIndices - 既にエンコード消費済みのインデックス集合
+ * @param {number|null} [preferredIndex=null] - モーダル等から引き継いだ元インデックス
+ * @returns {number} 見つかった未使用インデックス（見つからない場合は -1）
+ */
+function findUnusedPoolIndex(
+  pool,
+  targetCard,
+  usedIndices,
+  preferredIndex = null
+) {
+  if (!Array.isArray(pool) || !targetCard) return -1;
+  const targetId = targetCard.id ?? targetCard.baseId;
+
+  if (
+    Number.isInteger(preferredIndex) &&
+    preferredIndex >= 0 &&
+    preferredIndex < pool.length &&
+    !usedIndices.has(preferredIndex) &&
+    pool[preferredIndex]
+  ) {
+    const candidate = pool[preferredIndex];
+    const candId = candidate.id ?? candidate.baseId;
+    if (
+      targetId === undefined ||
+      candId === targetId ||
+      candidate.baseId === targetId
+    ) {
+      return preferredIndex;
+    }
+  }
+
+  for (let i = 0; i < pool.length; i++) {
+    if (!usedIndices.has(i) && pool[i] === targetCard) return i;
+  }
+  if (targetCard.uid) {
+    for (let i = 0; i < pool.length; i++) {
+      if (!usedIndices.has(i) && pool[i]?.uid === targetCard.uid) return i;
+    }
+  }
+  const hasStyleFlags =
+    targetCard.isPremium !== undefined || targetCard.isShine !== undefined;
+  if (hasStyleFlags && targetId !== undefined) {
+    for (let i = 0; i < pool.length; i++) {
+      const c = pool[i];
+      if (
+        !usedIndices.has(i) &&
+        c &&
+        (c.id === targetId || (c.baseId || c.id) === targetId) &&
+        Boolean(c.isPremium) === Boolean(targetCard.isPremium) &&
+        Boolean(c.isShine) === Boolean(targetCard.isShine)
+      ) {
+        return i;
+      }
+    }
+  }
+  if (targetId !== undefined) {
+    for (let i = 0; i < pool.length; i++) {
+      const c = pool[i];
+      if (
+        !usedIndices.has(i) &&
+        c &&
+        (c.id === targetId || (c.baseId || c.id) === targetId)
+      ) {
+        return i;
+      }
+    }
+  }
+  return -1;
+}
+
+/**
+ * 単一墓地・山札選択で選んだカード群をオンライン同期用トークン配列へエンコードする。
+ * 一意な `uid` を持つカードは既存形式互換のためそのまま `uid` を返し、
+ * `uid` 未設定カードは配列内位置とIDを含む個体トークン（`__card__:<idx>:<id>`）を生成する。
+ *
+ * @param {Array<object>} selectedCards - 選択されたカード配列
+ * @param {Array<object>} validCards - 選択元の候補カード配列
+ * @returns {Array<string>} 送信トークン配列
+ */
+export function encodeSingleDiscardSelectionTokens(selectedCards, validCards) {
+  if (!Array.isArray(selectedCards) || selectedCards.length === 0) return [];
+  const safePool = Array.isArray(validCards) ? validCards : [];
+  const usedIndices = new Set();
+
+  return selectedCards.filter(Boolean).map((card) => {
+    if (card.uid) return String(card.uid);
+    const idx = findUnusedPoolIndex(safePool, card, usedIndices);
+    if (idx !== -1) usedIndices.add(idx);
+    const rawId = card.id ?? card.baseId ?? '';
+    return `${SINGLE_DISCARD_TOKEN_PREFIX}${idx}:${encodeURIComponent(String(rawId))}`;
+  });
+}
+
+/**
+ * 単一墓地・山札選択の受信データから、1選択トークンにつき未使用の1個体だけを復元する。
+ * これにより `uid` 未設定の同名カードが複数ある場合でも、未選択カードが巻き込まれるのを防ぐ。
+ *
+ * @param {string|Array<*>|object|null|undefined} choicePayload - 受信した選択データ
+ * @param {Array<object>} validCards - 受信側の候補カード配列
+ * @param {number} maxChoices - 最大選択数
+ * @returns {Array<object>} 復元されたカード配列（最大 maxChoices 件）
+ */
+export function decodeSingleDiscardSelectionEntries(
+  choicePayload,
+  validCards,
+  maxChoices
+) {
+  const safePool = Array.isArray(validCards) ? validCards : [];
+  const tokens = normalizeRemoteChoiceTokens(choicePayload);
+  const resolved = [];
+  const usedIndices = new Set();
+
+  for (const token of tokens) {
+    if (resolved.length >= maxChoices) break;
+    let matchedIdx = -1;
+
+    if (
+      typeof token === 'string' &&
+      token.startsWith(SINGLE_DISCARD_TOKEN_PREFIX)
+    ) {
+      const body = token.slice(SINGLE_DISCARD_TOKEN_PREFIX.length);
+      const sepIdx = body.indexOf(':');
+      const idxStr = sepIdx === -1 ? body : body.slice(0, sepIdx);
+      const encodedId = sepIdx === -1 ? '' : body.slice(sepIdx + 1);
+      const targetIdx = /^\d+$/.test(idxStr) ? Number(idxStr) : -1;
+      const decodedId = safeDecodeSelectionTokenPart(encodedId);
+
+      if (
+        targetIdx >= 0 &&
+        targetIdx < safePool.length &&
+        !usedIndices.has(targetIdx) &&
+        safePool[targetIdx] &&
+        (!decodedId ||
+          safePool[targetIdx].id === decodedId ||
+          safePool[targetIdx].baseId === decodedId)
+      ) {
+        matchedIdx = targetIdx;
+      } else if (decodedId) {
+        matchedIdx = safePool.findIndex(
+          (c, i) =>
+            !usedIndices.has(i) &&
+            c &&
+            (c.id === decodedId || c.baseId === decodedId)
+        );
+      }
+    } else {
+      const targetId =
+        token && typeof token === 'object' ? token.uid || token.id : token;
+      if (targetId !== undefined && targetId !== null && targetId !== '') {
+        // 一意 UID 一致を最優先し、見つからない場合のみ未使用の ID 一致から1個体だけ消費する
+        matchedIdx = safePool.findIndex(
+          (c, i) => !usedIndices.has(i) && c && c.uid === targetId
+        );
+        if (matchedIdx === -1) {
+          matchedIdx = safePool.findIndex(
+            (c, i) => !usedIndices.has(i) && c && c.id === targetId
+          );
+        }
+      }
+    }
+
+    if (matchedIdx !== -1) {
+      usedIndices.add(matchedIdx);
+      resolved.push(safePool[matchedIdx]);
+    }
+  }
+
+  return resolved;
+}
+
+/**
+ * 両墓地選択（再帰等）で選んだカード群をオンライン同期用トークン配列へエンコードする。
+ * 一意な `uid` を持つカードは既存形式との後方互換を保つためそのまま `uid` を出力し、
+ * `uid` 未設定カードは送信者視点の出所墓地（`self` / `opp`）・配列内位置・IDを含む
+ * 個体トークン（`__dual__:<self|opp>:<idx>:<id>`）を出力する。
+ *
+ * @param {Array<object>} selectedCards - 選択されたカード配列（`fromTab` / `fromIndex` 保持推奨）
+ * @param {Array<object>} blueCards - 現在の端末における青陣営（`blue`）の墓地カード配列
+ * @param {Array<object>} redCards - 現在の端末における赤陣営（`red`）の墓地カード配列
+ * @param {'blue'|'red'} [senderOwner='blue'] - 選択主体陣営（通常送信は `'blue'`、受信側フェイルセーフ代理生成は `'red'`）
+ * @returns {Array<string>} 送信トークン配列
+ */
+export function encodeDualDiscardSelectionTokens(
+  selectedCards,
+  blueCards,
+  redCards,
+  senderOwner = 'blue'
+) {
+  if (!Array.isArray(selectedCards) || selectedCards.length === 0) return [];
+  const safeBlue = Array.isArray(blueCards) ? blueCards : [];
+  const safeRed = Array.isArray(redCards) ? redCards : [];
+  const usedByTab = { blue: new Set(), red: new Set() };
+
+  return selectedCards.filter(Boolean).map((card) => {
+    if (card.uid) return String(card.uid);
+
+    let tab =
+      card.fromTab === 'blue' || card.fromTab === 'red' ? card.fromTab : null;
+    let idx = -1;
+
+    if (tab) {
+      const pool = tab === 'blue' ? safeBlue : safeRed;
+      idx = findUnusedPoolIndex(
+        pool,
+        card,
+        usedByTab[tab],
+        Number.isInteger(card.fromIndex) ? card.fromIndex : null
+      );
+    } else {
+      idx = findUnusedPoolIndex(safeBlue, card, usedByTab.blue);
+      if (idx !== -1) {
+        tab = 'blue';
+      } else {
+        idx = findUnusedPoolIndex(safeRed, card, usedByTab.red);
+        tab = idx !== -1 ? 'red' : 'blue';
+      }
+    }
+
+    if (idx !== -1) usedByTab[tab].add(idx);
+
+    // 送信者視点で「送信者自身の墓地」を self、「送信者から見た相手の墓地」を opp として正規化する
+    const sideKey = tab === senderOwner ? 'self' : 'opp';
+    const rawId = card.id ?? card.baseId ?? '';
+    return `${DUAL_DISCARD_TOKEN_PREFIX}${sideKey}:${idx}:${encodeURIComponent(String(rawId))}`;
+  });
+}
+
+/**
+ * 両墓地選択（再帰等）の受信データから、1選択トークンにつき未使用の1個体だけを復元する。
+ * `__dual__:<self|opp>:<idx>:<id>` 形式では送信者視点を反転（`self` → 受信側 `red`、`opp` → 受信側 `blue`）して
+ * 正しい墓地の該当個体のみを復元し、旧形式の UID / ID 受信時も1選択1個体に制限して未選択カードの巻き込みを防ぐ。
+ *
+ * @param {string|Array<*>|object|null|undefined} choicePayload - 受信した選択データ
+ * @param {Array<{card: object, tab: 'blue'|'red', index: number}>} taggedAllCards - 受信側の両墓地エントリ配列
+ * @param {number} maxChoices - 最大選択数
+ * @returns {Array<{card: object, tab: 'blue'|'red', index: number}>} 復元された墓地エントリ配列
+ */
+export function decodeDualDiscardSelectionEntries(
+  choicePayload,
+  taggedAllCards,
+  maxChoices
+) {
+  const safeEntries = Array.isArray(taggedAllCards) ? taggedAllCards : [];
+  const tokens = normalizeRemoteChoiceTokens(choicePayload);
+  const resolved = [];
+  const usedEntries = new Set();
+  const usedUids = new Set();
+
+  /**
+   * 対象エントリが未消費かつ（UID ありの場合）UID 重複していないかを判定する。
+   * @param {{card: object, tab: 'blue'|'red', index: number}} entry - 検証対象エントリ
+   * @returns {boolean} 選択可能なら true
+   */
+  const isAvailable = (entry) => {
+    if (!entry || usedEntries.has(entry)) return false;
+    if (entry.card?.uid && usedUids.has(entry.card.uid)) return false;
+    return true;
+  };
+
+  for (const token of tokens) {
+    if (resolved.length >= maxChoices) break;
+    let matchedEntry = null;
+
+    if (
+      typeof token === 'string' &&
+      token.startsWith(DUAL_DISCARD_TOKEN_PREFIX)
+    ) {
+      const body = token.slice(DUAL_DISCARD_TOKEN_PREFIX.length);
+      const firstSep = body.indexOf(':');
+      const secondSep = firstSep === -1 ? -1 : body.indexOf(':', firstSep + 1);
+      const sideKey = firstSep === -1 ? '' : body.slice(0, firstSep);
+      const idxStr =
+        firstSep === -1
+          ? ''
+          : secondSep === -1
+            ? body.slice(firstSep + 1)
+            : body.slice(firstSep + 1, secondSep);
+      const encodedId = secondSep === -1 ? '' : body.slice(secondSep + 1);
+
+      // 受信側は相手（red）の選択を再現しているため、送信者の self は受信側 red、opp は受信側 blue に対応する
+      const targetTab =
+        sideKey === 'self' ? 'red' : sideKey === 'opp' ? 'blue' : null;
+      const targetIdx = /^\d+$/.test(idxStr) ? Number(idxStr) : -1;
+      const decodedId = safeDecodeSelectionTokenPart(encodedId);
+
+      if (targetTab) {
+        // 1. 出所墓地・インデックス・ID の完全一致
+        if (targetIdx >= 0) {
+          matchedEntry =
+            safeEntries.find(
+              (entry) =>
+                isAvailable(entry) &&
+                entry.tab === targetTab &&
+                entry.index === targetIdx &&
+                (!decodedId ||
+                  entry.card?.id === decodedId ||
+                  entry.card?.baseId === decodedId)
+            ) || null;
+        }
+        // 2. インデックスずれ時のフォールバック：対象墓地内の同 ID 未使用エントリから1個体のみ
+        if (!matchedEntry && decodedId) {
+          matchedEntry =
+            safeEntries.find(
+              (entry) =>
+                isAvailable(entry) &&
+                entry.tab === targetTab &&
+                (entry.card?.id === decodedId ||
+                  entry.card?.baseId === decodedId)
+            ) || null;
+        }
+      }
+    } else {
+      const targetId =
+        token && typeof token === 'object' ? token.uid || token.id : token;
+      if (targetId !== undefined && targetId !== null && targetId !== '') {
+        // 一意 UID 一致を最優先し、見つからない場合のみ未使用の ID 一致から1個体だけ消費する
+        matchedEntry =
+          safeEntries.find(
+            (entry) => isAvailable(entry) && entry.card?.uid === targetId
+          ) ||
+          safeEntries.find(
+            (entry) => isAvailable(entry) && entry.card?.id === targetId
+          ) ||
+          null;
+      }
+    }
+
+    if (matchedEntry) {
+      usedEntries.add(matchedEntry);
+      if (matchedEntry.card?.uid) usedUids.add(matchedEntry.card.uid);
+      resolved.push(matchedEntry);
+    }
+  }
+
+  return resolved;
+}
+
 /**
  * 墓地から選択する共有ユーティリティ（復活、回収等）
  * @param {Array} validCards - 選択対象のカードリスト
@@ -1722,12 +2107,18 @@ export async function waitPlayerDiscardSelection(
         if (canCancel) {
           resolveRemoteChoiceWait(maxChoices > 1 ? [] : null);
         } else {
-          resolveRemoteChoiceWait(
+          const fallbackCards =
             validCards.length > 0
               ? maxChoices > 1
-                ? validCards.slice(0, maxChoices).map((c) => c.uid || c.id)
-                : validCards[0].uid || validCards[0].id
-              : null
+                ? validCards.slice(0, maxChoices)
+                : [validCards[0]]
+              : [];
+          const fallbackTokens = encodeSingleDiscardSelectionTokens(
+            fallbackCards,
+            validCards
+          );
+          resolveRemoteChoiceWait(
+            maxChoices > 1 ? fallbackTokens : fallbackTokens[0] || null
           );
         }
       },
@@ -1750,27 +2141,12 @@ export async function waitPlayerDiscardSelection(
       return maxChoices > 1 ? [] : null;
     }
 
-    let selected = [];
-    if (Array.isArray(choiceStr)) {
-      selected = validCards.filter(
-        (c) =>
-          choiceStr.includes(c.uid) ||
-          choiceStr.includes(c.id) ||
-          choiceStr.some(
-            (item) => item && (item.uid === c.uid || item.id === c.id)
-          )
-      );
-    } else if (choiceStr && typeof choiceStr === 'object') {
-      const targetId = choiceStr.uid || choiceStr.id;
-      selected = validCards.filter(
-        (c) => c.uid === targetId || c.id === targetId
-      );
-    } else if (typeof choiceStr === 'string' && choiceStr) {
-      const uids = choiceStr.split(',');
-      selected = validCards.filter(
-        (c) => uids.includes(c.uid) || uids.includes(c.id)
-      );
-    }
+    // 1選択トークンにつき未使用の1個体のみを復元し、UIDなし同名カードの誤増殖を防ぐ
+    const selected = decodeSingleDiscardSelectionEntries(
+      choiceStr,
+      validCards,
+      maxChoices
+    );
 
     if (maxChoices > 1) {
       // 補正は送信側で確定済み。受信側で独自補正すると盤面が分岐するため行わない
@@ -1779,7 +2155,7 @@ export async function waitPlayerDiscardSelection(
           '[online] 空の手札選択を受信しました。送信側の確定値をそのまま適用します。'
         );
       }
-      return selected.slice(0, maxChoices);
+      return selected;
     } else {
       const matchingCard = selected[0] || null;
       if (!matchingCard && !canCancel && validCards.length > 0) {
@@ -1906,10 +2282,12 @@ export async function waitPlayerDiscardSelection(
           : selectedCards;
 
       // 【オンライン同期】選択結果を順番・種類付きで相手端末へ送信（オフライン時は何もしない）
+      const multiTokens = encodeSingleDiscardSelectionTokens(
+        effectiveCards || [],
+        validCards
+      );
       const multiChoiceStr =
-        effectiveCards && effectiveCards.length > 0
-          ? effectiveCards.map((c) => c.uid || c.id).join(',')
-          : null;
+        multiTokens.length > 0 ? multiTokens.join(',') : null;
       await submitLocalChoice(CHOICE_KIND.DISCARD, multiChoiceStr);
       return effectiveCards || [];
     } else {
@@ -1955,9 +2333,10 @@ export async function waitPlayerDiscardSelection(
         !canCancel && !card && validCards.length > 0 ? validCards[0] : card;
 
       // 【オンライン同期】選択結果を順番・種類付きで相手端末へ送信（オフライン時は何もしない）
-      const singleChoiceStr = effectiveCard
-        ? effectiveCard.uid || effectiveCard.id
-        : null;
+      const singleTokens = effectiveCard
+        ? encodeSingleDiscardSelectionTokens([effectiveCard], validCards)
+        : [];
+      const singleChoiceStr = singleTokens[0] || null;
       await submitLocalChoice(CHOICE_KIND.DISCARD, singleChoiceStr);
       return effectiveCard;
     }
@@ -1986,18 +2365,22 @@ export async function waitPlayerDualDiscardSelection(
     return [];
   }
 
-  // どちらの墓地由来か（fromTab）を全経路（ローカル・AI・オンライン受信・補完）で一貫付与するための配列
+  // どちらの墓地由来か（fromTab）と墓地内位置（fromIndex）を全経路（ローカル・AI・オンライン受信・補完）で一貫付与するための配列
   const taggedAllCards = [
-    ...safeBlueCards.map((card) => ({ card, tab: 'blue' })),
-    ...safeRedCards.map((card) => ({ card, tab: 'red' })),
+    ...safeBlueCards.map((card, index) => ({ card, tab: 'blue', index })),
+    ...safeRedCards.map((card, index) => ({ card, tab: 'red', index })),
   ];
   /**
-   * タグ付き墓地エントリ配列を、fromTab 属性付きのカードオブジェクト配列へ変換する。
-   * @param {Array<{card: object, tab: 'blue' | 'red'}>} entries - タグ付き墓地エントリ配列
-   * @returns {Array<object>} fromTab 付与済みカード配列
+   * タグ付き墓地エントリ配列を、fromTab / fromIndex 属性付きのカードオブジェクト配列へ変換する。
+   * @param {Array<{card: object, tab: 'blue' | 'red', index: number}>} entries - タグ付き墓地エントリ配列
+   * @returns {Array<object>} fromTab / fromIndex 付与済みカード配列
    */
   const toTaggedResult = (entries) =>
-    entries.map(({ card, tab }) => ({ ...card, fromTab: tab }));
+    entries.map(({ card, tab, index }) => ({
+      ...card,
+      fromTab: tab,
+      fromIndex: index,
+    }));
 
   // Check for Remote Choice Wait
   if (checkIsOnlineMode(GameState.gameMode) && owner === 'red') {
@@ -2006,12 +2389,17 @@ export async function waitPlayerDualDiscardSelection(
       owner: 'red',
       onFailsafeTimeout: () => {
         // フェイルセーフタイムアウト時：キャンセル不可なら両墓地の先頭から決定論的に補完
-        resolveRemoteChoiceWait(
+        const fallbackCards =
           !canCancel && taggedAllCards.length > 0
-            ? taggedAllCards
-                .slice(0, maxChoices)
-                .map(({ card }) => card.uid || card.id)
-            : []
+            ? toTaggedResult(taggedAllCards.slice(0, maxChoices))
+            : [];
+        resolveRemoteChoiceWait(
+          encodeDualDiscardSelectionTokens(
+            fallbackCards,
+            safeBlueCards,
+            safeRedCards,
+            'red'
+          )
         );
       },
     });
@@ -2028,44 +2416,12 @@ export async function waitPlayerDualDiscardSelection(
       return [];
     }
 
-    let selectedEntries = [];
-
-    if (Array.isArray(choiceStr)) {
-      selectedEntries = taggedAllCards.filter(
-        ({ card: c }) =>
-          choiceStr.includes(c.uid) ||
-          choiceStr.includes(c.id) ||
-          choiceStr.some(
-            (item) => item && (item.uid === c.uid || item.id === c.id)
-          )
-      );
-    } else if (choiceStr && typeof choiceStr === 'object') {
-      const targetId = choiceStr.uid || choiceStr.id;
-      selectedEntries = taggedAllCards.filter(
-        ({ card: c }) => c.uid === targetId || c.id === targetId
-      );
-    } else if (typeof choiceStr === 'string' && choiceStr) {
-      const uids = choiceStr.split(',');
-      selectedEntries = taggedAllCards.filter(
-        ({ card: c }) => uids.includes(c.uid) || uids.includes(c.id)
-      );
-    }
-
-    // 重複除去（uid 未設定カード同士が undefined で潰れないよう参照ベースも併用）
-    const uniqueSelectedEntries = [];
-    const seenUids = new Set();
-    const seenCards = new Set();
-    selectedEntries.forEach((entry) => {
-      const { card: c } = entry;
-      if (c.uid) {
-        if (seenUids.has(c.uid)) return;
-        seenUids.add(c.uid);
-      } else {
-        if (seenCards.has(c)) return;
-        seenCards.add(c);
-      }
-      uniqueSelectedEntries.push(entry);
-    });
+    // 1選択トークンにつき未使用の1個体のみを復元し、UIDなし同名カードの誤増殖と墓地取り違えを防ぐ
+    const uniqueSelectedEntries = decodeDualDiscardSelectionEntries(
+      choiceStr,
+      taggedAllCards,
+      maxChoices
+    );
 
     // 補正は送信側で確定済み。受信側で独自補正すると盤面が分岐するため行わない
     if (
@@ -2078,7 +2434,7 @@ export async function waitPlayerDualDiscardSelection(
       );
     }
 
-    return toTaggedResult(uniqueSelectedEntries.slice(0, maxChoices));
+    return toTaggedResult(uniqueSelectedEntries);
   }
 
   // AIの場合
@@ -2089,10 +2445,10 @@ export async function waitPlayerDualDiscardSelection(
   ) {
     // 回帰など: デッキ切れを防ぐため、相手の墓地からは選ばず自分の墓地（redCards）からのみランダムに選ぶ
     // 【重要】シード付き乱数を使い、同一シードでの再現性を保証する
-    const ownCards = shuffleArray([...safeRedCards]);
-    return ownCards
-      .slice(0, maxChoices)
-      .map((card) => ({ ...card, fromTab: 'red' }));
+    const ownEntries = shuffleArray(
+      safeRedCards.map((card, index) => ({ card, tab: 'red', index }))
+    );
+    return toTaggedResult(ownEntries.slice(0, maxChoices));
   }
 
   // プレイヤーの場合
@@ -2152,10 +2508,13 @@ export async function waitPlayerDualDiscardSelection(
         : selectedCards;
 
     // 【オンライン同期】選択結果を順番・種類付きで相手端末へ送信（オフライン時は何もしない）
-    const choiceStr =
-      effectiveCards && effectiveCards.length > 0
-        ? effectiveCards.map((c) => c.uid || c.id).join(',')
-        : null;
+    const dualTokens = encodeDualDiscardSelectionTokens(
+      effectiveCards || [],
+      safeBlueCards,
+      safeRedCards,
+      'blue'
+    );
+    const choiceStr = dualTokens.length > 0 ? dualTokens.join(',') : null;
     await submitLocalChoice(CHOICE_KIND.DUAL_DISCARD, choiceStr);
     return effectiveCards || [];
   } else {

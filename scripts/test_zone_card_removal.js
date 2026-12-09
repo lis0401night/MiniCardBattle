@@ -46,8 +46,12 @@ globalThis.Audio = class {
 const { findCardIndexInZone } = await import('../src/utils/gameUtils.js');
 const { GameState } = await import('../src/state/gameState.js');
 const { resolveActiveSkillEffect } = await import('../src/game/skillLogic.js');
-const { waitPlayerDualDiscardSelection } =
-  await import('../src/game/battle/battleSelection.js');
+const {
+  encodeDualDiscardSelectionTokens,
+  encodeSingleDiscardSelectionTokens,
+  waitPlayerDiscardSelection,
+  waitPlayerDualDiscardSelection,
+} = await import('../src/game/battle/battleSelection.js');
 const { resolveRemoteChoiceWait } =
   await import('../src/game/battle/onlineChoiceSync.js');
 const { applyActiveSkillLogic } =
@@ -516,9 +520,248 @@ console.log('\n--- 5. エンジン側（activeSkills / leaderSkills）検証 ---
 }
 
 // ---------------------------------------------------------------------------
-// 6. ソースコード静的整合性検証
+// 6. オンライン同期：UIDなし同名カードの個体単位往復テスト
 // ---------------------------------------------------------------------------
-console.log('\n--- 6. ソースコード静的整合性検証 ---');
+console.log(
+  '\n--- 6. オンライン同期：UIDなし同名カードの個体単位往復テスト ---'
+);
+{
+  // 6-A. 両墓地に UID なし・同一 ID ('golem') があり、maxChoices=2 で送信側が自墓地側だけを選んだ往復同期
+  const senderBlueGolem = makeCard('golem', {
+    uid: undefined,
+    id: 'golem',
+    owner: 'blue',
+    isShine: false,
+  });
+  const senderRedGolem = makeCard('golem', {
+    uid: undefined,
+    id: 'golem',
+    owner: 'red',
+    isShine: true,
+  });
+  const sentTokensSelfOnly = encodeDualDiscardSelectionTokens(
+    [{ ...senderBlueGolem, fromTab: 'blue', fromIndex: 0 }],
+    [senderBlueGolem],
+    [senderRedGolem],
+    'blue'
+  );
+  assert(
+    sentTokensSelfOnly.length === 1 &&
+      sentTokensSelfOnly[0] === '__dual__:self:0:golem',
+    'UIDなしカードで自墓地側を選んだ際、出所・位置付きトークン __dual__:self:0:golem を生成すること'
+  );
+
+  // 受信側（相手視点：送信者の自墓地＝受信者の enemyDiscard、送信者の相手墓地＝受信者の playerDiscard）
+  resetGameState();
+  GameState.gameMode = 'online';
+  const recvBlueGolem = makeCard('golem', {
+    uid: undefined,
+    id: 'golem',
+    owner: 'blue',
+    isShine: true,
+  });
+  const recvRedGolem = makeCard('golem', {
+    uid: undefined,
+    id: 'golem',
+    owner: 'red',
+    isShine: false,
+  });
+  GameState.playerDiscard = [recvBlueGolem];
+  GameState.enemyDiscard = [recvRedGolem];
+
+  const selfOnlyPromise = resolveActiveSkillEffect(
+    'red',
+    0,
+    makeCard('recurser', { owner: 'red' }),
+    'recurse',
+    2,
+    null,
+    null,
+    { id: 'recurse', value: 2 }
+  );
+  await new Promise((r) => setTimeout(r, 20));
+  resolveRemoteChoiceWait(sentTokensSelfOnly.join(','));
+  await selfOnlyPromise;
+
+  assert(
+    GameState.enemyDiscard.length === 0 &&
+      GameState.enemyDeck.length === 1 &&
+      GameState.playerDiscard.length === 1 &&
+      GameState.playerDeck.length === 0,
+    '両墓地に UID なし golem があり送信側が自墓地側1枚だけを選んだ場合、受信側でも赤墓地1枚のみが赤山札へ戻り青墓地は未変更であること'
+  );
+
+  // 6-B. 送信側が相手墓地（red）側1枚だけを選んだ場合の往復同期
+  const sentTokensOppOnly = encodeDualDiscardSelectionTokens(
+    [{ ...senderRedGolem, fromTab: 'red', fromIndex: 0 }],
+    [senderBlueGolem],
+    [senderRedGolem],
+    'blue'
+  );
+  assert(
+    sentTokensOppOnly.length === 1 &&
+      sentTokensOppOnly[0] === '__dual__:opp:0:golem',
+    'UIDなしカードで相手墓地側を選んだ際、出所・位置付きトークン __dual__:opp:0:golem を生成すること'
+  );
+
+  resetGameState();
+  GameState.gameMode = 'online';
+  GameState.playerDiscard = [
+    makeCard('golem', { uid: undefined, id: 'golem', owner: 'blue' }),
+  ];
+  GameState.enemyDiscard = [
+    makeCard('golem', { uid: undefined, id: 'golem', owner: 'red' }),
+  ];
+
+  const oppOnlyPromise = resolveActiveSkillEffect(
+    'red',
+    0,
+    makeCard('recurser', { owner: 'red' }),
+    'recurse',
+    2,
+    null,
+    null,
+    { id: 'recurse', value: 2 }
+  );
+  await new Promise((r) => setTimeout(r, 20));
+  resolveRemoteChoiceWait(sentTokensOppOnly.join(','));
+  await oppOnlyPromise;
+
+  assert(
+    GameState.playerDiscard.length === 0 &&
+      GameState.playerDeck.length === 1 &&
+      GameState.enemyDiscard.length === 1 &&
+      GameState.enemyDeck.length === 0,
+    '両墓地に UID なし golem があり送信側が相手墓地側1枚だけを選んだ場合、受信側でも青墓地1枚のみが青山札へ戻り赤墓地は未変更であること'
+  );
+
+  // 6-C. 同一墓地に UID なし同名2個体（通常[0]・シャイン[1]）があり2枚目だけを選んだ往復同期
+  const sameGraveNormal = makeCard('golem', {
+    uid: undefined,
+    id: 'golem',
+    owner: 'blue',
+    isShine: false,
+  });
+  const sameGraveShine = makeCard('golem', {
+    uid: undefined,
+    id: 'golem',
+    owner: 'blue',
+    isShine: true,
+  });
+  const sentSecondOnly = encodeDualDiscardSelectionTokens(
+    [{ ...sameGraveShine, fromTab: 'blue', fromIndex: 1 }],
+    [sameGraveNormal, sameGraveShine],
+    [],
+    'blue'
+  );
+  resetGameState();
+  GameState.gameMode = 'online';
+  const recvEnemyNormal = makeCard('golem', {
+    uid: undefined,
+    id: 'golem',
+    owner: 'red',
+    isShine: false,
+  });
+  const recvEnemyShine = makeCard('golem', {
+    uid: undefined,
+    id: 'golem',
+    owner: 'red',
+    isShine: true,
+  });
+  const dualSecondPromise = waitPlayerDualDiscardSelection(
+    [],
+    [recvEnemyNormal, recvEnemyShine],
+    2,
+    'red',
+    'title',
+    'desc'
+  );
+  await new Promise((r) => setTimeout(r, 20));
+  resolveRemoteChoiceWait(sentSecondOnly.join(','));
+  const dualSecondResult = await dualSecondPromise;
+  assert(
+    dualSecondResult.length === 1 &&
+      dualSecondResult[0].isShine === true &&
+      dualSecondResult[0].fromTab === 'red' &&
+      dualSecondResult[0].fromIndex === 1,
+    '同一墓地に UID なし同名2個体がある状態で2枚目だけを選んだ場合、受信側でも2枚目の1個体だけが復元されること'
+  );
+
+  // 6-D. 旧形式の裸ID文字列（'golem'）を1件受信した場合でも未選択の2枚目を巻き込まないこと
+  resetGameState();
+  GameState.gameMode = 'online';
+  const legacyDualPromise = waitPlayerDualDiscardSelection(
+    [makeCard('golem', { uid: undefined, id: 'golem', owner: 'blue' })],
+    [makeCard('golem', { uid: undefined, id: 'golem', owner: 'red' })],
+    2,
+    'red',
+    'title',
+    'desc'
+  );
+  await new Promise((r) => setTimeout(r, 20));
+  resolveRemoteChoiceWait('golem');
+  const legacyDualResult = await legacyDualPromise;
+  assert(
+    legacyDualResult.length === 1,
+    '旧形式の裸ID文字列 "golem" を1件受信した場合でも、1個体のみを復元し未選択の2枚目を巻き込まないこと'
+  );
+
+  // 6-E. 一意 UID ありカードは既存形式と完全互換の文字列トークンを維持すること
+  const uidBlue = makeCard('golem', { uid: 'blue_init_1_0', owner: 'blue' });
+  const uidRed = makeCard('knight', { uid: 'red_init_1_0', owner: 'red' });
+  const uidTokens = encodeDualDiscardSelectionTokens(
+    [
+      { ...uidBlue, fromTab: 'blue', fromIndex: 0 },
+      { ...uidRed, fromTab: 'red', fromIndex: 0 },
+    ],
+    [uidBlue],
+    [uidRed],
+    'blue'
+  );
+  assert(
+    uidTokens.join(',') === 'blue_init_1_0,red_init_1_0',
+    '一意 UID を持つカードは既存形式（接頭辞なしの UID カンマ区切り）と完全互換であること'
+  );
+
+  // 6-F. 単一墓地選択（waitPlayerDiscardSelection）でも UID なし同名2枚から2枚目1枚のみを往復復元できること
+  const singleGolem0 = makeCard('golem', {
+    uid: undefined,
+    id: 'golem',
+    isShine: false,
+  });
+  const singleGolem1 = makeCard('golem', {
+    uid: undefined,
+    id: 'golem',
+    isShine: true,
+  });
+  const singleTokens = encodeSingleDiscardSelectionTokens(
+    [singleGolem1],
+    [singleGolem0, singleGolem1]
+  );
+  resetGameState();
+  GameState.gameMode = 'online';
+  const singleRecvPromise = waitPlayerDiscardSelection(
+    [singleGolem0, singleGolem1],
+    999,
+    'red',
+    'title',
+    'desc',
+    false,
+    2
+  );
+  await new Promise((r) => setTimeout(r, 20));
+  resolveRemoteChoiceWait(singleTokens.join(','));
+  const singleRecvResult = await singleRecvPromise;
+  assert(
+    singleRecvResult.length === 1 && singleRecvResult[0] === singleGolem1,
+    '単一墓地の複数選択でも UID なし同名2枚のうち2枚目1個体のみを正確に往復復元できること'
+  );
+}
+
+// ---------------------------------------------------------------------------
+// 7. ソースコード静的整合性検証
+// ---------------------------------------------------------------------------
+console.log('\n--- 7. ソースコード静的整合性検証 ---');
 {
   const readSrc = (rel) =>
     fs.readFileSync(path.resolve(process.cwd(), rel), 'utf8');
@@ -529,9 +772,10 @@ console.log('\n--- 6. ソースコード静的整合性検証 ---');
 
   assert(
     modalsSrc.includes('discardSelectionData.isDual ||') &&
-      modalsSrc.includes('? { ...item.card, fromTab: item.tab }') &&
+      modalsSrc.includes('fromTab: item.tab') &&
+      modalsSrc.includes('fromIndex: item.idx') &&
       modalsSrc.includes(': item.card'),
-    'GlobalModals.jsx で isDual の複数選択対応と単一墓地選択時の参照維持が実装されていること'
+    'GlobalModals.jsx で isDual の複数選択・fromIndex 付与と単一墓地選択時の参照維持が実装されていること'
   );
   assert(
     !skillSrc.includes('discard.indexOf(selectedCard)') &&

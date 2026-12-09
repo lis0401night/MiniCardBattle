@@ -4714,11 +4714,15 @@ export default function GlobalModals() {
                             }
                           : null;
                       } else if (isMulti) {
-                        // デュアルタブ選択時のみタブ識別子 fromTab を付与し、単一墓地選択時は元のオブジェクト参照を維持する
+                        // デュアルタブ選択時のみタブ識別子 fromTab と墓地内位置 fromIndex を付与し、単一墓地選択時は元のオブジェクト参照を維持する
                         result = discardSelectionData.selectedItems.map(
                           (item) =>
                             discardSelectionData.isDual
-                              ? { ...item.card, fromTab: item.tab }
+                              ? {
+                                  ...item.card,
+                                  fromTab: item.tab,
+                                  fromIndex: item.idx,
+                                }
                               : item.card
                         );
                       } else {
