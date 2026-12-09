@@ -12,6 +12,7 @@ import { ACTIVE_SKILLS } from '../../utils/constants/skills.js';
 import {
   applyEquipment,
   clearCardAbilities,
+  findCardIndexInZone,
   getSeededRandom,
   hasSkill,
   matchesCardId,
@@ -1206,9 +1207,7 @@ export function applyLeaderSkillLogic(
         }
 
         if (selectedCard) {
-          const removeIdx = discard.findIndex(
-            (x) => x && x.id === selectedCard.id
-          );
+          const removeIdx = findCardIndexInZone(discard, selectedCard);
           if (removeIdx !== -1) discard.splice(removeIdx, 1);
         }
       }
@@ -1250,7 +1249,7 @@ export function applyLeaderSkillLogic(
         card: JSON.parse(JSON.stringify(resurrectedCard)),
         source: 'overdrive',
       });
-      const removeIdx = discard.findIndex((x) => x && x.id === selectedCard.id);
+      const removeIdx = findCardIndexInZone(discard, selectedCard);
       if (removeIdx !== -1) discard.splice(removeIdx, 1);
       return selectedCard;
     };

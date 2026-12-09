@@ -1218,7 +1218,7 @@ export async function executeLeaderSkillAction(
         successOD = true;
       }
 
-      const actualIdx = discard.indexOf(selectedCard);
+      const actualIdx = findCardIndexInZone(discard, selectedCard);
       if (actualIdx !== -1) discard.splice(actualIdx, 1);
       updateDeckDisplay(owner);
 
@@ -1428,7 +1428,7 @@ export async function executeLeaderSkillAction(
       // Engine側へ伝えるための事前準備（引数だけでは足りないので、Engineが拾えるように選択カード情報を付与するか、ここでやってしまうか）
       // この蘇生アクションは UI 依存度が高すぎるため、蘇生処理の解決だけは部分的に残しつつ engineの枠組みに乗せる。
       // 状態への手動反映
-      const actualIdx = discard.indexOf(selectedCard);
+      const actualIdx = findCardIndexInZone(discard, selectedCard);
       if (actualIdx !== -1) discard.splice(actualIdx, 1);
       updateDeckDisplay(owner);
 

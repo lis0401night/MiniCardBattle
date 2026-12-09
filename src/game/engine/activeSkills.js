@@ -17,6 +17,7 @@ import {
   applyUnleashSkill,
   clearCardAbilities,
   collectPresentBoardTargets,
+  findCardIndexInZone,
   getCardCurrentPower,
   getSeededRandom,
   getSkillValue,
@@ -1528,7 +1529,7 @@ export function applyActiveSkillLogic(
           }
         }
 
-        const resIdx = simDiscard.indexOf(simResCard);
+        const resIdx = findCardIndexInZone(simDiscard, simResCard);
         if (resIdx !== -1) simDiscard.splice(resIdx, 1);
       }
       break;
@@ -1588,7 +1589,7 @@ export function applyActiveSkillLogic(
         );
 
         // 相手の墓地から取り除く
-        const puppetIdx = oppPuppetDiscard.indexOf(simPuppetCard);
+        const puppetIdx = findCardIndexInZone(oppPuppetDiscard, simPuppetCard);
         if (puppetIdx !== -1) oppPuppetDiscard.splice(puppetIdx, 1);
       }
       break;
@@ -2139,7 +2140,7 @@ export function applyActiveSkillLogic(
         validDiscard.sort((a, b) => (b.power || 0) - (a.power || 0));
         for (let i = 0; i < salvageCount; i++) {
           const recovered = validDiscard[i];
-          const dIdx = discard.indexOf(recovered);
+          const dIdx = findCardIndexInZone(discard, recovered);
           if (dIdx !== -1) discard.splice(dIdx, 1);
           // 墓地の浅いコピー要素が後続スキルで実戦 GameState を汚染しないよう独立複製して手札へ加える
           hand.push(cloneSimCard(recovered));

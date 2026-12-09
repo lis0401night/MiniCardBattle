@@ -4126,12 +4126,33 @@ export function findCardIndexInZone(zone, targetCard) {
     if (allHaveUid) return -1;
   }
 
-  // 3. uid による照合が使えない限定ケースの代替照合（id → baseId）
+  // 3. uid による照合が使えない限定ケースの代替照合（id 一致 → baseId 一致。各段階で個体属性一致を優先）
+  const hasStyleFlags =
+    targetCard.isPremium !== undefined || targetCard.isShine !== undefined;
+  const matchesStyle = (c) =>
+    Boolean(c.isPremium) === Boolean(targetCard.isPremium) &&
+    Boolean(c.isShine) === Boolean(targetCard.isShine);
+
   if (targetCard.id !== undefined) {
+    if (hasStyleFlags) {
+      const styledIdIdx = zone.findIndex(
+        (c) => c && c.id === targetCard.id && matchesStyle(c)
+      );
+      if (styledIdIdx !== -1) return styledIdIdx;
+    }
     const idIdx = zone.findIndex((c) => c && c.id === targetCard.id);
     if (idIdx !== -1) return idIdx;
   }
   if (targetCard.baseId) {
+    if (hasStyleFlags) {
+      const styledBaseIdx = zone.findIndex(
+        (c) =>
+          c &&
+          (c.baseId === targetCard.baseId || c.id === targetCard.baseId) &&
+          matchesStyle(c)
+      );
+      if (styledBaseIdx !== -1) return styledBaseIdx;
+    }
     return zone.findIndex(
       (c) => c && (c.baseId === targetCard.baseId || c.id === targetCard.baseId)
     );

@@ -2924,15 +2924,29 @@ export async function resolveActiveSkillEffect(
       let blueCount = 0;
       let redCount = 0;
       selectedCards.forEach((card) => {
-        const isBlue = card.fromTab === 'blue';
+        // fromTab で対象墓地を特定しつつ、万一 fromTab 欠落時も両墓地を findCardIndexInZone で安全に探索する
+        let isBlue;
+        let idx = -1;
+        if (card.fromTab === 'blue') {
+          isBlue = true;
+          idx = findCardIndexInZone(GameState.playerDiscard, card);
+        } else if (card.fromTab === 'red') {
+          isBlue = false;
+          idx = findCardIndexInZone(GameState.enemyDiscard, card);
+        } else {
+          idx = findCardIndexInZone(GameState.playerDiscard, card);
+          if (idx >= 0) {
+            isBlue = true;
+          } else {
+            idx = findCardIndexInZone(GameState.enemyDiscard, card);
+            isBlue = false;
+          }
+        }
         const sourceDiscard = isBlue
           ? GameState.playerDiscard
           : GameState.enemyDiscard;
         const targetDeck = isBlue ? GameState.playerDeck : GameState.enemyDeck;
 
-        const idx = sourceDiscard.findIndex(
-          (c) => (c.uid && c.uid === card.uid) || (!c.uid && c.id === card.id)
-        );
         if (idx >= 0) {
           const removed = sourceDiscard.splice(idx, 1)[0];
           targetDeck.push(removed);
@@ -3151,8 +3165,8 @@ export async function resolveActiveSkillEffect(
         }
 
         if (targetLane !== -1) {
-          // 完全一致するオブジェクトを手動で削除
-          const actualIdx = discard.indexOf(selectedCard);
+          // 参照一致優先・uid フォールバック対応の共通検索で墓地から対象カードを取り除く
+          const actualIdx = findCardIndexInZone(discard, selectedCard);
           if (actualIdx !== -1) discard.splice(actualIdx, 1);
           updateDeckDisplay(o);
 
@@ -3352,8 +3366,8 @@ export async function resolveActiveSkillEffect(
         }
 
         if (targetLane !== -1) {
-          // 相手の墓地から取り除く
-          const actualIdx = oppDiscard.indexOf(selectedCard);
+          // 相手の墓地から取り除く（参照一致優先・uid フォールバック対応）
+          const actualIdx = findCardIndexInZone(oppDiscard, selectedCard);
           if (actualIdx !== -1) oppDiscard.splice(actualIdx, 1);
           updateDeckDisplay(oppOwner);
 
@@ -3521,7 +3535,8 @@ export async function resolveActiveSkillEffect(
             : [];
 
         for (const selectedCard of cardsToProcess) {
-          const actualIdx = discard.indexOf(selectedCard);
+          // 共通ヘルパーで参照一致 → uid 一致 → 個体属性一致の順に検索し墓地から確実に削除する
+          const actualIdx = findCardIndexInZone(discard, selectedCard);
           if (actualIdx !== -1) discard.splice(actualIdx, 1);
 
           // カードのステータスを初期状態にリセット
@@ -3598,16 +3613,8 @@ export async function resolveActiveSkillEffect(
       }
 
       if (selectedCard) {
-        // デッキから対象カードを取り除く
-        const idx = deck.findIndex(
-          (card) =>
-            (selectedCard.uid && card.uid === selectedCard.uid) ||
-            card === selectedCard ||
-            card.id === selectedCard.id ||
-            (Boolean(selectedCard.baseId) &&
-              (card.baseId === selectedCard.baseId ||
-                card.id === selectedCard.baseId))
-        );
+        // デッキから対象カードを取り除く（参照一致 → uid 一致優先で同名別個体の誤削除を防ぐ）
+        const idx = findCardIndexInZone(deck, selectedCard);
         if (idx !== -1) deck.splice(idx, 1);
 
         // カードのステータスを初期状態にリセット

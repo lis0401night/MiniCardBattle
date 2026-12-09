@@ -1979,10 +1979,25 @@ export async function waitPlayerDualDiscardSelection(
   canCancel = true
 ) {
   // 両方の墓地が空の場合は選択処理自体を即時スキップして解決
-  const totalCardsCount = (blueCards?.length || 0) + (redCards?.length || 0);
+  const safeBlueCards = Array.isArray(blueCards) ? blueCards : [];
+  const safeRedCards = Array.isArray(redCards) ? redCards : [];
+  const totalCardsCount = safeBlueCards.length + safeRedCards.length;
   if (totalCardsCount === 0) {
     return [];
   }
+
+  // どちらの墓地由来か（fromTab）を全経路（ローカル・AI・オンライン受信・補完）で一貫付与するための配列
+  const taggedAllCards = [
+    ...safeBlueCards.map((card) => ({ card, tab: 'blue' })),
+    ...safeRedCards.map((card) => ({ card, tab: 'red' })),
+  ];
+  /**
+   * タグ付き墓地エントリ配列を、fromTab 属性付きのカードオブジェクト配列へ変換する。
+   * @param {Array<{card: object, tab: 'blue' | 'red'}>} entries - タグ付き墓地エントリ配列
+   * @returns {Array<object>} fromTab 付与済みカード配列
+   */
+  const toTaggedResult = (entries) =>
+    entries.map(({ card, tab }) => ({ ...card, fromTab: tab }));
 
   // Check for Remote Choice Wait
   if (checkIsOnlineMode(GameState.gameMode) && owner === 'red') {
@@ -1991,10 +2006,11 @@ export async function waitPlayerDualDiscardSelection(
       owner: 'red',
       onFailsafeTimeout: () => {
         // フェイルセーフタイムアウト時：キャンセル不可なら両墓地の先頭から決定論的に補完
-        const allCards = [...blueCards, ...redCards];
         resolveRemoteChoiceWait(
-          !canCancel && allCards.length > 0
-            ? allCards.slice(0, maxChoices).map((c) => c.uid || c.id)
+          !canCancel && taggedAllCards.length > 0
+            ? taggedAllCards
+                .slice(0, maxChoices)
+                .map(({ card }) => card.uid || card.id)
             : []
         );
       },
@@ -2007,18 +2023,16 @@ export async function waitPlayerDualDiscardSelection(
 
     if (!choiceStr || choiceStr === -1) {
       if (!canCancel) {
-        const allCards = [...blueCards, ...redCards];
-        return allCards.slice(0, maxChoices);
+        return toTaggedResult(taggedAllCards.slice(0, maxChoices));
       }
       return [];
     }
 
-    const allCards = [...blueCards, ...redCards];
-    let selected = [];
+    let selectedEntries = [];
 
     if (Array.isArray(choiceStr)) {
-      selected = allCards.filter(
-        (c) =>
+      selectedEntries = taggedAllCards.filter(
+        ({ card: c }) =>
           choiceStr.includes(c.uid) ||
           choiceStr.includes(c.id) ||
           choiceStr.some(
@@ -2027,34 +2041,44 @@ export async function waitPlayerDualDiscardSelection(
       );
     } else if (choiceStr && typeof choiceStr === 'object') {
       const targetId = choiceStr.uid || choiceStr.id;
-      selected = allCards.filter(
-        (c) => c.uid === targetId || c.id === targetId
+      selectedEntries = taggedAllCards.filter(
+        ({ card: c }) => c.uid === targetId || c.id === targetId
       );
     } else if (typeof choiceStr === 'string' && choiceStr) {
       const uids = choiceStr.split(',');
-      selected = allCards.filter(
-        (c) => uids.includes(c.uid) || uids.includes(c.id)
+      selectedEntries = taggedAllCards.filter(
+        ({ card: c }) => uids.includes(c.uid) || uids.includes(c.id)
       );
     }
 
-    // 重複除去
-    const uniqueSelected = [];
+    // 重複除去（uid 未設定カード同士が undefined で潰れないよう参照ベースも併用）
+    const uniqueSelectedEntries = [];
     const seenUids = new Set();
-    selected.forEach((c) => {
-      if (!seenUids.has(c.uid)) {
+    const seenCards = new Set();
+    selectedEntries.forEach((entry) => {
+      const { card: c } = entry;
+      if (c.uid) {
+        if (seenUids.has(c.uid)) return;
         seenUids.add(c.uid);
-        uniqueSelected.push(c);
+      } else {
+        if (seenCards.has(c)) return;
+        seenCards.add(c);
       }
+      uniqueSelectedEntries.push(entry);
     });
 
     // 補正は送信側で確定済み。受信側で独自補正すると盤面が分岐するため行わない
-    if (uniqueSelected.length === 0 && !canCancel && allCards.length > 0) {
+    if (
+      uniqueSelectedEntries.length === 0 &&
+      !canCancel &&
+      taggedAllCards.length > 0
+    ) {
       console.warn(
         '[online] 空のデュアル選択を受信しました。送信側の確定値をそのまま適用します。'
       );
     }
 
-    return uniqueSelected.slice(0, maxChoices);
+    return toTaggedResult(uniqueSelectedEntries.slice(0, maxChoices));
   }
 
   // AIの場合
@@ -2065,8 +2089,10 @@ export async function waitPlayerDualDiscardSelection(
   ) {
     // 回帰など: デッキ切れを防ぐため、相手の墓地からは選ばず自分の墓地（redCards）からのみランダムに選ぶ
     // 【重要】シード付き乱数を使い、同一シードでの再現性を保証する
-    const ownCards = shuffleArray([...redCards]);
-    return ownCards.slice(0, maxChoices);
+    const ownCards = shuffleArray([...safeRedCards]);
+    return ownCards
+      .slice(0, maxChoices)
+      .map((card) => ({ ...card, fromTab: 'red' }));
   }
 
   // プレイヤーの場合
@@ -2084,8 +2110,9 @@ export async function waitPlayerDualDiscardSelection(
           if (window.closeDiscardSelectionModalReact) {
             window.closeDiscardSelectionModalReact();
           }
-          const allCards = [...blueCards, ...redCards];
-          const fallback = canCancel ? [] : allCards.slice(0, maxChoices);
+          const fallback = canCancel
+            ? []
+            : toTaggedResult(taggedAllCards.slice(0, maxChoices));
           if (modalResolve) modalResolve(fallback);
         },
       });
@@ -2094,7 +2121,7 @@ export async function waitPlayerDualDiscardSelection(
     const selectedCards = await new Promise((resolve) => {
       modalResolve = resolve;
       window.showDiscardSelectionModalReact(
-        blueCards,
+        safeBlueCards,
         Infinity,
         (cards) => {
           if (isDone) return;
@@ -2106,7 +2133,7 @@ export async function waitPlayerDualDiscardSelection(
           desc,
           canCancel,
           isDual: true,
-          redCards,
+          redCards: safeRedCards,
           maxChoices,
         }
       );
@@ -2117,12 +2144,11 @@ export async function waitPlayerDualDiscardSelection(
     }
 
     // キャンセル不可かつ未選択の場合、全対象カードから補完
-    const allCards = [...blueCards, ...redCards];
     const effectiveCards =
       !canCancel &&
       (!selectedCards || selectedCards.length === 0) &&
-      allCards.length > 0
-        ? allCards.slice(0, maxChoices)
+      taggedAllCards.length > 0
+        ? toTaggedResult(taggedAllCards.slice(0, maxChoices))
         : selectedCards;
 
     // 【オンライン同期】選択結果を順番・種類付きで相手端末へ送信（オフライン時は何もしない）

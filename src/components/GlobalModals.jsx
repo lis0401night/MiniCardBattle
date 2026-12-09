@@ -4393,7 +4393,9 @@ export default function GlobalModals() {
                   discardSelectionData.sections
                 );
                 const isMulti =
-                  !hasSections && discardSelectionData.maxChoices > 1;
+                  !hasSections &&
+                  (discardSelectionData.isDual ||
+                    discardSelectionData.maxChoices > 1);
 
                 /**
                  * 選択モーダル内のカード1枚分のDOMを描画する共通ヘルパー。
@@ -4668,7 +4670,9 @@ export default function GlobalModals() {
                   discardSelectionData.sections
                 );
                 const isMulti =
-                  !hasSections && discardSelectionData.maxChoices > 1;
+                  !hasSections &&
+                  (discardSelectionData.isDual ||
+                    discardSelectionData.maxChoices > 1);
                 const canSubmit = hasSections
                   ? discardSelectionData.selectedSectionKey !== null &&
                     discardSelectionData.selectedSectionIndex !== null
@@ -4710,8 +4714,12 @@ export default function GlobalModals() {
                             }
                           : null;
                       } else if (isMulti) {
+                        // デュアルタブ選択時のみタブ識別子 fromTab を付与し、単一墓地選択時は元のオブジェクト参照を維持する
                         result = discardSelectionData.selectedItems.map(
-                          (item) => ({ ...item.card, fromTab: item.tab })
+                          (item) =>
+                            discardSelectionData.isDual
+                              ? { ...item.card, fromTab: item.tab }
+                              : item.card
                         );
                       } else {
                         result =
