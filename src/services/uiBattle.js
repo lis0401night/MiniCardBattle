@@ -222,10 +222,10 @@ export function updateCardDetail(c) {
             sk.id === 'choice' || sk.id === 'force' || sk.id === 'supremacy';
           const targetChoices =
             sk.id === 'supremacy'
-              ? cSupremacySkills
+              ? sk._sourceSupremacySkills || cSupremacySkills
               : sk.choiceGroup === 2
-                ? cChoices2
-                : cChoices;
+                ? sk._sourceChoices2 || cChoices2
+                : sk._sourceChoices || cChoices;
 
           if (
             isAccordionSkill &&

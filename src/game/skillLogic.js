@@ -299,7 +299,10 @@ export async function executeSummonRestoredCardFromDeck(
     targetCard.isSkillResolving = true;
 
     try {
-      const { equipSkills } = applyEquipment(targetCard, restoredCard);
+      const { equipSkills, mergedSkillRefs } = applyEquipment(
+        targetCard,
+        restoredCard
+      );
       const callEvents = [
         {
           type: 'summon_card',
@@ -329,8 +332,10 @@ export async function executeSummonRestoredCardFromDeck(
             await sleep(50);
             const enhancedSk = {
               ...sk,
-              _sourceChoices: restoredCard.choices,
-              _sourceChoices2: restoredCard.choices2,
+              _sourceChoices: sk._sourceChoices || restoredCard.choices,
+              _sourceChoices2: sk._sourceChoices2 || restoredCard.choices2,
+              _sourceSupremacySkills:
+                sk._sourceSupremacySkills || restoredCard.supremacySkills,
             };
             await resolveActiveSkillEffect(
               owner,
@@ -341,6 +346,10 @@ export async function executeSummonRestoredCardFromDeck(
               enhancedSk,
               remainingEquipSkills
             );
+            const targetSk = mergedSkillRefs?.[i];
+            if (targetSk && typeof targetSk === 'object') {
+              targetSk.triggered = true;
+            }
             if (GameState.isBattleEnded) break;
           }
         }
@@ -2652,7 +2661,7 @@ export async function resolveActiveSkillEffect(
             const equipSkills = (eqCard.skills || []).filter(
               (s) => s.id !== 'equip'
             );
-            unmergeCardSkills(targetCard, equipSkills);
+            unmergeCardSkills(targetCard, equipSkills, eqCard);
             await discardCard(t.side, eqCard, undefined, false);
           }
 
@@ -4104,7 +4113,10 @@ export async function resolveActiveSkillEffect(
             const targetCard = board[targetLane];
             const prevResolving = Boolean(targetCard.isSkillResolving);
             targetCard.isSkillResolving = true;
-            const { equipSkills } = applyEquipment(targetCard, topCard);
+            const { equipSkills, mergedSkillRefs } = applyEquipment(
+              targetCard,
+              topCard
+            );
 
             try {
               let callEvents = [];
@@ -4137,8 +4149,10 @@ export async function resolveActiveSkillEffect(
                     // 【バグ修正】選択スキルに装備元の選択肢情報を渡すため、enhancedSk オブジェクトを構築して渡す
                     const enhancedSk = {
                       ...sk,
-                      _sourceChoices: topCard.choices,
-                      _sourceChoices2: topCard.choices2,
+                      _sourceChoices: sk._sourceChoices || topCard.choices,
+                      _sourceChoices2: sk._sourceChoices2 || topCard.choices2,
+                      _sourceSupremacySkills:
+                        sk._sourceSupremacySkills || topCard.supremacySkills,
                     };
                     await resolveActiveSkillEffect(
                       o,
@@ -4149,6 +4163,10 @@ export async function resolveActiveSkillEffect(
                       enhancedSk,
                       remainingEquipSkills
                     );
+                    const targetSk = mergedSkillRefs?.[i];
+                    if (targetSk && typeof targetSk === 'object') {
+                      targetSk.triggered = true;
+                    }
                     if (GameState.isBattleEnded) break;
                   }
                 }
@@ -4996,7 +5014,10 @@ export async function resolveActiveSkillEffect(
     });
 
     if (hasOriginal6Plus) {
-      const supSkills = resolveCardSupremacySkills(c);
+      const supSkills =
+        skObj && skObj._sourceSupremacySkills
+          ? skObj._sourceSupremacySkills
+          : resolveCardSupremacySkills(c);
       if (Array.isArray(supSkills) && supSkills.length > 0) {
         for (const subSk of supSkills) {
           // パッシブスキルが含まれている場合はカード自身に永続付与

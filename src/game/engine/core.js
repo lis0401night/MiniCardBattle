@@ -58,9 +58,26 @@ export function cloneSimCard(c) {
   if (!c) return null;
   const copy = { ...c };
   if (Array.isArray(c.skills)) {
-    copy.skills = c.skills.map((s) =>
-      s && typeof s === 'object' ? { ...s } : s
-    );
+    copy.skills = c.skills.map((s) => {
+      if (!s || typeof s !== 'object') return s;
+      const clonedSk = { ...s };
+      if (Array.isArray(s._sourceChoices)) {
+        clonedSk._sourceChoices = s._sourceChoices.map((ch) =>
+          ch && typeof ch === 'object' ? { ...ch } : ch
+        );
+      }
+      if (Array.isArray(s._sourceChoices2)) {
+        clonedSk._sourceChoices2 = s._sourceChoices2.map((ch) =>
+          ch && typeof ch === 'object' ? { ...ch } : ch
+        );
+      }
+      if (Array.isArray(s._sourceSupremacySkills)) {
+        clonedSk._sourceSupremacySkills = s._sourceSupremacySkills.map((ch) =>
+          ch && typeof ch === 'object' ? { ...ch } : ch
+        );
+      }
+      return clonedSk;
+    });
   }
   if (Array.isArray(c.choices)) {
     copy.choices = c.choices.map((s) =>

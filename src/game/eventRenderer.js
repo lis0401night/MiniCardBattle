@@ -572,10 +572,14 @@ export async function playEvents(events) {
           let addedSkills = [];
           if (Array.isArray(ev.card.skills))
             ev.card.skills.forEach((s) => {
-              if (s.id !== 'equip')
-                addedSkills.push({ id: s.id, value: s.value });
+              if (s && s.id !== 'equip') addedSkills.push({ ...s });
             });
-          mergeCardSkills(boardCard, addedSkills);
+          mergeCardSkills(boardCard, addedSkills, {
+            equipUid: ev.card.uid || ev.card.id,
+            sourceChoices: ev.card.choices,
+            sourceChoices2: ev.card.choices2,
+            sourceSupremacySkills: ev.card.supremacySkills,
+          });
 
           renderBoard();
           playSound(SOUNDS.sePlace);

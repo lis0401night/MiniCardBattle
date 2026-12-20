@@ -871,7 +871,10 @@ export async function executeLeaderSkillAction(
         const prevResolving = Boolean(targetCard.isSkillResolving);
         targetCard.isSkillResolving = true;
         // 装備（既存カードの上へ）: applyEquipment に処理を集約
-        const { equipSkills } = applyEquipment(targetCard, tokenCard);
+        const { equipSkills, mergedSkillRefs } = applyEquipment(
+          targetCard,
+          tokenCard
+        );
 
         events.push({ type: 'leader_skill', skill: action, side: owner });
         events.push({
@@ -898,8 +901,10 @@ export async function executeLeaderSkillAction(
               await sleep(50);
               const enhancedSk = {
                 ...sk,
-                _sourceChoices: tokenCard.choices,
-                _sourceChoices2: tokenCard.choices2,
+                _sourceChoices: sk._sourceChoices || tokenCard.choices,
+                _sourceChoices2: sk._sourceChoices2 || tokenCard.choices2,
+                _sourceSupremacySkills:
+                  sk._sourceSupremacySkills || tokenCard.supremacySkills,
               };
               await resolveActiveSkillEffect(
                 owner,
@@ -910,6 +915,11 @@ export async function executeLeaderSkillAction(
                 enhancedSk,
                 remainingEquipSkills
               );
+              // 装備由来の該当スキルのみを解決済みとして記録する
+              const targetSk = mergedSkillRefs?.[i];
+              if (targetSk && typeof targetSk === 'object') {
+                targetSk.triggered = true;
+              }
               if (GameState.isBattleEnded) break;
             }
           }

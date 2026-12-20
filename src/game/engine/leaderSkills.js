@@ -117,7 +117,9 @@ function tryEquipToken(
               sk.id,
               sk.value,
               events,
-              newToken.cardTokenLanes || null
+              newToken.cardTokenLanes || null,
+              undefined,
+              sk
             );
           }
         });

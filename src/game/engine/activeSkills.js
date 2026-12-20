@@ -677,7 +677,10 @@ export function applyActiveSkillLogic(
       });
 
       if (hasOriginal6Plus) {
-        const supSkills = resolveCardSupremacySkills(c);
+        const supSkills =
+          skillObj && skillObj._sourceSupremacySkills
+            ? skillObj._sourceSupremacySkills
+            : resolveCardSupremacySkills(c);
         if (Array.isArray(supSkills) && supSkills.length > 0) {
           for (const subSk of supSkills) {
             applyActiveSkillLogic(
@@ -1058,7 +1061,7 @@ export function applyActiveSkillLogic(
                 if (s.id !== 'equip') equipSkills.push(s);
               });
             }
-            unmergeCardSkills(tgt, equipSkills);
+            unmergeCardSkills(tgt, equipSkills, eqC);
           }
           tgt.power -= totalLoss;
           tgt.currentPower -= totalLoss;

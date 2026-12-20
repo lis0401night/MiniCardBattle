@@ -963,47 +963,193 @@ export function getSkillValue(c, skillId) {
   return 0;
 }
 
-// 装備時などのスキル統合ロジック
-export function mergeCardSkills(targetCard, equipSkills) {
+/**
+ * 装備時などのスキル統合ロジック。
+ * パッシブスキル（数値付き継続効果等）は既存スキルへ合算し、フラグ系パッシブは重複追加を抑止する。
+ * 一方、召喚時（装備時）限定のアクティブスキル（`choice` / `force` や `snipe` 等）は
+ * 既存スキルへ数値を合算すると未解決スキルや詳細表示を破壊するため、装備由来マーカー付きの独立エントリとして追加する。
+ * `choice` / `force` / `supremacy` には装備元固有の選択肢配列をそのスキルオブジェクト自身へ添付し、
+ * 土台カードの `choices` / `choices2` を汚染しない。
+ *
+ * @param {object} targetCard - スキルを付与される対象カード
+ * @param {Array<object>} equipSkills - 装備カード由来のスキル配列
+ * @param {object} [options={}] - 装備元メタ情報
+ * @param {string|number|null} [options.equipUid=null] - 装備カードの一意識別子（解除時の特定用）
+ * @param {Array<object>} [options.sourceChoices] - 装備カードの choices 配列
+ * @param {Array<object>} [options.sourceChoices2] - 装備カードの choices2 配列
+ * @param {Array<object>} [options.sourceSupremacySkills] - 装備カードの supremacySkills 配列
+ * @returns {Array<object|null>} `equipSkills` の各要素に対応する `targetCard.skills` 内の参照配列
+ */
+export function mergeCardSkills(targetCard, equipSkills, options = {}) {
   if (!targetCard.skills) {
     targetCard.skills = [];
   }
+  if (!Array.isArray(equipSkills) || equipSkills.length === 0) {
+    return [];
+  }
+
+  const {
+    equipUid = null,
+    sourceChoices,
+    sourceChoices2,
+    sourceSupremacySkills,
+  } = options;
+  const mergedRefs = [];
 
   for (const newS of equipSkills) {
-    const existingInfo = targetCard.skills.find((s) => s.id === newS.id);
+    if (!newS || !newS.id) {
+      mergedRefs.push(null);
+      continue;
+    }
+
+    // 召喚時アクティブスキル（choice / force 含む）は独立した発動単位のため、
+    // 既存スキルの value に合算せず装備由来の別エントリとして追加する
+    if (ACTIVE_SKILLS.includes(newS.id)) {
+      const addedSkill = { ...newS, _fromEquip: true };
+      if (equipUid !== null && equipUid !== undefined) {
+        addedSkill._equipUid = equipUid;
+      }
+
+      if (newS.id === 'choice' || newS.id === 'force') {
+        const resolvedChoices = newS._sourceChoices ?? sourceChoices;
+        const resolvedChoices2 = newS._sourceChoices2 ?? sourceChoices2;
+        if (Array.isArray(resolvedChoices) && resolvedChoices.length > 0) {
+          addedSkill._sourceChoices = JSON.parse(
+            JSON.stringify(resolvedChoices)
+          );
+        }
+        if (Array.isArray(resolvedChoices2) && resolvedChoices2.length > 0) {
+          addedSkill._sourceChoices2 = JSON.parse(
+            JSON.stringify(resolvedChoices2)
+          );
+        }
+      } else if (newS.id === 'supremacy') {
+        const resolvedSupremacy =
+          newS._sourceSupremacySkills ?? sourceSupremacySkills;
+        if (Array.isArray(resolvedSupremacy) && resolvedSupremacy.length > 0) {
+          addedSkill._sourceSupremacySkills = JSON.parse(
+            JSON.stringify(resolvedSupremacy)
+          );
+        }
+      }
+
+      targetCard.skills.push(addedSkill);
+      mergedRefs.push(addedSkill);
+      continue;
+    }
+
+    // パッシブ・トリガー系スキルは従来通り同一IDへ統合（数値付きは加算、フラグ系は重複抑止）
+    const existingInfo = targetCard.skills.find(
+      (s) => s && !s.isStatus && s.id === newS.id
+    );
     if (existingInfo) {
       if (newS.value !== undefined && newS.value !== null) {
         existingInfo.value = (existingInfo.value || 0) + newS.value;
       }
+      mergedRefs.push(existingInfo);
     } else {
-      targetCard.skills.push({ ...newS });
+      const addedSkill = { ...newS, _fromEquip: true };
+      if (equipUid !== null && equipUid !== undefined) {
+        addedSkill._equipUid = equipUid;
+      }
+      targetCard.skills.push(addedSkill);
+      mergedRefs.push(addedSkill);
     }
   }
+
+  return mergedRefs;
 }
 
 /**
  * 装備解除時などのスキル減算・復元ロジック。
  * 装備カード由来のスキルを対象カードから削除・減算します。
- * 対象カード自身が元々マスターデータで所持している固有スキル（伝説、頑丈、貫通などのフラグ系スキルや基礎数値）は、
+ * 独立追加されたアクティブスキル（`_fromEquip` 付き）は該当する装備由来エントリのみを除去し、
+ * 対象カード自身が元々マスターデータで所持している固有スキル（選択、伝説、頑丈、貫通などのフラグ系スキルや基礎数値）は、
  * 誤って消失しないよう保護・維持されます。
+ *
  * @param {object} targetCard - 装備を解除される対象のカード
  * @param {Array<object>} equipSkills - 解除する装備品が所持していたスキル配列
+ * @param {object|null} [equipCard=null] - 解除する装備カード本体（指定時は uid による厳密一致を優先）
  */
-export function unmergeCardSkills(targetCard, equipSkills) {
+export function unmergeCardSkills(targetCard, equipSkills, equipCard = null) {
   if (!targetCard || !targetCard.skills || !Array.isArray(equipSkills)) return;
 
   // 対象カードのマスターデータ（元の基礎定義）を取得
   const masterId = targetCard.baseId || targetCard.id;
   const masterCard = CARD_MASTER.find((m) => m.id === masterId);
   const masterSkills = masterCard?.skills || [];
+  const equipUid = equipCard ? equipCard.uid || equipCard.id : null;
 
   for (const eqS of equipSkills) {
-    const existingInfo = targetCard.skills.find((s) => s.id === eqS.id);
-    if (!existingInfo) continue;
+    if (!eqS || !eqS.id) continue;
 
     const originalSkill = masterSkills.find((ms) => ms.id === eqS.id);
 
-    // 1. 数値（value）を持つスキルの場合（回復、援護、サルベージ等）
+    // 0. 独立追加されたアクティブスキル（choice / force / snipe 等）は装備由来エントリのみを1件除去
+    if (ACTIVE_SKILLS.includes(eqS.id)) {
+      let removeIdx = -1;
+      if (equipUid !== null && equipUid !== undefined) {
+        removeIdx = targetCard.skills.findIndex(
+          (s) =>
+            s &&
+            s._fromEquip &&
+            s._equipUid === equipUid &&
+            s.id === eqS.id &&
+            s.value === eqS.value &&
+            s.choiceGroup === eqS.choiceGroup
+        );
+      }
+      if (removeIdx === -1) {
+        removeIdx = targetCard.skills.findIndex(
+          (s) =>
+            s &&
+            s._fromEquip &&
+            s.id === eqS.id &&
+            s.value === eqS.value &&
+            s.choiceGroup === eqS.choiceGroup
+        );
+      }
+      if (removeIdx === -1) {
+        removeIdx = targetCard.skills.findIndex(
+          (s) => s && s._fromEquip && s.id === eqS.id
+        );
+      }
+      if (removeIdx !== -1) {
+        targetCard.skills.splice(removeIdx, 1);
+        continue;
+      }
+
+      // _fromEquip マーカーを持たない旧データ互換フォールバック
+      const existingActive = targetCard.skills.find(
+        (s) => s && !s.isStatus && s.id === eqS.id
+      );
+      if (!existingActive) continue;
+      if (
+        eqS.value !== undefined &&
+        eqS.value !== null &&
+        existingActive.value !== undefined &&
+        existingActive.value !== null &&
+        originalSkill &&
+        originalSkill.value !== undefined &&
+        existingActive.value > originalSkill.value
+      ) {
+        existingActive.value = Math.max(
+          originalSkill.value,
+          existingActive.value - eqS.value
+        );
+      } else if (!originalSkill) {
+        const lastIdx = targetCard.skills.lastIndexOf(existingActive);
+        if (lastIdx !== -1) targetCard.skills.splice(lastIdx, 1);
+      }
+      continue;
+    }
+
+    const existingInfo = targetCard.skills.find(
+      (s) => s && !s.isStatus && s.id === eqS.id
+    );
+    if (!existingInfo) continue;
+
+    // 1. 数値（value）を持つパッシブスキルの場合（呪縛、残虐、誘爆等）
     if (
       eqS.value !== undefined &&
       eqS.value !== null &&
@@ -1029,14 +1175,31 @@ export function unmergeCardSkills(targetCard, equipSkills) {
     }
   }
 
-  // 装備適用時に引き継いだ選択肢（choices / choices2）を元のマスターデータ定義へ復元する
+  // 旧方式で choices / choices2 へ装備元の選択肢が追記されていた場合のみ元のマスターデータ定義へ復元する
+  // （忘却・沈黙等で空になったカードの選択肢を誤って復活させないよう超過時のみ復元）
   if (masterCard) {
-    targetCard.choices = masterCard.choices
-      ? JSON.parse(JSON.stringify(masterCard.choices))
-      : undefined;
-    targetCard.choices2 = masterCard.choices2
-      ? JSON.parse(JSON.stringify(masterCard.choices2))
-      : undefined;
+    const masterChoicesLen = Array.isArray(masterCard.choices)
+      ? masterCard.choices.length
+      : 0;
+    if (
+      Array.isArray(targetCard.choices) &&
+      targetCard.choices.length > masterChoicesLen
+    ) {
+      targetCard.choices = masterCard.choices
+        ? JSON.parse(JSON.stringify(masterCard.choices))
+        : undefined;
+    }
+    const masterChoices2Len = Array.isArray(masterCard.choices2)
+      ? masterCard.choices2.length
+      : 0;
+    if (
+      Array.isArray(targetCard.choices2) &&
+      targetCard.choices2.length > masterChoices2Len
+    ) {
+      targetCard.choices2 = masterCard.choices2
+        ? JSON.parse(JSON.stringify(masterCard.choices2))
+        : undefined;
+    }
   }
 }
 
@@ -2550,14 +2713,17 @@ export async function clearCachesAndServiceWorkers() {
 }
 
 /**
- * 装備カードの合体処理（パワー加算・スキル統合・選択肢引継ぎ・武装消費・重複防止）を実行します。
+ * 装備カードの合体処理（パワー加算・スキル統合・選択肢紐付け・武装消費・重複防止）を実行します。
+ * 装備元の `choices` / `choices2` は土台カードの `target.choices` へ混入させず、
+ * `mergeCardSkills` 経由で装備由来の `choice` / `force` スキルエントリ自身へ紐付けて保持します。
+ *
  * @param {object} target - 装備される対象カード
  * @param {object} equipment - 装備するカード
  * @param {Set} [movedIds] - 移動済みカードID集合（移動による装備時のみ使用）
- * @returns {{ equipSkills: Array<object> }} 統合された装備スキルの配列
+ * @returns {{ equipSkills: Array<object>, mergedSkillRefs: Array<object|null> }} 統合された装備スキル配列と `target.skills` 側の対応参照配列
  */
 export function applyEquipment(target, equipment, movedIds) {
-  if (!target || !equipment) return { equipSkills: [] };
+  if (!target || !equipment) return { equipSkills: [], mergedSkillRefs: [] };
 
   target.equippedCards = target.equippedCards || [];
   if (
@@ -2565,7 +2731,7 @@ export function applyEquipment(target, equipment, movedIds) {
       (ec) => ec.uid && equipment.uid && ec.uid === equipment.uid
     )
   ) {
-    return { equipSkills: [] };
+    return { equipSkills: [], mergedSkillRefs: [] };
   }
 
   const equipPower = equipment.currentPower ?? equipment.power ?? 0;
@@ -2578,27 +2744,45 @@ export function applyEquipment(target, equipment, movedIds) {
   // 装備前の土台カードが元々「移動」スキルを持っていたかを記録
   const targetHadMove = hasSkill(target, 'move');
 
-  // スキルの統合
-  const equipSkills = (equipment.skills || []).filter(
-    (skill) => skill.id !== 'equip'
-  );
-  if (equipSkills.length > 0) {
-    mergeCardSkills(target, equipSkills);
-  }
+  // スキルの抽出（各要素を独立コピーし、choice / force / supremacy には装備元固有の選択肢を添付）
+  const equipSkills = (equipment.skills || [])
+    .filter((skill) => skill && skill.id !== 'equip')
+    .map((skill) => {
+      const cloned = { ...skill };
+      if (skill.id === 'choice' || skill.id === 'force') {
+        if (Array.isArray(equipment.choices) && equipment.choices.length > 0) {
+          cloned._sourceChoices = JSON.parse(JSON.stringify(equipment.choices));
+        }
+        if (
+          Array.isArray(equipment.choices2) &&
+          equipment.choices2.length > 0
+        ) {
+          cloned._sourceChoices2 = JSON.parse(
+            JSON.stringify(equipment.choices2)
+          );
+        }
+      } else if (
+        skill.id === 'supremacy' &&
+        Array.isArray(equipment.supremacySkills) &&
+        equipment.supremacySkills.length > 0
+      ) {
+        cloned._sourceSupremacySkills = JSON.parse(
+          JSON.stringify(equipment.supremacySkills)
+        );
+      }
+      return cloned;
+    });
 
-  // choice / force スキルがある場合は、装備元の選択肢（重複含む全選択肢）を引き継ぐ
-  if (equipment.choices && equipment.choices.length > 0) {
-    target.choices = target.choices || [];
-    equipment.choices.forEach((pc) => {
-      target.choices.push({ ...pc });
-    });
-  }
-  if (equipment.choices2 && equipment.choices2.length > 0) {
-    target.choices2 = target.choices2 || [];
-    equipment.choices2.forEach((pc) => {
-      target.choices2.push({ ...pc });
-    });
-  }
+  // スキルの統合（アクティブスキルは既存スキルへ合算せず独立エントリとして追加し、土台カードの choices を汚染しない）
+  const mergedSkillRefs =
+    equipSkills.length > 0
+      ? mergeCardSkills(target, equipSkills, {
+          equipUid: equipment.uid || equipment.id,
+          sourceChoices: equipment.choices,
+          sourceChoices2: equipment.choices2,
+          sourceSupremacySkills: equipment.supremacySkills,
+        })
+      : [];
 
   // 装備時に実際に加算したパワー値を記録（解除時に同値を正確に減算するため）
   equipment.appliedEquipPower = equipPower;
@@ -2615,7 +2799,7 @@ export function applyEquipment(target, equipment, movedIds) {
     }
   }
 
-  return { equipSkills };
+  return { equipSkills, mergedSkillRefs };
 }
 
 /**
@@ -3389,6 +3573,31 @@ export function hasSkillDeep(card, skillId) {
     supremacySkills.some((s) => s && s.id === skillId)
   ) {
     return true;
+  }
+
+  // 4. 装備由来スキルオブジェクト自身に添付された選択肢・覇道候補（_sourceChoices 等）を精査
+  if (Array.isArray(card.skills)) {
+    for (const sk of card.skills) {
+      if (!sk || typeof sk !== 'object') continue;
+      if (
+        Array.isArray(sk._sourceChoices) &&
+        sk._sourceChoices.some((s) => s && s.id === skillId)
+      ) {
+        return true;
+      }
+      if (
+        Array.isArray(sk._sourceChoices2) &&
+        sk._sourceChoices2.some((s) => s && s.id === skillId)
+      ) {
+        return true;
+      }
+      if (
+        Array.isArray(sk._sourceSupremacySkills) &&
+        sk._sourceSupremacySkills.some((s) => s && s.id === skillId)
+      ) {
+        return true;
+      }
+    }
   }
 
   return false;
