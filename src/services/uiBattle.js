@@ -9,6 +9,7 @@ import {
   getDialogue,
   getSkillBadgeInfo,
   isSkillMergeExcluded,
+  matchesEvolveTarget,
   playSound,
   resolveCardChoices,
   resolveCardSupremacySkills,
@@ -109,6 +110,24 @@ export function updateCardDetail(c) {
       const totalSelectedPower = selectedHandPower + selectedBoardPower;
       html = `<div class="skill-info" style="color:#facc15; font-weight:bold;">${t('ui:battleGuide.invokeSelect', { power: totalSelectedPower })}</div>`;
       textColor = '#facc15';
+    } else if (GameState.isEvolveSelectMode) {
+      const selectedHandCards = (GameState.discardSelectedIndices || [])
+        .map((hIdx) => GameState.playerHand?.[hIdx] || null)
+        .filter(Boolean);
+      const selectedBoardCards = (GameState.targetSelectedLanes || [])
+        .map((lIdx) => GameState.playerBoard?.[lIdx] || null)
+        .filter(Boolean);
+      const selectedCards = [...selectedBoardCards, ...selectedHandCards];
+      const matchCount = (GameState.playerSpecialDeck || []).filter(
+        (cand) => cand && matchesEvolveTarget(cand, selectedCards)
+      ).length;
+      if (matchCount > 0) {
+        html = `<div class="skill-info" style="color:#4ade80; font-weight:bold;">${t('ui:battleGuide.evolveSelectMatched', { matches: matchCount, count: selectedCards.length })}</div>`;
+        textColor = '#4ade80';
+      } else {
+        html = `<div class="skill-info" style="color:#facc15; font-weight:bold;">${t('ui:battleGuide.evolveSelect', { count: selectedCards.length })}</div>`;
+        textColor = '#facc15';
+      }
     }
   } else {
     textColor = '#fff';
@@ -167,10 +186,14 @@ export function updateCardDetail(c) {
       }
     });
 
-    // descが配列（union等のリッチテキスト形式）の場合、各要素のvalueを連結してプレーンテキスト化する
+    // descが配列（union・awakening等のリッチテキスト形式）の場合、改行セグメントを <br> に変換しつつ連結する
     const resolveDesc = (raw) => {
-      if (Array.isArray(raw)) return raw.map((seg) => seg.value || '').join('');
-      return raw || '';
+      if (Array.isArray(raw)) {
+        return raw
+          .map((seg) => (seg.type === 'br' ? '<br>' : seg.value || ''))
+          .join('');
+      }
+      return String(raw || '').replace(/\n/g, '<br>');
     };
 
     html = '<div class="card-detail-content">';

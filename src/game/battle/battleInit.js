@@ -3,7 +3,7 @@
  * バトルの準備、ステートの初期化、プリセット適用、ターンの開始決定などを担当する。
  */
 import { t } from '../../i18n/index.js';
-import { generateDeck } from '../../services/deck.js';
+import { generateDeck, generateSpecialDeck } from '../../services/deck.js';
 import {
   cachedRoomData,
   getIsHost,
@@ -288,6 +288,8 @@ export function clearBattleStateData() {
   GameState.enemyHand = [];
   GameState.playerDiscard = [];
   GameState.enemyDiscard = [];
+  GameState.playerSpecialDeck = [];
+  GameState.enemySpecialDeck = [];
   GameState.playerSealedLanes = [0, 0, 0];
   GameState.enemySealedLanes = [0, 0, 0];
   GameState.actionQueue = [];
@@ -362,6 +364,16 @@ export function prepareBattle() {
         // オンライン時はホスト -> クライアントの順で客観的ロール名（'host'/'client'）をキーにしてデッキを生成し、UIDとIDの決定論的一致を保証する。
         const hostDeck = generateDeck('host', hostConfig, sessionId);
         const clientDeck = generateDeck('client', clientConfig, sessionId);
+        const hostSpecialDeck = generateSpecialDeck(
+          'host',
+          hostConfig,
+          sessionId
+        );
+        const clientSpecialDeck = generateSpecialDeck(
+          'client',
+          clientConfig,
+          sessionId
+        );
 
         // 生成完了後、各カードのownerプロパティをそれぞれのプレイヤー視点（自分='blue'、相手='red'）に補正して適用する
         hostDeck.forEach((c) => {
@@ -370,9 +382,21 @@ export function prepareBattle() {
         clientDeck.forEach((c) => {
           c.owner = isHost ? 'red' : 'blue';
         });
+        hostSpecialDeck.forEach((c) => {
+          c.owner = isHost ? 'blue' : 'red';
+        });
+        clientSpecialDeck.forEach((c) => {
+          c.owner = isHost ? 'red' : 'blue';
+        });
 
         GameState.playerDeck = isHost ? hostDeck : clientDeck;
         GameState.enemyDeck = isHost ? clientDeck : hostDeck;
+        GameState.playerSpecialDeck = isHost
+          ? hostSpecialDeck
+          : clientSpecialDeck;
+        GameState.enemySpecialDeck = isHost
+          ? clientSpecialDeck
+          : hostSpecialDeck;
 
         // アクション受信リスナー起動
         listenToRoomActions((snapshotVal, actionKey) => {
@@ -408,6 +432,16 @@ export function prepareBattle() {
           GameState.enemyConfig,
           sessionId
         );
+        GameState.playerSpecialDeck = generateSpecialDeck(
+          'blue',
+          GameState.playerConfig,
+          sessionId
+        );
+        GameState.enemySpecialDeck = generateSpecialDeck(
+          'red',
+          GameState.enemyConfig,
+          sessionId
+        );
       }
     } catch (e) {
       console.error('Deck generation error:', e);
@@ -415,6 +449,8 @@ export function prepareBattle() {
       // エラー時も空のデッキで続行を試みる（フリーズ回避・前戦の古いデッキ残留防止）
       GameState.playerDeck = [];
       GameState.enemyDeck = [];
+      GameState.playerSpecialDeck = [];
+      GameState.enemySpecialDeck = [];
     }
 
     // バトル開始時点のプレイヤー・敵使用デッキのスナップショットを保存（防衛履歴送信などの正確性向上）
@@ -451,8 +487,35 @@ export function prepareBattle() {
           )
         : null;
 
-    // 対戦で使用される初期デッキのカード（フルサイズ＋サムネイル）
-    const allCards = [...GameState.playerDeck, ...GameState.enemyDeck];
+    GameState.battleStartPlayerSpecialDeckObjects =
+      !deckGenerationFailed &&
+      Array.isArray(GameState.playerSpecialDeck) &&
+      GameState.playerSpecialDeck.length > 0
+        ? toDeckObjects(
+            GameState.playerSpecialDeck,
+            GameState.premiumCards,
+            GameState.shineCards
+          )
+        : null;
+
+    GameState.battleStartEnemySpecialDeckObjects =
+      !deckGenerationFailed &&
+      Array.isArray(GameState.enemySpecialDeck) &&
+      GameState.enemySpecialDeck.length > 0
+        ? toDeckObjects(
+            GameState.enemySpecialDeck,
+            GameState.enemyConfig?.premiumCards || [],
+            GameState.enemyConfig?.shineCards || []
+          )
+        : null;
+
+    // 対戦で使用される初期デッキ・特殊デッキのカード（フルサイズ＋サムネイル）
+    const allCards = [
+      ...GameState.playerDeck,
+      ...GameState.enemyDeck,
+      ...(GameState.playerSpecialDeck || []),
+      ...(GameState.enemySpecialDeck || []),
+    ];
     const cardUrls = [];
     allCards.forEach((c) => {
       if (!c) return;
@@ -930,6 +993,10 @@ export function initBattleState() {
     GameState.enemyDiscard = [];
     GameState.initialPlayerDeckCount = GameState.playerDeck.length;
     GameState.initialEnemyDeckCount = GameState.enemyDeck.length;
+    GameState.initialPlayerSpecialDeckCount =
+      GameState.playerSpecialDeck?.length || 0;
+    GameState.initialEnemySpecialDeckCount =
+      GameState.enemySpecialDeck?.length || 0;
     GameState.playerBoard = [null, null, null];
     GameState.enemyBoard = [null, null, null];
 
@@ -1006,6 +1073,7 @@ export function initBattleState() {
     GameState.isEnemyTargetMode = false;
     GameState.isAlliedTargetMode = false;
     GameState.isInvokeSelectMode = false;
+    GameState.isEvolveSelectMode = false;
     GameState.targetMaxCount = 0;
     GameState.targetSelectedLanes = [];
     GameState.targetValidLanes = null;
@@ -1034,6 +1102,9 @@ export function initBattleState() {
     window.handleInvokeBoardClick = null;
     window.handleInvokeHandClick = null;
     window.finishInvokeSelection = null;
+    window.handleEvolveBoardClick = null;
+    window.handleEvolveHandClick = null;
+    window.finishEvolveSelection = null;
     updateCardDetail(null);
     if (updateBattleUIHook) updateBattleUIHook();
 
@@ -1156,6 +1227,16 @@ function applyBattlePreset(preset) {
   if (preset.enemyDeck) {
     const cards = resolveCards(preset.enemyDeck, 'red');
     if (cards) GameState.enemyDeck = cards.reverse();
+  }
+
+  // --- 特殊デッキ（指定された場合のみ入れ替え）---
+  if (preset.playerSpecialDeck) {
+    const cards = resolveCards(preset.playerSpecialDeck, 'blue');
+    if (cards) GameState.playerSpecialDeck = cards;
+  }
+  if (preset.enemySpecialDeck) {
+    const cards = resolveCards(preset.enemySpecialDeck, 'red');
+    if (cards) GameState.enemySpecialDeck = cards;
   }
 
   // --- 墓地 ---

@@ -15,6 +15,7 @@ import { CARD_MASTER } from '../utils/constants/cards.js';
 import { LEADER_SKILLS } from '../utils/constants/leaderSkills.js';
 import { SKILLS } from '../utils/constants/skills.js';
 import { STATUSES } from '../utils/constants/statuses.js';
+import { buildMaterialDescSegments } from '../utils/materialUtils.js';
 
 /**
  * 数値に正負符号を付けた文字列を生成する（例: 2 -> '+2', -1 -> '-1'）。
@@ -208,6 +209,23 @@ function buildEnglishSkillDesc(skillId, val, sk) {
               ? 'resurrect_ids_single_unique'
               : 'resurrect_ids_single';
         return trSeg(key, { links: buildEnCardLinks(targetIds) });
+      }
+      const targetKeyword =
+        sk?.targetKeyword ||
+        (Array.isArray(sk?.skills)
+          ? sk.skills.find((s) => s.id === 'resurrect')?.targetKeyword
+          : null);
+      if (targetKeyword) {
+        return trSeg(
+          isUnique ? 'resurrect_keyword_unique' : 'resurrect_keyword',
+          {
+            keywordLink: {
+              type: 'link',
+              value: `"${getKeywordLabel(targetKeyword)}" card`,
+              targetKeyword,
+            },
+          }
+        );
       }
       return tr(isUnique ? 'resurrect_power_unique' : 'resurrect_power', {
         val,
@@ -648,6 +666,22 @@ function buildEnglishSkillDesc(skillId, val, sk) {
           targetSkillId: 'advent',
         },
         voidLink: createEnVoidLink(),
+      });
+    case 'evolve':
+      return trSeg('evolve', {
+        awakeningLink: {
+          type: 'link',
+          value: `"${getSkillName('awakening')}"`,
+          targetSkillId: 'awakening',
+        },
+        voidLink: createEnVoidLink(),
+      });
+    case 'awakening':
+      return buildMaterialDescSegments(sk, {
+        lang: 'en',
+        getCardName: (cardId) => getCardName(cardId, 'en'),
+        getKeywordLabel: (kw) => getKeywordLabel(kw, 'en'),
+        getSkillName: (sId) => getSkillName(sId, 'en'),
       });
     default: {
       const opts =

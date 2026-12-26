@@ -46,6 +46,12 @@ import {
 } from './constants/skills.js';
 import { DECAYING_STATUS_IDS, STATUSES } from './constants/statuses.js';
 import { setCurrentScreen } from './errorReporter.js';
+import {
+  formatMaterialBadgeLabel,
+  getMaterialSlotsFromCard,
+  matchesMaterialSlots,
+  matchesSingleMaterialCondition,
+} from './materialUtils.js';
 import { renderSkillIconHtml } from './skillIconUtils.js';
 import {
   audioCtx,
@@ -902,7 +908,14 @@ function createPassiveSkillPopupEvents(state, skillId, skillName, color) {
     if (!Array.isArray(board)) return;
     board.forEach((c, i) => {
       if (c && hasSkill(c, skillId)) {
-        events.push({ type: 'skill_popup', side, lane: i, skillName, color });
+        events.push({
+          type: 'skill_popup',
+          side,
+          lane: i,
+          skillId,
+          skillName,
+          color,
+        });
       }
     });
   });
@@ -939,6 +952,18 @@ export function createMiasmaEvents(state) {
  */
 export function createReverseEvents(state) {
   return createPassiveSkillPopupEvents(state, 'reverse', '反転', '#a8a29e');
+}
+
+/**
+ * 監視スキルの発動チェックを行い、演出イベント配列を生成します。
+ * 盤面に「監視（watch）」スキルを持つカードが存在する場合、
+ * デッキ（特殊デッキを含む）からの召喚・配置封鎖を示す演出イベント配列を返します。
+ *
+ * @param {Object} state - バトル状態オブジェクト
+ * @returns {Array<Object>} 発生した演出イベントの配列
+ */
+export function createWatchEvents(state) {
+  return createPassiveSkillPopupEvents(state, 'watch', '監視', '#a8a29e');
 }
 
 // 判定補助: 特定のスキルを所持しているか
@@ -2199,7 +2224,14 @@ export const TARGET_RULE_SKILLS = Object.freeze([
 export function isSkillMergeExcluded(sk) {
   if (!sk) return false;
   const id = typeof sk === 'string' ? sk : sk.id;
-  if (id === 'choice' || id === 'force' || id === 'supremacy') return true;
+  if (
+    id === 'choice' ||
+    id === 'force' ||
+    id === 'supremacy' ||
+    id === 'awakening'
+  ) {
+    return true;
+  }
   return TARGET_RULE_SKILLS.includes(id) && Boolean(getSkillTargetLabel(sk));
 }
 
@@ -2263,6 +2295,20 @@ export function getSkillBadgeInfo(sk, { compact = false } = {}) {
     } else {
       displayName = localizedSkillName;
       displayVal = val;
+    }
+  } else if (id === 'awakening') {
+    const materialLabel = formatMaterialBadgeLabel(sk, {
+      lang: isEnglish() ? 'en' : 'ja',
+      getCardName: (cardId) => getCardName(cardId) || cardId,
+      getKeywordLabel: (kw) => getKeywordLabel(kw) || kw,
+      getSkillName: (sId) => getSkillName(sId) || sId,
+    });
+    if (materialLabel) {
+      displayName = `${localizedSkillName}(${materialLabel})`;
+      displayVal = '';
+    } else {
+      displayName = localizedSkillName;
+      displayVal = '';
     }
   }
 
@@ -4309,6 +4355,121 @@ export function matchesInvokeTarget(card, maxAdventValue) {
   if (req === null) return false;
   const limit = Number.isFinite(maxAdventValue) ? maxAdventValue : 0;
   return req <= limit;
+}
+
+/**
+ * 対象カードが「覚醒（awakening）」能力を持つ特殊デッキ専用カードかどうかを判定する。
+ * トークンカードは常に false とし、忘却・沈黙等で一時的にスキルが消去されている場合でも
+ * 元のマスタ定義（originalCardId / baseId / id）を参照して安全に判定する。
+ *
+ * @param {object|string|null|undefined} cardOrId - 判定対象のカードオブジェクトまたはカードID
+ * @returns {boolean} 特殊デッキ専用カードであれば true
+ */
+export function isSpecialCard(cardOrId) {
+  if (!cardOrId) return false;
+
+  if (typeof cardOrId === 'string') {
+    if (cardOrId.startsWith('token_')) return false;
+    const master = CARD_MASTER?.find((m) => m.id === cardOrId);
+    if (!master || master.isToken) return false;
+    return (
+      Array.isArray(master.skills) &&
+      master.skills.some(
+        (s) => s && (s === 'awakening' || s.id === 'awakening')
+      )
+    );
+  }
+
+  if (typeof cardOrId !== 'object') return false;
+  if (
+    cardOrId.isToken ||
+    cardOrId.id?.startsWith('token_') ||
+    cardOrId.baseId?.startsWith('token_')
+  ) {
+    return false;
+  }
+
+  // 変幻（metamorph）等で元のカードIDが記録されている場合は元のカード定義を正本とする
+  // TODO: 内部ID 'metamorph' は将来 'shapeshift' 等へリネーム予定
+  if (cardOrId.originalCardId) {
+    const origMaster = CARD_MASTER?.find(
+      (m) => m.id === cardOrId.originalCardId
+    );
+    if (origMaster) {
+      return (
+        !origMaster.isToken &&
+        Array.isArray(origMaster.skills) &&
+        origMaster.skills.some(
+          (s) => s && (s === 'awakening' || s.id === 'awakening')
+        )
+      );
+    }
+  }
+
+  if (
+    Array.isArray(cardOrId.skills) &&
+    cardOrId.skills.some(
+      (s) => s && (s === 'awakening' || s.id === 'awakening')
+    )
+  ) {
+    return true;
+  }
+
+  const lookupId = cardOrId.baseId || cardOrId.id;
+  if (!lookupId) return false;
+  const master = CARD_MASTER?.find((m) => m.id === lookupId);
+  if (!master || master.isToken) return false;
+  return (
+    Array.isArray(master.skills) &&
+    master.skills.some((s) => s && (s === 'awakening' || s.id === 'awakening'))
+  );
+}
+
+/**
+ * カードオブジェクトから「覚醒（awakening）」スキルの正規化済みスロット条件配列を取得する。
+ *
+ * @param {object|null|undefined} card - 対象カードオブジェクト
+ * @returns {Array<object>|null} 素材スロット条件配列。未定義の場合は null
+ */
+export function getCardMaterialSlots(card) {
+  return getMaterialSlotsFromCard(card);
+}
+
+/**
+ * 単一のカードが「覚醒（awakening）」の1スロット条件を満たすか判定する。
+ * 万相（all_forms）や言語非依存キーワード・現在パワー・スキル保持判定をすべて統合評価する。
+ *
+ * @param {object|null|undefined} card - 判定対象カード
+ * @param {object|string|null|undefined} condition - 1スロット分の素材条件
+ * @returns {boolean} 条件を満たせば true
+ */
+export function matchesEvolveMaterialSlot(card, condition) {
+  return matchesSingleMaterialCondition(card, condition, {
+    hasSkill,
+    matchesCardId,
+    matchesCardKeyword,
+    getCardCurrentPower,
+  });
+}
+
+/**
+ * 対象カードが「進化（evolve）」によって召喚可能か判定する。
+ * 対象カードが「覚醒（awakening）」能力を持ち、捨てたカード一式（discardedCards）が
+ * 素材スロット一覧と1対1で完全一致する場合のみ true を返す。
+ *
+ * @param {object|null|undefined} candidateCard - 特殊デッキ内の進化先候補カード
+ * @param {Array<object>} discardedCards - 進化コストとして捨てたカードオブジェクトの配列
+ * @returns {boolean} 素材完全一致で召喚可能であれば true
+ */
+export function matchesEvolveTarget(candidateCard, discardedCards) {
+  const slots = getMaterialSlotsFromCard(candidateCard);
+  if (!slots || slots.length === 0) return false;
+  return matchesMaterialSlots(discardedCards, slots, {
+    hasSkill,
+    matchesCardId,
+    matchesCardKeyword,
+    getCardCurrentPower,
+  });
 }
 
 /**

@@ -19,6 +19,7 @@ import {
   collectPresentBoardTargets,
   findCardIndexInZone,
   getCardCurrentPower,
+  getCardMaterialSlots,
   getSeededRandom,
   getSkillValue,
   grantCardSkill,
@@ -28,6 +29,7 @@ import {
   matchesCardId,
   matchesCardIds,
   matchesCardKeyword,
+  matchesEvolveTarget,
   matchesInvokeTarget,
   matchesUnionMaterial,
   resolveCardSupremacySkills,
@@ -52,6 +54,7 @@ import {
   isLaneSealed,
   isReverseActive,
   isValkyriaGuardActive,
+  isWatchActive,
   processDestructionTriggers,
   VALKYRIA_GUARD_TURNS,
 } from './passiveSkills.js';
@@ -123,6 +126,7 @@ export function applyActiveSkillLogic(
     'summon',
     'forge',
     'invoke',
+    'evolve',
   ];
   if (!c && requiresCard.includes(sid)) return events;
 
@@ -2192,6 +2196,8 @@ export function applyActiveSkillLogic(
     }
     case 'assemble': {
       // 【召集(assemble)スキル処理】
+      // 監視（watch）が盤面に存在する場合はデッキからの召喚不可
+      if (isWatchActive(state)) break;
       // 先行1ターン目は他のレーンにカードを出せないためボーナス加算不可
       const turnCount = state.turnCount ?? 0;
       const firstPlayer = state.firstPlayer;
@@ -2348,6 +2354,21 @@ export function applyActiveSkillLogic(
           if (!matchesInvokeTarget(rawCandidate, handPowerPool + boardSacPower))
             continue;
 
+          // 山札候補の場合、破棄後の盤面に「監視（watch）」が残っていれば召喚不可
+          if (isFromDeck) {
+            const postMyBoard = Array.isArray(myBoard)
+              ? myBoard.map((bc, bIdx) => (mask & (1 << bIdx) ? null : bc))
+              : [];
+            if (
+              isWatchActive({
+                playerBoard: owner === 'blue' ? postMyBoard : oppBoard,
+                enemyBoard: owner === 'blue' ? oppBoard : postMyBoard,
+              })
+            ) {
+              continue;
+            }
+          }
+
           const hasValidLane = candidateLanes.some((laneIdx) => {
             const postCard =
               mask & (1 << laneIdx)
@@ -2356,6 +2377,9 @@ export function applyActiveSkillLogic(
                   ? myBoard[laneIdx]
                   : null;
             if (hasSkill(checkCard, 'legendary') && laneIdx !== 1) return false;
+            if (hasSkill(checkCard, 'left_wing') && laneIdx !== 0) return false;
+            if (hasSkill(checkCard, 'right_wing') && laneIdx !== 2)
+              return false;
             if (hasSkill(checkCard, 'takeover') && postCard === null)
               return false;
             if (
@@ -2402,6 +2426,143 @@ export function applyActiveSkillLogic(
         lane: l,
         amount: invokeBonus,
         source: 'invoke',
+      });
+      break;
+    }
+    case 'evolve': {
+      // 【進化(evolve)スキル処理（汎用エンジン近似）】
+      // 手札・自陣カードの組み合わせが特殊デッキ内カードの「素材」条件と完全一致し、
+      // かつ破棄後の盤面に召喚制約（封印・先攻1T中央・伝説・生贄・頂点・挑戦）を満たすレーンがある場合のみ仮ボーナスを加算する
+      const turnCount = state.turnCount ?? 0;
+      const firstPlayer = state.firstPlayer;
+      if (turnCount === 1 && firstPlayer === owner && l !== 1) break;
+
+      const candidateLanes = (
+        turnCount === 1 && firstPlayer === owner ? [1] : [0, 1, 2]
+      ).filter((laneIdx) => !isLaneSealed(state, owner, laneIdx));
+      if (candidateLanes.length === 0) break;
+
+      const myHand = owner === 'blue' ? state.playerHand : state.enemyHand;
+      const mySpecialDeck =
+        owner === 'blue' ? state.playerSpecialDeck : state.enemySpecialDeck;
+      const myBoard = owner === 'blue' ? state.playerBoard : state.enemyBoard;
+      const oppBoard = owner === 'blue' ? state.enemyBoard : state.playerBoard;
+      if (!Array.isArray(mySpecialDeck) || mySpecialDeck.length === 0) break;
+      // 相手盤面に「監視（watch）」が存在する場合、自身の素材破棄では解除できないため覚醒不可
+      if (
+        Array.isArray(oppBoard) &&
+        oppBoard.some((bc) => bc && hasSkill(bc, 'watch'))
+      ) {
+        break;
+      }
+
+      const pool = [];
+      if (Array.isArray(myBoard)) {
+        for (let bIdx = 0; bIdx < 3; bIdx++) {
+          if (myBoard[bIdx]) {
+            pool.push({ zone: 'board', idx: bIdx, card: myBoard[bIdx] });
+          }
+        }
+      }
+      if (Array.isArray(myHand)) {
+        for (let hIdx = 0; hIdx < myHand.length; hIdx++) {
+          if (myHand[hIdx]) {
+            pool.push({ zone: 'hand', idx: hIdx, card: myHand[hIdx] });
+          }
+        }
+      }
+
+      /**
+       * 指定した特殊デッキ候補について、素材枚数と完全一致する破棄組み合わせかつ
+       * 破棄後の盤面で召喚可能な合法レーンが存在するか判定する。
+       *
+       * @param {object} rawCandidate - 判定対象の特殊デッキカード
+       * @returns {boolean} 合法的に進化召喚可能であれば true
+       */
+      const canLegallyEvolveCandidate = (rawCandidate) => {
+        const slots = getCardMaterialSlots(rawCandidate);
+        if (!slots || slots.length === 0 || slots.length > pool.length) {
+          return false;
+        }
+        const checkCard =
+          CARD_MASTER.find(
+            (m) => m.id === (rawCandidate.baseId || rawCandidate.id)
+          ) || rawCandidate;
+
+        const chosen = [];
+        const dfs = (startIdx) => {
+          if (chosen.length === slots.length) {
+            const sacCards = chosen.map((item) => item.card);
+            if (!matchesEvolveTarget(rawCandidate, sacCards)) return false;
+            const sacBoardSet = new Set(
+              chosen.filter((x) => x.zone === 'board').map((x) => x.idx)
+            );
+            // 素材破棄後の盤面に「監視（watch）」が残っている場合は特殊デッキから召喚不可
+            const postMyBoard = Array.isArray(myBoard)
+              ? myBoard.map((bc, bIdx) => (sacBoardSet.has(bIdx) ? null : bc))
+              : [];
+            if (
+              isWatchActive({
+                playerBoard: owner === 'blue' ? postMyBoard : oppBoard,
+                enemyBoard: owner === 'blue' ? oppBoard : postMyBoard,
+              })
+            ) {
+              return false;
+            }
+            return candidateLanes.some((laneIdx) => {
+              const postCard = sacBoardSet.has(laneIdx)
+                ? null
+                : Array.isArray(myBoard)
+                  ? myBoard[laneIdx]
+                  : null;
+              if (hasSkill(checkCard, 'legendary') && laneIdx !== 1)
+                return false;
+              if (hasSkill(checkCard, 'left_wing') && laneIdx !== 0)
+                return false;
+              if (hasSkill(checkCard, 'right_wing') && laneIdx !== 2)
+                return false;
+              if (hasSkill(checkCard, 'takeover') && postCard === null)
+                return false;
+              if (
+                hasSkill(checkCard, 'apex') &&
+                (!postCard || !hasSkill(postCard, 'legendary'))
+              ) {
+                return false;
+              }
+              if (
+                hasSkill(checkCard, 'challenge') &&
+                (!Array.isArray(oppBoard) || oppBoard[laneIdx] === null)
+              ) {
+                return false;
+              }
+              return true;
+            });
+          }
+          const remainNeeded = slots.length - chosen.length;
+          for (let i = startIdx; i <= pool.length - remainNeeded; i++) {
+            chosen.push(pool[i]);
+            if (dfs(i + 1)) return true;
+            chosen.pop();
+          }
+          return false;
+        };
+
+        return dfs(0);
+      };
+
+      const hasEvolveTarget = mySpecialDeck.some(
+        (spCard) => spCard && canLegallyEvolveCandidate(spCard)
+      );
+      if (!hasEvolveTarget) break;
+
+      const evolveBonus = 4;
+      c.currentPower += evolveBonus;
+      events.push({
+        type: 'power_change',
+        side: owner,
+        lane: l,
+        amount: evolveBonus,
+        source: 'evolve',
       });
       break;
     }

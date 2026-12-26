@@ -4,7 +4,7 @@
 import { CARD_MASTER } from './cards.js';
 import { SKIN_MASTER, buildPlaymatId, buildSkinId } from './skins.js';
 
-export const GAME_VERSION = '0.7.4';
+export const GAME_VERSION = '0.8.0';
 export const GAME_KEY_PREFIX = 'mini_card_battle_';
 export const DEFAULT_PLAYER_NAME = 'プレイヤー';
 export const DEFAULT_PLAYER_ICON = 'player';
@@ -16,6 +16,8 @@ export const APP_STATE_SELECT_ENEMY_DECK = 'select_enemy_deck';
 export const VERSION_CHECK_TIMEOUT_MS = 3000; // バージョン自動チェック時のAbortタイムアウト時間 (ms)
 export const MAX_HP = 20;
 export const DECK_SIZE = 20;
+/** 特殊デッキの最大編成枚数（0〜10枚まで任意で編成可能） */
+export const SPECIAL_DECK_MAX_SIZE = 10;
 
 /** 大ダメージ（重傷リアクション）と判定する最小ダメージ値 */
 export const HEAVY_DAMAGE_THRESHOLD = 5;

@@ -21,7 +21,9 @@ import {
   DEFENSE_POINTS_KEY,
   DEFENSE_TOTAL_POINTS_KEY,
   DIFFICULTY,
+  MAX_CARD_COPIES,
   MAX_DECK_SLOTS,
+  SPECIAL_DECK_MAX_SIZE,
 } from '../utils/constants/config.js';
 import { ENEMY_DECKS } from '../utils/constants/enemy_decks.js';
 import { TOURNAMENT_DECKS } from '../utils/constants/enemy_decks/event_tournament/index.js';
@@ -39,6 +41,7 @@ import {
   checkIsOnlineMode,
   getCardImgUrl,
   getOrCreateUUID,
+  isSpecialCard,
   playSound,
   resolvePlayerName,
   safeParseArray,
@@ -368,6 +371,123 @@ export function generateDeck(owner, config, sessionId) {
 }
 
 /**
+ * プレイヤーまたは対戦相手の特殊デッキ（0〜10枚）を生成する。
+ * 特殊デッキは「特殊（special）」能力を持つカードのみで構成され、シャッフルは行わず定義順を維持する。
+ * オンライン対戦時は config.specialDeck を使用してホスト・クライアント間で決定論的に同一インスタンスを生成する。
+ *
+ * @param {string} owner - 所有者区分（'blue', 'red', 'host', 'client'）
+ * @param {Object} [config] - プレイヤーまたは敵の設定オブジェクト（specialDeck / dungeonSpecialDeck 等を含む場合あり）
+ * @param {number} sessionId - セッションシード値
+ * @returns {Array<Object>} バトル用の特殊デッキカードオブジェクト配列
+ */
+export function generateSpecialDeck(owner, config, sessionId) {
+  let rawItems = [];
+  const isMyDeck = owner === 'blue' || config === GameState.playerConfig;
+
+  if (
+    checkIsOnlineMode(GameState.gameMode) &&
+    config &&
+    Array.isArray(config.specialDeck)
+  ) {
+    rawItems = config.specialDeck;
+  } else if (owner === 'blue') {
+    rawItems = Array.isArray(GameState.playerSpecialDeckSelection)
+      ? GameState.playerSpecialDeckSelection
+      : [];
+  } else if (GameState.gameMode === 'practice') {
+    const enemyDeckData = GameState.decks?.[GameState.practiceEnemyDeckIndex];
+    const spIds = Array.isArray(enemyDeckData?.specialCards)
+      ? enemyDeckData.specialCards
+      : [];
+    rawItems = spIds.map((id) => ({
+      id,
+      isPremium: enemyDeckData?.premiumCards
+        ? enemyDeckData.premiumCards.includes(id)
+        : false,
+      isShine: enemyDeckData?.shineCards
+        ? enemyDeckData.shineCards.includes(id)
+        : false,
+    }));
+  } else if (
+    GameState.gameMode === 'battle_dungeon' &&
+    Array.isArray(config?.dungeonSpecialDeck)
+  ) {
+    rawItems = config.dungeonSpecialDeck;
+  } else if (
+    GameState.gameMode === 'defense_attack' &&
+    Array.isArray(ENEMY_DECKS['player_defense_special'])
+  ) {
+    rawItems = ENEMY_DECKS['player_defense_special'];
+  } else if (Array.isArray(config?.specialDeck)) {
+    rawItems = config.specialDeck;
+  }
+
+  const specialDeck = [];
+  for (let i = 0; i < rawItems.length; i++) {
+    if (specialDeck.length >= SPECIAL_DECK_MAX_SIZE) break;
+    const rawItem = rawItems[i];
+    if (!rawItem) continue;
+
+    let cardId =
+      typeof rawItem === 'string'
+        ? rawItem
+        : rawItem.baseId || rawItem.id || '';
+    cardId = migrateCardId(cardId);
+    const master = CARD_MASTER.find((m) => m.id === cardId);
+    const cardObj =
+      master ||
+      (typeof rawItem === 'object' &&
+      rawItem.name &&
+      rawItem.power !== undefined
+        ? rawItem
+        : null);
+    if (!cardObj || !isSpecialCard(cardObj)) continue;
+
+    const isPremium = Boolean(
+      (typeof rawItem === 'object' && typeof rawItem.isPremium === 'boolean'
+        ? rawItem.isPremium
+        : cardObj.isPremium) ||
+      (isMyDeck && (GameState.premiumCards || []).includes(cardObj.id))
+    );
+    const isShine = Boolean(
+      (typeof rawItem === 'object' && typeof rawItem.isShine === 'boolean'
+        ? rawItem.isShine
+        : cardObj.isShine) ||
+      (isMyDeck && (GameState.shineCards || []).includes(cardObj.id))
+    );
+    const tempObj = { ...cardObj, isPremium, isShine };
+    const imgUrl = getCardImgUrl(tempObj);
+
+    specialDeck.push({
+      ...cardObj,
+      baseId: cardObj.id,
+      id: `${owner}_sp_${sessionId}_${i}`,
+      uid: `${owner}_sp_init_${sessionId}_${i}`,
+      owner,
+      imgUrl,
+      power: cardObj.power,
+      basePower: cardObj.power,
+      currentPower: cardObj.power,
+      isPremium,
+      isShine,
+      skills: Array.isArray(cardObj.skills)
+        ? cardObj.skills.map((s) =>
+            s && typeof s === 'object' ? JSON.parse(JSON.stringify(s)) : s
+          )
+        : [],
+      choices: cardObj.choices
+        ? cardObj.choices.map((c) => ({ ...c }))
+        : undefined,
+      choices2: cardObj.choices2
+        ? cardObj.choices2.map((c) => ({ ...c }))
+        : undefined,
+    });
+  }
+
+  return sortCardsByMasterOrder(specialDeck);
+}
+
+/**
  * リーダー別のおすすめ初期デッキを生成 (20枚・同名5枚制限厳守)
  */
 export function getInitialDeck() {
@@ -410,6 +530,7 @@ export function createDefaultLeaderDecks() {
         playerSkins: {},
         premiumCards: [],
         cards: [...defaultCardIds],
+        specialCards: [],
       });
     }
   });
@@ -659,6 +780,18 @@ export function migrateAllSaveData() {
                 changed = true;
               }
             }
+            if (deck.specialCards && Array.isArray(deck.specialCards)) {
+              const originalSpecialCards = [...deck.specialCards];
+              deck.specialCards = deck.specialCards.map((id) =>
+                migrateCardId(id)
+              );
+              if (
+                JSON.stringify(originalSpecialCards) !==
+                JSON.stringify(deck.specialCards)
+              ) {
+                changed = true;
+              }
+            }
             if (deck.premiumCards && Array.isArray(deck.premiumCards)) {
               const originalPremium = [...deck.premiumCards];
               deck.premiumCards = Array.from(
@@ -709,6 +842,17 @@ export function migrateAllSaveData() {
             const originalCards = [...deck.cards];
             deck.cards = deck.cards.map((id) => migrateCardId(id));
             if (JSON.stringify(originalCards) !== JSON.stringify(deck.cards))
+              changed = true;
+          }
+          if (deck.specialCards && Array.isArray(deck.specialCards)) {
+            const originalSpecialCards = [...deck.specialCards];
+            deck.specialCards = deck.specialCards.map((id) =>
+              migrateCardId(id)
+            );
+            if (
+              JSON.stringify(originalSpecialCards) !==
+              JSON.stringify(deck.specialCards)
+            )
               changed = true;
           }
           if (deck.premiumCards && Array.isArray(deck.premiumCards)) {
@@ -776,6 +920,12 @@ export function migrateAllSaveData() {
           const original = [...dSave.deck];
           dSave.deck = dSave.deck.map((id) => migrateCardId(id));
           if (JSON.stringify(original) !== JSON.stringify(dSave.deck))
+            changed = true;
+        }
+        if (dSave.specialDeck && Array.isArray(dSave.specialDeck)) {
+          const original = [...dSave.specialDeck];
+          dSave.specialDeck = dSave.specialDeck.map((id) => migrateCardId(id));
+          if (JSON.stringify(original) !== JSON.stringify(dSave.specialDeck))
             changed = true;
         }
         if (dSave.cards && Array.isArray(dSave.cards)) {
@@ -903,11 +1053,15 @@ export function loadDeck() {
       );
 
       let savedCards = null;
+      let savedSpecialCards = null;
       if (dungeonSaved) {
         try {
           const deckObj = JSON.parse(dungeonSaved);
           if (Array.isArray(deckObj?.cards) && deckObj.cards.length > 0) {
             savedCards = deckObj.cards;
+          }
+          if (Array.isArray(deckObj?.specialCards)) {
+            savedSpecialCards = deckObj.specialCards;
           }
         } catch {
           // ignore
@@ -919,6 +1073,9 @@ export function loadDeck() {
           const progObj = JSON.parse(dungeonProgressSaved);
           if (Array.isArray(progObj?.deck) && progObj.deck.length > 0) {
             savedCards = progObj.deck;
+          }
+          if (!savedSpecialCards && Array.isArray(progObj?.specialDeck)) {
+            savedSpecialCards = progObj.specialDeck;
           }
         } catch {
           // ignore
@@ -932,6 +1089,17 @@ export function loadDeck() {
             return template ? { ...template } : null;
           })
           .filter(Boolean);
+        GameState.playerSpecialDeckSelection = Array.isArray(savedSpecialCards)
+          ? savedSpecialCards
+              .map((id) => {
+                const template = CARD_MASTER.find((c) => c.id === id);
+                return template && isSpecialCard(template)
+                  ? { ...template }
+                  : null;
+              })
+              .filter(Boolean)
+              .slice(0, SPECIAL_DECK_MAX_SIZE)
+          : [];
         GameState.isDungeonSnapshotLoaded = true;
       } else if (
         GameState.dungeonCards &&
@@ -944,6 +1112,7 @@ export function loadDeck() {
             return template ? { ...template } : null;
           })
           .filter(Boolean);
+        GameState.playerSpecialDeckSelection = [];
         GameState.isDungeonSnapshotLoaded = true;
       }
     }
@@ -1173,6 +1342,19 @@ export function loadDeck() {
             return template ? { ...template } : null;
           })
           .filter(Boolean);
+        GameState.playerSpecialDeckSelection = Array.isArray(
+          snapDeck.specialCards
+        )
+          ? snapDeck.specialCards
+              .map((id) => {
+                const template = CARD_MASTER.find((c) => c.id === id);
+                return template && isSpecialCard(template)
+                  ? { ...template }
+                  : null;
+              })
+              .filter(Boolean)
+              .slice(0, SPECIAL_DECK_MAX_SIZE)
+          : [];
         if (Array.isArray(snapDeck.premiumCards)) {
           GameState.premiumCards = [...snapDeck.premiumCards];
         }
@@ -1307,9 +1489,22 @@ export function loadDeck() {
         const t = CARD_MASTER.find((m) => m.id === id);
         return t ? { ...t } : typeof item === 'string' ? { id: item } : item;
       });
+      GameState.playerSpecialDeckSelection = Array.isArray(
+        activeDeck.specialCards
+      )
+        ? activeDeck.specialCards
+            .map((item) => {
+              const id = typeof item === 'string' ? item : item?.id || '';
+              const t = CARD_MASTER.find((m) => m.id === id);
+              return t && isSpecialCard(t) ? { ...t } : null;
+            })
+            .filter(Boolean)
+            .slice(0, SPECIAL_DECK_MAX_SIZE)
+        : [];
     }
   } else {
     GameState.playerDeckSelection = getInitialDeck();
+    GameState.playerSpecialDeckSelection = [];
   }
 }
 
@@ -1367,6 +1562,7 @@ export function createNewDeck(leaderId) {
     premiumCards: globalPremiumCards,
     shineCards: globalShineCards,
     cards: getInitialDeck().map((c) => c.id),
+    specialCards: [],
   };
   GameState.decks.push(newDeck);
   if (GameState.gameMode !== 'battle_dungeon') {
@@ -1402,6 +1598,13 @@ export function saveCurrentEditDeck() {
         GameState.playerDeckSelection
       );
     }
+    if (Array.isArray(GameState.playerSpecialDeckSelection)) {
+      GameState.playerSpecialDeckSelection = sortCardsByMasterOrder(
+        GameState.playerSpecialDeckSelection.filter((c) => isSpecialCard(c))
+      ).slice(0, SPECIAL_DECK_MAX_SIZE);
+    } else {
+      GameState.playerSpecialDeckSelection = [];
+    }
 
     // トーナメントモードでは学園スキンが強制設定されているため、
     // 通常デッキのスキン情報を上書きしない（他モードへの汚染を防止）
@@ -1421,6 +1624,9 @@ export function saveCurrentEditDeck() {
         cards: GameState.playerDeckSelection.map((c) =>
           typeof c === 'string' ? c : c.baseId || c.id
         ),
+        specialCards: GameState.playerSpecialDeckSelection.map((c) =>
+          typeof c === 'string' ? c : c.baseId || c.id
+        ),
       };
       localStorage.setItem(
         'mini_card_battle_tournament_deck_obj',
@@ -1437,6 +1643,9 @@ export function saveCurrentEditDeck() {
       ? [...GameState.shineCards]
       : [];
     activeDeck.cards = GameState.playerDeckSelection.map((c) =>
+      typeof c === 'string' ? c : c.baseId || c.id
+    );
+    activeDeck.specialCards = GameState.playerSpecialDeckSelection.map((c) =>
       typeof c === 'string' ? c : c.baseId || c.id
     );
 
@@ -1556,13 +1765,25 @@ export function executeRenderDeckEdit() {
 }
 
 export function addCardToDeck(template) {
-  const inDeckCount = GameState.playerDeckSelection.filter(
+  if (!template) return;
+  const isSpecial = isSpecialCard(template);
+  const targetSelection = isSpecial
+    ? (GameState.playerSpecialDeckSelection = Array.isArray(
+        GameState.playerSpecialDeckSelection
+      )
+        ? GameState.playerSpecialDeckSelection
+        : [])
+    : GameState.playerDeckSelection;
+
+  if (isSpecial && targetSelection.length >= SPECIAL_DECK_MAX_SIZE) return;
+
+  const inDeckCount = targetSelection.filter(
     (c) => c.id === template.id
   ).length;
   const ownedCount = GameState.playerInventory[template.id] || 0;
-  if (inDeckCount >= ownedCount) return;
+  if (inDeckCount >= ownedCount || inDeckCount >= MAX_CARD_COPIES) return;
 
-  GameState.playerDeckSelection.push({ ...template });
+  targetSelection.push({ ...template });
   playSound(SOUNDS.seClick);
   renderDeckEdit();
 }
@@ -1573,6 +1794,16 @@ export function removeCardFromDeck(cardId) {
     GameState.playerDeckSelection.splice(index, 1);
     playSound(SOUNDS.seClick);
     renderDeckEdit();
+    return;
+  }
+  const spList = GameState.playerSpecialDeckSelection;
+  if (Array.isArray(spList)) {
+    const spIndex = spList.findIndex((c) => c.id === cardId);
+    if (spIndex !== -1) {
+      spList.splice(spIndex, 1);
+      playSound(SOUNDS.seClick);
+      renderDeckEdit();
+    }
   }
 }
 
@@ -1580,6 +1811,7 @@ export function clearDeck() {
   playSound(SOUNDS.seClick);
   showConfirmModal(t('modes:services.deck.clearConfirm'), () => {
     GameState.playerDeckSelection = [];
+    GameState.playerSpecialDeckSelection = [];
     renderDeckEdit();
   });
 }
@@ -1588,6 +1820,7 @@ export function resetDeck() {
   playSound(SOUNDS.seClick);
   showConfirmModal(t('modes:services.deck.resetConfirm'), () => {
     GameState.playerDeckSelection = getInitialDeck();
+    GameState.playerSpecialDeckSelection = [];
     renderDeckEdit();
   });
 }
@@ -1596,6 +1829,18 @@ export function finishDeckEdit() {
   if (GameState.playerDeckSelection.length !== DECK_SIZE) {
     playSound(SOUNDS.seClick);
     showAlertModal(t('modes:services.deck.invalidSize', { size: DECK_SIZE }));
+    return;
+  }
+  if (
+    Array.isArray(GameState.playerSpecialDeckSelection) &&
+    GameState.playerSpecialDeckSelection.length > SPECIAL_DECK_MAX_SIZE
+  ) {
+    playSound(SOUNDS.seClick);
+    showAlertModal(
+      t('screens:deckEditor.specialDeckSizeAlert', {
+        max: SPECIAL_DECK_MAX_SIZE,
+      })
+    );
     return;
   }
   playSound(SOUNDS.seClick);
@@ -1631,6 +1876,9 @@ export async function submitDefenseDeck(providedName = null) {
   const sortedSelection = sortCardsByMasterOrder(
     GameState.playerDeckSelection || []
   );
+  const sortedSpecialSelection = sortCardsByMasterOrder(
+    (GameState.playerSpecialDeckSelection || []).filter((c) => isSpecialCard(c))
+  ).slice(0, SPECIAL_DECK_MAX_SIZE);
 
   const uuid = getOrCreateUUID();
   const payload = {
@@ -1640,6 +1888,18 @@ export async function submitDefenseDeck(providedName = null) {
     character: GameState.playerConfig.id,
     stage: GameState.selectedStageId || 'plain',
     deck: sortedSelection.map((c) => {
+      const cardId = typeof c === 'string' ? c : c.id;
+      return {
+        id: cardId,
+        isPremium: Boolean(
+          GameState.premiumCards && GameState.premiumCards.includes(cardId)
+        ),
+        isShine: Boolean(
+          GameState.shineCards && GameState.shineCards.includes(cardId)
+        ),
+      };
+    }),
+    special_deck: sortedSpecialSelection.map((c) => {
       const cardId = typeof c === 'string' ? c : c.id;
       return {
         id: cardId,

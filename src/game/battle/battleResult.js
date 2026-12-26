@@ -1129,6 +1129,8 @@ export function cleanupBattleState() {
   // 1. 対戦用カード・盤面オブジェクトの参照を解放
   GameState.playerDeck = [];
   GameState.enemyDeck = [];
+  GameState.playerSpecialDeck = [];
+  GameState.enemySpecialDeck = [];
   GameState.playerHand = [];
   GameState.enemyHand = [];
   GameState.playerDiscard = [];
@@ -1141,6 +1143,8 @@ export function cleanupBattleState() {
   GameState.pendingChoices = [];
   GameState.battleStartPlayerDeckObjects = null;
   GameState.battleStartEnemyDeckObjects = null;
+  GameState.battleStartPlayerSpecialDeckObjects = null;
+  GameState.battleStartEnemySpecialDeckObjects = null;
   GameState.aiDecision = null;
   // 対戦全体に付与されていた戦乙女の加護状態を完全リセット（降参・リタイア後の画面持ち越しを防止）
   GameState.valkyriaGuardBlue = 0;
@@ -1157,6 +1161,7 @@ export function cleanupBattleState() {
   GameState.isEnemyTargetMode = false;
   GameState.isAlliedTargetMode = false;
   GameState.isInvokeSelectMode = false;
+  GameState.isEvolveSelectMode = false;
   GameState.targetMaxCount = 0;
   GameState.targetSelectedLanes = [];
   GameState.targetValidLanes = null;
@@ -1184,6 +1189,9 @@ export function cleanupBattleState() {
   window.handleInvokeBoardClick = null;
   window.handleInvokeHandClick = null;
   window.finishInvokeSelection = null;
+  window.handleEvolveBoardClick = null;
+  window.handleEvolveHandClick = null;
+  window.finishEvolveSelection = null;
 
   // 4. 長押しやタイマーのクリア
   if (GameState.longPressTimer) {

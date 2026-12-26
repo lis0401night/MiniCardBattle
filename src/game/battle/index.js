@@ -62,6 +62,8 @@ export {
   waitSkillChoice,
   waitPlayerInvokeSacrificeSelection,
   waitPlayerInvokeCardSelection,
+  waitPlayerEvolveSacrificeSelection,
+  waitPlayerEvolveCardSelection,
 } from './battleSelection.js';
 
 // --- battleCombat.js: カードプレイ・戦闘・墓地処理 ---

@@ -292,6 +292,11 @@ export default function BattleScreen() {
         window.handleInvokeBoardClick(lane);
       return;
     }
+    if (GameState.isEvolveSelectMode) {
+      if (side === 'player' && window.handleEvolveBoardClick)
+        window.handleEvolveBoardClick(lane);
+      return;
+    }
     if (
       GameState.isProcessing ||
       (typeof isTransitioning === 'function' && isTransitioning())
@@ -340,6 +345,28 @@ export default function BattleScreen() {
         playSound(SOUNDS.seDamage);
         showConfirmModal(
           t('battle:constraints.legendary', { cardName: getCardName(newCard) }),
+          () => {},
+          null,
+          true
+        );
+        return;
+      }
+
+      if (hasSkill && hasSkill(newCard, 'left_wing') && lane !== 0) {
+        playSound(SOUNDS.seDamage);
+        showConfirmModal(
+          t('battle:constraints.leftWing', { cardName: getCardName(newCard) }),
+          () => {},
+          null,
+          true
+        );
+        return;
+      }
+
+      if (hasSkill && hasSkill(newCard, 'right_wing') && lane !== 2) {
+        playSound(SOUNDS.seDamage);
+        showConfirmModal(
+          t('battle:constraints.rightWing', { cardName: getCardName(newCard) }),
           () => {},
           null,
           true
@@ -458,10 +485,14 @@ export default function BattleScreen() {
    * @returns {void}
    */
   const handleHandCardClick = (idx) => {
-    // 【重要システム処理】手札破棄モード（isDiscardingMode）または「招来」選択モード（isInvokeSelectMode）中は、
+    // 【重要システム処理】手札破棄モード（isDiscardingMode）または「招来」「進化（evolve）」選択モード中は、
     // システムが明示的にプレイヤーへ手札選択を要求しているため、
     // ターン制限（敵ターン中である等）や処理中フラグ（isProcessing）などのすべての制限を完全にバイパスしてクリックを許可する。
-    if (!GameState.isDiscardingMode && !GameState.isInvokeSelectMode) {
+    if (
+      !GameState.isDiscardingMode &&
+      !GameState.isInvokeSelectMode &&
+      !GameState.isEvolveSelectMode
+    ) {
       if (GameState.isProcessing) return;
       if (
         GameState.battlePhase !== BATTLE_PHASE.MULLIGAN &&
@@ -479,6 +510,12 @@ export default function BattleScreen() {
 
     if (GameState.isInvokeSelectMode) {
       if (window.handleInvokeHandClick) window.handleInvokeHandClick(idx);
+      setRenderVersion((v) => v + 1);
+      return;
+    }
+
+    if (GameState.isEvolveSelectMode) {
+      if (window.handleEvolveHandClick) window.handleEvolveHandClick(idx);
       setRenderVersion((v) => v + 1);
       return;
     }
@@ -583,6 +620,7 @@ export default function BattleScreen() {
         deckCount={GameState.enemyDeck.length}
         maxDeckCount={GameState.initialEnemyDeckCount || DECK_SIZE}
         dropCount={GameState.enemyDiscard.length}
+        specialDeckCount={GameState.enemySpecialDeck?.length || 0}
       />
 
       <div className="turn-area">
@@ -667,6 +705,7 @@ export default function BattleScreen() {
         deckCount={GameState.playerDeck.length}
         maxDeckCount={GameState.initialPlayerDeckCount || DECK_SIZE}
         dropCount={GameState.playerDiscard.length}
+        specialDeckCount={GameState.playerSpecialDeck?.length || 0}
         spCount={GameState.playerSP}
         maxSpCount={
           GameState.playerConfig?.leaderSkill
@@ -712,7 +751,9 @@ export default function BattleScreen() {
                   }</div>`
                 : GameState.isInvokeSelectMode
                   ? `<div class="skill-info" style="color:#facc15; font-weight:bold;">${t('ui:battleGuide.invokeSelect', { power: 0 })}</div>`
-                  : ''),
+                  : GameState.isEvolveSelectMode
+                    ? `<div class="skill-info" style="color:#facc15; font-weight:bold;">${t('ui:battleGuide.evolveSelect', { count: 0 })}</div>`
+                    : ''),
           }}
         ></div>
       </div>
@@ -725,7 +766,7 @@ export default function BattleScreen() {
         <div style={{ display: 'flex', gap: '8px' }}>
           <button
             id="btn-leader-skill"
-            className={`action-btn leader-skill-btn ${GameState.playerConfig?.leaderSkill && GameState.playerSP >= GameState.playerConfig.leaderSkill.cost && !GameState.isPlacementMode && !GameState.isDiscardingMode && !GameState.isEnemyTargetMode && !GameState.isAlliedTargetMode && !GameState.isInvokeSelectMode ? 'ready glow active' : ''}`}
+            className={`action-btn leader-skill-btn ${GameState.playerConfig?.leaderSkill && GameState.playerSP >= GameState.playerConfig.leaderSkill.cost && !GameState.isPlacementMode && !GameState.isDiscardingMode && !GameState.isEnemyTargetMode && !GameState.isAlliedTargetMode && !GameState.isInvokeSelectMode && !GameState.isEvolveSelectMode ? 'ready glow active' : ''}`}
             onClick={(e) => {
               e.stopPropagation();
               playSound(SOUNDS.seClick);
@@ -778,6 +819,20 @@ export default function BattleScreen() {
                 playSound(SOUNDS.seClick);
                 if (window.finishInvokeSelection)
                   window.finishInvokeSelection();
+              }}
+            >
+              {t('battle:hud.confirmSelection')}
+            </button>
+          ) : GameState.isEvolveSelectMode ? (
+            <button
+              id="btn-end-turn"
+              className="action-btn"
+              style={{ background: '#ef4444', borderColor: '#dc2626' }}
+              onClick={(e) => {
+                e.stopPropagation();
+                playSound(SOUNDS.seClick);
+                if (window.finishEvolveSelection)
+                  window.finishEvolveSelection();
               }}
             >
               {t('battle:hud.confirmSelection')}
@@ -902,7 +957,9 @@ export default function BattleScreen() {
         playerHand={GameState.playerHand}
         selectedCardIndex={GameState.selectedCardIndex}
         isDiscardingMode={
-          GameState.isDiscardingMode || GameState.isInvokeSelectMode
+          GameState.isDiscardingMode ||
+          GameState.isInvokeSelectMode ||
+          GameState.isEvolveSelectMode
         }
         discardSelectedIndices={GameState.discardSelectedIndices}
         onCardClick={handleHandCardClick}

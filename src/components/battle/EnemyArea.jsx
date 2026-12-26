@@ -39,6 +39,7 @@ const DEBUG_WIN_CLICK_THRESHOLD = import.meta.env.DEV ? 10 : Infinity;
  * @param {number} props.deckCount 山札の残り枚数
  * @param {number} [props.maxDeckCount] デッキの最大枚数
  * @param {number} props.dropCount 墓地の枚数
+ * @param {number} [props.specialDeckCount=0] 相手の特殊デッキ残り枚数
  * @returns {JSX.Element|null}
  */
 export default function EnemyArea({
@@ -48,6 +49,7 @@ export default function EnemyArea({
   deckCount,
   maxDeckCount = DECK_SIZE,
   dropCount,
+  specialDeckCount = 0,
 }) {
   const { t } = useI18n();
   /**
@@ -193,19 +195,11 @@ export default function EnemyArea({
                 whiteSpace: 'nowrap',
               }}
             >
-              {t('battle:hud.deckAndGraveyard', {
-                deck: deckCount,
-                drop: dropCount,
-              })}
+              {t('battle:hud.deckShort', { deck: deckCount })}
             </span>
             <button
-              className="action-btn"
-              style={{
-                padding: '3px 8px',
-                fontSize: '0.75rem',
-                whiteSpace: 'nowrap',
-                flexShrink: 0,
-              }}
+              type="button"
+              className="action-btn deck-zone-btn"
               onClick={(e) => {
                 e.stopPropagation();
                 window.showDiscardSelectionModalReact?.(
@@ -216,8 +210,16 @@ export default function EnemyArea({
                 );
               }}
             >
-              {t('battle:hud.viewGraveyard')}
+              {t('battle:hud.graveyardShort', { drop: dropCount })}
             </button>
+            <span
+              className="deck-zone-chip deck-zone-chip--special"
+              title={t('battle:hud.specialDeckTooltip', {
+                count: specialDeckCount,
+              })}
+            >
+              {t('battle:hud.specialDeckShort', { count: specialDeckCount })}
+            </span>
           </div>
         </div>
       </div>

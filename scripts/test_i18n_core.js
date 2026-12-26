@@ -221,6 +221,8 @@ assert.equal(getCharacterName('witch'), '時駆けの魔女 クロエ');
 assert.equal(getStatusName('stun'), 'スタン');
 assert.equal(getKeywordLabel('傭兵'), '傭兵');
 assert.equal(getKeywordLabel('elemental'), '精霊');
+assert.equal(getKeywordLabel('dragon'), 'ドラゴン');
+assert.equal(getKeywordLabel('golem'), 'ゴーレム');
 assert.equal(getRarityLabel(1), 'ブロンズ');
 assert.equal(t('turnOrder.first'), '先攻');
 
@@ -265,6 +267,8 @@ assert.equal(getSkinTypeLabel('school'), 'School');
 assert.equal(getStatusName('valkyria_guard'), 'Grace');
 assert.equal(getKeywordLabel('傭兵'), 'Mercenary');
 assert.equal(getKeywordLabel('精霊'), 'Elemental');
+assert.equal(getKeywordLabel('ドラゴン'), 'Dragon');
+assert.equal(getKeywordLabel('ゴーレム'), 'Golem');
 assert.equal(getRarityLabel(1), 'Bronze');
 assert.equal(getRarityLabel(4), 'Legend');
 assert.equal(t('turnOrder.first'), '1st');
@@ -456,8 +460,8 @@ assert.equal(resolveSkillPopupLabel('valkyria_guard', '加護'), 'Grace');
 assert.equal(resolveSkillPopupLabel('double_strike', '連撃'), '2x Strike');
 assert.equal(resolveSkillPopupLabel('absorb', '吸収'), 'Drain');
 assert.equal(
-  resolveSkillPopupLabel('awake_legendary', '覚醒(伝説)'),
-  'Awaken(L)'
+  resolveSkillPopupLabel('awake_legendary', '変身(伝説)'),
+  'Transform(L)'
 );
 assert.equal(resolveSkillPopupLabel('buff_void', '強化(虚)'), 'Void Boost');
 assert.equal(resolveSkillPopupLabel(null, '守護'), 'Guardian');

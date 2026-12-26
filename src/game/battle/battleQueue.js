@@ -404,6 +404,8 @@ export function generateSyncState() {
     enemyDiscard: sanitizeArr(GameState.enemyDiscard),
     playerDeck: sanitizeArr(GameState.playerDeck),
     enemyDeck: sanitizeArr(GameState.enemyDeck),
+    playerSpecialDeck: sanitizeArr(GameState.playerSpecialDeck),
+    enemySpecialDeck: sanitizeArr(GameState.enemySpecialDeck),
     currentTurn: currentTurnValue,
     turnCount: Number(GameState.turnCount || 1),
     valkyriaGuardBlue: Number(GameState.valkyriaGuardBlue || 0),
@@ -530,6 +532,8 @@ export function applySyncState(state, forceInvert = null) {
     GameState.enemyDiscard = restoreArr(state.playerDiscard);
     GameState.playerDeck = restoreArr(state.enemyDeck);
     GameState.enemyDeck = restoreArr(state.playerDeck);
+    GameState.playerSpecialDeck = restoreArr(state.enemySpecialDeck);
+    GameState.enemySpecialDeck = restoreArr(state.playerSpecialDeck);
 
     // 封印レーン（敵味方を反転）
     GameState.playerSealedLanes = restoreNumericArr(state.enemySealedLanes, 3);
@@ -553,6 +557,8 @@ export function applySyncState(state, forceInvert = null) {
     GameState.enemyDiscard = restoreArr(state.enemyDiscard);
     GameState.playerDeck = restoreArr(state.playerDeck);
     GameState.enemyDeck = restoreArr(state.enemyDeck);
+    GameState.playerSpecialDeck = restoreArr(state.playerSpecialDeck);
+    GameState.enemySpecialDeck = restoreArr(state.enemySpecialDeck);
 
     // 封印レーン（そのまま適用）
     GameState.playerSealedLanes = restoreNumericArr(state.playerSealedLanes, 3);

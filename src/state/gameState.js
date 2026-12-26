@@ -63,6 +63,8 @@ export const GameState = {
   decks: [], // 【追加】最大10個の別個デッキ
   currentDeckIndex: 0, // 【追加】現在操作中のデッキインデックス
   playerDeckSelection: [], // （旧）バトルや編集時の作業用として残す
+  playerSpecialDeckSelection: [], // 特殊デッキ（0〜10枚）のバトル・編集用作業配列
+  enemySpecialDeckSelection: [], // 相手の特殊デッキ作業配列
   playerInventory: {},
   playerHP: 0,
   enemyHP: 0,
@@ -74,11 +76,15 @@ export const GameState = {
   enemyHand: [],
   playerDeck: [],
   enemyDeck: [],
+  playerSpecialDeck: [],
+  enemySpecialDeck: [],
   playerDiscard: [],
   enemyDiscard: [],
   // バトル開始時の初期デッキ枚数（デッキアイコン表示等で使用）
   initialPlayerDeckCount: DECK_SIZE,
   initialEnemyDeckCount: DECK_SIZE,
+  initialPlayerSpecialDeckCount: 0,
+  initialEnemySpecialDeckCount: 0,
   playerBoard: [null, null, null],
   enemyBoard: [null, null, null],
   playerSealedLanes: [0, 0, 0],
@@ -136,6 +142,7 @@ export const GameState = {
   isEnemyTargetMode: false,
   isAlliedTargetMode: false,
   isInvokeSelectMode: false,
+  isEvolveSelectMode: false,
   targetMaxCount: 0,
   targetSelectedLanes: [],
   targetValidLanes: null,
@@ -151,6 +158,8 @@ export const GameState = {
   lastBattleResult: null,
   battleStartPlayerDeckObjects: null,
   battleStartEnemyDeckObjects: null,
+  battleStartPlayerSpecialDeckObjects: null,
+  battleStartEnemySpecialDeckObjects: null,
   longPressTimer: null,
   selectedStageId: null,
   extraTurnCount: 0,

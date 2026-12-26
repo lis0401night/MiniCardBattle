@@ -145,11 +145,19 @@ function isPlacementCandidateLane(lane, ctx) {
       return false;
     }
     const hasLegendary = hasSkill(tokenCard, 'legendary');
+    const hasLeftWing = hasSkill(tokenCard, 'left_wing');
+    const hasRightWing = hasSkill(tokenCard, 'right_wing');
     const hasTakeover = hasSkill(tokenCard, 'takeover');
     const hasApex = hasSkill(tokenCard, 'apex');
     const hasChallenge = hasSkill(tokenCard, 'challenge');
 
     if (hasLegendary && lane !== 1) {
+      return false;
+    }
+    if (hasLeftWing && lane !== 0) {
+      return false;
+    }
+    if (hasRightWing && lane !== 2) {
       return false;
     }
     if (hasTakeover && board[lane] === null) {
@@ -289,6 +297,8 @@ export async function waitPlayerLaneSelection(
       const oppBoard =
         owner === 'blue' ? GameState.enemyBoard : GameState.playerBoard;
       const hasLegendary = hasSkill(tokenCard, 'legendary');
+      const hasLeftWing = hasSkill(tokenCard, 'left_wing');
+      const hasRightWing = hasSkill(tokenCard, 'right_wing');
       const hasTakeover = hasSkill(tokenCard, 'takeover');
       const hasApex = hasSkill(tokenCard, 'apex');
       const hasChallenge = hasSkill(tokenCard, 'challenge');
@@ -302,6 +312,12 @@ export async function waitPlayerLaneSelection(
           return false;
         }
         if (hasLegendary && i !== 1) {
+          return false;
+        }
+        if (hasLeftWing && i !== 0) {
+          return false;
+        }
+        if (hasRightWing && i !== 2) {
           return false;
         }
         if (hasTakeover && board[i] === null) {
@@ -428,11 +444,19 @@ export async function waitPlayerLaneSelection(
         selectedLanes = selectedLanes.filter((i) => i === 1);
       }
       const hasLegendary = hasSkill(tokenCard, 'legendary');
+      const hasLeftWing = hasSkill(tokenCard, 'left_wing');
+      const hasRightWing = hasSkill(tokenCard, 'right_wing');
       const hasTakeover = hasSkill(tokenCard, 'takeover');
       const hasApex = hasSkill(tokenCard, 'apex');
 
       if (hasLegendary) {
         selectedLanes = selectedLanes.filter((i) => i === 1);
+      }
+      if (hasLeftWing) {
+        selectedLanes = selectedLanes.filter((i) => i === 0);
+      }
+      if (hasRightWing) {
+        selectedLanes = selectedLanes.filter((i) => i === 2);
       }
       if (hasTakeover) {
         selectedLanes = selectedLanes.filter((i) => board[i] !== null);
@@ -468,12 +492,22 @@ export async function waitPlayerLaneSelection(
           validOccupiedLanes = validOccupiedLanes.filter((i) => i === 1);
         }
         const hasLegendary = hasSkill(tokenCard, 'legendary');
+        const hasLeftWing = hasSkill(tokenCard, 'left_wing');
+        const hasRightWing = hasSkill(tokenCard, 'right_wing');
         const hasTakeover = hasSkill(tokenCard, 'takeover');
         const hasApex = hasSkill(tokenCard, 'apex');
 
         if (hasLegendary) {
           validEmptyLanes = validEmptyLanes.filter((i) => i === 1);
           validOccupiedLanes = validOccupiedLanes.filter((i) => i === 1);
+        }
+        if (hasLeftWing) {
+          validEmptyLanes = validEmptyLanes.filter((i) => i === 0);
+          validOccupiedLanes = validOccupiedLanes.filter((i) => i === 0);
+        }
+        if (hasRightWing) {
+          validEmptyLanes = validEmptyLanes.filter((i) => i === 2);
+          validOccupiedLanes = validOccupiedLanes.filter((i) => i === 2);
         }
         if (hasTakeover) {
           validEmptyLanes = []; // 生贄（takeover）は空きレーン不可
@@ -703,6 +737,24 @@ export async function waitPlayerLaneSelection(
           playSound(SOUNDS.seDamage);
           showAlertModal(
             t('battle:constraints.legendaryCard', {
+              cardName: getCardName(newCard),
+            })
+          );
+          return;
+        }
+        if (hasSkill(newCard, 'left_wing') && laneIndex !== 0) {
+          playSound(SOUNDS.seDamage);
+          showAlertModal(
+            t('battle:constraints.leftWingCard', {
+              cardName: getCardName(newCard),
+            })
+          );
+          return;
+        }
+        if (hasSkill(newCard, 'right_wing') && laneIndex !== 2) {
+          playSound(SOUNDS.seDamage);
+          showAlertModal(
+            t('battle:constraints.rightWingCard', {
               cardName: getCardName(newCard),
             })
           );
@@ -3082,6 +3134,264 @@ export async function waitPlayerInvokeCardSelection(
           zone: selected.zone,
           uid: selected.card.uid || null,
           id: selected.card.baseId || selected.card.id,
+        }
+      : 'cancel'
+  );
+
+  return selected || null;
+}
+
+/**
+ * 「進化（evolve）」スキル発動時に、自分の手札および自分の場のカードから
+ * TODO: 内部ID 'evolve' は将来 'awaken' 等へリネーム予定
+ * 素材として捨てるカードを望む数（0枚〜任意枚数）選択する入力を待機する。
+ *
+ * @param {'blue' | 'red'} owner - 選択を行う陣営
+ * @returns {Promise<{ handIndices: number[], boardLanes: number[] }>} 選択された手札インデックス配列と自陣レーン番号配列
+ */
+export async function waitPlayerEvolveSacrificeSelection(owner) {
+  const hand = owner === 'blue' ? GameState.playerHand : GameState.enemyHand;
+  const board = owner === 'blue' ? GameState.playerBoard : GameState.enemyBoard;
+  const occupiedLanes = [0, 1, 2].filter((idx) => board[idx] !== null);
+
+  if (hand.length === 0 && occupiedLanes.length === 0) {
+    return { handIndices: [], boardLanes: [] };
+  }
+
+  // 【オンライン対戦】相手（red）の選択完了をリモートから待機する場合
+  if (checkIsOnlineMode(GameState.gameMode) && owner === 'red') {
+    startOnlineTimer({
+      type: 'choice',
+      owner: 'red',
+      onFailsafeTimeout: () => {
+        resolveRemoteChoiceWait({ totalCount: 0 });
+      },
+    });
+
+    const rawChoice = await waitRemoteChoice(CHOICE_KIND.EVOLVE_SACRIFICE);
+    stopOnlineTimer();
+
+    if (!rawChoice || typeof rawChoice !== 'object') {
+      return { handIndices: [], boardLanes: [] };
+    }
+
+    const handIndices = normalizeRemoteChoiceIndices(
+      rawChoice.handIndices
+    ).filter((idx) => idx >= 0 && idx < hand.length);
+    const boardLanes = normalizeRemoteChoiceIndices(
+      rawChoice.boardLanes
+    ).filter((lane) => occupiedLanes.includes(lane));
+
+    return { handIndices, boardLanes };
+  }
+
+  // 【プレイヤー操作】手札と自分の場のカードを同時にトグル選択できるモードを開始
+  return new Promise((resolve) => {
+    GameState.selectedCardIndex = null;
+    GameState.selectedBoardLaneIndex = null;
+    GameState.selectedBoardSide = null;
+    GameState.isEvolveSelectMode = true;
+    GameState.discardSelectedIndices = [];
+    GameState.targetSelectedLanes = [];
+
+    updateCardDetail(null);
+    renderHand();
+    if (updateBattleUIHook) updateBattleUIHook();
+
+    let isCleanedUp = false;
+
+    /**
+     * 進化素材選択モードのUI状態・タイマー・グローバルハンドラを一括解除し、確定した選択内容を返す。
+     * @returns {{ handIndices: number[], boardLanes: number[] }} 確定した選択結果
+     */
+    const cleanUp = () => {
+      if (isCleanedUp) {
+        return { handIndices: [], boardLanes: [] };
+      }
+      isCleanedUp = true;
+      if (checkIsOnlineTimerEnabled(GameState.gameMode)) {
+        stopOnlineTimer();
+      }
+      const handIndices = [...GameState.discardSelectedIndices];
+      const boardLanes = [...GameState.targetSelectedLanes];
+      GameState.isEvolveSelectMode = false;
+      GameState.discardSelectedIndices = [];
+      GameState.targetSelectedLanes = [];
+      window.handleEvolveHandClick = null;
+      window.handleEvolveBoardClick = null;
+      window.finishEvolveSelection = null;
+      updateCardDetail(null);
+      renderHand();
+      if (updateBattleUIHook) updateBattleUIHook();
+      return { handIndices, boardLanes };
+    };
+
+    if (checkIsOnlineTimerEnabled(GameState.gameMode)) {
+      startOnlineTimer({
+        type: 'choice',
+        owner: 'blue',
+        onTimeout: () => {
+          if (isCleanedUp) return;
+          if (typeof window.finishEvolveSelection === 'function') {
+            window.finishEvolveSelection();
+          }
+        },
+      });
+    }
+
+    /**
+     * 「進化」素材選択モード中に手札のカードがクリックされた際のトグル処理。
+     * @param {number} idx - クリックされた手札インデックス
+     * @returns {void}
+     */
+    window.handleEvolveHandClick = (idx) => {
+      if (isCleanedUp) return;
+      if (idx < 0 || idx >= hand.length) return;
+      const existingPos = GameState.discardSelectedIndices.indexOf(idx);
+      if (existingPos >= 0) {
+        GameState.discardSelectedIndices.splice(existingPos, 1);
+      } else {
+        GameState.discardSelectedIndices.push(idx);
+      }
+      updateCardDetail(null);
+      renderHand();
+      if (updateBattleUIHook) updateBattleUIHook();
+    };
+
+    /**
+     * 「進化」素材選択モード中に自陣レーンがクリックされた際のトグル処理。
+     * @param {number} laneIndex - クリックされた自陣レーン番号 (0〜2)
+     * @returns {void}
+     */
+    window.handleEvolveBoardClick = (laneIndex) => {
+      if (isCleanedUp) return;
+      if (!occupiedLanes.includes(laneIndex)) return;
+      playSound(SOUNDS.seClick);
+      const existingPos = GameState.targetSelectedLanes.indexOf(laneIndex);
+      if (existingPos >= 0) {
+        GameState.targetSelectedLanes.splice(existingPos, 1);
+      } else {
+        GameState.targetSelectedLanes.push(laneIndex);
+      }
+      updateCardDetail(null);
+      if (updateBattleUIHook) updateBattleUIHook();
+    };
+
+    /**
+     * 「進化」素材選択モードの「選択完了」ボタン押下時ハンドラ。
+     * @returns {Promise<void>}
+     */
+    window.finishEvolveSelection = async () => {
+      if (isCleanedUp) return;
+      const selected = cleanUp();
+      // Firebase RTDB は空配列を保存しないため、totalCount を同梱して確実にオブジェクトを同期する
+      await submitLocalChoice(CHOICE_KIND.EVOLVE_SACRIFICE, {
+        handIndices: selected.handIndices,
+        boardLanes: selected.boardLanes,
+        totalCount: selected.handIndices.length + selected.boardLanes.length,
+      });
+      resolve(selected);
+    };
+  });
+}
+
+/**
+ * 「進化（evolve）」スキルで素材カードを捨てた後、素材条件に完全一致する
+ * 特殊デッキ内の召喚候補から1枚を選択モーダルで待機する。
+ *
+ * @param {Array<object>} specialDeckCards - 特殊デッキ内の進化召喚候補カード配列
+ * @param {'blue' | 'red'} owner - 選択を行う陣営
+ * @returns {Promise<object | null>} 選択されたカードオブジェクト（キャンセル時は null）
+ */
+export async function waitPlayerEvolveCardSelection(specialDeckCards, owner) {
+  const safeCards = Array.isArray(specialDeckCards) ? specialDeckCards : [];
+  if (safeCards.length === 0) {
+    return null;
+  }
+
+  // 【オンライン対戦】相手（red）の選択完了をリモートから待機する場合
+  if (checkIsOnlineMode(GameState.gameMode) && owner === 'red') {
+    startOnlineTimer({
+      type: 'choice',
+      owner: 'red',
+      onFailsafeTimeout: () => {
+        resolveRemoteChoiceWait('cancel');
+      },
+    });
+
+    const rawChoice = await waitRemoteChoice(CHOICE_KIND.EVOLVE_TARGET);
+    stopOnlineTimer();
+
+    if (
+      !rawChoice ||
+      rawChoice === 'cancel' ||
+      rawChoice === -1 ||
+      typeof rawChoice !== 'object'
+    ) {
+      return null;
+    }
+
+    const matched =
+      (rawChoice.uid && safeCards.find((c) => c.uid === rawChoice.uid)) ||
+      safeCards.find(
+        (c) => (c.baseId || c.id) === rawChoice.id || c.id === rawChoice.id
+      ) ||
+      null;
+
+    return matched;
+  }
+
+  if (!window.showDiscardSelectionModalReact) {
+    return null;
+  }
+
+  let isDone = false;
+  let modalResolve = null;
+
+  if (checkIsOnlineTimerEnabled(GameState.gameMode)) {
+    startOnlineTimer({
+      type: 'choice',
+      owner: 'blue',
+      onTimeout: () => {
+        if (isDone) return;
+        isDone = true;
+        if (window.closeDiscardSelectionModalReact) {
+          window.closeDiscardSelectionModalReact();
+        }
+        if (modalResolve) modalResolve(null);
+      },
+    });
+  }
+
+  const selected = await new Promise((resolve) => {
+    modalResolve = resolve;
+    window.showDiscardSelectionModalReact(
+      safeCards,
+      999,
+      (res) => {
+        if (isDone) return;
+        isDone = true;
+        resolve(res || null);
+      },
+      {
+        title: t('battle:prompts.evolveModalTitle'),
+        desc: t('battle:prompts.evolveModalDesc'),
+        emptyText: t('battle:prompts.evolveSpecialDeckEmpty'),
+        canCancel: true,
+      }
+    );
+  });
+
+  if (checkIsOnlineTimerEnabled(GameState.gameMode)) {
+    stopOnlineTimer();
+  }
+
+  await submitLocalChoice(
+    CHOICE_KIND.EVOLVE_TARGET,
+    selected
+      ? {
+          uid: selected.uid || null,
+          id: selected.baseId || selected.id,
         }
       : 'cancel'
   );

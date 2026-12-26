@@ -33,12 +33,14 @@ import {
   getDialogue,
   getSeededRandom,
   hasSkill,
+  isSpecialCard,
   playSound,
   releaseSkillResolvingSpawns,
   resolveStartupFade,
   shuffleArray,
   sleep,
   createGraveKeeperEvents,
+  createWatchEvents,
   matchesUnionMaterial,
   matchesCardId,
 } from '../utils/gameUtils.js';
@@ -376,6 +378,11 @@ export async function executeLeaderSkillAction(
 
   // UIの介入（対象の選択等）が必要なスキルは事前に処理
   if (action === 'daemon_call') {
+    const watchEvents = createWatchEvents(GameState);
+    if (watchEvents.length > 0) {
+      await playEvents(watchEvents);
+      return;
+    }
     const deck = isBlue ? GameState.playerDeck : GameState.enemyDeck;
     const validCards = getValidDaemonCallDeckCards(owner, deck);
     if (validCards.length === 0) return;
@@ -570,24 +577,41 @@ export async function executeLeaderSkillAction(
     // 【万魔の招来】自分の手札と墓地を全てデッキに戻し、デッキから1枚召喚してからカードを4枚引く
     const DEMONIC_CALL_DRAW_COUNT = 4;
     const deck = isBlue ? GameState.playerDeck : GameState.enemyDeck;
+    const specialDeck = isBlue
+      ? (GameState.playerSpecialDeck = Array.isArray(
+          GameState.playerSpecialDeck
+        )
+          ? GameState.playerSpecialDeck
+          : [])
+      : (GameState.enemySpecialDeck = Array.isArray(GameState.enemySpecialDeck)
+          ? GameState.enemySpecialDeck
+          : []);
     const hand = isBlue ? GameState.playerHand : GameState.enemyHand;
     const discard = isBlue ? GameState.playerDiscard : GameState.enemyDiscard;
 
     await playEvents([{ type: 'leader_skill', skill: action, side: owner }]);
 
-    // 1. 自分の手札と墓地を全てデッキに戻す（捨てずに直接戻す。トークンは消滅し、非トークンは初期ステータスへ復元）
+    // 1. 自分の手札と墓地を全てデッキに戻す（捨てずに直接戻す。トークンは消滅、「特殊」カードは特殊デッキへ戻す）
     while (hand.length > 0) {
       const card = hand.pop();
       const restored = restoreCardForDeckReturn(card, owner);
       if (restored) {
-        deck.push(restored);
+        if (isSpecialCard(restored)) {
+          specialDeck.push(restored);
+        } else {
+          deck.push(restored);
+        }
       }
     }
     while (discard.length > 0) {
       const card = discard.pop();
       const restored = restoreCardForDeckReturn(card, owner);
       if (restored) {
-        deck.push(restored);
+        if (isSpecialCard(restored)) {
+          specialDeck.push(restored);
+        } else {
+          deck.push(restored);
+        }
       }
     }
 
@@ -597,183 +621,192 @@ export async function executeLeaderSkillAction(
     await sleep(600);
 
     // 2. 自分のデッキから召喚可能なカードを1枚選び、自分のレーンに召喚する（召喚制約チェック有効・オンプレイ能力発動）
-    const isOfflineAI =
-      owner === 'red' &&
-      !checkIsOnlineMode(GameState.gameMode) &&
-      GameState.gameMode !== 'pvp';
+    // ただし「監視（watch）」が盤面に存在する場合、デッキからの召喚ステップのみ封鎖し、後続の4枚ドローは実行する
+    const watchEvents = createWatchEvents(GameState);
+    if (watchEvents.length > 0) {
+      await playEvents(watchEvents);
+    } else {
+      const isOfflineAI =
+        owner === 'red' &&
+        !checkIsOnlineMode(GameState.gameMode) &&
+        GameState.gameMode !== 'pvp';
 
-    let summonCompleted = false;
-    while (!summonCompleted) {
-      const validCards = getValidDaemonCallDeckCards(owner, deck);
-      if (validCards.length === 0) break;
+      let summonCompleted = false;
+      while (!summonCompleted) {
+        const validCards = getValidDaemonCallDeckCards(owner, deck);
+        if (validCards.length === 0) break;
 
-      let selectedCard = null;
-      let aiPickedLane = -1;
+        let selectedCard = null;
+        let aiPickedLane = -1;
 
-      if (isOfflineAI) {
-        if (!checkIsEasyAI()) {
-          const adhocDetail = evaluateAdhocAssembleMove(
-            deck,
-            { id: 'assemble', value: 999 },
-            null,
-            1,
-            owner,
-            [],
-            null,
-            { allowPass: false, returnDetail: true }
-          );
-          if (adhocDetail?.card && validCards.includes(adhocDetail.card)) {
-            selectedCard = adhocDetail.card;
-            aiPickedLane = adhocDetail.lane;
-          }
-        }
-        if (!selectedCard) {
-          const maxP = Math.max(...validCards.map((c) => c.power || 0));
-          const bestCards = validCards.filter((c) => (c.power || 0) === maxP);
-          selectedCard =
-            bestCards[Math.floor(getSeededRandom() * bestCards.length)] ||
-            validCards[0];
-        }
-        if (selectedCard) {
-          await waitAIThinkingDelay();
-        }
-      } else {
-        // 手札・墓地を山札へ戻した後のため、カード選択自体のキャンセルは不可（false）とする
-        selectedCard = await waitPlayerDiscardSelection(
-          validCards,
-          999,
-          owner,
-          t('battle:prompts.leaderSummonDeckTitle'),
-          t('battle:prompts.leaderSummonDeckDesc'),
-          false,
-          1,
-          'demonic_call'
-        );
-      }
-
-      if (!selectedCard) break;
-
-      const removedDeckIdx = findCardIndexInZone(deck, selectedCard);
-      if (removedDeckIdx !== -1) {
-        deck.splice(removedDeckIdx, 1);
-      }
-
-      let shouldRestoreDeckCard = true;
-      try {
-        const masterData = CARD_MASTER.find(
-          (m) => m.id === (selectedCard.baseId || selectedCard.id)
-        );
-        const restoredCard = masterData
-          ? JSON.parse(JSON.stringify(masterData))
-          : JSON.parse(JSON.stringify(selectedCard));
-        restoredCard.baseId = selectedCard.baseId || selectedCard.id;
-        restoredCard.basePower = restoredCard.power;
-        restoredCard.currentPower = restoredCard.power;
-        if (selectedCard.isPremium !== undefined) {
-          restoredCard.isPremium = selectedCard.isPremium;
-        }
-        if (selectedCard.isShine !== undefined) {
-          restoredCard.isShine = selectedCard.isShine;
-        }
-
-        const legalLanes = getValidSummonLanes(owner, restoredCard);
-        if (legalLanes.length === 0) {
-          break;
-        }
-
-        const initialRestrictLanes =
-          isOfflineAI &&
-          aiPickedLane !== -1 &&
-          legalLanes.includes(aiPickedLane)
-            ? [aiPickedLane]
-            : isOfflineAI &&
-                Array.isArray(tokenLanes) &&
-                tokenLanes.length > 0 &&
-                legalLanes.includes(tokenLanes[0])
-              ? [tokenLanes[0]]
-              : null;
-
-        let targetLane = -1;
-        let canceledToReselectCard = false;
-        while (targetLane === -1 && !canceledToReselectCard) {
-          GameState.placementMessage = t('battle:prompts.summonLaneWithSkill', {
-            skill:
-              getLeaderSkillName(config?.leaderSkill) ||
-              getLeaderSkillName('demonic_call'),
-            cardName: getCardName(restoredCard),
-          });
-          let selectedLanes = null;
-          try {
-            selectedLanes = await waitPlayerLaneSelection(
+        if (isOfflineAI) {
+          if (!checkIsEasyAI()) {
+            const adhocDetail = evaluateAdhocAssembleMove(
+              deck,
+              { id: 'assemble', value: 999 },
+              null,
               1,
               owner,
-              restoredCard,
-              !isOfflineAI,
-              initialRestrictLanes,
-              true,
-              true,
-              t('battle:hud.confirmSummon')
+              [],
+              null,
+              { allowPass: false, returnDetail: true }
             );
-          } finally {
-            GameState.placementMessage = null;
+            if (adhocDetail?.card && validCards.includes(adhocDetail.card)) {
+              selectedCard = adhocDetail.card;
+              aiPickedLane = adhocDetail.lane;
+            }
+          }
+          if (!selectedCard) {
+            const maxP = Math.max(...validCards.map((c) => c.power || 0));
+            const bestCards = validCards.filter((c) => (c.power || 0) === maxP);
+            selectedCard =
+              bestCards[Math.floor(getSeededRandom() * bestCards.length)] ||
+              validCards[0];
+          }
+          if (selectedCard) {
+            await waitAIThinkingDelay();
+          }
+        } else {
+          // 手札・墓地を山札へ戻した後のため、カード選択自体のキャンセルは不可（false）とする
+          selectedCard = await waitPlayerDiscardSelection(
+            validCards,
+            999,
+            owner,
+            t('battle:prompts.leaderSummonDeckTitle'),
+            t('battle:prompts.leaderSummonDeckDesc'),
+            false,
+            1,
+            'demonic_call'
+          );
+        }
+
+        if (!selectedCard) break;
+
+        const removedDeckIdx = findCardIndexInZone(deck, selectedCard);
+        if (removedDeckIdx !== -1) {
+          deck.splice(removedDeckIdx, 1);
+        }
+
+        let shouldRestoreDeckCard = true;
+        try {
+          const masterData = CARD_MASTER.find(
+            (m) => m.id === (selectedCard.baseId || selectedCard.id)
+          );
+          const restoredCard = masterData
+            ? JSON.parse(JSON.stringify(masterData))
+            : JSON.parse(JSON.stringify(selectedCard));
+          restoredCard.baseId = selectedCard.baseId || selectedCard.id;
+          restoredCard.basePower = restoredCard.power;
+          restoredCard.currentPower = restoredCard.power;
+          if (selectedCard.isPremium !== undefined) {
+            restoredCard.isPremium = selectedCard.isPremium;
+          }
+          if (selectedCard.isShine !== undefined) {
+            restoredCard.isShine = selectedCard.isShine;
           }
 
-          if (isOfflineAI) {
-            await sleep(600);
+          const legalLanes = getValidSummonLanes(owner, restoredCard);
+          if (legalLanes.length === 0) {
+            break;
           }
 
-          if (!selectedLanes || selectedLanes.length === 0) {
-            // プレイヤーがレーン選択で戻った場合は finally で山札に戻してカード選択からやり直す
+          const initialRestrictLanes =
+            isOfflineAI &&
+            aiPickedLane !== -1 &&
+            legalLanes.includes(aiPickedLane)
+              ? [aiPickedLane]
+              : isOfflineAI &&
+                  Array.isArray(tokenLanes) &&
+                  tokenLanes.length > 0 &&
+                  legalLanes.includes(tokenLanes[0])
+                ? [tokenLanes[0]]
+                : null;
+
+          let targetLane = -1;
+          let canceledToReselectCard = false;
+          while (targetLane === -1 && !canceledToReselectCard) {
+            GameState.placementMessage = t(
+              'battle:prompts.summonLaneWithSkill',
+              {
+                skill:
+                  getLeaderSkillName(config?.leaderSkill) ||
+                  getLeaderSkillName('demonic_call'),
+                cardName: getCardName(restoredCard),
+              }
+            );
+            let selectedLanes = null;
+            try {
+              selectedLanes = await waitPlayerLaneSelection(
+                1,
+                owner,
+                restoredCard,
+                !isOfflineAI,
+                initialRestrictLanes,
+                true,
+                true,
+                t('battle:hud.confirmSummon')
+              );
+            } finally {
+              GameState.placementMessage = null;
+            }
+
             if (isOfflineAI) {
+              await sleep(600);
+            }
+
+            if (!selectedLanes || selectedLanes.length === 0) {
+              // プレイヤーがレーン選択で戻った場合は finally で山札に戻してカード選択からやり直す
+              if (isOfflineAI) {
+                summonCompleted = true;
+              } else {
+                canceledToReselectCard = true;
+              }
+              break;
+            }
+
+            const candidateLane = selectedLanes[0];
+            const proceed = await confirmOverwrittenLane(
+              owner,
+              restoredCard,
+              candidateLane
+            );
+            if (!proceed) {
+              await sleep(200);
+              continue;
+            }
+            targetLane = candidateLane;
+          }
+
+          if (targetLane !== -1) {
+            const summoned = await executeSummonRestoredCardFromDeck(
+              owner,
+              deck,
+              restoredCard,
+              targetLane,
+              null,
+              'demonic_call',
+              'anm_summon_daughter',
+              () => {
+                shouldRestoreDeckCard = false;
+              }
+            );
+            if (summoned) {
+              renderBoard();
+              await cleanupDestroyedCards();
               summonCompleted = true;
             } else {
-              canceledToReselectCard = true;
+              break;
             }
-            break;
           }
-
-          const candidateLane = selectedLanes[0];
-          const proceed = await confirmOverwrittenLane(
-            owner,
-            restoredCard,
-            candidateLane
-          );
-          if (!proceed) {
-            await sleep(200);
-            continue;
-          }
-          targetLane = candidateLane;
-        }
-
-        if (targetLane !== -1) {
-          const summoned = await executeSummonRestoredCardFromDeck(
-            owner,
-            deck,
-            restoredCard,
-            targetLane,
-            null,
-            'demonic_call',
-            'anm_summon_daughter',
-            () => {
-              shouldRestoreDeckCard = false;
+        } finally {
+          if (shouldRestoreDeckCard) {
+            if (removedDeckIdx !== -1) {
+              deck.splice(removedDeckIdx, 0, selectedCard);
+            } else {
+              deck.push(selectedCard);
             }
-          );
-          if (summoned) {
-            renderBoard();
-            await cleanupDestroyedCards();
-            summonCompleted = true;
-          } else {
-            break;
+            updateDeckDisplay(owner);
           }
-        }
-      } finally {
-        if (shouldRestoreDeckCard) {
-          if (removedDeckIdx !== -1) {
-            deck.splice(removedDeckIdx, 0, selectedCard);
-          } else {
-            deck.push(selectedCard);
-          }
-          updateDeckDisplay(owner);
         }
       }
     }
@@ -2340,6 +2373,12 @@ export async function executeLeaderSkillAction(
     enemyHand: JSON.parse(JSON.stringify(GameState.enemyHand)),
     playerDeck: JSON.parse(JSON.stringify(GameState.playerDeck || [])),
     enemyDeck: JSON.parse(JSON.stringify(GameState.enemyDeck || [])),
+    playerSpecialDeck: JSON.parse(
+      JSON.stringify(GameState.playerSpecialDeck || [])
+    ),
+    enemySpecialDeck: JSON.parse(
+      JSON.stringify(GameState.enemySpecialDeck || [])
+    ),
     playerDiscard: JSON.parse(JSON.stringify(GameState.playerDiscard || [])),
     enemyDiscard: JSON.parse(JSON.stringify(GameState.enemyDiscard || [])),
     playerSealedLanes: [...(GameState.playerSealedLanes || [0, 0, 0])],
@@ -2405,18 +2444,42 @@ export async function executeLeaderSkillAction(
       await discardCardsFromHand(opSide, opHandCards);
     }
 
-    // 2. 墓地をデッキに戻す（トークンは除外）
+    // 2. 墓地をデッキに戻す（トークンは除外、「特殊」カードは特殊デッキへ戻す）
     const myDiscard = isBlue ? GameState.playerDiscard : GameState.enemyDiscard;
     const opDiscard = isBlue ? GameState.enemyDiscard : GameState.playerDiscard;
     const myDeck = isBlue ? GameState.playerDeck : GameState.enemyDeck;
     const opDeck = isBlue ? GameState.enemyDeck : GameState.playerDeck;
+    const mySpecialDeck = isBlue
+      ? (GameState.playerSpecialDeck = Array.isArray(
+          GameState.playerSpecialDeck
+        )
+          ? GameState.playerSpecialDeck
+          : [])
+      : (GameState.enemySpecialDeck = Array.isArray(GameState.enemySpecialDeck)
+          ? GameState.enemySpecialDeck
+          : []);
+    const opSpecialDeck = isBlue
+      ? (GameState.enemySpecialDeck = Array.isArray(GameState.enemySpecialDeck)
+          ? GameState.enemySpecialDeck
+          : [])
+      : (GameState.playerSpecialDeck = Array.isArray(
+          GameState.playerSpecialDeck
+        )
+          ? GameState.playerSpecialDeck
+          : []);
     while (myDiscard.length > 0) {
       const card = myDiscard.pop();
-      if (!card.isToken) myDeck.push(card);
+      if (!card.isToken) {
+        if (isSpecialCard(card)) mySpecialDeck.push(card);
+        else myDeck.push(card);
+      }
     }
     while (opDiscard.length > 0) {
       const card = opDiscard.pop();
-      if (!card.isToken) opDeck.push(card);
+      if (!card.isToken) {
+        if (isSpecialCard(card)) opSpecialDeck.push(card);
+        else opDeck.push(card);
+      }
     }
 
     // 3. デッキをシャッフル（シード付き乱数）

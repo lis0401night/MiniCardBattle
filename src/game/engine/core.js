@@ -570,6 +570,8 @@ export function getBestSimulatedPlacementLane(
   const constrainedLanes = validLanes.filter((l) => {
     if (!checkConstraints) return true;
     if (hasSkill(cardToPlace, 'legendary') && l !== 1) return false;
+    if (hasSkill(cardToPlace, 'left_wing') && l !== 0) return false;
+    if (hasSkill(cardToPlace, 'right_wing') && l !== 2) return false;
     if (hasSkill(cardToPlace, 'takeover') && b[l] === null) return false;
     if (hasSkill(cardToPlace, 'challenge') && oppB[l] === null) return false;
     if (

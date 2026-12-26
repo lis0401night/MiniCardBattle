@@ -36,6 +36,7 @@ import {
   DECK_EDIT_GRID_DENSITY_KEY,
   DECK_SIZE,
   MAX_CARD_COPIES,
+  SPECIAL_DECK_MAX_SIZE,
   appendVersionQuery,
 } from '../utils/constants/config.js';
 import { findMatchingFortuneBanRule } from '../utils/constants/fortuneHandicaps.js';
@@ -46,6 +47,7 @@ import {
   hasActiveFilters,
   getCardImgUrl,
   getEventEnemyCharId,
+  isSpecialCard,
   playSound,
 } from '../utils/gameUtils.js';
 import { SOUNDS } from '../utils/sounds.js';
@@ -101,9 +103,22 @@ export default function DeckEditorScreen({ switchScreen }) {
   const [deckSelection, setDeckSelection] = useState(() => [
     ...(GameState.playerDeckSelection || []),
   ]);
+  const [specialDeckSelection, setSpecialDeckSelection] = useState(() => [
+    ...(GameState.playerSpecialDeckSelection || []),
+  ]);
+  /** 編集中のデッキタブ（'main': メインデッキ20枚 / 'special': 特殊デッキ0〜10枚） */
+  const [activeDeckTab, setActiveDeckTab] = useState('main');
   const [inventory, setInventory] = useState(computeInventory);
   const [masterCards, setMasterCards] = useState(() =>
     computeMasterCards(computeInventory())
+  );
+  // 現在のタブ（メイン / 特殊）に応じて表示対象マスタカードを厳密分離する
+  const tabFilteredMasterCards = useMemo(
+    () =>
+      (masterCards || []).filter((c) =>
+        activeDeckTab === 'special' ? isSpecialCard(c) : !isSpecialCard(c)
+      ),
+    [masterCards, activeDeckTab]
   );
   const [isDefenseConfig, setIsDefenseConfig] = useState(
     () => GameState.gameMode === 'defense_register'
@@ -143,7 +158,7 @@ export default function DeckEditorScreen({ switchScreen }) {
     resetSort,
     sortedMasterCards,
   } = useCardFilterSort({
-    masterCards,
+    masterCards: tabFilteredMasterCards,
     inventory,
     densityStorageKey: DECK_EDIT_GRID_DENSITY_KEY,
     defaultOwnership: DEFAULT_OWNERSHIP,
@@ -294,16 +309,18 @@ export default function DeckEditorScreen({ switchScreen }) {
     deckListExtraPaddingMax
   );
 
-  // デッキ内の各カード枚数をO(1)で取得するための事前集計マップ（スクロール高速化）
+  // 現在タブ（メイン / 特殊）のデッキ内カード枚数をO(1)で取得するための事前集計マップ（スクロール高速化）
+  const activeDeckSelection =
+    activeDeckTab === 'special' ? specialDeckSelection : deckSelection;
   const deckCounts = useMemo(() => {
     const counts = {};
-    (deckSelection || []).forEach((c) => {
+    (activeDeckSelection || []).forEach((c) => {
       if (c && c.id) {
         counts[c.id] = (counts[c.id] || 0) + 1;
       }
     });
     return counts;
-  }, [deckSelection]);
+  }, [activeDeckSelection]);
 
   // --- 所持カード一覧の仮想スクロール設定（共通フック useGridVirtualizer による一元管理） ---
   const {
@@ -331,6 +348,7 @@ export default function DeckEditorScreen({ switchScreen }) {
   const updateDeckEditor = React.useCallback(() => {
     setRenderVersion((v) => v + 1);
     setDeckSelection([...(GameState.playerDeckSelection || [])]);
+    setSpecialDeckSelection([...(GameState.playerSpecialDeckSelection || [])]);
 
     const idx = GameState.currentDeckIndex || 0;
     const currentDeck = GameState.decks?.[idx] || {};
@@ -372,6 +390,19 @@ export default function DeckEditorScreen({ switchScreen }) {
     setDeckSelection(newSelection);
   };
 
+  /**
+   * 特殊デッキの編集内容を GameState と React State の双方へ同期する。
+   *
+   * @param {Array<object>} newSpecialSelection - 更新後の特殊デッキ配列
+   * @returns {void}
+   */
+  const syncSpecialToGlobal = (newSpecialSelection) => {
+    Object.assign(GameState, {
+      playerSpecialDeckSelection: newSpecialSelection,
+    });
+    setSpecialDeckSelection(newSpecialSelection);
+  };
+
   const effectiveMode =
     GameState.gameMode === 'create_deck'
       ? GameState.prevGameModeForCreate || 'free_deck_edit'
@@ -401,6 +432,13 @@ export default function DeckEditorScreen({ switchScreen }) {
     );
   };
 
+  /**
+   * 所持カード一覧からメインデッキまたは特殊デッキへカードを1枚追加する。
+   * 「覚醒」カードは特殊デッキ専用（最大10枚）、それ以外はメインデッキ専用として厳密分離する。
+   *
+   * @param {object} template - 追加対象のカードテンプレート
+   * @returns {void}
+   */
   const addCard = (template) => {
     const ownedCount = inventory[template.id] || 0;
 
@@ -409,9 +447,15 @@ export default function DeckEditorScreen({ switchScreen }) {
       return;
     }
 
-    const inDeckCount = deckSelection.filter(
-      (c) => c.id === template.id
-    ).length;
+    const isSpecial = isSpecialCard(template);
+    const targetList = isSpecial ? specialDeckSelection : deckSelection;
+
+    // 特殊デッキは最大 SPECIAL_DECK_MAX_SIZE（10枚）まで
+    if (isSpecial && targetList.length >= SPECIAL_DECK_MAX_SIZE) {
+      return;
+    }
+
+    const inDeckCount = targetList.filter((c) => c.id === template.id).length;
 
     // 所持数限界、またはルールとして最大編成枚数上限を超えている場合は全て無反応
     if (inDeckCount >= ownedCount || inDeckCount >= MAX_CARD_COPIES) {
@@ -419,10 +463,30 @@ export default function DeckEditorScreen({ switchScreen }) {
     }
 
     playSound?.(SOUNDS?.seClick);
-    syncToGlobal([...deckSelection, { ...template }]);
+    if (isSpecial) {
+      syncSpecialToGlobal([...specialDeckSelection, { ...template }]);
+    } else {
+      syncToGlobal([...deckSelection, { ...template }]);
+    }
   };
 
+  /**
+   * 現在表示中のデッキ（メインまたは特殊）から指定IDのカードを1枚削除する。
+   *
+   * @param {string} cardId - 削除するカードID
+   * @returns {void}
+   */
   const removeCard = (cardId) => {
+    if (activeDeckTab === 'special') {
+      const index = specialDeckSelection.findIndex((c) => c.id === cardId);
+      if (index !== -1) {
+        const newSelection = [...specialDeckSelection];
+        newSelection.splice(index, 1);
+        playSound?.(SOUNDS?.seClick);
+        syncSpecialToGlobal(newSelection);
+      }
+      return;
+    }
     const index = deckSelection.findIndex((c) => c.id === cardId);
     if (index !== -1) {
       const newSelection = [...deckSelection];
@@ -470,11 +534,16 @@ export default function DeckEditorScreen({ switchScreen }) {
 
   // ---------------------------------
 
-  const hasBannedCard = deckSelection.some((c) => isCardBannedByFortune(c));
+  const hasBannedCard =
+    deckSelection.some((c) => isCardBannedByFortune(c)) ||
+    specialDeckSelection.some((c) => isCardBannedByFortune(c));
+  const isSpecialDeckOverLimit =
+    specialDeckSelection.length > SPECIAL_DECK_MAX_SIZE;
 
   /**
    * デッキ編成を確定し、現在のゲームモードに応じた次画面へ遷移する。
-   * デッキ枚数（20枚）および特級目標の禁止カードの有無を検証し、正常な場合のみローカル保存を実行して各モード固有の次画面へ遷移する。
+   * メインデッキ枚数（20枚）・特殊デッキ枚数（0〜10枚）および特級目標の禁止カードの有無を検証し、
+   * 正常な場合のみローカル保存を実行して各モード固有の次画面へ遷移する。
    *
    * @returns {void}
    */
@@ -482,6 +551,15 @@ export default function DeckEditorScreen({ switchScreen }) {
     if (deckSelection.length !== DECK_SIZE) {
       showAlertModal?.(
         t('screens:deckEditor.deckSizeAlert', { size: DECK_SIZE })
+      );
+      return;
+    }
+
+    if (isSpecialDeckOverLimit) {
+      showAlertModal?.(
+        t('screens:deckEditor.specialDeckSizeAlert', {
+          max: SPECIAL_DECK_MAX_SIZE,
+        })
       );
       return;
     }
@@ -544,6 +622,15 @@ export default function DeckEditorScreen({ switchScreen }) {
 
   const clearDeck = () => {
     playSound?.(SOUNDS?.seClick);
+    if (activeDeckTab === 'special') {
+      showConfirmModal?.(
+        t('screens:deckEditor.clearSpecialDeckConfirm'),
+        () => {
+          syncSpecialToGlobal([]);
+        }
+      );
+      return;
+    }
     showConfirmModal?.(t('screens:deckEditor.clearDeckConfirm'), () => {
       syncToGlobal([]);
     });
@@ -567,17 +654,17 @@ export default function DeckEditorScreen({ switchScreen }) {
     setDeckName(formatDeckDisplayName({ name: trimmedName }, idx));
   };
 
-  // デッキ内のカードをIDでグループ化し、常にCARD_MASTERの定義ID順で整列
-  // （シートのドラッグ操作など、deckSelectionと無関係な再レンダリングでは
+  // 現在表示中タブのデッキ内カードをIDでグループ化し、常にCARD_MASTERの定義ID順で整列
+  // （シートのドラッグ操作など、デッキ内容と無関係な再レンダリングでは
   //   再計算しないようuseMemoで固定する）
   const rawGroupedDeck = useMemo(() => {
     const grouped = {};
-    deckSelection.forEach((card) => {
+    activeDeckSelection.forEach((card) => {
       if (!grouped[card.id]) grouped[card.id] = { card, count: 0 };
       grouped[card.id].count++;
     });
     return grouped;
-  }, [deckSelection]);
+  }, [activeDeckSelection]);
 
   // CARD_MASTERのID→定義順インデックス。ソートの安定化用に一度だけ構築する
   const cardOrderMap = useMemo(() => {
@@ -942,24 +1029,95 @@ export default function DeckEditorScreen({ switchScreen }) {
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
+                gap: '6px',
                 paddingRight: '10px',
               }}
             >
-              <span>{t('screens:deckEditor.deckSectionTitle')}</span>
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  minWidth: 0,
+                }}
+              >
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => {
+                    if (activeDeckTab !== 'main') {
+                      playSound?.(SOUNDS?.seClick);
+                      setActiveDeckTab('main');
+                    }
+                  }}
+                  style={{
+                    margin: 0,
+                    padding: '4px 10px',
+                    fontSize: '0.85rem',
+                    fontWeight: 'bold',
+                    whiteSpace: 'nowrap',
+                    background:
+                      activeDeckTab === 'main'
+                        ? 'rgba(59, 130, 246, 0.35)'
+                        : '#1e293b',
+                    border:
+                      activeDeckTab === 'main'
+                        ? '1px solid #60a5fa'
+                        : '1px solid #475569',
+                    color: '#fff',
+                  }}
+                >
+                  {t('screens:deckEditor.mainTab')}{' '}
+                  <span
+                    style={{
+                      color:
+                        deckSelection.length !== DECK_SIZE
+                          ? '#ef4444'
+                          : '#10b981',
+                    }}
+                  >
+                    {deckSelection.length}/{DECK_SIZE}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => {
+                    if (activeDeckTab !== 'special') {
+                      playSound?.(SOUNDS?.seClick);
+                      setActiveDeckTab('special');
+                    }
+                  }}
+                  style={{
+                    margin: 0,
+                    padding: '4px 10px',
+                    fontSize: '0.85rem',
+                    fontWeight: 'bold',
+                    whiteSpace: 'nowrap',
+                    background:
+                      activeDeckTab === 'special'
+                        ? 'rgba(168, 85, 247, 0.35)'
+                        : '#1e293b',
+                    border:
+                      activeDeckTab === 'special'
+                        ? '1px solid #c084fc'
+                        : '1px solid #475569',
+                    color: '#fff',
+                  }}
+                >
+                  {t('screens:deckEditor.specialTab')}{' '}
+                  <span
+                    style={{
+                      color: isSpecialDeckOverLimit ? '#ef4444' : '#e9d5ff',
+                    }}
+                  >
+                    {specialDeckSelection.length}/{SPECIAL_DECK_MAX_SIZE}
+                  </span>
+                </button>
+              </div>
               <div
                 style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
               >
-                <span
-                  style={{
-                    color:
-                      deckSelection.length !== DECK_SIZE
-                        ? '#ef4444'
-                        : '#10b981',
-                    fontWeight: 'bold',
-                  }}
-                >
-                  {deckSelection.length} / {DECK_SIZE}
-                </span>
                 <button
                   className="btn"
                   title={t('screens:deckEditor.toggleGridTitle')}
@@ -1014,6 +1172,21 @@ export default function DeckEditorScreen({ switchScreen }) {
                   gap: `${gridGap}px`,
                 }}
               >
+                {activeDeckTab === 'special' && sortedDeckKeys.length === 0 && (
+                  <div
+                    style={{
+                      gridColumn: '1 / -1',
+                      textAlign: 'center',
+                      color: '#cbd5e1',
+                      fontSize: '0.85rem',
+                      padding: '24px 12px',
+                    }}
+                  >
+                    {t('screens:deckEditor.specialDeckEmptyHint', {
+                      max: SPECIAL_DECK_MAX_SIZE,
+                    })}
+                  </div>
+                )}
                 {sortedDeckKeys.map((id) => {
                   const { card, count } = rawGroupedDeck[id];
                   const isBanned = isCardBannedByFortune(card);
@@ -1268,6 +1441,19 @@ export default function DeckEditorScreen({ switchScreen }) {
                     position: 'relative',
                   }}
                 >
+                  {activeDeckTab === 'special' &&
+                    sortedMasterCards.length === 0 && (
+                      <div
+                        style={{
+                          textAlign: 'center',
+                          color: '#94a3b8',
+                          fontSize: '0.85rem',
+                          padding: '24px 12px',
+                        }}
+                      >
+                        {t('screens:deckEditor.ownedSpecialEmptyHint')}
+                      </div>
+                    )}
                   {masterRowVirtualizer.getVirtualItems().map((virtualRow) => {
                     const row = masterCardRows[virtualRow.index] || [];
                     return (
@@ -1291,10 +1477,15 @@ export default function DeckEditorScreen({ switchScreen }) {
 
                           const inDeckCount = deckCounts[template.id] || 0;
                           const remaining = ownedCount - inDeckCount;
+                          const isSpecialFull =
+                            activeDeckTab === 'special' &&
+                            specialDeckSelection.length >=
+                              SPECIAL_DECK_MAX_SIZE;
                           const canAdd =
                             isOwned &&
                             remaining > 0 &&
-                            inDeckCount < MAX_CARD_COPIES;
+                            inDeckCount < MAX_CARD_COPIES &&
+                            !isSpecialFull;
 
                           const isBanned = isCardBannedByFortune(template);
                           const opacity =
@@ -1454,7 +1645,11 @@ export default function DeckEditorScreen({ switchScreen }) {
         <MenuButton
           id="btn-finish-deck"
           variant="blue"
-          disabled={deckSelection.length !== DECK_SIZE || hasBannedCard}
+          disabled={
+            deckSelection.length !== DECK_SIZE ||
+            isSpecialDeckOverLimit ||
+            hasBannedCard
+          }
           style={{
             margin: 0,
             width: 'auto',
@@ -1462,7 +1657,11 @@ export default function DeckEditorScreen({ switchScreen }) {
             padding: '10px 24px',
             whiteSpace: 'nowrap',
             opacity:
-              deckSelection.length === DECK_SIZE && !hasBannedCard ? 1 : 0.5,
+              deckSelection.length === DECK_SIZE &&
+              !isSpecialDeckOverLimit &&
+              !hasBannedCard
+                ? 1
+                : 0.5,
           }}
           onClick={handleFinish}
           label={t('screens:deckEditor.finishDeck')}

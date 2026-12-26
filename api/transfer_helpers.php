@@ -701,6 +701,28 @@ function validateKnownSaveEntries(array $saveData): array {
                         return ['valid' => false, 'error' => "Invalid {$cardListField} list in deck"];
                     }
                 }
+                // 特殊デッキ配列（0〜10枚、旧セーブデータでは未定義・null のため存在時のみ緩やかに構造検証）
+                if (property_exists($deck, 'specialCards') && $deck->specialCards !== null) {
+                    if (
+                        !is_array($deck->specialCards)
+                        || count($deck->specialCards) > SAVE_MAX_CARDS_PER_DECK
+                    ) {
+                        return ['valid' => false, 'error' => 'Invalid specialCards list in deck'];
+                    }
+                    foreach ($deck->specialCards as $specialCardItem) {
+                        if (is_string($specialCardItem)) {
+                            if (!isValidSaveCardIdFormat($specialCardItem)) {
+                                return ['valid' => false, 'error' => 'Invalid card ID format in specialCards'];
+                            }
+                        } elseif ($specialCardItem instanceof \stdClass) {
+                            if (!property_exists($specialCardItem, 'id') || !isValidSaveCardIdFormat($specialCardItem->id)) {
+                                return ['valid' => false, 'error' => 'Invalid card object in specialCards'];
+                            }
+                        } else {
+                            return ['valid' => false, 'error' => 'Invalid card entry type in specialCards'];
+                        }
+                    }
+                }
             }
         }
     }

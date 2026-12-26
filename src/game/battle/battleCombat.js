@@ -38,6 +38,7 @@ import {
 import {
   applyEquipment,
   consumeStartupSkill,
+  createWatchEvents,
   getSkillValue,
   getSeededRandom,
   playSound,
@@ -45,6 +46,7 @@ import {
   sleep,
   hasSkill,
   isProtectedZeroPowerCard,
+  isSpecialCard,
   releaseSkillResolvingSpawns,
   shuffleArray,
   matchesUnionMaterial,
@@ -208,6 +210,16 @@ export function getValidSummonLanes(owner, card, state = null) {
 
     // 伝説（中央レーンのみ）
     if (hasSkill(card, 'legendary') && l !== 1) {
+      return false;
+    }
+
+    // 左翼（左レーンのみ）
+    if (hasSkill(card, 'left_wing') && l !== 0) {
+      return false;
+    }
+
+    // 右翼（右レーンのみ）
+    if (hasSkill(card, 'right_wing') && l !== 2) {
       return false;
     }
 
@@ -513,6 +525,12 @@ export async function triggerMadnessSkill(owner, card) {
  * @returns {Promise<boolean>} 召喚に成功した場合は true、キャンセルまたは召喚不可の場合は false
  */
 export async function triggerReanimateSkill(owner, card) {
+  // 場に「監視（watch）」が存在する場合、デッキからの反魂召喚を封鎖する
+  const watchEvents = createWatchEvents(GameState);
+  if (watchEvents.length > 0) {
+    await playEvents(watchEvents);
+    return false;
+  }
   return triggerDiscardSkill(
     owner,
     card,
@@ -794,9 +812,19 @@ export async function discardCardsFromDeck(owner, cards) {
 
   updateDeckDisplay(owner);
 
-  // 2. 反魂カードの召喚を1枚ずつ解決する
+  // 2. 反魂カードの召喚を1枚ずつ解決する（監視発動時はポップアップ演出を1回再生し、全て墓地へ送る）
   const summonedCards = [];
+  let watchNoticePlayed = false;
   for (const reanimateCard of reanimateCards) {
+    const watchEvents = createWatchEvents(GameState);
+    if (watchEvents.length > 0) {
+      if (!watchNoticePlayed) {
+        await playEvents(watchEvents);
+        watchNoticePlayed = true;
+      }
+      await discardCard(owner, reanimateCard, undefined, false, false);
+      continue;
+    }
     const isSummoned = await triggerReanimateSkill(owner, reanimateCard);
     if (isSummoned) {
       summonedCards.push(reanimateCard);
@@ -1302,7 +1330,31 @@ export function drawCard(owner) {
   }
 
   if (d.length === 0 && ds.length > 0) {
-    d.push(...shuffleArray(ds));
+    // 墓地リセット時、「覚醒」カードはメイン山札ではなく特殊デッキへ戻す
+    const specialDeck =
+      owner === 'blue'
+        ? (GameState.playerSpecialDeck = Array.isArray(
+            GameState.playerSpecialDeck
+          )
+            ? GameState.playerSpecialDeck
+            : [])
+        : (GameState.enemySpecialDeck = Array.isArray(
+            GameState.enemySpecialDeck
+          )
+            ? GameState.enemySpecialDeck
+            : []);
+    const normalReturnCards = [];
+    for (const graveCard of ds) {
+      if (!graveCard || graveCard.isToken) continue;
+      if (isSpecialCard(graveCard)) {
+        specialDeck.push(graveCard);
+      } else {
+        normalReturnCards.push(graveCard);
+      }
+    }
+    if (normalReturnCards.length > 0) {
+      d.push(...shuffleArray(normalReturnCards));
+    }
     ds.length = 0;
     playSound(SOUNDS.seSkill);
     showDeckRefreshEffect(owner);
@@ -1422,6 +1474,10 @@ export async function playCard(o, hI, l, depth = 0, isAbilitySummon = false) {
 
   // 伝説のカード制限（中央のみ）
   if (hasSkill(playingCard, 'legendary') && l !== 1) return false;
+
+  // 左翼・右翼のカード制限（左レーン0のみ / 右レーン2のみ）
+  if (hasSkill(playingCard, 'left_wing') && l !== 0) return false;
+  if (hasSkill(playingCard, 'right_wing') && l !== 2) return false;
 
   // 生贄のカード制限（自分のカードがあるレーンのみ）
   if (hasSkill(playingCard, 'takeover') && b[l] === null) return false;
@@ -1746,9 +1802,10 @@ export async function resolveOnPlaySkill(o, l, c) {
         }))
       : [];
 
-    // 召喚時に複数のスキルがある場合は、特定のスキル（quickやchoice等）を後回しにするなどして安全な順序で処理する
+    // 召喚時に複数のスキルがある場合は、速攻（quick）のみ後回しにして安全な順序で処理し、
+    // 選択（choice）を含むその他のスキルはカード定義順どおりに解決する
     skillsToResolve.sort((a, b) => {
-      const order = { quick: 100, choice: 90 }; // 数値が大きいほど後回し
+      const order = { quick: 100 }; // 数値が大きいほど後回し
       const orderA = order[a.snapshot?.id] || 0;
       const orderB = order[b.snapshot?.id] || 0;
       return orderA - orderB;

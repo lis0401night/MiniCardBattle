@@ -37,6 +37,7 @@ if ($playerData && is_array($playerData)) {
         'playmat',
         'stage',
         'deck',
+        'special_deck',
         'points',
         'total_points',
         'defense_wins',

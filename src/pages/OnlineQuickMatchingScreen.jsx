@@ -130,12 +130,24 @@ export default function OnlineQuickMatchingScreen() {
         deck: normalizeDeckCardTemplates(meData.leaderConfig.deck, {
           isSelfDeck: true,
         }),
+        specialDeck: normalizeDeckCardTemplates(
+          meData.leaderConfig.specialDeck || [],
+          {
+            isSelfDeck: true,
+          }
+        ),
       };
       GameState.enemyConfig = {
         ...opData.leaderConfig.leaderConfig,
         deck: normalizeDeckCardTemplates(opData.leaderConfig.deck, {
           isSelfDeck: false,
         }),
+        specialDeck: normalizeDeckCardTemplates(
+          opData.leaderConfig.specialDeck || [],
+          {
+            isSelfDeck: false,
+          }
+        ),
       };
 
       GameState.playerConfig.playmat = meData.leaderConfig.playmat || null;
@@ -279,12 +291,25 @@ export default function OnlineQuickMatchingScreen() {
       const activeDeckCards = normalizeDeckCardTemplates(rawDeckCards, {
         isSelfDeck: true,
       });
+      const rawSpecialDeckCards =
+        GameState.playerSpecialDeckSelection ||
+        GameState.playerConfig?.specialDeck ||
+        GameState.decks?.[GameState.currentDeckIndex]?.specialCards ||
+        [];
+      const activeSpecialDeckCards = normalizeDeckCardTemplates(
+        rawSpecialDeckCards,
+        {
+          isSelfDeck: true,
+        }
+      );
 
       GameState.playerConfig = {
         ...GameState.playerConfig,
         deck: activeDeckCards,
+        specialDeck: activeSpecialDeckCards,
       };
       GameState.playerDeckSelection = activeDeckCards;
+      GameState.playerSpecialDeckSelection = activeSpecialDeckCards;
 
       // 3. 対戦相手となる専用CPU設定をランダムに抽選（自身のキャラクターと被らないように選定）
       const playerCharId = GameState.playerConfig?.id;
@@ -419,10 +444,22 @@ export default function OnlineQuickMatchingScreen() {
     const activeDeckCards = normalizeDeckCardTemplates(rawDeckCards, {
       isSelfDeck: true,
     });
+    const rawSpecialDeckCards =
+      GameState.playerSpecialDeckSelection ||
+      GameState.playerConfig?.specialDeck ||
+      GameState.decks?.[GameState.currentDeckIndex]?.specialCards ||
+      [];
+    const activeSpecialDeckCards = normalizeDeckCardTemplates(
+      rawSpecialDeckCards,
+      {
+        isSelfDeck: true,
+      }
+    );
 
     const myLeaderConfig = {
       leaderConfig: { ...GameState.playerConfig },
       deck: activeDeckCards,
+      specialDeck: activeSpecialDeckCards,
       skin: GameState.playerSkins?.[GameState.playerConfig?.id] || 'default',
       icon: resolveValidIconId(localStorage.getItem(PROFILE_ICON_KEY)),
       playmat: GameState.selectedPlaymatId || null,

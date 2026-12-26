@@ -15,6 +15,7 @@ import {
   findCardIndexInZone,
   getSeededRandom,
   hasSkill,
+  isSpecialCard,
   matchesCardId,
   matchesUnionMaterial,
   resolveStartupFade,
@@ -36,6 +37,7 @@ import {
   isGraveKeeperActive,
   isReverseActive,
   isValkyriaGuardActive,
+  isWatchActive,
   processDestructionTriggers,
 } from './passiveSkills.js';
 import { applyActiveSkillLogic } from './activeSkills.js';
@@ -1909,14 +1911,28 @@ export function applyLeaderSkillLogic(
       if (!card.isToken) opDiscard.push(card);
     }
 
-    // 2. 墓地をリセット（墓地のカードをデッキに戻してシャッフル、トークンは除外）
+    // 2. 墓地をリセット（墓地のカードをデッキに戻してシャッフル、トークンは除外、「特殊」カードは特殊デッキへ戻す）
+    if (!Array.isArray(state.playerSpecialDeck)) state.playerSpecialDeck = [];
+    if (!Array.isArray(state.enemySpecialDeck)) state.enemySpecialDeck = [];
+    const mySpecialDeck = isBlue
+      ? state.playerSpecialDeck
+      : state.enemySpecialDeck;
+    const opSpecialDeck = isBlue
+      ? state.enemySpecialDeck
+      : state.playerSpecialDeck;
     while (myDiscard.length > 0) {
       const card = myDiscard.pop();
-      if (!card.isToken) myDeck.push(card);
+      if (!card.isToken) {
+        if (isSpecialCard(card)) mySpecialDeck.push(card);
+        else myDeck.push(card);
+      }
     }
     while (opDiscard.length > 0) {
       const card = opDiscard.pop();
-      if (!card.isToken) opDeck.push(card);
+      if (!card.isToken) {
+        if (isSpecialCard(card)) opSpecialDeck.push(card);
+        else opDeck.push(card);
+      }
     }
     // シャッフル（シード付き乱数でデッキをシャッフル）
     for (let i = myDeck.length - 1; i > 0; i--) {
@@ -1966,6 +1982,7 @@ export function applyLeaderSkillLogic(
     grantValkyriaGuard(state, owner, events);
   } else if (action === 'daemon_call') {
     // 次元斬: 自分のデッキからカードを1枚選び、召喚ルール制約に従って自分のレーンに「召喚」する
+    if (isWatchActive(state)) return events;
     const deck = isBlue ? state.playerDeck : state.enemyDeck;
     if (!Array.isArray(deck) || deck.length === 0) return events;
 
@@ -1979,6 +1996,8 @@ export function applyLeaderSkillLogic(
       baseCandidates.filter((laneIdx) => {
         if (sealedLanes && sealedLanes[laneIdx] > 0) return false;
         if (hasSkill(cardObj, 'legendary') && laneIdx !== 1) return false;
+        if (hasSkill(cardObj, 'left_wing') && laneIdx !== 0) return false;
+        if (hasSkill(cardObj, 'right_wing') && laneIdx !== 2) return false;
         if (hasSkill(cardObj, 'takeover') && board[laneIdx] === null)
           return false;
         if (hasSkill(cardObj, 'challenge') && eBoard[laneIdx] === null)
@@ -2182,6 +2201,11 @@ export function applyLeaderSkillLogic(
   } else if (action === 'demonic_call') {
     // 万魔の招来: 自分の手札と墓地を全てデッキに戻し、デッキから1枚召喚してからカードを4枚引く
     const deck = isBlue ? state.playerDeck : state.enemyDeck;
+    if (!Array.isArray(state.playerSpecialDeck)) state.playerSpecialDeck = [];
+    if (!Array.isArray(state.enemySpecialDeck)) state.enemySpecialDeck = [];
+    const specialDeck = isBlue
+      ? state.playerSpecialDeck
+      : state.enemySpecialDeck;
     const hand = isBlue ? state.playerHand : state.enemyHand;
     const discard = isBlue ? state.playerDiscard : state.enemyDiscard;
 
@@ -2205,13 +2229,19 @@ export function applyLeaderSkillLogic(
     if (Array.isArray(hand)) {
       while (hand.length > 0) {
         const c = restoreForSimDeck(hand.pop());
-        if (c && Array.isArray(deck)) deck.push(c);
+        if (c) {
+          if (isSpecialCard(c)) specialDeck.push(c);
+          else if (Array.isArray(deck)) deck.push(c);
+        }
       }
     }
     if (Array.isArray(discard)) {
       while (discard.length > 0) {
         const c = restoreForSimDeck(discard.pop());
-        if (c && Array.isArray(deck)) deck.push(c);
+        if (c) {
+          if (isSpecialCard(c)) specialDeck.push(c);
+          else if (Array.isArray(deck)) deck.push(c);
+        }
       }
     }
 
@@ -2225,205 +2255,222 @@ export function applyLeaderSkillLogic(
     events.push({ type: 'leader_skill', skill: action, side: owner });
 
     if (Array.isArray(deck) && deck.length > 0) {
-      const sealedLanes = isBlue
-        ? state.playerSealedLanes
-        : state.enemySealedLanes;
-      const baseCandidates =
-        state.turnCount === 1 && state.firstPlayer === owner ? [1] : [0, 1, 2];
+      if (!isWatchActive(state)) {
+        const sealedLanes = isBlue
+          ? state.playerSealedLanes
+          : state.enemySealedLanes;
+        const baseCandidates =
+          state.turnCount === 1 && state.firstPlayer === owner
+            ? [1]
+            : [0, 1, 2];
 
-      const getLegalLanesForDeckCard = (cardObj) =>
-        baseCandidates.filter((laneIdx) => {
-          if (sealedLanes && sealedLanes[laneIdx] > 0) return false;
-          if (hasSkill(cardObj, 'legendary') && laneIdx !== 1) return false;
-          if (hasSkill(cardObj, 'takeover') && board[laneIdx] === null)
-            return false;
-          if (hasSkill(cardObj, 'challenge') && eBoard[laneIdx] === null)
-            return false;
-          if (
-            hasSkill(cardObj, 'apex') &&
-            (!board[laneIdx] || !hasSkill(board[laneIdx], 'legendary'))
-          ) {
-            return false;
-          }
-          return true;
-        });
-
-      let selectedDeckIdx = -1;
-      if (forcedTargetUid) {
-        selectedDeckIdx = deck.findIndex(
-          (c) =>
-            c &&
-            (c.uid === forcedTargetUid ||
-              c.id === forcedTargetUid ||
-              c.baseId === forcedTargetUid)
-        );
-      }
-      if (
-        selectedDeckIdx === -1 &&
-        forcedTargetIdx !== null &&
-        forcedTargetIdx >= 0 &&
-        deck[forcedTargetIdx]
-      ) {
-        selectedDeckIdx = forcedTargetIdx;
-      }
-      if (selectedDeckIdx === -1) {
-        let bestPow = -1;
-        for (let idx = 0; idx < deck.length; idx++) {
-          const cand = deck[idx];
-          if (!cand) continue;
-          const mData = CARD_MASTER.find(
-            (m) => m.id === (cand.baseId || cand.id)
-          );
-          const checkCard = mData || cand;
-          if (getLegalLanesForDeckCard(checkCard).length === 0) continue;
-          const p = checkCard.power || 0;
-          if (p > bestPow) {
-            bestPow = p;
-            selectedDeckIdx = idx;
-          }
-        }
-      }
-
-      if (selectedDeckIdx !== -1 && deck[selectedDeckIdx]) {
-        const rawDeckCard = deck[selectedDeckIdx];
-        const masterData = CARD_MASTER.find(
-          (m) => m.id === (rawDeckCard.baseId || rawDeckCard.id)
-        );
-        const restoredCard = masterData
-          ? JSON.parse(JSON.stringify(masterData))
-          : JSON.parse(JSON.stringify(rawDeckCard));
-        restoredCard.uid = `${owner}_ls_dmc_${Math.floor(getSeededRandom() * 1000000000)}`;
-        restoredCard.baseId = rawDeckCard.baseId || rawDeckCard.id;
-        restoredCard.owner = owner;
-        if (rawDeckCard.isPremium !== undefined) {
-          restoredCard.isPremium = rawDeckCard.isPremium;
-        }
-        if (rawDeckCard.isShine !== undefined) {
-          restoredCard.isShine = rawDeckCard.isShine;
-        }
-        restoredCard.basePower = restoredCard.power;
-        restoredCard.currentPower = restoredCard.power;
-        restoredCard.rarity = restoredCard.rarity || 1;
-
-        const legalLanes = getLegalLanesForDeckCard(restoredCard);
-        if (legalLanes.length > 0) {
-          const l =
-            tokenLanes && tokenLanes.length > 0
-              ? legalLanes.includes(tokenLanes[0])
-                ? tokenLanes[0]
-                : -1
-              : getBestSimulatedPlacementLane(
-                  state,
-                  owner,
-                  restoredCard,
-                  baseCandidates,
-                  true
-                );
-          if (l !== -1) {
-            deck.splice(selectedDeckIdx, 1);
-            for (let i = deck.length - 1; i > 0; i--) {
-              const j = Math.floor(getSeededRandom() * (i + 1));
-              [deck[i], deck[j]] = [deck[j], deck[i]];
-            }
-
-            const existingCard = board[l];
-            const unionSkill =
-              restoredCard.skills &&
-              restoredCard.skills.find((s) => s.id === 'union');
-            const unionMaster =
-              existingCard &&
-              unionSkill &&
-              matchesUnionMaterial(existingCard, unionSkill)
-                ? CARD_MASTER.find((c) => c.id === unionSkill.summonId)
-                : null;
-
-            if (existingCard && hasSkill(existingCard, 'startup')) {
-              resolveStartupFade(
-                owner,
-                existingCard,
-                l,
-                JSON.parse(JSON.stringify(restoredCard)),
-                events
-              );
-            } else if (existingCard && unionMaster) {
-              const unionCard = JSON.parse(JSON.stringify(unionMaster));
-              unionCard.uid = `${owner}_ls_dmc_un_${Math.floor(getSeededRandom() * 1000000000)}`;
-              unionCard.owner = owner;
-              unionCard.isPremium = Boolean(
-                existingCard.isPremium || restoredCard.isPremium
-              );
-              // 合体能力を発動させた側（重ねたカード）のシャインのみを引き継ぐ
-              unionCard.isShine = Boolean(restoredCard?.isShine);
-              unionCard.baseId = unionCard.id;
-              unionCard.basePower = unionCard.power;
-              unionCard.currentPower = unionCard.power;
-              unionCard.unionMaterials = [
-                JSON.parse(JSON.stringify(existingCard)),
-                JSON.parse(JSON.stringify(restoredCard)),
-              ];
-              unionCard.stunTurns = 0;
-              unionCard.stunAppliedThisTurn = false;
-              board[l] = unionCard;
-              events.push({
-                type: 'summon_card',
-                side: owner,
-                lane: l,
-                card: JSON.parse(JSON.stringify(unionCard)),
-                source: 'union',
-              });
-              if (Array.isArray(unionCard.skills)) {
-                unionCard.skills.forEach((sk) => {
-                  if (ACTIVE_SKILLS.includes(sk.id) && board[l] === unionCard) {
-                    applyActiveSkillLogic(
-                      state,
-                      owner,
-                      l,
-                      sk.id,
-                      sk.value,
-                      events,
-                      null,
-                      undefined,
-                      sk
-                    );
-                  }
-                });
-              }
-              unionCard.skillTriggered = true;
-            } else if (
-              !tryEquipToken(state, board, l, restoredCard, owner, events, true)
+        const getLegalLanesForDeckCard = (cardObj) =>
+          baseCandidates.filter((laneIdx) => {
+            if (sealedLanes && sealedLanes[laneIdx] > 0) return false;
+            if (hasSkill(cardObj, 'legendary') && laneIdx !== 1) return false;
+            if (hasSkill(cardObj, 'left_wing') && laneIdx !== 0) return false;
+            if (hasSkill(cardObj, 'right_wing') && laneIdx !== 2) return false;
+            if (hasSkill(cardObj, 'takeover') && board[laneIdx] === null)
+              return false;
+            if (hasSkill(cardObj, 'challenge') && eBoard[laneIdx] === null)
+              return false;
+            if (
+              hasSkill(cardObj, 'apex') &&
+              (!board[laneIdx] || !hasSkill(board[laneIdx], 'legendary'))
             ) {
-              if (existingCard) {
-                quietDiscardFromBoard(state, owner, l);
+              return false;
+            }
+            return true;
+          });
+
+        let selectedDeckIdx = -1;
+        if (forcedTargetUid) {
+          selectedDeckIdx = deck.findIndex(
+            (c) =>
+              c &&
+              (c.uid === forcedTargetUid ||
+                c.id === forcedTargetUid ||
+                c.baseId === forcedTargetUid)
+          );
+        }
+        if (
+          selectedDeckIdx === -1 &&
+          forcedTargetIdx !== null &&
+          forcedTargetIdx >= 0 &&
+          deck[forcedTargetIdx]
+        ) {
+          selectedDeckIdx = forcedTargetIdx;
+        }
+        if (selectedDeckIdx === -1) {
+          let bestPow = -1;
+          for (let idx = 0; idx < deck.length; idx++) {
+            const cand = deck[idx];
+            if (!cand) continue;
+            const mData = CARD_MASTER.find(
+              (m) => m.id === (cand.baseId || cand.id)
+            );
+            const checkCard = mData || cand;
+            if (getLegalLanesForDeckCard(checkCard).length === 0) continue;
+            const p = checkCard.power || 0;
+            if (p > bestPow) {
+              bestPow = p;
+              selectedDeckIdx = idx;
+            }
+          }
+        }
+
+        if (selectedDeckIdx !== -1 && deck[selectedDeckIdx]) {
+          const rawDeckCard = deck[selectedDeckIdx];
+          const masterData = CARD_MASTER.find(
+            (m) => m.id === (rawDeckCard.baseId || rawDeckCard.id)
+          );
+          const restoredCard = masterData
+            ? JSON.parse(JSON.stringify(masterData))
+            : JSON.parse(JSON.stringify(rawDeckCard));
+          restoredCard.uid = `${owner}_ls_dmc_${Math.floor(getSeededRandom() * 1000000000)}`;
+          restoredCard.baseId = rawDeckCard.baseId || rawDeckCard.id;
+          restoredCard.owner = owner;
+          if (rawDeckCard.isPremium !== undefined) {
+            restoredCard.isPremium = rawDeckCard.isPremium;
+          }
+          if (rawDeckCard.isShine !== undefined) {
+            restoredCard.isShine = rawDeckCard.isShine;
+          }
+          restoredCard.basePower = restoredCard.power;
+          restoredCard.currentPower = restoredCard.power;
+          restoredCard.rarity = restoredCard.rarity || 1;
+
+          const legalLanes = getLegalLanesForDeckCard(restoredCard);
+          if (legalLanes.length > 0) {
+            const l =
+              tokenLanes && tokenLanes.length > 0
+                ? legalLanes.includes(tokenLanes[0])
+                  ? tokenLanes[0]
+                  : -1
+                : getBestSimulatedPlacementLane(
+                    state,
+                    owner,
+                    restoredCard,
+                    baseCandidates,
+                    true
+                  );
+            if (l !== -1) {
+              deck.splice(selectedDeckIdx, 1);
+              for (let i = deck.length - 1; i > 0; i--) {
+                const j = Math.floor(getSeededRandom() * (i + 1));
+                [deck[i], deck[j]] = [deck[j], deck[i]];
               }
-              board[l] = restoredCard;
-              events.push({
-                type: 'summon_card',
-                side: owner,
-                lane: l,
-                card: JSON.parse(JSON.stringify(restoredCard)),
-                source: 'demonic_call',
-              });
-              if (Array.isArray(restoredCard.skills)) {
-                restoredCard.skills.forEach((sk) => {
-                  if (
-                    ACTIVE_SKILLS.includes(sk.id) &&
-                    board[l] === restoredCard
-                  ) {
-                    applyActiveSkillLogic(
-                      state,
-                      owner,
-                      l,
-                      sk.id,
-                      sk.value,
-                      events,
-                      null,
-                      undefined,
-                      sk
-                    );
-                  }
+
+              const existingCard = board[l];
+              const unionSkill =
+                restoredCard.skills &&
+                restoredCard.skills.find((s) => s.id === 'union');
+              const unionMaster =
+                existingCard &&
+                unionSkill &&
+                matchesUnionMaterial(existingCard, unionSkill)
+                  ? CARD_MASTER.find((c) => c.id === unionSkill.summonId)
+                  : null;
+
+              if (existingCard && hasSkill(existingCard, 'startup')) {
+                resolveStartupFade(
+                  owner,
+                  existingCard,
+                  l,
+                  JSON.parse(JSON.stringify(restoredCard)),
+                  events
+                );
+              } else if (existingCard && unionMaster) {
+                const unionCard = JSON.parse(JSON.stringify(unionMaster));
+                unionCard.uid = `${owner}_ls_dmc_un_${Math.floor(getSeededRandom() * 1000000000)}`;
+                unionCard.owner = owner;
+                unionCard.isPremium = Boolean(
+                  existingCard.isPremium || restoredCard.isPremium
+                );
+                // 合体能力を発動させた側（重ねたカード）のシャインのみを引き継ぐ
+                unionCard.isShine = Boolean(restoredCard?.isShine);
+                unionCard.baseId = unionCard.id;
+                unionCard.basePower = unionCard.power;
+                unionCard.currentPower = unionCard.power;
+                unionCard.unionMaterials = [
+                  JSON.parse(JSON.stringify(existingCard)),
+                  JSON.parse(JSON.stringify(restoredCard)),
+                ];
+                unionCard.stunTurns = 0;
+                unionCard.stunAppliedThisTurn = false;
+                board[l] = unionCard;
+                events.push({
+                  type: 'summon_card',
+                  side: owner,
+                  lane: l,
+                  card: JSON.parse(JSON.stringify(unionCard)),
+                  source: 'union',
                 });
+                if (Array.isArray(unionCard.skills)) {
+                  unionCard.skills.forEach((sk) => {
+                    if (
+                      ACTIVE_SKILLS.includes(sk.id) &&
+                      board[l] === unionCard
+                    ) {
+                      applyActiveSkillLogic(
+                        state,
+                        owner,
+                        l,
+                        sk.id,
+                        sk.value,
+                        events,
+                        null,
+                        undefined,
+                        sk
+                      );
+                    }
+                  });
+                }
+                unionCard.skillTriggered = true;
+              } else if (
+                !tryEquipToken(
+                  state,
+                  board,
+                  l,
+                  restoredCard,
+                  owner,
+                  events,
+                  true
+                )
+              ) {
+                if (existingCard) {
+                  quietDiscardFromBoard(state, owner, l);
+                }
+                board[l] = restoredCard;
+                events.push({
+                  type: 'summon_card',
+                  side: owner,
+                  lane: l,
+                  card: JSON.parse(JSON.stringify(restoredCard)),
+                  source: 'demonic_call',
+                });
+                if (Array.isArray(restoredCard.skills)) {
+                  restoredCard.skills.forEach((sk) => {
+                    if (
+                      ACTIVE_SKILLS.includes(sk.id) &&
+                      board[l] === restoredCard
+                    ) {
+                      applyActiveSkillLogic(
+                        state,
+                        owner,
+                        l,
+                        sk.id,
+                        sk.value,
+                        events,
+                        null,
+                        undefined,
+                        sk
+                      );
+                    }
+                  });
+                }
+                restoredCard.skillTriggered = true;
               }
-              restoredCard.skillTriggered = true;
             }
           }
         }

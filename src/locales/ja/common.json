@@ -24,6 +24,8 @@
     "board": "場",
     "hand": "手札",
     "deck": "デッキ",
+    "mainDeck": "メインデッキ",
+    "specialDeck": "特殊デッキ",
     "graveyard": "墓地",
     "power": "パワー",
     "hp": "HP",
@@ -45,7 +47,9 @@
   },
   "keywords": {
     "mercenary": "傭兵",
-    "elemental": "精霊"
+    "elemental": "精霊",
+    "dragon": "ドラゴン",
+    "golem": "ゴーレム"
   },
   "title": {
     "tapToStart": "TAP TO START",

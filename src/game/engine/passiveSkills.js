@@ -12,6 +12,7 @@ import {
   hasSkill,
   getSkillValue,
   isProtectedZeroPowerCard,
+  isSpecialCard,
   getSeededRandom,
   syncCardStatuses,
 } from '../../utils/gameUtils.js';
@@ -169,6 +170,21 @@ export const isReverseActive = (state) => {
 };
 
 /**
+ * 場に「監視（watch）」スキルを持つカードが存在するか判定する
+ *
+ * @param {Object} state - 現在のゲーム状態オブジェクト（playerBoard / enemyBoard を保持）
+ * @returns {boolean} プレイヤーまたは敵の盤面に監視カードが存在する場合は true
+ */
+export const isWatchActive = (state) => {
+  const pb = state?.playerBoard || [];
+  const eb = state?.enemyBoard || [];
+  return (
+    pb.some((c) => c && hasSkill(c, 'watch')) ||
+    eb.some((c) => c && hasSkill(c, 'watch'))
+  );
+};
+
+/**
  * 【神出】ターン開始時、空きレーンが1つのみ存在する場合に確定移動するパッシブをシミュレートする。
  *
  * @param {object} state - バトル状態オブジェクト
@@ -241,8 +257,19 @@ export function simulateDrawForSamsara(state, p) {
   if (h.length >= MAX_HAND_SIZE_DURING_TURN) return;
 
   if (d.length === 0 && ds && ds.length > 0) {
-    // 墓地を戻す
-    d.push(...ds);
+    // 墓地を戻す（「特殊」カードはメイン山札ではなく特殊デッキへ戻す）
+    if (!Array.isArray(state.playerSpecialDeck)) state.playerSpecialDeck = [];
+    if (!Array.isArray(state.enemySpecialDeck)) state.enemySpecialDeck = [];
+    const specialDeck =
+      p === 'blue' ? state.playerSpecialDeck : state.enemySpecialDeck;
+    for (const graveCard of ds) {
+      if (!graveCard || graveCard.isToken) continue;
+      if (isSpecialCard(graveCard)) {
+        specialDeck.push(graveCard);
+      } else {
+        d.push(graveCard);
+      }
+    }
     ds.length = 0;
     // シャッフル
     for (let k = d.length - 1; k > 0; k--) {
@@ -447,7 +474,8 @@ export function handleSamsaraPassive(state, side, lane, events) {
 }
 
 /**
- * 【覚醒】ターン開始時、同レーンに覚醒先トークンを配置（Place）するパッシブをシミュレートする。
+ * 【変身（旧名: 覚醒 / 内部ID: awake, awake_legendary）】ターン開始時、同レーンに変身先トークンを配置（Place）するパッシブをシミュレートする。
+ * TODO: 内部ID 'awake' / 'awake_legendary' は将来 'transform' / 'transform_legendary' 等へリネーム予定
  * レーンが封印されている場合は不発（保留）とする。
  *
  * @param {object} state - バトル状態オブジェクト
@@ -471,7 +499,7 @@ export function handleAwakePassive(
   events
 ) {
   if (isLaneSealed(state, side, lane)) {
-    // 封印されたレーンでは覚醒は不発（保留）となり、元のカードのまま場に留まる
+    // 封印されたレーンでは変身は不発（保留）となり、元のカードのまま場に留まる
     return false;
   }
   const currentAwakeSkillId = skId;

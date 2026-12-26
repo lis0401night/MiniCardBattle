@@ -2,6 +2,7 @@
  * Mini Card Battle - Skill Definitions
  */
 import { CARD_MASTER } from './cards.js';
+import { buildMaterialDescSegments } from '../materialUtils.js';
 
 /**
  * スキル定義またはカードオブジェクトから対象カードID配列を解決する。
@@ -254,6 +255,26 @@ export const SKILLS = {
     icon: '👑',
     desc: () => '中央のレーンにしか召喚できない。',
   },
+  left_wing: {
+    name: '左翼',
+    icon: '🪽',
+    /**
+     * 「左翼」スキルの説明テキストを生成する。
+     * 左レーン（インデックス0）にのみ召喚できる配置制約能力。
+     * @returns {string} スキル説明文
+     */
+    desc: () => '左のレーンにしか召喚できない。',
+  },
+  right_wing: {
+    name: '右翼',
+    icon: '🪽',
+    /**
+     * 「右翼」スキルの説明テキストを生成する。
+     * 右レーン（インデックス2）にのみ召喚できる配置制約能力。
+     * @returns {string} スキル説明文
+     */
+    desc: () => '右のレーンにしか召喚できない。',
+  },
   takeover: {
     name: '生贄',
     icon: '🦖',
@@ -285,11 +306,12 @@ export const SKILLS = {
     icon: '🌗',
     desc: (val) => `召喚時、以下のスキルから相手が${val}つを選んで発動する。`,
   },
+  // TODO: 内部ID 'metamorph' は将来 'shapeshift' 等へリネーム予定（現在はセーブ・オンライン同期互換のため維持）
   metamorph: {
-    name: '変身',
+    name: '変幻',
     icon: '❓',
     desc: () =>
-      '召喚時、全カードの中からランダムに1枚に変身し、その能力を発動する。',
+      '召喚時、全カードの中からランダムに1枚に変幻し、その能力を発動する。',
   },
   resurrect: {
     name: '復活',
@@ -317,6 +339,30 @@ export const SKILLS = {
               targetIds.length > 1
                 ? 'のいずれか1枚を選択して配置する。'
                 : 'を1枚選択して配置する。',
+          },
+        ];
+      }
+      const targetKeyword =
+        sk?.targetKeyword ||
+        (Array.isArray(sk?.skills)
+          ? sk.skills.find((s) => s.id === 'resurrect')?.targetKeyword
+          : null);
+      if (targetKeyword) {
+        return [
+          {
+            type: 'text',
+            value: isExcludeBoard
+              ? '召喚時、自分の墓地から自分の場にいない'
+              : '召喚時、自分の墓地から',
+          },
+          {
+            type: 'link',
+            value: `「${targetKeyword}」カード`,
+            targetKeyword,
+          },
+          {
+            type: 'text',
+            value: 'を1枚選択して配置する。',
           },
         ];
       }
@@ -1105,8 +1151,9 @@ export const SKILLS = {
     desc: () =>
       '戦闘で受けるダメージをリーダーに肩代わりさせる。また、カードを装備できず、装備になれない。',
   },
+  // TODO: 内部ID 'awake' は将来 'transform' 等へリネーム予定（現在はセーブ・オンライン同期互換のため維持）
   awake: {
-    name: '覚醒',
+    name: '変身',
     icon: '💎',
     desc: (val, sk) => {
       const summonId =
@@ -1133,8 +1180,9 @@ export const SKILLS = {
       return `自分のターン開始時、同じレーンにパワー${val}のトークンを配置する。`;
     },
   },
+  // TODO: 内部ID 'awake_legendary' は将来 'transform_legendary' 等へリネーム予定（現在はセーブ・オンライン同期互換のため維持）
   awake_legendary: {
-    name: '覚醒(伝説)',
+    name: '変身(伝説)',
     icon: '💎',
     desc: (val, sk) => {
       const summonId =
@@ -1207,6 +1255,17 @@ export const SKILLS = {
     icon: '↕️',
     desc: () =>
       '場に居る限り、お互いの場のカードのパワー上昇・減少の値が反転する。（ダメージ・装備・乗算は対象外）',
+  },
+  watch: {
+    name: '監視',
+    icon: '👁',
+    /**
+     * 「監視」スキルの説明テキストを生成する。
+     * 場に居る限り、お互いにデッキ（特殊デッキを含む）からカードを召喚・配置できなくする盤面影響パッシブ。
+     *
+     * @returns {string} スキル説明文
+     */
+    desc: () => '場に居る限り、お互いにデッキからカードを召喚、配置できない。',
   },
   cull: {
     name: '選別',
@@ -1406,6 +1465,52 @@ export const SKILLS = {
      */
     desc: () => 'カード・リーダーの能力以外で召喚できない。',
   },
+  evolve: {
+    name: '進化',
+    icon: '🌟',
+    /**
+     * 「進化（evolve）」スキルの説明セグメントを生成する。
+     * 召喚時、自分の手札と場のカードを望む数捨て、捨てたカードが「覚醒」に書かれたカード1枚を
+     * 特殊デッキから召喚でき、減った手札と同数の「虚空（パワー0）」を手札に加える。
+     * @returns {Array<object>} テキストセグメント配列
+     */
+    desc: () => [
+      {
+        type: 'text',
+        value: '召喚時、自分の手札と場のカードを望む数捨て、捨てたカードが',
+      },
+      { type: 'link', value: '「覚醒」', targetSkillId: 'awakening' },
+      {
+        type: 'text',
+        value:
+          'に書かれたカード1枚を特殊デッキから召喚できる。減った手札と同数の',
+      },
+      { type: 'link', value: '「虚空（パワー0）」', targetId: 'token_void' },
+      {
+        type: 'text',
+        value: 'を手札に加える。',
+      },
+    ],
+  },
+  awakening: {
+    name: '覚醒',
+    icon: '💎',
+    /**
+     * 「覚醒（awakening）」スキルの説明セグメントを生成する。
+     * メインデッキではなく特殊デッキ（最大10枚）に編成する専用カードであることと、
+     * 進化召喚時に要求される素材カード条件（カードID・キーワード・スキル・パワー・OR/AND複合）を
+     * 改行・リンク付き説明文として整形する。
+     *
+     * @param {number|undefined} _val - 未使用（スキル数値）
+     * @param {object|null|undefined} sk - 覚醒スキル定義オブジェクトまたはカードオブジェクト
+     * @returns {string|Array<object>} スキル説明文またはセグメント配列
+     */
+    desc: (_val, sk) =>
+      buildMaterialDescSegments(sk, {
+        lang: 'ja',
+        getSkillName: (sId) => SKILLS[sId]?.name || sId,
+      }),
+  },
 };
 
 // 召喚時に発動するスキル（配置時は発動しない）
@@ -1482,6 +1587,7 @@ export const ACTIVE_SKILLS = [
   'unleash',
   'protection',
   'invoke',
+  'evolve',
 ];
 
 // 戦闘中やターン開始時など、継続的に影響を与えるスキル
@@ -1495,6 +1601,8 @@ export const PASSIVE_SKILLS = [
   'split',
   'reflect',
   'legendary',
+  'left_wing',
+  'right_wing',
   'takeover',
   'pierce',
   'explode',
@@ -1517,6 +1625,7 @@ export const PASSIVE_SKILLS = [
   'grave_keeper',
   'miasma',
   'reverse',
+  'watch',
   'awake',
   'awake_legendary',
   'startup',
@@ -1528,6 +1637,7 @@ export const PASSIVE_SKILLS = [
   'reanimate',
   'all_forms',
   'advent',
+  'awakening',
 ];
 
 /**
@@ -1540,10 +1650,13 @@ export const TRIGGER_SKILL_IDS = ['trigger', 'madness', 'reanimate'];
  * ※「伝説 (legendary)」は盤面上の「反逆」や「頂点」の参照対象となるため除外（表示維持）します。
  */
 export const CONSTRAINT_DISMISS_SKILL_IDS = [
+  'left_wing',
+  'right_wing',
   'takeover',
   'challenge',
   'apex',
   'advent',
+  'awakening',
 ];
 
 /**
@@ -1578,7 +1691,7 @@ export const SKILL_CATEGORIES = [
       },
       {
         name: '召喚',
-        skills: ['summon', 'assemble', 'call', 'forge', 'invoke'],
+        skills: ['summon', 'assemble', 'call', 'forge', 'invoke', 'evolve'],
       },
       {
         name: '配置',
@@ -1690,7 +1803,7 @@ export const SKILL_CATEGORIES = [
       },
       {
         name: '盤面影響',
-        skills: ['phase', 'grave_keeper', 'miasma', 'reverse'],
+        skills: ['phase', 'grave_keeper', 'miasma', 'reverse', 'watch'],
       },
       {
         name: 'その他',
@@ -1718,7 +1831,16 @@ export const SKILL_CATEGORIES = [
     groups: [
       {
         name: '配置制約',
-        skills: ['legendary', 'takeover', 'challenge', 'apex', 'advent'],
+        skills: [
+          'legendary',
+          'left_wing',
+          'right_wing',
+          'takeover',
+          'challenge',
+          'apex',
+          'advent',
+          'awakening',
+        ],
       },
     ],
   },
@@ -1738,7 +1860,8 @@ export const DAMAGE_PLAYER_SKILL_IDS = ['artillery', 'decree', 'fate'];
 export const FATE_ESTIMATED_DAMAGE = 3;
 
 /**
- * 変身（metamorph）スキルのAI思考シミュレーション用推定パワー定数
- * 変身スキルは全カードの中からランダムに選ばれるため、AIシミュレーションでは平均的な期待値パワー（5）として評価する。
+ * 変幻（metamorph）スキルのAI思考シミュレーション用推定パワー定数
+ * TODO: 内部ID 'metamorph' は将来 'shapeshift' 等へリネーム予定
+ * 変幻スキルは全カードの中からランダムに選ばれるため、AIシミュレーションでは平均的な期待値パワー（5）として評価する。
  */
 export const METAMORPH_ESTIMATED_POWER = 5;

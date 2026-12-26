@@ -185,8 +185,8 @@
     "name": "Decay"
   },
   "metamorph": {
-    "name": "Transform",
-    "badge": "Transf"
+    "name": "Shapeshift",
+    "badge": "Shape"
   },
   "petrify": {
     "name": "Petrify"
@@ -218,6 +218,9 @@
   },
   "invoke": {
     "name": "Invoke"
+  },
+  "evolve": {
+    "name": "Evolve"
   },
   "trigger": {
     "name": "Trigger"
@@ -253,11 +256,12 @@
     "name": "Ambush"
   },
   "awake": {
-    "name": "Awaken"
+    "name": "Transform",
+    "badge": "Transf"
   },
   "awake_legendary": {
-    "name": "Awaken (Legendary)",
-    "badge": "Awk(L)"
+    "name": "Transform (Legendary)",
+    "badge": "Transf(L)"
   },
   "equip": {
     "name": "Equip"
@@ -279,6 +283,14 @@
     "name": "Legendary",
     "badge": "Legend"
   },
+  "left_wing": {
+    "name": "Left Wing",
+    "badge": "L.Wing"
+  },
+  "right_wing": {
+    "name": "Right Wing",
+    "badge": "R.Wing"
+  },
   "takeover": {
     "name": "Tribute"
   },
@@ -292,6 +304,9 @@
   "advent": {
     "name": "Advent",
     "badge": "Adv"
+  },
+  "awakening": {
+    "name": "Awaken"
   },
   "supremacy": {
     "name": "Supremacy",
@@ -374,6 +389,9 @@
   },
   "reverse": {
     "name": "Reverse"
+  },
+  "watch": {
+    "name": "Watch"
   },
   "buff_void": {
     "name": "Void Boost",

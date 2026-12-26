@@ -5,11 +5,13 @@
 
 /**
  * 言語非依存のカードキーワード内部ID定数
- * @type {Readonly<{MERCENARY: string, ELEMENTAL: string}>}
+ * @type {Readonly<{MERCENARY: string, ELEMENTAL: string, DRAGON: string, GOLEM: string}>}
  */
 export const CARD_KEYWORD_IDS = Object.freeze({
   MERCENARY: 'mercenary',
   ELEMENTAL: 'elemental',
+  DRAGON: 'dragon',
+  GOLEM: 'golem',
 });
 
 /**
@@ -21,6 +23,10 @@ const KEYWORD_ALIAS_MAP = Object.freeze({
   傭兵: CARD_KEYWORD_IDS.MERCENARY,
   elemental: CARD_KEYWORD_IDS.ELEMENTAL,
   精霊: CARD_KEYWORD_IDS.ELEMENTAL,
+  dragon: CARD_KEYWORD_IDS.DRAGON,
+  ドラゴン: CARD_KEYWORD_IDS.DRAGON,
+  golem: CARD_KEYWORD_IDS.GOLEM,
+  ゴーレム: CARD_KEYWORD_IDS.GOLEM,
 });
 
 /**

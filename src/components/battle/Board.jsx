@@ -36,6 +36,14 @@ const checkPlacementConstraints = (
   if (hasSkill(targetCard, 'legendary')) {
     valid = valid && lane === 1;
   }
+  // 「左翼」スキル: 左レーン（0）のみ
+  if (hasSkill(targetCard, 'left_wing')) {
+    valid = valid && lane === 0;
+  }
+  // 「右翼」スキル: 右レーン（2）のみ
+  if (hasSkill(targetCard, 'right_wing')) {
+    valid = valid && lane === 2;
+  }
   // 「生贄」スキル: 既存カードがあるレーンのみ
   if (hasSkill(targetCard, 'takeover')) {
     valid = valid && existingCard !== null;
@@ -193,8 +201,10 @@ export default function Board({
             GameState.playerSealedLanes &&
             GameState.playerSealedLanes[lane] > 0;
 
+          const isSacrificeSelectMode =
+            GameState.isInvokeSelectMode || GameState.isEvolveSelectMode;
           const isInvokeBoardSelected =
-            GameState.isInvokeSelectMode &&
+            isSacrificeSelectMode &&
             Boolean(GameState.targetSelectedLanes?.includes(lane));
           const isAlliedTargetChosen =
             GameState.isAlliedTargetMode &&
@@ -222,8 +232,8 @@ export default function Board({
               ? GameState.playerHand[GameState.selectedCardIndex]
               : null;
 
-          if (GameState.isInvokeSelectMode) {
-            // 「招来」の破棄対象選択モード時は、カードが存在し未選択の自陣レーンをハイライトする
+          if (isSacrificeSelectMode) {
+            // 「招来」「進化（evolve）」の破棄対象選択モード時は、カードが存在し未選択の自陣レーンをハイライトする
             isHighlight = card !== null && !isInvokeBoardSelected;
           } else if (GameState.isAlliedTargetMode) {
             // 味方対象選択モード（処刑・選別・鼓舞・保護等）時は、封印状態に関わらず未選択の対象可能カードレーンをハイライトする

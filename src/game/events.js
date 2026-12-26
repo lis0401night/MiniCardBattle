@@ -427,6 +427,9 @@ export async function loadPlayerDeck(uuid) {
   const migratedDeck = Array.isArray(data.deck)
     ? data.deck.map((item) => migrateCardId(item))
     : [];
+  const migratedSpecialDeck = Array.isArray(data.special_deck)
+    ? data.special_deck.map((item) => migrateCardId(item))
+    : [];
 
   // 敵デッキデータとして整形（保存済みの全メタ属性を保持した上で上書き補正）
   const enemyDeckData = {
@@ -435,9 +438,11 @@ export async function loadPlayerDeck(uuid) {
     name: data.name,
     character: data.character,
     deck: migratedDeck,
+    special_deck: migratedSpecialDeck,
   };
   // ENEMY_DECKSに一時的に登録
   ENEMY_DECKS['player_defense'] = migratedDeck;
+  ENEMY_DECKS['player_defense_special'] = migratedSpecialDeck;
 
   return enemyDeckData;
 }

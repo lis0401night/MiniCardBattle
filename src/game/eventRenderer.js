@@ -41,8 +41,9 @@ const SNIPE_DELAY_SKILLS = ['snipe', 'snipe_void', 'intercept'];
 /** 召喚・変身演出のポップアップラベル定義（source → スキルIDおよび日本語フォールバック） */
 const SUMMON_SOURCE_POPUP_LABELS = {
   split: { id: 'split', ja: '分裂' },
-  awake: { id: 'awake', ja: '覚醒' },
-  awake_legendary: { id: 'awake_legendary', ja: '覚醒(伝説)' },
+  // TODO: 内部ID 'awake' / 'awake_legendary' は将来 'transform' / 'transform_legendary' 等へリネーム予定
+  awake: { id: 'awake', ja: '変身' },
+  awake_legendary: { id: 'awake_legendary', ja: '変身(伝説)' },
   madness: { id: 'madness', ja: '狂気' },
   trigger: { id: 'trigger', ja: '誘発' },
   reanimate: { id: 'reanimate', ja: '反魂' },

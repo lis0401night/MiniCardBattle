@@ -264,6 +264,9 @@ function CardPreviewContent({
   const renderDescContent = (descContent) => {
     if (Array.isArray(descContent)) {
       return descContent.map((seg, i) => {
+        if (seg.type === 'br') {
+          return <br key={i} />;
+        }
         if (seg.type === 'link') {
           return (
             <span

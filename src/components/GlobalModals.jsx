@@ -1161,6 +1161,11 @@ export default function GlobalModals() {
       setShowOwnershipMode(false);
       setEnemyDeckData({
         deck: deck || [],
+        specialDeck: Array.isArray(extraOpts.specialCards)
+          ? extraOpts.specialCards
+          : Array.isArray(extraOpts.specialDeck)
+            ? extraOpts.specialDeck
+            : [],
         title: title || i18nT('battle:modals.enemyDeckTitle'),
         leaderSkill,
         premiumCards: extraOpts.premiumCards || extraOpts.premium || [],
@@ -2142,33 +2147,43 @@ export default function GlobalModals() {
               {enemyDeckData.title}
             </h2>
             <div className="card-list-container battle-card-list-scroll">
-              <div className="card-list-grid-3col">
-                {(() => {
+              {(() => {
+                // 最新の所持インベントリ辞書を取得
+                const latestOwnership =
+                  typeof getLatestOwnership === 'function'
+                    ? getLatestOwnership()
+                    : null;
+                const currentInventory =
+                  latestOwnership?.inventory || GameState.playerInventory || {};
+
+                /**
+                 * デッキ確認モーダル内の1セクション（メインデッキまたは特殊デッキ）を描画する。
+                 *
+                 * @param {Array<string|object>} rawCards - 対象カード配列
+                 * @param {string} keyPrefix - Reactキー接頭辞
+                 * @returns {Array<import('react').ReactElement|null>} カード要素配列
+                 */
+                const renderDeckCardsGrid = (rawCards, keyPrefix) => {
                   const grouped = {};
-                  enemyDeckData.deck.forEach((cardItem) => {
-                    let cardId =
-                      typeof cardItem === 'object' ? cardItem.id : cardItem;
+                  rawCards.forEach((cardItem) => {
+                    const cardId =
+                      typeof cardItem === 'object'
+                        ? cardItem.baseId || cardItem.id
+                        : cardItem;
+                    if (!cardId) return;
                     if (!grouped[cardId]) grouped[cardId] = 0;
                     grouped[cardId]++;
                   });
-
-                  // 最新の所持インベントリ辞書を取得
-                  const latestOwnership =
-                    typeof getLatestOwnership === 'function'
-                      ? getLatestOwnership()
-                      : null;
-                  const currentInventory =
-                    latestOwnership?.inventory ||
-                    GameState.playerInventory ||
-                    {};
 
                   return Object.keys(grouped).map((cardId) => {
                     const count = grouped[cardId];
                     const template = CARD_MASTER?.find((m) => m.id === cardId);
                     if (!template) return null;
 
-                    const originalItem = enemyDeckData.deck.find((c) =>
-                      typeof c === 'object' ? c.id === cardId : c === cardId
+                    const originalItem = rawCards.find((c) =>
+                      typeof c === 'object'
+                        ? (c.baseId || c.id) === cardId
+                        : c === cardId
                     );
                     let isPremium = false;
                     if (
@@ -2213,7 +2228,7 @@ export default function GlobalModals() {
 
                     return (
                       <div
-                        key={cardId}
+                        key={`${keyPrefix}_${cardId}`}
                         className="deck-card-item gallery-card-wrapper"
                         onClick={() => openCardPreview?.(displayCard)}
                       >
@@ -2287,8 +2302,59 @@ export default function GlobalModals() {
                       </div>
                     );
                   });
-                })()}
-              </div>
+                };
+
+                const specialCards = Array.isArray(enemyDeckData.specialDeck)
+                  ? enemyDeckData.specialDeck
+                  : [];
+                const hasSpecialSection = specialCards.length > 0;
+
+                return (
+                  <>
+                    {hasSpecialSection && (
+                      <div
+                        style={{
+                          color: '#cbd5e1',
+                          fontSize: '0.85rem',
+                          fontWeight: 'bold',
+                          marginBottom: '6px',
+                          paddingLeft: '4px',
+                        }}
+                      >
+                        {t('battle:modals.mainDeckSectionHeader', {
+                          count: enemyDeckData.deck.length,
+                        })}
+                      </div>
+                    )}
+                    <div className="card-list-grid-3col">
+                      {renderDeckCardsGrid(enemyDeckData.deck, 'main')}
+                    </div>
+                    {hasSpecialSection && (
+                      <>
+                        <div
+                          style={{
+                            color: '#c084fc',
+                            fontSize: '0.85rem',
+                            fontWeight: 'bold',
+                            marginTop: '14px',
+                            marginBottom: '6px',
+                            paddingLeft: '4px',
+                            borderTop: '1px solid rgba(148, 163, 184, 0.3)',
+                            paddingTop: '10px',
+                          }}
+                        >
+                          {t('battle:modals.specialDeckSectionHeader', {
+                            count: specialCards.length,
+                          })}
+                        </div>
+                        <div className="card-list-grid-3col">
+                          {renderDeckCardsGrid(specialCards, 'special')}
+                        </div>
+                      </>
+                    )}
+                  </>
+                );
+              })()}
             </div>
 
             {/* デッキ確認・収録カードモーダル共通の所持枚数切替トグルボタン（リーダースキルの上または閉じるボタンの上に配置） */}
@@ -4201,6 +4267,9 @@ export default function GlobalModals() {
                         const rawDesc = getSkillDesc(sk.id, sk.value, sk);
                         if (Array.isArray(rawDesc)) {
                           return rawDesc.map((part, i) => {
+                            if (part.type === 'br') {
+                              return <br key={i} />;
+                            }
                             if (part.type === 'link') {
                               return (
                                 <span
@@ -4344,10 +4413,10 @@ export default function GlobalModals() {
             onClick={(e) => e.stopPropagation()}
           >
             <h2 className="discard-selection-title">
-              {discardSelectionData.isViewOnly
-                ? t('battle:modals.graveyardTitle')
-                : discardSelectionData.title ||
-                  t('battle:modals.resurrectDefaultTitle')}
+              {discardSelectionData.title ||
+                (discardSelectionData.isViewOnly
+                  ? t('battle:modals.graveyardTitle')
+                  : t('battle:modals.resurrectDefaultTitle'))}
             </h2>
             {!discardSelectionData.isViewOnly && (
               <p className="discard-selection-desc">
@@ -4656,7 +4725,8 @@ export default function GlobalModals() {
                           padding: '20px',
                         }}
                       >
-                        {t('battle:modals.graveyardEmpty')}
+                        {discardSelectionData.emptyText ||
+                          t('battle:modals.graveyardEmpty')}
                       </div>
                     )}
                   </div>

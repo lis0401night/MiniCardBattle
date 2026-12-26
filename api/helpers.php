@@ -31,6 +31,7 @@ function createDefaultPlayerData($uuid, $name = 'プレイヤー', $points = 0, 
         'playmat' => null,
         'stage' => null,
         'deck' => [],
+        'special_deck' => [],
         'points' => $points,
         'total_points' => $total_points !== null ? $total_points : $points,
         'defense_wins' => 0,
@@ -228,6 +229,9 @@ function sanitizeUnlockedShineCards($unlockedShine): array {
 /** デッキ配列の最大保存枚数 */
 const MAX_RECORDED_DECK_SIZE = 20;
 
+/** 特殊デッキ配列の最大保存枚数（クライアント側 config.js の SPECIAL_DECK_MAX_SIZE と同期すること） */
+const SPECIAL_DECK_MAX_SIZE = 10;
+
 /**
  * カード配列（カードID文字列 または {id, isPremium, isShine} オブジェクト）を CARD_MASTER の定義順（ID順）にソート（正規化）します。
  * 
@@ -266,7 +270,7 @@ function sortDeckCardsByMasterOrder(array $cards): array {
  * @param mixed $rawDeck リクエストまたは保存データ由来のデッキ配列
  * @return array サニタイズおよびソート済みデッキ配列
  */
-function sanitizeDeckList($rawDeck): array {
+function sanitizeDeckList($rawDeck, int $maxSize = MAX_RECORDED_DECK_SIZE): array {
     $result = [];
     if (!is_array($rawDeck)) {
         return $result;
@@ -274,7 +278,7 @@ function sanitizeDeckList($rawDeck): array {
     $cardOrderMap = getCardOrderMap();
 
     foreach ($rawDeck as $item) {
-        if (count($result) >= MAX_RECORDED_DECK_SIZE) {
+        if (count($result) >= $maxSize) {
             break;
         }
         if (is_scalar($item)) {
@@ -303,6 +307,16 @@ function sanitizeDeckList($rawDeck): array {
         }
     }
     return sortDeckCardsByMasterOrder($result);
+}
+
+/**
+ * 特殊デッキ配列（0〜SPECIAL_DECK_MAX_SIZE枚）をサニタイズし、定義順（ID順）にソートします。
+ *
+ * @param mixed $rawSpecialDeck リクエストまたは保存データ由来の特殊デッキ配列
+ * @return array サニタイズおよびソート済み特殊デッキ配列
+ */
+function sanitizeSpecialDeckList($rawSpecialDeck): array {
+    return sanitizeDeckList($rawSpecialDeck, SPECIAL_DECK_MAX_SIZE);
 }
 
 /** 登録デッキの最大保存スロット数（クライアント側 config.js の MAX_DECK_SLOTS と同期すること） */
@@ -342,12 +356,16 @@ function sanitizeRegisteredDecks($decks): array {
 
         // カード配列の正規化は共通関数へ一元化（上限は MAX_RECORDED_DECK_SIZE）
         $cards = sanitizeDeckList($deck['cards'] ?? null);
+        $specialCards = sanitizeSpecialDeckList($deck['specialCards'] ?? null);
 
         $sanitizedDeck = [
             'name' => $name,
             'leaderId' => $leaderId,
             'cards' => $cards,
         ];
+        if (!empty($specialCards)) {
+            $sanitizedDeck['specialCards'] = $specialCards;
+        }
         if (isset($deck['stage'])) {
             $sanitizedDeck['stage'] = preg_replace('/[^a-z0-9_]/', '', (string) $deck['stage']);
         }

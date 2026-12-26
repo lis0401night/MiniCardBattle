@@ -37,7 +37,7 @@ import {
   getValidSummonLanes,
   playCard,
 } from './battle/index.js';
-import { isGraveKeeperActive } from './engine.js';
+import { isGraveKeeperActive, isWatchActive } from './engine.js';
 import { activateLeaderSkill } from './leaderSkills.js';
 import { beginAIThinking, endAIThinking } from './battle/thinkingState.js';
 
@@ -99,6 +99,7 @@ export async function executeEnemyAI() {
         );
         return getValidSummonLanes('red', master || cand).length > 0;
       });
+      if (isWatchActive(GameState)) canUseSkill = false;
     }
     // ベルカ（万魔の招来）の場合、山札・手札・墓地に非トークンカードが1枚以上存在するとき発動可能
     if (canUseSkill && skill.action === 'demonic_call') {

@@ -138,6 +138,8 @@
     "defaultPlacement": "配置する場所を選んでください",
     "selectEnemy": "相手のカードを{{count}}枚選んでください",
     "selectAlly": "自分のカードを{{count}}枚選んでください",
-    "invokeSelect": "招来: 捨てる手札・場のカードを選んでください（合計パワー: {{power}}）"
+    "invokeSelect": "招来: 捨てる手札・場のカードを選んでください（合計パワー: {{power}}）",
+    "evolveSelect": "進化: 素材として捨てる手札・場のカードを選んでください（選択中: {{count}}枚）",
+    "evolveSelectMatched": "進化: 選択中の素材で進化可能（候補: {{matches}}枚 / 選択中: {{count}}枚）"
   }
 }
