@@ -24,6 +24,7 @@ import DeckIcon from './DeckIcon.jsx';
  * @param {number} props.deckCount 山札の残り枚数
  * @param {number} [props.maxDeckCount] デッキの最大枚数
  * @param {number} props.dropCount 墓地の枚数
+ * @param {number} [props.specialDeckCount=0] 特殊デッキの残り枚数
  * @param {number} props.spCount 現在のSP量
  * @param {number} props.maxSpCount 最大SP量
  * @param {Function} props.onLeaderSkillClick リーダースキル発動ボタンのクリックハンドラ
@@ -36,6 +37,7 @@ export default function PlayerArea({
   deckCount,
   maxDeckCount = DECK_SIZE,
   dropCount,
+  specialDeckCount = 0,
   spCount,
   maxSpCount,
   onLeaderSkillClick,
@@ -141,19 +143,11 @@ export default function PlayerArea({
                 whiteSpace: 'nowrap',
               }}
             >
-              {t('battle:hud.deckAndGraveyard', {
-                deck: deckCount,
-                drop: dropCount,
-              })}
+              {t('battle:hud.deckShort', { deck: deckCount })}
             </span>
             <button
-              className="action-btn"
-              style={{
-                padding: '3px 8px',
-                fontSize: '0.75rem',
-                whiteSpace: 'nowrap',
-                flexShrink: 0,
-              }}
+              type="button"
+              className="action-btn deck-zone-btn"
               onClick={(e) => {
                 e.stopPropagation();
                 window.showDiscardSelectionModalReact?.(
@@ -164,7 +158,29 @@ export default function PlayerArea({
                 );
               }}
             >
-              {t('battle:hud.viewGraveyard')}
+              {t('battle:hud.graveyardShort', { drop: dropCount })}
+            </button>
+            <button
+              type="button"
+              className="action-btn deck-zone-btn deck-zone-btn--special"
+              title={t('battle:hud.specialDeckTooltip', {
+                count: specialDeckCount,
+              })}
+              onClick={(e) => {
+                e.stopPropagation();
+                window.showDiscardSelectionModalReact?.(
+                  GameState.playerSpecialDeck || [],
+                  MAX_DISCARD_PREVIEW_COUNT,
+                  null,
+                  {
+                    isViewOnly: true,
+                    title: t('battle:modals.specialDeckTitle'),
+                    emptyText: t('battle:modals.specialDeckEmpty'),
+                  }
+                );
+              }}
+            >
+              {t('battle:hud.specialDeckShort', { count: specialDeckCount })}
             </button>
           </div>
         </div>

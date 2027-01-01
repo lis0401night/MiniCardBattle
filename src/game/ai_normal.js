@@ -7,6 +7,7 @@ import {
   debugLog,
   getAdventRequirement,
   getCardCurrentPower,
+  getCardMaterialSlots,
   getCurrentRNG,
   getSeededRandom,
   getSkillValue,
@@ -16,6 +17,7 @@ import {
   isProtectedZeroPowerCard,
   matchesAssembleTarget,
   matchesCallTarget,
+  matchesEvolveTarget,
   matchesInvokeTarget,
   matchesResurrectTarget,
   matchesSummonTarget,
@@ -45,6 +47,7 @@ import {
   isMiasmaActive,
   isReverseActive,
   isValkyriaGuardActive,
+  isWatchActive,
   processDestructionTriggers,
   quietDiscardFromBoard,
   SUPREMACY_REQUIRED_BASE_POWER,
@@ -131,7 +134,7 @@ function hasActiveSkill(c) {
 }
 
 /**
- * 対象カードが連続プレイを伴う出現時連鎖召喚スキル（forge / summon / assemble / invoke）を保持しているか判定する。
+ * 対象カードが連続プレイを伴う出現時連鎖召喚スキル（forge / summon / assemble / invoke / evolve）を保持しているか判定する。
  *
  * @param {object|null|undefined} c - 判定対象のカードオブジェクト
  * @returns {boolean} 連鎖召喚スキルを持つ場合は true
@@ -142,7 +145,8 @@ function hasChainSummonSkill(c) {
     hasSkill(c, 'forge') ||
     hasSkill(c, 'summon') ||
     hasSkill(c, 'assemble') ||
-    hasSkill(c, 'invoke')
+    hasSkill(c, 'invoke') ||
+    hasSkill(c, 'evolve')
   );
 }
 
@@ -535,9 +539,26 @@ function cloneCard(c) {
   if (!c) return null;
   const copy = { ...c };
   if (Array.isArray(c.skills)) {
-    copy.skills = c.skills.map((s) =>
-      s && typeof s === 'object' ? { ...s } : s
-    );
+    copy.skills = c.skills.map((s) => {
+      if (!s || typeof s !== 'object') return s;
+      const clonedSk = { ...s };
+      if (Array.isArray(s._sourceChoices)) {
+        clonedSk._sourceChoices = s._sourceChoices.map((ch) =>
+          ch && typeof ch === 'object' ? { ...ch } : ch
+        );
+      }
+      if (Array.isArray(s._sourceChoices2)) {
+        clonedSk._sourceChoices2 = s._sourceChoices2.map((ch) =>
+          ch && typeof ch === 'object' ? { ...ch } : ch
+        );
+      }
+      if (Array.isArray(s._sourceSupremacySkills)) {
+        clonedSk._sourceSupremacySkills = s._sourceSupremacySkills.map((ch) =>
+          ch && typeof ch === 'object' ? { ...ch } : ch
+        );
+      }
+      return clonedSk;
+    });
   }
   if (Array.isArray(c.choices)) {
     copy.choices = c.choices.map((s) =>
@@ -629,6 +650,10 @@ function cloneSimState(state) {
     enemyHand: state.enemyHand ? state.enemyHand.map(cloneCard) : [],
     playerDeck: state.playerDeck ? [...state.playerDeck] : [],
     enemyDeck: state.enemyDeck ? [...state.enemyDeck] : [],
+    playerSpecialDeck: state.playerSpecialDeck
+      ? [...state.playerSpecialDeck]
+      : [],
+    enemySpecialDeck: state.enemySpecialDeck ? [...state.enemySpecialDeck] : [],
     playerConfig: state.playerConfig || null,
     enemyConfig: state.enemyConfig || null,
     _actionQueue: [],
@@ -767,6 +792,7 @@ function analyzePhase2ZoneRelevance(hand, deck, myBoard, opBoard) {
     skillIds.has('loss') ||
     skillIds.has('shuffle');
   const needsAdventDeckOnly = !needsFullMyDeck && skillIds.has('invoke');
+  const needsMySpecialDeck = forceAll || skillIds.has('evolve');
   const needsOppDeck = forceAll || skillIds.has('burial');
   const needsOppHand =
     forceAll || skillIds.has('morph') || skillIds.has('extort');
@@ -783,6 +809,7 @@ function analyzePhase2ZoneRelevance(hand, deck, myBoard, opBoard) {
     needsOppDiscard,
     needsFullMyDeck,
     needsAdventDeckOnly,
+    needsMySpecialDeck,
     needsOppDeck,
     needsOppHand,
     needsExtraHandCards,
@@ -840,6 +867,14 @@ function buildPostLeaderBoardAndZonesKey(state, relevance = null) {
     }
     eDeck = [...adventSigSet].sort().join(',');
   }
+  const eSpecialDeck =
+    !relevance || relevance.needsMySpecialDeck
+      ? (state.enemySpecialDeck || [])
+          .filter(Boolean)
+          .map(getCardSignature)
+          .sort()
+          .join(',')
+      : '';
   const pDeck =
     !relevance || relevance.needsOppDeck
       ? state.playerDeck.filter(Boolean).map(getCardSignature).join(',')
@@ -865,6 +900,7 @@ function buildPostLeaderBoardAndZonesKey(state, relevance = null) {
     eDisc,
     pDisc,
     eDeck,
+    eSpecialDeck,
     pDeck,
   ].join('#');
 }
@@ -953,6 +989,7 @@ function buildPhase2HandSubproblemKey(
   const hasExactHandRef =
     cardSkillIds.has('summon') ||
     cardSkillIds.has('forge') ||
+    cardSkillIds.has('evolve') ||
     cardSkillIds.has('buff_void') ||
     cardSkillIds.has('snipe_void') ||
     cardSkillIds.has('heal_void') ||
@@ -1438,6 +1475,12 @@ export function processActionSequence(
           : [],
         playerDeck: GameState.playerDeck ? [...GameState.playerDeck] : [],
         enemyDeck: GameState.enemyDeck ? [...GameState.enemyDeck] : [],
+        playerSpecialDeck: GameState.playerSpecialDeck
+          ? [...GameState.playerSpecialDeck]
+          : [],
+        enemySpecialDeck: GameState.enemySpecialDeck
+          ? [...GameState.enemySpecialDeck]
+          : [],
         playerConfig: createSimConfigSnapshot(GameState.playerConfig),
         enemyConfig: createSimConfigSnapshot(GameState.enemyConfig),
         valkyriaGuardBlue: GameState.valkyriaGuardBlue || 0,
@@ -1600,6 +1643,7 @@ export function processActionSequence(
                   'reinforce',
                   'leap',
                   'invoke',
+                  'evolve',
                   'inspire',
                   'protection',
                   'grant',
@@ -1615,7 +1659,10 @@ export function processActionSequence(
               // 号令・召集: デッキに対象カードが存在する場合のみパワーボーナスで近似
               // （※ 先行1ターン目は他のレーンにカードを出せないためボーナス加算不可）
               if (sk.id === 'call' || sk.id === 'assemble') {
-                if (!isFirstTurnRestricted('red', simState)) {
+                if (
+                  !isWatchActive(simState) &&
+                  !isFirstTurnRestricted('red', simState)
+                ) {
                   const selfId = boardCard
                     ? boardCard.baseId || boardCard.id
                     : null;
@@ -1880,10 +1927,12 @@ export function processActionSequence(
         action.type === 'play_adhoc' ||
         action.type === 'summon' ||
         action.type === 'assemble' ||
-        action.type === 'invoke'
+        action.type === 'invoke' ||
+        action.type === 'evolve'
       ) {
         let resolvedInvokeDeckIdx = -1;
         let resolvedInvokeHandIdx = -1;
+        let resolvedEvolveSpecialIdx = -1;
 
         if (action.type === 'invoke') {
           const sacBoardLanes = Array.isArray(action.boardSacrificeLanes)
@@ -2027,10 +2076,27 @@ export function processActionSequence(
               return c;
             });
 
+            // 山札からの招来召喚は、破棄後盤面に「監視（watch）」が残る場合は不可
+            if (
+              action.summonZone === 'deck' &&
+              isWatchActive({
+                playerBoard: simState.playerBoard,
+                enemyBoard: postSacCheckBoard,
+              })
+            ) {
+              return null;
+            }
+
             if (isFirstTurnRestricted('red', simState) && lIdx !== 1) {
               return null;
             }
             if (hasSkill(checkCardObj, 'legendary') && lIdx !== 1) {
+              return null;
+            }
+            if (hasSkill(checkCardObj, 'left_wing') && lIdx !== 0) {
+              return null;
+            }
+            if (hasSkill(checkCardObj, 'right_wing') && lIdx !== 2) {
               return null;
             }
             if (
@@ -2104,9 +2170,204 @@ export function processActionSequence(
               }
             }
           }
+        } else if (action.type === 'evolve') {
+          const sacBoardLanes = Array.isArray(action.boardSacrificeLanes)
+            ? action.boardSacrificeLanes
+            : [];
+          const sacHandIndices = Array.isArray(action.handSacrificeIndices)
+            ? action.handSacrificeIndices
+            : [];
+
+          // 0. 破棄ループで盤面から外れる前に「進化」発動元カードの参照とレーンを退避する
+          if (
+            Number.isInteger(action.sourceLane) &&
+            action.sourceLane >= 0 &&
+            action.sourceLane < 3
+          ) {
+            const explicitSrc = simState.enemyBoard[action.sourceLane];
+            if (
+              explicitSrc &&
+              (!action.sourceUid ||
+                explicitSrc.uid === action.sourceUid ||
+                explicitSrc.id === action.sourceUid)
+            ) {
+              parentCardOnLane[action.sourceLane] = explicitSrc;
+            }
+          }
+          for (let i = 0; i < 3; i++) {
+            const c = simState.enemyBoard[i];
+            if (
+              c &&
+              c.isSkillResolving &&
+              hasSkill(c, 'evolve') &&
+              !parentCardOnLane[i]
+            ) {
+              parentCardOnLane[i] = c;
+            }
+          }
+
+          if (lIdx !== -1) {
+            const targetSpecialDeck = simState.enemySpecialDeck || [];
+            const targetKey = action.targetUid;
+            if (targetKey) {
+              resolvedEvolveSpecialIdx = targetSpecialDeck.findIndex(
+                (c) =>
+                  c &&
+                  (c.uid === targetKey ||
+                    c.id === targetKey ||
+                    c.baseId === targetKey)
+              );
+            }
+            if (
+              resolvedEvolveSpecialIdx === -1 &&
+              action.targetIdx !== undefined &&
+              action.targetIdx >= 0 &&
+              action.targetIdx < targetSpecialDeck.length
+            ) {
+              const cand = targetSpecialDeck[action.targetIdx];
+              if (
+                cand &&
+                (!targetKey ||
+                  cand.uid === targetKey ||
+                  cand.id === targetKey ||
+                  cand.baseId === targetKey)
+              ) {
+                resolvedEvolveSpecialIdx = action.targetIdx;
+              }
+            }
+            if (
+              resolvedEvolveSpecialIdx === -1 ||
+              !targetSpecialDeck[resolvedEvolveSpecialIdx]
+            ) {
+              return null;
+            }
+
+            const sacCards = [];
+            for (const sacLane of new Set(sacBoardLanes)) {
+              const bCard = simState.enemyBoard[sacLane];
+              if (bCard) sacCards.push(bCard);
+            }
+            for (const hIdx of new Set(sacHandIndices)) {
+              const hCard = simState.enemyHand[hIdx];
+              if (hCard) sacCards.push(hCard);
+            }
+
+            const rawTarget = targetSpecialDeck[resolvedEvolveSpecialIdx];
+            if (!matchesEvolveTarget(rawTarget, sacCards)) {
+              return null;
+            }
+
+            const checkCardObj =
+              getCardMasterById(rawTarget.baseId || rawTarget.id) || rawTarget;
+
+            const postSacCheckBoard = simState.enemyBoard.map((c, idx) => {
+              if (!c || sacBoardLanes.includes(idx)) return null;
+              if (
+                c.isSkillResolving &&
+                hasSkill(c, 'evolve') &&
+                c.currentPower <= 0
+              ) {
+                return null;
+              }
+              return c;
+            });
+
+            // 特殊デッキからの覚醒召喚は、破棄後盤面に「監視（watch）」が残る場合は不可
+            if (
+              isWatchActive({
+                playerBoard: simState.playerBoard,
+                enemyBoard: postSacCheckBoard,
+              })
+            ) {
+              return null;
+            }
+
+            if (isFirstTurnRestricted('red', simState) && lIdx !== 1) {
+              return null;
+            }
+            if (hasSkill(checkCardObj, 'legendary') && lIdx !== 1) {
+              return null;
+            }
+            if (hasSkill(checkCardObj, 'left_wing') && lIdx !== 0) {
+              return null;
+            }
+            if (hasSkill(checkCardObj, 'right_wing') && lIdx !== 2) {
+              return null;
+            }
+            if (
+              hasSkill(checkCardObj, 'challenge') &&
+              simState.playerBoard[lIdx] === null
+            ) {
+              return null;
+            }
+            if (
+              hasSkill(checkCardObj, 'takeover') &&
+              postSacCheckBoard[lIdx] === null
+            ) {
+              return null;
+            }
+            if (
+              hasSkill(checkCardObj, 'apex') &&
+              (!postSacCheckBoard[lIdx] ||
+                !hasSkill(postSacCheckBoard[lIdx], 'legendary'))
+            ) {
+              return null;
+            }
+          }
+
+          // 1. 選択された自陣盤面のカードを破棄（進化元カード自身も含み得る）
+          for (const sacLane of sacBoardLanes) {
+            const bCard = simState.enemyBoard[sacLane];
+            if (bCard) {
+              bCard.isSkillResolving = false;
+              if (!bCard.isToken) {
+                simState.enemyDiscard.push(cloneCard(bCard));
+              }
+              simState.enemyBoard[sacLane] = null;
+            }
+          }
+
+          // 2. 選択された手札のカードを破棄し、同数の「虚空」トークンを手札に追加
+          const voidTpl = getCardMasterById('token_void') || {
+            name: '虚空',
+            power: 0,
+          };
+          let voidAddCount = 0;
+          for (const hIdx of sacHandIndices) {
+            const hCard = simState.enemyHand[hIdx];
+            if (hCard) {
+              if (!hCard.isToken) {
+                simState.enemyDiscard.push(cloneCard(hCard));
+              }
+              simState.enemyHand[hIdx] = null;
+              voidAddCount++;
+            }
+          }
+          for (let v = 0; v < voidAddCount; v++) {
+            simState.enemyHand.push({
+              ...cloneCard(voidTpl),
+              isToken: true,
+              baseId: 'token_void',
+            });
+          }
+
+          // 3. 盤面に残っている親カード（進化発動元）の解決中保護フラグを解除し、パワー0以下なら墓地送り
+          for (let i = 0; i < 3; i++) {
+            const c = simState.enemyBoard[i];
+            if (c && c.isSkillResolving && hasSkill(c, 'evolve')) {
+              parentCardOnLane[i] = c;
+              c.isSkillResolving = false;
+              if (c.currentPower <= 0) {
+                if (!c.isToken) {
+                  simState.enemyDiscard.push(cloneCard(c));
+                }
+                simState.enemyBoard[i] = null;
+              }
+            }
+          }
         }
 
-        // laneIdx=-1 は「このスキルをスキップ」のセンチネル値（forge/summon/assemble/invoke/play_adhoc用）
+        // laneIdx=-1 は「このスキルをスキップ」のセンチネル値（forge/summon/assemble/invoke/evolve/play_adhoc用）
         // 実行時と同様に手札・デッキを消費せずスキップする
         if (
           lIdx === -1 &&
@@ -2114,6 +2375,7 @@ export function processActionSequence(
             action.type === 'summon' ||
             action.type === 'assemble' ||
             action.type === 'invoke' ||
+            action.type === 'evolve' ||
             action.type === 'play_adhoc')
         ) {
           // 【スキップ時の保留スキル発動】
@@ -2134,6 +2396,8 @@ export function processActionSequence(
           action.type === 'assemble' ||
           (action.type === 'invoke' && action.summonZone === 'deck')
         ) {
+          // 盤面に「監視（watch）」が存在する場合、デッキからの召喚は不可としてブランチ棄却
+          if (isWatchActive(simState)) return null;
           // デッキからカードを取得・消費（存在しない場合は不発としてスキップ）
           // processActionSequence はAI（red）専用の思考シミュレーションのため enemyDeck を直接参照
           const targetDeck = simState.enemyDeck;
@@ -2210,6 +2474,31 @@ export function processActionSequence(
             isToken: true,
             baseId: 'token_void',
           });
+          checkConstraints = true;
+        } else if (action.type === 'evolve') {
+          // 盤面に「監視（watch）」が存在する場合、特殊デッキからの召喚は不可としてブランチ棄却
+          if (isWatchActive(simState)) return null;
+          // 「進化」で特殊デッキから対象カードを召喚する場合（事前検証済みインデックスを利用）
+          const targetSpecialDeck = simState.enemySpecialDeck || [];
+          const spIdx = resolvedEvolveSpecialIdx;
+          if (spIdx === -1 || !targetSpecialDeck[spIdx]) {
+            for (let i = 0; i < 3; i++) {
+              flushPendingSimSkills(simState, parentCardOnLane[i], i);
+            }
+            continue;
+          }
+          const rawSpecialCard = targetSpecialDeck[spIdx];
+          const masterData = getCardMasterById(
+            rawSpecialCard.baseId || rawSpecialCard.id
+          );
+          playedCard = masterData
+            ? cloneCard(masterData)
+            : cloneCard(rawSpecialCard);
+          playedCard.uid = rawSpecialCard.uid || rawSpecialCard.id;
+          playedCard.baseId = rawSpecialCard.baseId || rawSpecialCard.id;
+          playedCard.basePower = playedCard.power;
+          playedCard.currentPower = playedCard.power;
+          targetSpecialDeck.splice(spIdx, 1);
           checkConstraints = true;
         } else {
           // play, forge, summon は手札から
@@ -2463,7 +2752,8 @@ export function processActionSequence(
           simState.playerBoard[lIdx] === null
         )
           return null;
-        const allowParentAsBase = action.type !== 'invoke';
+        const allowParentAsBase =
+          action.type !== 'invoke' && action.type !== 'evolve';
         if (hasSkill(playedCard, 'takeover')) {
           const hasExisting =
             simState.enemyBoard[lIdx] !== null ||
@@ -2471,6 +2761,8 @@ export function processActionSequence(
           if (!hasExisting) return null;
         }
         if (hasSkill(playedCard, 'legendary') && lIdx !== 1) return null;
+        if (hasSkill(playedCard, 'left_wing') && lIdx !== 0) return null;
+        if (hasSkill(playedCard, 'right_wing') && lIdx !== 2) return null;
         if (hasSkill(playedCard, 'apex')) {
           const targetCard =
             simState.enemyBoard[lIdx] ||
@@ -2626,6 +2918,16 @@ export function processActionSequence(
             playedCard.basePower = playedCard.power || 0;
           }
           if (simState.enemyBoard[lIdx] !== null) {
+            // 上書きされる既存カードが未解決の後続スキル（例: 復活による親カード自身の上書き後の狂乱等）を
+            // 保持している場合は、盤面離脱後も実戦と同様に後続スキルを回収できるよう退避する
+            const overwrittenCard = simState.enemyBoard[lIdx];
+            if (
+              Array.isArray(overwrittenCard._pendingSimSkills) &&
+              overwrittenCard._pendingSimSkills.length > 0 &&
+              !parentCardOnLane[lIdx]
+            ) {
+              parentCardOnLane[lIdx] = overwrittenCard;
+            }
             quietDiscardFromBoard(simState, 'red', lIdx);
           }
           simState.enemyBoard[lIdx] = playedCard;
@@ -2678,16 +2980,39 @@ export function processActionSequence(
         }
 
         if (triggerSkills && !activeCardForSkills.skillTriggered) {
-          // 【連鎖スキルと即時スキルの実行順序制御】
-          // カードが連鎖スキル（forge/summon）を持つ場合、
-          // 除外リスト外の即時スキル（quick/snipe等）は連鎖完了後に発動する必要がある。
-          // （例: forge→装備合体→quickの順で処理しないと、装備前のパワーで速攻が発動してしまう）
-          // battle.js の resolveOnPlaySkill と同じ実行順序を再現するため、
-          // 連鎖スキルを持つカードでは即時スキルを _pendingSimSkills に保留し、
-          // アクションキュー上で連鎖子アクションが処理される際に発動させる。
-          const hasChainSkill = hasChainSummonSkill(activeCardForSkills);
+          // 【後続子アクション系スキルと即時スキルの実行順序制御】
+          // 実戦（resolveOnPlaySkill）は速攻（quick）のみ後回し、それ以外は定義順どおりに解決する。
+          // そのため、アクションキュー上で後から子アクションとして解決されるスキル（forge/summon/assemble/
+          // invoke/evolve/resurrect/puppet/servant/clone/ambush/execute/inspire/protection/grant/dominate）の
+          // 後ろに定義された即時スキル（狂乱・速攻・破砕等）は _pendingSimSkills に保留し、
+          // 子アクション完了後に発動させる（手前に子アクション系スキルが無い場合は定義順どおり即時発動する）。
+          // なお quick のみ実戦の { quick: 100 } に合わせ、カード内に子アクション系スキルがあれば常に保留する。
+          const hasAnyDeferredSkill =
+            hasChainSummonSkill(activeCardForSkills) ||
+            hasDeferredChildActionSkill(activeCardForSkills);
+          const deferredActionSkillIds = new Set([
+            'forge',
+            'summon',
+            'assemble',
+            'invoke',
+            'evolve',
+            'resurrect',
+            'puppet',
+            'servant',
+            'clone',
+            'ambush',
+            'execute',
+            'inspire',
+            'protection',
+            'grant',
+            'dominate',
+          ]);
+          let hasPriorDeferredSkill = false;
 
           skills.forEach((sk) => {
+            if (deferredActionSkillIds.has(sk.id)) {
+              hasPriorDeferredSkill = true;
+            }
             if (
               [
                 'draw',
@@ -2707,9 +3032,12 @@ export function processActionSequence(
             }
             if (sk.id === 'call') {
               // 号令（call）: デッキに対象カードが存在する場合のみパワーボーナスを仮加算
-              // （※ 先行1ターン目は他のレーンにカードを出せないためボーナス加算不可）
+              // （※ 監視発動時や先行1ターン目はデッキから召喚できないためボーナス加算不可）
               // （※ assemble は buildSkillBranch で子アクションとして展開されるため親カードには加算しない）
-              if (!isFirstTurnRestricted('red', simState)) {
+              if (
+                !isWatchActive(simState) &&
+                !isFirstTurnRestricted('red', simState)
+              ) {
                 const boardCard = simState.enemyBoard[lIdx];
                 const selfId = boardCard
                   ? boardCard.baseId || boardCard.id
@@ -2766,10 +3094,16 @@ export function processActionSequence(
                 'grant',
                 'dominate',
                 'invoke',
+                'evolve',
               ].includes(sk.id)
             ) {
-              // 連鎖スキルを持つカードの場合は即時スキルを保留する（ただし先に発動する「代償」は即時適用）
-              if (hasChainSkill && sk.id !== 'sacrifice') {
+              // quick はカード内に子アクション系スキルがあれば常に後回し、
+              // その他の即時スキル（狂乱等）は手前に子アクション系スキルがある場合のみ保留する（代償は常に即時適用）
+              const shouldDeferSkill =
+                sk.id !== 'sacrifice' &&
+                (hasPriorDeferredSkill ||
+                  (sk.id === 'quick' && hasAnyDeferredSkill));
+              if (shouldDeferSkill) {
                 if (!activeCardForSkills._pendingSimSkills) {
                   activeCardForSkills._pendingSimSkills = [];
                 }
@@ -2861,7 +3195,8 @@ export function processActionSequence(
         action.type === 'summon' ||
         action.type === 'assemble' ||
         action.type === 'forge' ||
-        action.type === 'invoke'
+        action.type === 'invoke' ||
+        action.type === 'evolve'
       ) {
         for (let i = 0; i < 3; i++) {
           flushPendingSimSkills(simState, parentCardOnLane[i], i);
@@ -2870,12 +3205,13 @@ export function processActionSequence(
     }
 
     // 【保留スキルの最終回収】
-    // 連鎖スキル（forge/summon）の子アクションがアクションキューに
-    // 生成されなかった場合でも、保留された即時スキルを必ず発動させる。
+    // 子アクション（連鎖召喚・復活・使役等）完了後に、盤面上の親カードおよび
+    // 自身の上書き等で盤面から退避された親カードに保留されていた即時スキルを必ず発動させる。
     // （先頭playプレフィックスの途中状態保存時は後続子アクション解決後にフラッシュするため抑止）
     if (!skipPendingFlush) {
       for (let i = 0; i < 3; i++) {
         flushPendingSimSkills(simState, simState.enemyBoard[i], i);
+        flushPendingSimSkills(simState, parentCardOnLane[i], i);
       }
     }
 
@@ -2978,6 +3314,11 @@ export function getBestSimulatedMove() {
     const localOpBoard = stateOverride?.opBoard || opBoard;
     const localMySealedLanes = stateOverride?.mySealedLanes || mySealedLanes;
     const localDeck = stateOverride?.deck || GameState.enemyDeck || [];
+    const localSpecialDeck =
+      stateOverride?.specialDeck || GameState.enemySpecialDeck || [];
+    const initialUsedSpecialDeck = Array.isArray(stateOverride?.usedSpecialDeck)
+      ? stateOverride.usedSpecialDeck
+      : [];
     const localOpDiscard =
       stateOverride?.opDiscard || GameState.playerDiscard || [];
 
@@ -2999,7 +3340,8 @@ export function getBestSimulatedMove() {
       sourceType === 'play' ||
       sourceType === 'summon' ||
       sourceType === 'assemble' ||
-      sourceType === 'invoke'
+      sourceType === 'invoke' ||
+      sourceType === 'evolve'
     ) {
       // 「降臨」を持つカードは通常の手札プレイ（sourceType === 'play'）では召喚不可
       if (sourceType === 'play' && hasSkill(card, 'advent')) {
@@ -3021,12 +3363,21 @@ export function getBestSimulatedMove() {
       if (hasSkill(card, 'legendary')) {
         availableLanes = availableLanes.filter((l) => l === -1 || l === 1);
       }
-      // 生贄・頂点: summon/assemble/invoke時は親カード配置や破棄後の盤面がmyBoardに未反映のため、
+      // 左翼: 左（レーン0）のみ
+      if (hasSkill(card, 'left_wing')) {
+        availableLanes = availableLanes.filter((l) => l === -1 || l === 0);
+      }
+      // 右翼: 右（レーン2）のみ
+      if (hasSkill(card, 'right_wing')) {
+        availableLanes = availableLanes.filter((l) => l === -1 || l === 2);
+      }
+      // 生贄・頂点: summon/assemble/invoke/evolve時は親カード配置や破棄後の盤面がmyBoardに未反映のため、
       // プリフィルタをスキップしprocessActionSequenceの正確なsimStateチェックに委ねる
       if (
         sourceType !== 'summon' &&
         sourceType !== 'assemble' &&
-        sourceType !== 'invoke'
+        sourceType !== 'invoke' &&
+        sourceType !== 'evolve'
       ) {
         // 生贄: 既にカードが置かれているレーン、またはリーダースキルで配置される予定のレーン
         if (hasSkill(card, 'takeover')) {
@@ -3186,14 +3537,39 @@ export function getBestSimulatedMove() {
               'summon',
               'assemble',
               'invoke',
+              'evolve',
               'dungeon_summon_leader', // 【試練の宮殿】敵リーダースキルによるカード配置時のスキルシミュレーション用
               'daemon_call', // 【次元斬】山札からのリーダースキル召喚時のオンプレイスキルシミュレーション用
             ].includes(sourceType);
             if (isSummonAction) {
-              // ※ awake（覚醒）はパッシブスキル（所有者のターン開始時発動）のため、ここには含めない
+              // カード定義順を保ったまま、choice / force の位置へ選択されたスキルを展開する
+              // ※ awake（変身）はパッシブスキル（所有者のターン開始時発動）のため、ここには含めない
+              let expandedC1 = false;
+              let expandedC2 = false;
               if (Array.isArray(card.skills)) {
                 card.skills.forEach((s) => {
-                  // ※ awake（覚醒）はパッシブスキルのため除外
+                  if (s.id === 'choice' || s.id === 'force') {
+                    if (s.choiceGroup === 2) {
+                      expandedC2 = true;
+                      if (c2) {
+                        c2.forEach((idx) => {
+                          if (card.choices2 && card.choices2[idx]) {
+                            effectiveSkills.push(card.choices2[idx]);
+                          }
+                        });
+                      }
+                    } else {
+                      expandedC1 = true;
+                      if (c1) {
+                        c1.forEach((idx) => {
+                          if (card.choices && card.choices[idx]) {
+                            effectiveSkills.push(card.choices[idx]);
+                          }
+                        });
+                      }
+                    }
+                    return;
+                  }
                   if (
                     [
                       'resurrect',
@@ -3205,6 +3581,7 @@ export function getBestSimulatedMove() {
                       'summon',
                       'assemble',
                       'invoke',
+                      'evolve',
                       'ambush',
                       'puppet',
                       'leap',
@@ -3215,21 +3592,26 @@ export function getBestSimulatedMove() {
                       'grant',
                       'dominate',
                     ].includes(s.id)
-                  )
+                  ) {
                     effectiveSkills.push(s);
+                  }
                 });
               }
 
-              if (c1)
+              if (!expandedC1 && c1) {
                 c1.forEach((idx) => {
-                  if (card.choices && card.choices[idx])
+                  if (card.choices && card.choices[idx]) {
                     effectiveSkills.push(card.choices[idx]);
+                  }
                 });
-              if (c2)
+              }
+              if (!expandedC2 && c2) {
                 c2.forEach((idx) => {
-                  if (card.choices2 && card.choices2[idx])
+                  if (card.choices2 && card.choices2[idx]) {
                     effectiveSkills.push(card.choices2[idx]);
+                  }
                 });
+              }
             }
 
             const buildSkillBranch = (
@@ -3600,6 +3982,110 @@ export function getBestSimulatedMove() {
                       for (const nb of nextBranches) {
                         results.push([enrichedRoot, ...cNode.slice(1), ...nb]);
                       }
+                    }
+                  }
+                }
+              } else if (sk.id === 'evolve') {
+                // 【進化（evolve）】特殊デッキ内の各カードに対して素材完全一致する
+                // 手札・自陣カードの破棄組み合わせを列挙し、全合法レーンへ召喚する分岐を展開する
+                const plans = buildEvolveSacrificePlans(
+                  originalHand,
+                  currentUsedHand,
+                  activeEnemyBoard,
+                  localSpecialDeck,
+                  initialUsedSpecialDeck
+                );
+
+                for (const plan of plans) {
+                  const nextUsedHandBase = [
+                    ...currentUsedHand,
+                    ...plan.handIndices,
+                  ];
+                  const postSacBoard = activeEnemyBoard.map((bCard, bIdx) =>
+                    plan.boardLanes.includes(bIdx) ? null : bCard
+                  );
+                  const newlyDiscarded = [...currentDiscarded];
+                  for (const bLane of plan.boardLanes) {
+                    const bc = activeEnemyBoard[bLane];
+                    if (bc && !bc.isToken) newlyDiscarded.push(bc);
+                  }
+                  for (const hIdx of plan.handIndices) {
+                    const hc = originalHand[hIdx];
+                    if (hc && !hc.isToken) newlyDiscarded.push(hc);
+                  }
+                  const spCard = localSpecialDeck[plan.specialIdx];
+                  if (!spCard) continue;
+
+                  const masterData = getCardMasterById(
+                    spCard.baseId || spCard.id
+                  );
+                  const evolveCard = masterData
+                    ? cloneCard(masterData)
+                    : cloneCard(spCard);
+                  evolveCard.uid = spCard.uid || spCard.id;
+                  evolveCard.baseId = spCard.baseId || spCard.id;
+                  evolveCard.basePower = evolveCard.power;
+                  evolveCard.currentPower = evolveCard.power;
+
+                  const nextUsedSpecial = [
+                    ...initialUsedSpecialDeck,
+                    plan.specialIdx,
+                  ];
+                  const evolveChildStateOverride = {
+                    myBoard: postSacBoard,
+                    opBoard: activePlayerBoard,
+                    mySealedLanes: localMySealedLanes,
+                    deck: localDeck,
+                    specialDeck: localSpecialDeck,
+                    usedSpecialDeck: nextUsedSpecial,
+                    opDiscard: localOpDiscard,
+                    initialDiscarded: newlyDiscarded,
+                  };
+
+                  const children = buildCardPlayTree(
+                    evolveCard,
+                    plan.specialIdx,
+                    'evolve',
+                    originalHand,
+                    originalDiscard,
+                    nextUsedHandBase,
+                    currentUsedDiscard,
+                    currentDepth + 1,
+                    undefined,
+                    leaderSkillContext,
+                    currentUsedDeck,
+                    evolveChildStateOverride
+                  );
+                  for (const cNode of children) {
+                    if (!cNode || cNode.length === 0) continue;
+                    const summonLane = cNode[0]?.laneIdx;
+                    if (summonLane === -1) continue;
+                    const enrichedRoot = {
+                      ...cNode[0],
+                      type: 'evolve',
+                      handSacrificeIndices: [...plan.handIndices],
+                      boardSacrificeLanes: [...plan.boardLanes],
+                      targetUid: spCard.uid || spCard.id || null,
+                      targetIdx: plan.specialIdx,
+                      sourceLane: lane,
+                      sourceUid: card?.uid || card?.id || null,
+                    };
+                    const nextEnemyBoard = [...postSacBoard];
+                    if (summonLane >= 0 && summonLane < 3) {
+                      nextEnemyBoard[summonLane] = evolveCard;
+                    }
+                    const nextBranches = buildSkillBranch(
+                      remainingSkills,
+                      nextUsedHandBase,
+                      currentUsedDiscard,
+                      currentDepth,
+                      newlyDiscarded,
+                      nextEnemyBoard,
+                      activePlayerBoard,
+                      currentUsedDeck
+                    );
+                    for (const nb of nextBranches) {
+                      results.push([enrichedRoot, ...cNode.slice(1), ...nb]);
                     }
                   }
                 }
@@ -4610,8 +5096,16 @@ export function getBestSimulatedMove() {
           (c) => c.id === GameState.enemyConfig.leaderCardId
         );
         if (lc && hasSkill(lc, 'legendary'))
-          tokenLanePatterns = [[1]].filter(
-            (pattern) => mySealedLanes[pattern[0]] === 0
+          tokenLanePatterns = tokenLanePatterns.filter(
+            (pattern) => pattern[0] === 1
+          );
+        if (lc && hasSkill(lc, 'left_wing'))
+          tokenLanePatterns = tokenLanePatterns.filter(
+            (pattern) => pattern[0] === 0
+          );
+        if (lc && hasSkill(lc, 'right_wing'))
+          tokenLanePatterns = tokenLanePatterns.filter(
+            (pattern) => pattern[0] === 2
           );
         if (lc && hasSkill(lc, 'takeover'))
           tokenLanePatterns = tokenLanePatterns.filter(
@@ -4824,7 +5318,7 @@ export function getBestSimulatedMove() {
       ? GameState.enemyDeck.map(cloneCard)
       : [];
     const validDaemonCallDeckIndices = [];
-    if (action === 'daemon_call') {
+    if (action === 'daemon_call' && !isWatchActive(GameState)) {
       const seenDeckSigs = new Set();
       enemyDeckForLeader.forEach((dCard, idx) => {
         if (!dCard) return;
@@ -4888,6 +5382,7 @@ export function getBestSimulatedMove() {
         'summon',
         'assemble',
         'invoke',
+        'evolve',
         'ambush',
         'puppet',
         'leap',
@@ -5029,6 +5524,7 @@ export function getBestSimulatedMove() {
       'apex',
       'challenge',
       'invoke',
+      'evolve',
       'forge',
       'summon',
       'assemble',
@@ -5284,6 +5780,7 @@ export function getBestSimulatedMove() {
           opBoard: postLeaderSim.playerBoard,
           mySealedLanes: postLeaderSim.enemySealedLanes,
           deck: postLeaderSim.enemyDeck,
+          specialDeck: postLeaderSim.enemySpecialDeck,
           opDiscard: postLeaderSim.playerDiscard,
         };
 
@@ -5725,6 +6222,7 @@ export function getBestSimulatedMove() {
                         opBoard: postLeaderSim.playerBoard,
                         mySealedLanes: postLeaderSim.enemySealedLanes,
                         deck: postLeaderSim.enemyDeck,
+                        specialDeck: postLeaderSim.enemySpecialDeck,
                         opDiscard: postLeaderSim.playerDiscard,
                       }
                     : null;
@@ -6795,6 +7293,12 @@ export function buildInitialSimState() {
     enemyHand: GameState.enemyHand ? GameState.enemyHand.map(cloneCard) : [],
     playerDeck: GameState.playerDeck ? [...GameState.playerDeck] : [],
     enemyDeck: GameState.enemyDeck ? [...GameState.enemyDeck] : [],
+    playerSpecialDeck: GameState.playerSpecialDeck
+      ? [...GameState.playerSpecialDeck]
+      : [],
+    enemySpecialDeck: GameState.enemySpecialDeck
+      ? [...GameState.enemySpecialDeck]
+      : [],
     playerConfig: createSimConfigSnapshot(GameState.playerConfig),
     enemyConfig: createSimConfigSnapshot(GameState.enemyConfig),
     extraTurnCount: GameState.extraTurnCount || 0,
@@ -7260,6 +7764,8 @@ export function syncAdhocDecision(bestBranch) {
  * @param {Array<object>|null} [currentHand=null] - シミュレーション上の手札配列（未指定時はGameStateからフォールバック）
  * @param {Array<object>|null} [currentDiscardPile=null] - シミュレーション上の自陣営墓地配列（未指定時はGameStateからフォールバック）
  * @param {Array<object>|null} [currentOppDiscardPile=null] - シミュレーション上の敵陣営墓地配列（未指定時はGameStateからフォールバック）
+ * @param {Array<object>|null} [currentSpecialDeck=null] - シミュレーション上の自陣営特殊デッキ配列（未指定時はGameStateからフォールバック）
+ * @param {number[]} [currentUsedSpecial=[]] - 使用済み特殊デッキインデックス配列
  * @return {Array<Array<object>>} アクションシーケンスの配列
  */
 export function buildSkillBranchAdhoc(
@@ -7276,7 +7782,9 @@ export function buildSkillBranchAdhoc(
   leaderSkillContext = undefined,
   currentHand = null,
   currentDiscardPile = null,
-  currentOppDiscardPile = null
+  currentOppDiscardPile = null,
+  currentSpecialDeck = null,
+  currentUsedSpecial = []
 ) {
   if (currentSkills.length === 0 || currentDepth >= 4) return [[]];
 
@@ -7304,8 +7812,13 @@ export function buildSkillBranchAdhoc(
     currentOppDiscardPile ||
     (isRed ? GameState.playerDiscard || [] : GameState.enemyDiscard || []);
   const myDeck = isRed ? GameState.enemyDeck || [] : GameState.playerDeck || [];
+  const mySpecialDeck =
+    currentSpecialDeck ||
+    (isRed
+      ? GameState.enemySpecialDeck || []
+      : GameState.playerSpecialDeck || []);
 
-  // 自己再帰用ヘルパー：シミュレーション手札・墓地コンテキスト（myHand, myDiscard, oppDiscard）を確実に引き継ぐ
+  // 自己再帰用ヘルパー：シミュレーション手札・墓地・特殊デッキコンテキストを確実に引き継ぐ
   const callNextBranch = (
     nextSkills,
     nextUsedHand,
@@ -7317,7 +7830,8 @@ export function buildSkillBranchAdhoc(
     nextPlayerBoard,
     nextParentCard,
     nextOwner = owner,
-    nextLeaderSkillContext = leaderSkillContext
+    nextLeaderSkillContext = leaderSkillContext,
+    nextUsedSpecial = currentUsedSpecial
   ) => {
     return buildSkillBranchAdhoc(
       nextSkills,
@@ -7333,7 +7847,9 @@ export function buildSkillBranchAdhoc(
       nextLeaderSkillContext,
       myHand,
       myDiscard,
-      oppDiscard
+      oppDiscard,
+      mySpecialDeck,
+      nextUsedSpecial
     );
   };
 
@@ -7692,6 +8208,110 @@ export function buildSkillBranchAdhoc(
           for (const nb of nextBranches) {
             results.push([enrichedRoot, ...cNode.slice(1), ...nb]);
           }
+        }
+      }
+    }
+  } else if (sk.id === 'evolve') {
+    const plans = buildEvolveSacrificePlans(
+      myHand,
+      currentUsedHand,
+      activeMyBoard,
+      mySpecialDeck,
+      currentUsedSpecial
+    );
+
+    for (const plan of plans) {
+      const nextUsedHandBase = [...currentUsedHand, ...plan.handIndices];
+      const postSacMyBoard = activeMyBoard.map((bCard, bIdx) =>
+        plan.boardLanes.includes(bIdx) ? null : bCard
+      );
+      const newlyDiscarded = [...currentDiscard];
+      for (const bLane of plan.boardLanes) {
+        const bc = activeMyBoard[bLane];
+        if (bc && !bc.isToken) newlyDiscarded.push(bc);
+      }
+      for (const hIdx of plan.handIndices) {
+        const hc = myHand[hIdx];
+        if (hc && !hc.isToken) newlyDiscarded.push(hc);
+      }
+
+      const spCard = mySpecialDeck[plan.specialIdx];
+      if (!spCard) continue;
+
+      const masterData = CARD_MASTER.find(
+        (m) => m.id === (spCard.baseId || spCard.id)
+      );
+      const evolveCard = masterData ? cloneCard(masterData) : cloneCard(spCard);
+      evolveCard.uid = spCard.uid || spCard.id;
+      evolveCard.baseId = spCard.baseId || spCard.id;
+      evolveCard.basePower = evolveCard.power;
+      evolveCard.currentPower = evolveCard.power;
+
+      const nextUsedSpecial = [...currentUsedSpecial, plan.specialIdx];
+      const adhocEvolveChildOverride = {
+        myBoard: postSacMyBoard,
+        opBoard: isRed ? activePlayerBoard : activeEnemyBoard,
+        initialDiscarded: newlyDiscarded,
+        specialDeck: mySpecialDeck,
+        usedSpecialDeck: nextUsedSpecial,
+      };
+
+      const children = buildCardPlayTreeAdhoc(
+        evolveCard,
+        plan.specialIdx,
+        'evolve',
+        myHand,
+        myDiscard,
+        nextUsedHandBase,
+        currentUsedDiscard,
+        currentDepth + 1,
+        undefined,
+        leaderSkillContext,
+        owner,
+        true,
+        [],
+        adhocEvolveChildOverride
+      );
+      for (const cNode of children) {
+        if (!cNode || cNode.length === 0) continue;
+        const summonLane = cNode[0]?.laneIdx;
+        if (summonLane === -1) continue;
+        const enrichedRoot = {
+          ...cNode[0],
+          type: 'evolve',
+          handSacrificeIndices: [...plan.handIndices],
+          boardSacrificeLanes: [...plan.boardLanes],
+          targetUid: spCard.uid || spCard.id || null,
+          targetIdx: plan.specialIdx,
+          sourceLane: laneIdx,
+          sourceUid: parentCard?.uid || parentCard?.id || null,
+        };
+        const nextEnemyBoard = isRed
+          ? [...postSacMyBoard]
+          : [...activeEnemyBoard];
+        const nextPlayerBoard = !isRed
+          ? [...postSacMyBoard]
+          : [...activePlayerBoard];
+        if (summonLane >= 0 && summonLane < 3) {
+          if (isRed) nextEnemyBoard[summonLane] = evolveCard;
+          else nextPlayerBoard[summonLane] = evolveCard;
+        }
+        const nextBranches = callNextBranch(
+          remainingSkills,
+          nextUsedHandBase,
+          currentUsedDiscard,
+          currentDepth,
+          newlyDiscarded,
+          laneIdx,
+          nextEnemyBoard,
+          nextPlayerBoard,
+          parentCard,
+          owner,
+          leaderSkillContext,
+          nextUsedSpecial
+        );
+        for (const nb of nextBranches) {
+          results.push([enrichedRoot, ...cNode.slice(1), ...nb]);
         }
       }
     }
@@ -8531,7 +9151,8 @@ export function buildCardPlayTreeAdhoc(
     (sourceType === 'play' ||
       sourceType === 'summon' ||
       sourceType === 'assemble' ||
-      sourceType === 'invoke')
+      sourceType === 'invoke' ||
+      sourceType === 'evolve')
   ) {
     if (sourceType === 'play' && hasSkill(card, 'advent')) {
       return [[]];
@@ -8548,12 +9169,19 @@ export function buildCardPlayTreeAdhoc(
     if (hasSkill(card, 'legendary')) {
       availableLanes = availableLanes.filter((l) => l === -1 || l === 1);
     }
-    // 生贄・頂点: summon/assemble/invoke時は親カード配置や破棄後の盤面がmyBoardに未反映のため、
+    if (hasSkill(card, 'left_wing')) {
+      availableLanes = availableLanes.filter((l) => l === -1 || l === 0);
+    }
+    if (hasSkill(card, 'right_wing')) {
+      availableLanes = availableLanes.filter((l) => l === -1 || l === 2);
+    }
+    // 生贄・頂点: summon/assemble/invoke/evolve時は親カード配置や破棄後の盤面がmyBoardに未反映のため、
     // プリフィルタをスキップしprocessActionSequenceの正確なsimStateチェックに委ねる（buildCardPlayTreeと同様）
     if (
       sourceType !== 'summon' &&
       sourceType !== 'assemble' &&
-      sourceType !== 'invoke'
+      sourceType !== 'invoke' &&
+      sourceType !== 'evolve'
     ) {
       if (hasSkill(card, 'takeover')) {
         availableLanes = availableLanes.filter((l) => {
@@ -8642,6 +9270,7 @@ export function buildCardPlayTreeAdhoc(
             'summon',
             'assemble',
             'invoke',
+            'evolve',
             'play_adhoc',
           ].includes(sourceType);
         if (isSummonAction) {
@@ -8658,6 +9287,7 @@ export function buildCardPlayTreeAdhoc(
                   'summon',
                   'assemble',
                   'invoke',
+                  'evolve',
                   'ambush',
                   'puppet',
                   'leap',
@@ -8725,7 +9355,10 @@ export function buildCardPlayTreeAdhoc(
             owner,
             leaderSkillContext,
             originalHand,
-            originalDiscard
+            originalDiscard,
+            stateOverride?.opDiscard || null,
+            stateOverride?.specialDeck || null,
+            stateOverride?.usedSpecialDeck || []
           );
           for (let chain of skillChains) {
             branches.push([node, ...chain]);
@@ -9495,6 +10128,8 @@ export function evaluateAdhocAssembleMove(
   }
 
   const initialSimState = buildInitialSimState();
+  // 盤面に「監視（watch）」が存在する場合、デッキからの召集は不可
+  if (isWatchActive(initialSimState)) return emptyResult;
   const isRed = owner === 'red';
   const resolvedBoardCards = Array.isArray(presentBoardCards)
     ? presentBoardCards
@@ -9783,6 +10418,9 @@ function buildInvokeSacrificeSubsets(
           }
         }
         for (const bLane of bSub) {
+          // 自陣の「監視（watch）」カードは、パワー要件が余剰でもデッキからの招来を解禁するため
+          // 破棄に含める意味があるため極小性チェックによる枝刈りから除外する
+          if (hasSkill(safeBoard[bLane], 'watch')) continue;
           if (totalPower - getCardCurrentPower(safeBoard[bLane]) >= req) {
             return false;
           }
@@ -9913,8 +10551,13 @@ export function evaluateAdhocInvokeMove(owner = 'red') {
     };
 
     // 2-A: 山札（デッキ）内の「降臨」カード召喚候補（スコアが同点以上の場合は山札を優先）
+    // 破棄後の盤面に「監視（watch）」が残る場合は山札からの招来召喚は不可
+    const isDeckBlockedByWatch = isWatchActive({
+      playerBoard: opBoard,
+      enemyBoard: postSacBoard,
+    });
     const seenDeckSigs = new Set();
-    for (let dIdx = 0; dIdx < myDeck.length; dIdx++) {
+    for (let dIdx = 0; !isDeckBlockedByWatch && dIdx < myDeck.length; dIdx++) {
       const dCard = myDeck[dIdx];
       if (!matchesInvokeTarget(dCard, sub.totalPower)) continue;
       const sig = getCardSignature(dCard);
@@ -10148,6 +10791,454 @@ export function evaluateAdhocInvokeMove(owner = 'red') {
 }
 
 /**
+ * 「進化（evolve）」スキルで使用可能な、手札・自陣カードの素材破棄プラン一覧を網羅生成する。
+ *
+ * 特殊デッキ内の未消費かつユニークな各進化先カードについて、
+ * その素材（material）スロット配列と 1対1 完全一致する手札インデックス組・盤面レーン組の
+ * 全組み合わせを探索する。
+ * 手札側は同一シグネチャの多重集合重複を枝刈りし、盤面側は配置位置の違いを保持する。
+ *
+ * @param {Array<object|null>} hand - 自陣手札配列
+ * @param {number[]} usedHand - 既に他アクションで使用済みの手札インデックス配列
+ * @param {Array<object|null>} board - 自陣盤面配列（長さ3）
+ * @param {Array<object|null>} specialDeck - 自陣特殊デッキ配列
+ * @param {number[]} [usedSpecialIndices=[]] - 既に同ターン探索で使用済みの特殊デッキインデックス配列
+ * @returns {Array<{ specialIdx: number, handIndices: number[], boardLanes: number[] }>} 素材完全一致する進化破棄プラン配列
+ */
+function buildEvolveSacrificePlans(
+  hand,
+  usedHand,
+  board,
+  specialDeck,
+  usedSpecialIndices = []
+) {
+  const safeHand = Array.isArray(hand) ? hand : [];
+  const safeBoard = Array.isArray(board) ? board : [null, null, null];
+  const safeSpecialDeck = Array.isArray(specialDeck) ? specialDeck : [];
+  if (safeSpecialDeck.length === 0) return [];
+
+  const availHandIndices = [];
+  const handSigMap = new Map();
+  for (let i = 0; i < safeHand.length; i++) {
+    if (usedHand.includes(i) || !safeHand[i]) continue;
+    availHandIndices.push(i);
+    handSigMap.set(
+      i,
+      `${getCardSignature(safeHand[i])}_${Boolean(safeHand[i].isToken)}`
+    );
+  }
+
+  const availBoardLanes = [];
+  for (let l = 0; l < 3; l++) {
+    if (safeBoard[l]) availBoardLanes.push(l);
+  }
+
+  const totalAvail = availHandIndices.length + availBoardLanes.length;
+  if (totalAvail === 0) return [];
+
+  /**
+   * 手札候補から指定枚数を選ぶ全組み合わせを、多重集合シグネチャ重複を除いて列挙する。
+   *
+   * @param {number} count - 選択する手札枚数
+   * @returns {Array<number[]>} 選択手札インデックス配列の一覧
+   */
+  const collectUniqueHandCombos = (count) => {
+    if (count === 0) return [[]];
+    if (count > availHandIndices.length) return [];
+    const combos = [];
+    const seenKeys = new Set();
+    const current = [];
+    const currentSigs = [];
+
+    const dfs = (startIdx) => {
+      if (current.length === count) {
+        const key = [...currentSigs].sort().join('|');
+        if (!seenKeys.has(key)) {
+          seenKeys.add(key);
+          combos.push([...current]);
+        }
+        return;
+      }
+      const need = count - current.length;
+      for (let i = startIdx; i <= availHandIndices.length - need; i++) {
+        const hIdx = availHandIndices[i];
+        current.push(hIdx);
+        currentSigs.push(handSigMap.get(hIdx));
+        dfs(i + 1);
+        current.pop();
+        currentSigs.pop();
+      }
+    };
+    dfs(0);
+    return combos;
+  };
+
+  // 手札枚数別および盤面枚数別の組み合わせをキャッシュして再計算を防ぐ
+  const handCombosCache = new Map();
+  const boardCombosCache = new Map();
+  const getHandCombos = (count) => {
+    if (!handCombosCache.has(count)) {
+      handCombosCache.set(count, collectUniqueHandCombos(count));
+    }
+    return handCombosCache.get(count);
+  };
+  const getBoardCombos = (count) => {
+    if (!boardCombosCache.has(count)) {
+      boardCombosCache.set(
+        count,
+        count === 0 ? [[]] : getCombinations(availBoardLanes, count)
+      );
+    }
+    return boardCombosCache.get(count);
+  };
+
+  const results = [];
+  const seenSpecialSigs = new Set();
+
+  for (let spIdx = 0; spIdx < safeSpecialDeck.length; spIdx++) {
+    if (usedSpecialIndices.includes(spIdx)) continue;
+    const spCard = safeSpecialDeck[spIdx];
+    if (!spCard) continue;
+
+    const slots = getCardMaterialSlots(spCard);
+    if (!slots || slots.length === 0) continue;
+
+    const reqCount = slots.length;
+    if (reqCount > totalAvail) continue;
+
+    // 同一マスタ・同一素材条件の特殊カードが複数積まれている場合は代表1枚のみ探索する
+    const spSig = `${getCardSignature(spCard)}_${JSON.stringify(slots)}`;
+    if (seenSpecialSigs.has(spSig)) continue;
+    seenSpecialSigs.add(spSig);
+
+    const minBoardCount = Math.max(0, reqCount - availHandIndices.length);
+    const maxBoardCount = Math.min(availBoardLanes.length, reqCount);
+
+    for (let bCount = minBoardCount; bCount <= maxBoardCount; bCount++) {
+      const hCount = reqCount - bCount;
+      const bCombos = getBoardCombos(bCount);
+      const hCombos = getHandCombos(hCount);
+
+      for (const bCombo of bCombos) {
+        for (const hCombo of hCombos) {
+          const chosenCards = [];
+          for (const l of bCombo) chosenCards.push(safeBoard[l]);
+          for (const i of hCombo) chosenCards.push(safeHand[i]);
+
+          if (matchesEvolveTarget(spCard, chosenCards)) {
+            results.push({
+              specialIdx: spIdx,
+              handIndices: [...hCombo],
+              boardLanes: [...bCombo],
+            });
+          }
+        }
+      }
+    }
+  }
+
+  return results;
+}
+
+/**
+ * 「覚醒（旧名: 進化 / 内部ID: evolve）」の発動直前（アドホック）完全シミュレーション評価。
+ * TODO: 内部ID 'evolve' は将来 'awaken' 等へリネーム予定
+ *
+ * 【AI思考原則の徹底遵守】
+ * - 空きレーン優先ヒューリスティックや人為的な上書き・自壊ペナルティは一切使用しない。
+ * - 素材条件に完全一致する手札・自陣カードの破棄組み合わせ、召喚対象となる特殊デッキカード、
+ *   および全合法召喚先レーン（空きレーン・既存味方上書きレーンを等しく候補とする）の全組み合わせについて
+ *   processActionSequence による完全戦闘シミュレーションを実行し、客観的盤面評価関数（evaluateSimState）の
+ *   スコア比較のみによって最善手（何も捨てず召喚しないパスを含む）を決定する。
+ *
+ * @param {'red' | 'blue'} [owner='red'] - スキル発動陣営（※内部の processActionSequence が赤AI専用のため 'red' 専用）
+ * @returns {{
+ *   handIndices: number[],
+ *   boardLanes: number[],
+ *   targetUid: string | null,
+ *   targetIdx: number,
+ *   summonLane: number
+ * }} 最善の破棄・進化召喚プラン（パス時は targetIdx: -1, summonLane: -1）
+ */
+export function evaluateAdhocEvolveMove(owner = 'red') {
+  const emptyPlan = {
+    handIndices: [],
+    boardLanes: [],
+    targetUid: null,
+    targetIdx: -1,
+    summonLane: -1,
+  };
+
+  // processActionSequence は赤AI（enemyBoard/enemyHand/enemySpecialDeck）専用のシミュレーションパイプラインのため、赤以外は安全に空プランを返す
+  if (owner !== 'red') {
+    return emptyPlan;
+  }
+
+  const initialSimState = buildInitialSimState();
+  const isRed = true;
+  const myHand = initialSimState.enemyHand;
+  const myBoard = initialSimState.enemyBoard;
+  const opBoard = initialSimState.playerBoard;
+  const mySpecialDeck = initialSimState.enemySpecialDeck || [];
+  const myDiscard = initialSimState.enemyDiscard;
+  const sealed = initialSimState.enemySealedLanes;
+  const unsealedLanes = [0, 1, 2].filter((l) => !sealed || sealed[l] === 0);
+
+  if (unsealedLanes.length === 0 || mySpecialDeck.length === 0) {
+    return emptyPlan;
+  }
+  // 相手盤面に「監視（watch）」が存在する場合は自身の素材破棄では解除できないため覚醒不可
+  if (opBoard.some((bCard) => bCard && hasSkill(bCard, 'watch'))) {
+    return emptyPlan;
+  }
+
+  const evolveSourceLane = myBoard.findIndex(
+    (c) => c && c.isSkillResolving && hasSkill(c, 'evolve')
+  );
+  const evolveSourceUid =
+    evolveSourceLane !== -1
+      ? myBoard[evolveSourceLane]?.uid || myBoard[evolveSourceLane]?.id || null
+      : null;
+
+  // 1. パス（0枚破棄・召喚なし）基準スコアを同一シミュレーションパイプラインで算出
+  const passSimState = processActionSequence(
+    [
+      {
+        type: 'evolve',
+        handSacrificeIndices: [],
+        boardSacrificeLanes: [],
+        targetIdx: -1,
+        targetUid: null,
+        laneIdx: -1,
+        sourceLane: evolveSourceLane !== -1 ? evolveSourceLane : undefined,
+        sourceUid: evolveSourceUid,
+      },
+    ],
+    false,
+    null,
+    null,
+    'before',
+    null,
+    null,
+    structuredClone(initialSimState)
+  );
+  let bestScore = passSimState ? evaluateSimState(passSimState) : -Infinity;
+  let bestBranch = null;
+
+  // 2. 全候補ブランチ（素材一致破棄プラン × 特殊デッキ進化先カード × 全合法レーン）を構築
+  const plans = buildEvolveSacrificePlans(
+    myHand,
+    [],
+    myBoard,
+    mySpecialDeck,
+    []
+  );
+  const candidateBranches = [];
+
+  for (const plan of plans) {
+    const usedHandAfterSac = [...plan.handIndices];
+    const postSacBoard = myBoard.map((bCard, bIdx) =>
+      plan.boardLanes.includes(bIdx) ? null : bCard
+    );
+    // 素材破棄後の盤面に「監視（watch）」が残る場合は特殊デッキからの召喚不可
+    if (isWatchActive({ playerBoard: opBoard, enemyBoard: postSacBoard })) {
+      continue;
+    }
+    const newlyDiscarded = [];
+    for (const bLane of plan.boardLanes) {
+      const bc = myBoard[bLane];
+      if (bc && !bc.isToken) newlyDiscarded.push(bc);
+    }
+    for (const hIdx of plan.handIndices) {
+      const hc = myHand[hIdx];
+      if (hc && !hc.isToken) newlyDiscarded.push(hc);
+    }
+
+    const spCard = mySpecialDeck[plan.specialIdx];
+    if (!spCard) continue;
+
+    const masterData = CARD_MASTER.find(
+      (m) => m.id === (spCard.baseId || spCard.id)
+    );
+    const evolveCard = masterData ? cloneCard(masterData) : cloneCard(spCard);
+    evolveCard.uid = spCard.uid || spCard.id;
+    evolveCard.baseId = spCard.baseId || spCard.id;
+    evolveCard.basePower = evolveCard.power;
+    evolveCard.currentPower = evolveCard.power;
+
+    const evolveStateOverride = {
+      myBoard: postSacBoard,
+      opBoard,
+      sealedLanes: sealed,
+      initialDiscarded: newlyDiscarded,
+      specialDeck: mySpecialDeck,
+      usedSpecialDeck: [plan.specialIdx],
+    };
+
+    const branches = buildCardPlayTreeAdhoc(
+      evolveCard,
+      plan.specialIdx,
+      'evolve',
+      myHand,
+      myDiscard,
+      usedHandAfterSac,
+      [],
+      0,
+      undefined,
+      undefined,
+      owner,
+      true,
+      [],
+      evolveStateOverride
+    );
+    for (const b of branches) {
+      if (!b || b.length === 0 || b[0].laneIdx === -1) continue;
+      if (!unsealedLanes.includes(b[0].laneIdx)) continue;
+      candidateBranches.push([
+        {
+          ...b[0],
+          type: 'evolve',
+          handSacrificeIndices: [...plan.handIndices],
+          boardSacrificeLanes: [...plan.boardLanes],
+          targetUid: spCard.uid || spCard.id || null,
+          targetIdx: plan.specialIdx,
+          sourceLane: evolveSourceLane !== -1 ? evolveSourceLane : undefined,
+          sourceUid: evolveSourceUid,
+        },
+        ...b.slice(1),
+      ]);
+    }
+  }
+
+  if (candidateBranches.length === 0) {
+    return emptyPlan;
+  }
+
+  // 初級難易度（Easy AI）の場合：自滅しない合法シミュレーション結果からシード乱数で選択（リーサル優先）
+  if (checkIsEasyAI()) {
+    const evaluatedEasy = [];
+    for (const branch of candidateBranches) {
+      const simState = processActionSequence(
+        branch,
+        false,
+        null,
+        null,
+        'before',
+        null,
+        null,
+        structuredClone(initialSimState)
+      );
+      if (!simState) continue;
+      evaluatedEasy.push({ branch, simState });
+    }
+    if (evaluatedEasy.length === 0) return emptyPlan;
+
+    const lethals = evaluatedEasy.filter((x) => x.simState.playerHP <= 0);
+    const pool =
+      lethals.length > 0
+        ? lethals
+        : evaluatedEasy.filter((x) => x.simState.enemyHP > 0);
+    if (pool.length === 0) return emptyPlan;
+
+    const picked = pool[Math.floor(getSeededRandom() * pool.length)].branch;
+    syncAdhocDecision(picked);
+    const root = picked[0];
+    return {
+      handIndices: root.handSacrificeIndices || [],
+      boardLanes: root.boardSacrificeLanes || [],
+      targetUid: root.targetUid || null,
+      targetIdx: root.targetIdx ?? -1,
+      summonLane: root.laneIdx ?? -1,
+    };
+  }
+
+  // 中級以上（Normal/Hard AI）：全候補ブランチを完全シミュレーション＆客観的評価関数で比較
+  const lanePriorityOrder = { 0: 1, 2: 2, 1: 3 };
+
+  for (const branch of candidateBranches) {
+    const simState = processActionSequence(
+      branch,
+      false,
+      null,
+      null,
+      'before',
+      null,
+      null,
+      structuredClone(initialSimState)
+    );
+    if (!simState) continue;
+
+    const score = evaluateSimState(simState);
+    const root = branch[0];
+    const currentSacCount =
+      (root.handSacrificeIndices?.length || 0) +
+      (root.boardSacrificeLanes?.length || 0);
+    const bestSacCount = bestBranch
+      ? (bestBranch[0].handSacrificeIndices?.length || 0) +
+        (bestBranch[0].boardSacrificeLanes?.length || 0)
+      : 0;
+    const currentPri = lanePriorityOrder[root.laneIdx] || 99;
+    const bestPri = lanePriorityOrder[bestBranch?.[0]?.laneIdx] || 99;
+
+    /**
+     * 同スコア時に現行候補（branch）が暫定最善（bestBranch）より優先されるか判定する。
+     * 優先順位：アクション手数最小 > 破棄枚数最小 > レーン優先度（左 > 右 > 中央）
+     *
+     * @returns {boolean} 更新すべきであれば true
+     */
+    const isBetterTieBreak = () => {
+      if (branch.length !== bestBranch.length) {
+        return branch.length < bestBranch.length;
+      }
+      if (currentSacCount !== bestSacCount) {
+        return currentSacCount < bestSacCount;
+      }
+      return currentPri < bestPri;
+    };
+
+    if (isRed) {
+      if (score > bestScore + 0.00001) {
+        bestScore = score;
+        bestBranch = branch;
+      } else if (
+        Math.abs(score - bestScore) <= 0.00001 &&
+        bestBranch !== null &&
+        isBetterTieBreak()
+      ) {
+        bestScore = score;
+        bestBranch = branch;
+      }
+    } else {
+      if (score < bestScore - 0.00001) {
+        bestScore = score;
+        bestBranch = branch;
+      } else if (
+        Math.abs(score - bestScore) <= 0.00001 &&
+        bestBranch !== null &&
+        isBetterTieBreak()
+      ) {
+        bestScore = score;
+        bestBranch = branch;
+      }
+    }
+  }
+
+  if (!bestBranch) {
+    return emptyPlan;
+  }
+
+  syncAdhocDecision(bestBranch);
+  const bestRoot = bestBranch[0];
+  return {
+    handIndices: bestRoot.handSacrificeIndices || [],
+    boardLanes: bestRoot.boardSacrificeLanes || [],
+    targetUid: bestRoot.targetUid || null,
+    targetIdx: bestRoot.targetIdx ?? -1,
+    summonLane: bestRoot.laneIdx ?? -1,
+  };
+}
+
+/**
  * 選択（choice）スキル解決シミュレーションにおいて、手札からの召喚（summon / forge）を精密に評価・適用する。
  * 手札に対象カードが存在しない場合は不発（何もしない）とし、
  * 存在する場合は最善カードとレーンを選択して盤面に召喚・装備・合体シミュレートを適用する。
@@ -10314,6 +11405,7 @@ export function simulateAdhocChoiceAssemble(
   sourceLane,
   choiceSkill
 ) {
+  if (isWatchActive(simState)) return;
   const isRed = owner === 'red';
   const simDeck = isRed ? simState.enemyDeck : simState.playerDeck;
   if (!simDeck || simDeck.length === 0) return;
@@ -10641,7 +11733,8 @@ export function evaluateAdhocSkillChoice(
               choiceSkill.value,
               [],
               null,
-              candLane
+              candLane,
+              choiceSkill
             );
             const subScore = evaluateTurnOutcome(testState, owner);
             if (isRed) {
@@ -10724,9 +11817,12 @@ export function evaluateAdhocSkillChoice(
           simulateAdhocChoiceAssemble(simState, owner, lane, choiceSkill);
         } else if (choiceSkill.id === 'call') {
           // 号令（call）：デッキに対象カードが存在する場合のみ期待値としてパワー加算
-          // （※ 先行1ターン目は他のレーンにカードを出せないため加算不可）
+          // （※ 監視発動時や先行1ターン目はデッキから召喚できないため加算不可）
           const targetOwner = isRed ? 'red' : 'blue';
-          if (!isFirstTurnRestricted(targetOwner, simState)) {
+          if (
+            !isWatchActive(simState) &&
+            !isFirstTurnRestricted(targetOwner, simState)
+          ) {
             const simDeck = isRed ? simState.enemyDeck : simState.playerDeck;
             const selfId = simCard ? simCard.baseId || simCard.id : null;
             const isExcludeBoard = Boolean(choiceSkill.excludeBoard);
@@ -10844,6 +11940,8 @@ export function evaluateAdhocTokenLanes(
     }
     if (checkConstraints && tokenCard) {
       if (hasSkill(tokenCard, 'legendary') && l !== 1) return false;
+      if (hasSkill(tokenCard, 'left_wing') && l !== 0) return false;
+      if (hasSkill(tokenCard, 'right_wing') && l !== 2) return false;
       if (hasSkill(tokenCard, 'takeover') && GameState.enemyBoard[l] === null)
         return false;
       if (hasSkill(tokenCard, 'challenge') && GameState.playerBoard[l] === null)
@@ -10896,21 +11994,6 @@ export function evaluateAdhocTokenLanes(
       keepResolvingForPending: filteredPendingSkills.length > 0,
     };
 
-    // 発動するスキルを収集（「配置(Place)」の場合はオンプレイ能力が発動しないため、checkConstraints === true の場合のみ収集）
-    let effectiveSkills = [];
-    if (checkConstraints && Array.isArray(tokenCard.skills)) {
-      tokenCard.skills.forEach((s) => {
-        if (s.id !== 'choice' && s.id !== 'force') {
-          effectiveSkills.push(s);
-        }
-      });
-    }
-
-    // 後続で待機している未解決スキル群（親カードの後続スキル等）を追加し、後続能力も含めた多段シミュレーションを実行する
-    if (filteredPendingSkills.length > 0) {
-      effectiveSkills.push(...filteredPendingSkills);
-    }
-
     // 選択スキルの選択肢展開（「配置」時はオンプレイスキルは不発のため、checkConstraints === true のみ展開）
     let choiceCombinations = [undefined];
     let choice2Combinations = [undefined];
@@ -10948,21 +12031,56 @@ export function evaluateAdhocTokenLanes(
       }
     }
 
-    // 各選択肢の組み合わせで展開
+    // 各選択肢の組み合わせでカード定義順を維持して展開（「配置」時はオンプレイ能力不発のため親由来の後続スキルのみ）
     for (let c1 of choiceCombinations) {
       for (let c2 of choice2Combinations) {
-        let branchSkills = [...effectiveSkills];
-        if (c1) {
-          c1.forEach((idx) => {
-            if (tokenCard.choices && tokenCard.choices[idx])
-              branchSkills.push(tokenCard.choices[idx]);
+        let branchSkills = [];
+        if (checkConstraints && Array.isArray(tokenCard.skills)) {
+          let expandedC1 = false;
+          let expandedC2 = false;
+          tokenCard.skills.forEach((s) => {
+            if (s.id === 'choice' || s.id === 'force') {
+              if (s.choiceGroup === 2) {
+                expandedC2 = true;
+                if (c2) {
+                  c2.forEach((idx) => {
+                    if (tokenCard.choices2 && tokenCard.choices2[idx]) {
+                      branchSkills.push(tokenCard.choices2[idx]);
+                    }
+                  });
+                }
+              } else {
+                expandedC1 = true;
+                if (c1) {
+                  c1.forEach((idx) => {
+                    if (tokenCard.choices && tokenCard.choices[idx]) {
+                      branchSkills.push(tokenCard.choices[idx]);
+                    }
+                  });
+                }
+              }
+            } else {
+              branchSkills.push(s);
+            }
           });
+          if (!expandedC1 && c1) {
+            c1.forEach((idx) => {
+              if (tokenCard.choices && tokenCard.choices[idx]) {
+                branchSkills.push(tokenCard.choices[idx]);
+              }
+            });
+          }
+          if (!expandedC2 && c2) {
+            c2.forEach((idx) => {
+              if (tokenCard.choices2 && tokenCard.choices2[idx]) {
+                branchSkills.push(tokenCard.choices2[idx]);
+              }
+            });
+          }
         }
-        if (c2) {
-          c2.forEach((idx) => {
-            if (tokenCard.choices2 && tokenCard.choices2[idx])
-              branchSkills.push(tokenCard.choices2[idx]);
-          });
+        // 後続で待機している未解決スキル群（親カードの後続スキル等）を追加し、後続能力も含めた多段シミュレーションを実行する
+        if (filteredPendingSkills.length > 0) {
+          branchSkills.push(...filteredPendingSkills);
         }
 
         let playActionWithChoice = {
@@ -11222,6 +12340,8 @@ export function getNormalTokenLanes(
       const validRemaining = remainingLanes.filter((l) => {
         if (checkConstraints && tokenCard) {
           if (hasSkill(tokenCard, 'legendary') && l !== 1) return false;
+          if (hasSkill(tokenCard, 'left_wing') && l !== 0) return false;
+          if (hasSkill(tokenCard, 'right_wing') && l !== 2) return false;
           if (
             hasSkill(tokenCard, 'takeover') &&
             GameState.enemyBoard[l] === null
@@ -11321,6 +12441,8 @@ export function getNormalTokenLanes(
     }
     if (checkConstraints && tokenCard) {
       if (hasSkill(tokenCard, 'legendary') && l !== 1) continue;
+      if (hasSkill(tokenCard, 'left_wing') && l !== 0) continue;
+      if (hasSkill(tokenCard, 'right_wing') && l !== 2) continue;
       if (hasSkill(tokenCard, 'takeover') && GameState.enemyBoard[l] === null)
         continue;
       if (hasSkill(tokenCard, 'challenge') && GameState.playerBoard[l] === null)
@@ -11341,6 +12463,8 @@ export function getNormalTokenLanes(
     for (let l of sortedLanes) {
       if (checkConstraints && tokenCard) {
         if (hasSkill(tokenCard, 'legendary') && l !== 1) continue;
+        if (hasSkill(tokenCard, 'left_wing') && l !== 0) continue;
+        if (hasSkill(tokenCard, 'right_wing') && l !== 2) continue;
         if (hasSkill(tokenCard, 'takeover') && GameState.enemyBoard[l] === null)
           continue;
         if (
@@ -11397,6 +12521,8 @@ export function evaluateAIMoves(currentState) {
         enemyDiscard: [],
         playerDeck: [],
         enemyDeck: [],
+        playerSpecialDeck: [],
+        enemySpecialDeck: [],
         turnCount: GameState.turnCount || 0,
         firstPlayer: GameState.firstPlayer,
         extraTurnCount: 0,
@@ -11502,6 +12628,12 @@ export function simulateMove(
     enemyDiscard: GameState.enemyDiscard.map(cloneCard),
     playerDeck: [...GameState.playerDeck],
     enemyDeck: [...GameState.enemyDeck],
+    playerSpecialDeck: GameState.playerSpecialDeck
+      ? GameState.playerSpecialDeck.map(cloneCard)
+      : [],
+    enemySpecialDeck: GameState.enemySpecialDeck
+      ? GameState.enemySpecialDeck.map(cloneCard)
+      : [],
     playerSealedLanes: [...(GameState.playerSealedLanes || [0, 0, 0])],
     enemySealedLanes: [...(GameState.enemySealedLanes || [0, 0, 0])],
     turnCount: GameState.turnCount || 0,
@@ -11539,6 +12671,8 @@ export function simulateMove(
         )
           return null;
         if (hasSkill(playedCard, 'legendary') && laneIdx !== 1) return null;
+        if (hasSkill(playedCard, 'left_wing') && laneIdx !== 0) return null;
+        if (hasSkill(playedCard, 'right_wing') && laneIdx !== 2) return null;
         if (
           hasSkill(playedCard, 'apex') &&
           !(
@@ -11669,9 +12803,12 @@ export function simulateMove(
             skills.forEach((sk) => {
               if (sk.id === 'call' || sk.id === 'assemble') {
                 // 【号令・召集の仮評価（simulateMove版）】
-                // 先行1ターン目は他のレーンにカードを出せないためボーナス加算不可
+                // 監視発動時や先行1ターン目はデッキから召喚できないためボーナス加算不可
                 // デッキに対象カードが存在する場合のみ、パワーボーナスを仮加算
-                if (!isFirstTurnRestricted('red', simState)) {
+                if (
+                  !isWatchActive(simState) &&
+                  !isFirstTurnRestricted('red', simState)
+                ) {
                   const selfId = activeCard
                     ? activeCard.baseId || activeCard.id
                     : null;

@@ -803,6 +803,7 @@ export default function DeckListScreen({ switchScreen }) {
                                   deckLeaderSkill,
                                   {
                                     premiumCards: deck.premiumCards || [],
+                                    specialCards: deck.specialCards || [],
                                     isPlayerDeck: true,
                                   }
                                 );

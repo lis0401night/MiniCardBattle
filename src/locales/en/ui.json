@@ -144,6 +144,8 @@
     "selectEnemy_other": "Select {{count}} enemy cards",
     "selectAlly_one": "Select {{count}} allied card",
     "selectAlly_other": "Select {{count}} allied cards",
-    "invokeSelect": "Invoke: Select cards from your hand or board to discard (Total Power: {{power}})"
+    "invokeSelect": "Invoke: Select cards from your hand or board to discard (Total Power: {{power}})",
+    "evolveSelect": "Evolve: Select cards from your hand or board to discard ({{count}} selected)",
+    "evolveSelectMatched": "Evolve: Ready to Evolve ({{matches}} eligible / {{count}} selected)"
   }
 }

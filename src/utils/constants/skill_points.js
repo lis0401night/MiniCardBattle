@@ -95,6 +95,14 @@ export const SKILL_POINTS = {
     base: -2,
     multiplier: 0,
   },
+  left_wing: {
+    base: -2,
+    multiplier: 0,
+  },
+  right_wing: {
+    base: -2,
+    multiplier: 0,
+  },
   takeover: {
     base: -3,
     multiplier: 0,
@@ -353,6 +361,10 @@ export const SKILL_POINTS = {
     base: 0,
     multiplier: 0,
   },
+  watch: {
+    base: 0,
+    multiplier: 0,
+  },
   intercept: {
     base: 0,
     multiplier: 1,
@@ -458,5 +470,13 @@ export const SKILL_POINTS = {
   advent: {
     base: 5,
     multiplier: -1,
+  },
+  evolve: {
+    base: 1,
+    multiplier: 0,
+  },
+  awakening: {
+    base: 0,
+    multiplier: 0,
   },
 };

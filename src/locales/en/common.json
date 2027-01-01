@@ -24,6 +24,8 @@
     "board": "Board",
     "hand": "Hand",
     "deck": "Deck",
+    "mainDeck": "Main Deck",
+    "specialDeck": "Special Deck",
     "graveyard": "Graveyard",
     "power": "Power",
     "hp": "HP",
@@ -45,7 +47,9 @@
   },
   "keywords": {
     "mercenary": "Mercenary",
-    "elemental": "Elemental"
+    "elemental": "Elemental",
+    "dragon": "Dragon",
+    "golem": "Golem"
   },
   "title": {
     "tapToStart": "TAP TO START",

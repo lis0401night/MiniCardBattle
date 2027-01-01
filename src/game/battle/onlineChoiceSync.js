@@ -46,6 +46,10 @@ export const CHOICE_KIND = Object.freeze({
   INVOKE_SACRIFICE: 'invokeSacrifice',
   /** 「招来」の召喚対象カード選択（waitPlayerInvokeCardSelection） */
   INVOKE_TARGET: 'invokeTarget',
+  /** 「進化（evolve）」の手札・盤面素材カード選択（waitPlayerEvolveSacrificeSelection） */
+  EVOLVE_SACRIFICE: 'evolveSacrifice',
+  /** 「進化（evolve）」の特殊デッキ召喚対象選択（waitPlayerEvolveCardSelection） */
+  EVOLVE_TARGET: 'evolveTarget',
 });
 
 /** 選択スコープを割り当てるアクション種別（選択が発生しうるアクションのみ。ホワイトリスト方式） */

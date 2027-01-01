@@ -38,6 +38,7 @@ import {
 import {
   applyEquipment,
   consumeStartupSkill,
+  createWatchEvents,
   getSkillValue,
   getSeededRandom,
   playSound,
@@ -45,6 +46,7 @@ import {
   sleep,
   hasSkill,
   isProtectedZeroPowerCard,
+  isSpecialCard,
   releaseSkillResolvingSpawns,
   shuffleArray,
   matchesUnionMaterial,
@@ -211,6 +213,16 @@ export function getValidSummonLanes(owner, card, state = null) {
       return false;
     }
 
+    // 左翼（左レーンのみ）
+    if (hasSkill(card, 'left_wing') && l !== 0) {
+      return false;
+    }
+
+    // 右翼（右レーンのみ）
+    if (hasSkill(card, 'right_wing') && l !== 2) {
+      return false;
+    }
+
     // 生贄（既に味方カードがあるレーンのみ）
     if (hasSkill(card, 'takeover') && board[l] === null) {
       return false;
@@ -261,7 +273,7 @@ async function executeDiscardTriggeredSummon(owner, card, targetLane, source) {
     targetCard.isSkillResolving = true;
 
     try {
-      const { equipSkills } = applyEquipment(targetCard, card);
+      const { equipSkills, mergedSkillRefs } = applyEquipment(targetCard, card);
       let events = [
         {
           type: 'summon_card',
@@ -292,8 +304,10 @@ async function executeDiscardTriggeredSummon(owner, card, targetLane, source) {
             await sleep(50);
             const enhancedSk = {
               ...sk,
-              _sourceChoices: card.choices,
-              _sourceChoices2: card.choices2,
+              _sourceChoices: sk._sourceChoices || card.choices,
+              _sourceChoices2: sk._sourceChoices2 || card.choices2,
+              _sourceSupremacySkills:
+                sk._sourceSupremacySkills || card.supremacySkills,
             };
             await resolveActiveSkillEffect(
               owner,
@@ -304,6 +318,11 @@ async function executeDiscardTriggeredSummon(owner, card, targetLane, source) {
               enhancedSk,
               remainingEquipSkills
             );
+            // 装備由来の該当スキルのみを解決済みとし、土台カードの未解決同名スキルへ誤ってフラグを立てない
+            const targetSk = mergedSkillRefs?.[i];
+            if (targetSk && typeof targetSk === 'object') {
+              targetSk.triggered = true;
+            }
             if (GameState.isBattleEnded) break;
           }
         }
@@ -506,6 +525,12 @@ export async function triggerMadnessSkill(owner, card) {
  * @returns {Promise<boolean>} 召喚に成功した場合は true、キャンセルまたは召喚不可の場合は false
  */
 export async function triggerReanimateSkill(owner, card) {
+  // 場に「監視（watch）」が存在する場合、デッキからの反魂召喚を封鎖する
+  const watchEvents = createWatchEvents(GameState);
+  if (watchEvents.length > 0) {
+    await playEvents(watchEvents);
+    return false;
+  }
   return triggerDiscardSkill(
     owner,
     card,
@@ -787,9 +812,19 @@ export async function discardCardsFromDeck(owner, cards) {
 
   updateDeckDisplay(owner);
 
-  // 2. 反魂カードの召喚を1枚ずつ解決する
+  // 2. 反魂カードの召喚を1枚ずつ解決する（監視発動時はポップアップ演出を1回再生し、全て墓地へ送る）
   const summonedCards = [];
+  let watchNoticePlayed = false;
   for (const reanimateCard of reanimateCards) {
+    const watchEvents = createWatchEvents(GameState);
+    if (watchEvents.length > 0) {
+      if (!watchNoticePlayed) {
+        await playEvents(watchEvents);
+        watchNoticePlayed = true;
+      }
+      await discardCard(owner, reanimateCard, undefined, false, false);
+      continue;
+    }
     const isSummoned = await triggerReanimateSkill(owner, reanimateCard);
     if (isSummoned) {
       summonedCards.push(reanimateCard);
@@ -1295,7 +1330,31 @@ export function drawCard(owner) {
   }
 
   if (d.length === 0 && ds.length > 0) {
-    d.push(...shuffleArray(ds));
+    // 墓地リセット時、「覚醒」カードはメイン山札ではなく特殊デッキへ戻す
+    const specialDeck =
+      owner === 'blue'
+        ? (GameState.playerSpecialDeck = Array.isArray(
+            GameState.playerSpecialDeck
+          )
+            ? GameState.playerSpecialDeck
+            : [])
+        : (GameState.enemySpecialDeck = Array.isArray(
+            GameState.enemySpecialDeck
+          )
+            ? GameState.enemySpecialDeck
+            : []);
+    const normalReturnCards = [];
+    for (const graveCard of ds) {
+      if (!graveCard || graveCard.isToken) continue;
+      if (isSpecialCard(graveCard)) {
+        specialDeck.push(graveCard);
+      } else {
+        normalReturnCards.push(graveCard);
+      }
+    }
+    if (normalReturnCards.length > 0) {
+      d.push(...shuffleArray(normalReturnCards));
+    }
     ds.length = 0;
     playSound(SOUNDS.seSkill);
     showDeckRefreshEffect(owner);
@@ -1415,6 +1474,10 @@ export async function playCard(o, hI, l, depth = 0, isAbilitySummon = false) {
 
   // 伝説のカード制限（中央のみ）
   if (hasSkill(playingCard, 'legendary') && l !== 1) return false;
+
+  // 左翼・右翼のカード制限（左レーン0のみ / 右レーン2のみ）
+  if (hasSkill(playingCard, 'left_wing') && l !== 0) return false;
+  if (hasSkill(playingCard, 'right_wing') && l !== 2) return false;
 
   // 生贄のカード制限（自分のカードがあるレーンのみ）
   if (hasSkill(playingCard, 'takeover') && b[l] === null) return false;
@@ -1547,7 +1610,10 @@ export async function playCard(o, hI, l, depth = 0, isAbilitySummon = false) {
         const consumedCard = h.splice(hI, 1)[0];
 
         // 共通ヘルパー applyEquipment により装備・パラメータ・スキル・選択肢・武装消費を統合適用
-        const { equipSkills } = applyEquipment(targetCard, consumedCard);
+        const { equipSkills, mergedSkillRefs } = applyEquipment(
+          targetCard,
+          consumedCard
+        );
 
         // 配置音・ボイス
         playSound(SOUNDS.sePlace);
@@ -1578,8 +1644,10 @@ export async function playCard(o, hI, l, depth = 0, isAbilitySummon = false) {
               await sleep(50);
               const enhancedSk = {
                 ...sk,
-                _sourceChoices: playingCard.choices,
-                _sourceChoices2: playingCard.choices2,
+                _sourceChoices: sk._sourceChoices || playingCard.choices,
+                _sourceChoices2: sk._sourceChoices2 || playingCard.choices2,
+                _sourceSupremacySkills:
+                  sk._sourceSupremacySkills || playingCard.supremacySkills,
               };
               await resolveActiveSkillEffect(
                 o,
@@ -1590,11 +1658,11 @@ export async function playCard(o, hI, l, depth = 0, isAbilitySummon = false) {
                 enhancedSk,
                 remainingEquipSkills
               );
-              // 装備由来のアクティブスキルを解決済みとしてフラグを立て、即座にバッジを消去・集約更新
-              const targetSk = targetCard.skills?.find(
-                (s) => s.id === sk.id && !s.triggered
-              );
-              if (targetSk) {
+              // 装備由来の該当スキルのみを解決済みとしてフラグを立て、土台カードの未解決同名スキルへ誤付与しない
+              const targetSk =
+                mergedSkillRefs?.[i] ||
+                targetCard.skills?.find((s) => s.id === sk.id && !s.triggered);
+              if (targetSk && typeof targetSk === 'object') {
                 targetSk.triggered = true;
               }
               if (GameState.isBattleEnded) break;
@@ -1691,6 +1759,9 @@ export function hasActiveSkill(c) {
 
 /**
  * 召喚時アクティブスキルの効果を非同期で順次発動・解決する。
+ * 解決途中の割り込み装備（反魂・狂気等）による `c.skills` / `c.choices` の変更が
+ * 未解決の後続スキルへ波及しないよう、開始時点で各スキルと選択肢を独立スナップショット化して解決する。
+ *
  * @param {string} o - プレイヤー種別 ('blue' | 'red')
  * @param {number} l - レーンインデックス
  * @param {object} c - 対象カード
@@ -1708,19 +1779,41 @@ export async function resolveOnPlaySkill(o, l, c) {
       );
     }
 
-    // 発動対象スキルのリストを作成
-    let skillsToResolve = Array.isArray(c.skills) ? [...c.skills] : [];
+    // 召喚開始時点の選択肢・覇道候補をスナップショット化（解決途中の割り込み装備等による汚染を遮断）
+    const initialChoices = Array.isArray(c.choices)
+      ? JSON.parse(JSON.stringify(c.choices))
+      : undefined;
+    const initialChoices2 = Array.isArray(c.choices2)
+      ? JSON.parse(JSON.stringify(c.choices2))
+      : undefined;
+    const initialSupremacySkills = Array.isArray(c.supremacySkills)
+      ? JSON.parse(JSON.stringify(c.supremacySkills))
+      : undefined;
 
-    // 召喚時に複数のスキルがある場合は、特定のスキル（quickやchoice等）を後回しにするなどして安全な順序で処理する
+    // 発動対象スキルのスナップショットと元参照のペアを作成
+    // （途中の割り込みで c.skills の値が変更されても snapshot 側は不変に保ちつつ、完了時は sourceRef.triggered を更新する）
+    let skillsToResolve = Array.isArray(c.skills)
+      ? c.skills.map((sk) => ({
+          snapshot:
+            typeof sk === 'object' && sk !== null
+              ? JSON.parse(JSON.stringify(sk))
+              : sk,
+          sourceRef: sk,
+        }))
+      : [];
+
+    // 召喚時に複数のスキルがある場合は、速攻（quick）のみ後回しにして安全な順序で処理し、
+    // 選択（choice）を含むその他のスキルはカード定義順どおりに解決する
     skillsToResolve.sort((a, b) => {
-      const order = { quick: 100, choice: 90 }; // 数値が大きいほど後回し
-      const orderA = order[a.id] || 0;
-      const orderB = order[b.id] || 0;
+      const order = { quick: 100 }; // 数値が大きいほど後回し
+      const orderA = order[a.snapshot?.id] || 0;
+      const orderB = order[b.snapshot?.id] || 0;
       return orderA - orderB;
     });
 
     for (let i = 0; i < skillsToResolve.length; i++) {
-      const sk = skillsToResolve[i];
+      const { snapshot: sk, sourceRef } = skillsToResolve[i];
+      if (!sk || !sk.id) continue;
       // 盤面上に残っている間は沈黙・忘却等による能力消去を hasSkill で確認し、
       // 自身のスキル（処刑による自壊や上書き配置等）で盤面を離れた後も、能力消去を受けていない限り後続の召喚時スキルを最後まで発動させる
       const canTriggerSkill = b.includes(c)
@@ -1730,8 +1823,25 @@ export async function resolveOnPlaySkill(o, l, c) {
         // 現在処理中のスキルの後続で待機している未解決のアクティブスキル群を抽出
         const remainingSkills = skillsToResolve
           .slice(i + 1)
-          .filter((s) => ACTIVE_SKILLS.includes(s.id));
+          .map((entry) => entry.snapshot)
+          .filter((s) => s && ACTIVE_SKILLS.includes(s.id));
         c.pendingSkills = remainingSkills;
+
+        // choice / force / supremacy 解決時は開始時点のスナップショット選択肢を固定して渡す
+        const resolvedSkObj =
+          sk.id === 'choice' || sk.id === 'force'
+            ? {
+                ...sk,
+                _sourceChoices: sk._sourceChoices || initialChoices,
+                _sourceChoices2: sk._sourceChoices2 || initialChoices2,
+              }
+            : sk.id === 'supremacy'
+              ? {
+                  ...sk,
+                  _sourceSupremacySkills:
+                    sk._sourceSupremacySkills || initialSupremacySkills,
+                }
+              : sk;
 
         await resolveActiveSkillEffect(
           o,
@@ -1739,13 +1849,13 @@ export async function resolveOnPlaySkill(o, l, c) {
           c,
           sk.id,
           sk.value,
-          sk,
+          resolvedSkObj,
           remainingSkills
         );
 
         // 1つのスキル解決完了時に当該スキルを発動済みとし、盤面バッジ（集約カウント含む）を即座に更新
-        if (typeof sk === 'object' && sk !== null) {
-          sk.triggered = true;
+        if (typeof sourceRef === 'object' && sourceRef !== null) {
+          sourceRef.triggered = true;
         }
         if (GameState.isBattleEnded) break;
         await sleep(50);

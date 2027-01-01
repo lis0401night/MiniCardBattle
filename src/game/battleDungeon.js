@@ -99,6 +99,7 @@ export function initBattleDungeon() {
     GameState.dungeonCards = [];
     GameState.dungeonOpponents = [];
     GameState.playerDeckSelection = null; // デッキ状態をリセットしレンタル構成を優先
+    GameState.playerSpecialDeckSelection = [];
     delete GameState.dungeonPlayerHP; // HPをリセット（MAXから開始）
     GameState.dungeonState = 'select_rental_deck';
 
@@ -132,6 +133,9 @@ function syncDungeonDeckLeaderId(charId) {
       const deckCards = (GameState.playerDeckSelection || [])
         .map((c) => (typeof c === 'string' ? c : c?.id || c?.baseId))
         .filter(Boolean);
+      const specialDeckCards = (GameState.playerSpecialDeckSelection || [])
+        .map((c) => (typeof c === 'string' ? c : c?.id || c?.baseId))
+        .filter(Boolean);
       // 現在選択中のスキン設定を引き継ぎ、キャラクター画像の不整合を防止する
       const sanitizedSkins = {};
       if (GameState.playerSkins?.[charId]) {
@@ -145,6 +149,7 @@ function syncDungeonDeckLeaderId(charId) {
         playerSkins: sanitizedSkins,
         premiumCards: [...(GameState.premiumCards || [])],
         cards: deckCards,
+        specialCards: specialDeckCards,
       };
       localStorage.setItem(
         'mini_card_battle_dungeon_deck_obj',
@@ -205,6 +210,7 @@ export function saveDungeonProgress() {
     winStreak: GameState.dungeonWinStreak,
     cards: GameState.dungeonCards,
     deck: (GameState.playerDeckSelection || []).map((c) => c.id), // デッキ構成を保存
+    specialDeck: (GameState.playerSpecialDeckSelection || []).map((c) => c.id), // 特殊デッキ構成を保存
     charId: charId, // キャラクターIDを軽量保存
     playerConfig: savedPlayerConfig,
     opponents: lightweightOpponents,
@@ -262,6 +268,14 @@ export function loadDungeonProgress() {
         })
         .filter(Boolean);
     }
+    GameState.playerSpecialDeckSelection = Array.isArray(data.specialDeck)
+      ? data.specialDeck
+          .map((id) => {
+            const template = CARD_MASTER.find((c) => c.id === id);
+            return template ? { ...template } : null;
+          })
+          .filter(Boolean)
+      : [];
 
     // マスタデータ（CARD_MASTER / CHARACTERS）から対戦相手情報を動的復元
     let restoredOpponents = (data.opponents || [])
@@ -361,6 +375,14 @@ export async function selectRentalDeck(deckData) {
         return template ? { ...template } : null;
       })
       .filter(Boolean);
+    GameState.playerSpecialDeckSelection = Array.isArray(deckData.specialDeck)
+      ? deckData.specialDeck
+          .map((id) => {
+            const template = CARD_MASTER.find((c) => c.id === id);
+            return template ? { ...template } : null;
+          })
+          .filter(Boolean)
+      : [];
 
     // モブカードリーダーの場合はロード済み言語の最新台詞へ再同期したプレイヤー設定を適用
     const rawPlayerConfig = deckData.originalData;

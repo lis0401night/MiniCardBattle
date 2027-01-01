@@ -2319,19 +2319,55 @@ h2 {
 }
 
 .deck-info {
-  font-size: 1rem;
+  font-size: 0.9rem;
   font-weight: normal;
   color: #ffffff;
   background: rgba(15, 23, 42, 0.45);
   border: 1px solid #475569;
   border-radius: 8px;
-  padding: 4px 10px;
+  padding: 4px 8px;
   align-self: flex-end;
   margin-top: 4px;
   margin-right: 2px;
   margin-left: 25px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+}
+
+.deck-zone-btn {
+  padding: 3px 6px;
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.deck-zone-btn--special {
+  background: #4c1d95;
+  border-color: #a855f7;
+  color: #f5f3ff;
+}
+
+.deck-zone-btn--special:active {
+  background: #3b0764;
+}
+
+.deck-zone-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 6px;
+  border-radius: 6px;
+  font-size: 0.72rem;
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.deck-zone-chip--special {
+  background: rgba(76, 29, 149, 0.75);
+  border: 1px solid #a855f7;
+  color: #e9d5ff;
 }
 
 .action-btn {

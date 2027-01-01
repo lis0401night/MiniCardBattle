@@ -40,6 +40,8 @@ if (!$data || !isset($data['uuid']) || !isset($data['name']) || !isset($data['ch
 $uuid = preg_replace('/[^a-z0-9-]/', '', $data['uuid']);
 $character = preg_replace('/[^a-z0-9_]/', '', $data['character']);
 $deck = sanitizeDeckList($data['deck'] ?? null);
+$hasSpecialDeck = array_key_exists('special_deck', $data);
+$specialDeck = $hasSpecialDeck ? sanitizeSpecialDeckList($data['special_deck'] ?? null) : [];
 $timestamp = time();
 
 if (strlen($uuid) < 10 || count($deck) !== 20 || $character === '') {
@@ -92,6 +94,8 @@ $updateResult = modifyPlayerDataWithLock($uuid, function (array &$player_data, a
     $hasName,
     $character,
     $deck,
+    $hasSpecialDeck,
+    $specialDeck,
     $hasStage,
     $stage,
     $hasSkin,
@@ -142,6 +146,11 @@ $updateResult = modifyPlayerDataWithLock($uuid, function (array &$player_data, a
     }
     $player_data['character'] = $character;
     $player_data['deck'] = $deck;
+    if ($hasSpecialDeck) {
+        $player_data['special_deck'] = $specialDeck;
+    } elseif ($playerResult['status'] === 'new') {
+        $player_data['special_deck'] = [];
+    }
     $player_data['timestamp'] = $timestamp;
     $player_data['lastAccessAt'] = $timestamp;
 }, $name);

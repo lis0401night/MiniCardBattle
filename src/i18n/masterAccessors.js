@@ -528,7 +528,8 @@ const JA_POPUP_NAME_TO_ID = (() => {
   map.set('加護', { kind: 'status', id: 'valkyria_guard' });
   map.set('神出', { kind: 'skill', id: 'teleport' });
   map.set('移動', { kind: 'skill', id: 'move' });
-  map.set('覚醒(伝説)', { kind: 'skill', id: 'awake_legendary' });
+  // TODO: 内部ID 'awake_legendary' は将来 'transform_legendary' 等へリネーム予定
+  map.set('変身(伝説)', { kind: 'skill', id: 'awake_legendary' });
   map.set('強化(虚)', { kind: 'skill', id: 'buff_void' });
   map.set('狙撃(虚)', { kind: 'skill', id: 'snipe_void' });
   map.set('回復(虚)', { kind: 'skill', id: 'heal_void' });
@@ -560,7 +561,8 @@ export function resolveSkillPopupLabel(skillOrStatusId, fallbackJaName = '') {
 
   const POPUP_SHORT_NAMES = {
     double_strike: '2x Strike',
-    awake_legendary: 'Awaken(L)',
+    // TODO: 内部ID 'awake_legendary' は将来 'transform_legendary' 等へリネーム予定
+    awake_legendary: 'Transform(L)',
   };
   const resolvePopupSkillName = (skillId) =>
     POPUP_SHORT_NAMES[skillId] || getSkillName(skillId);

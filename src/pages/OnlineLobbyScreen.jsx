@@ -100,6 +100,13 @@ export default function OnlineLobbyScreen() {
           isSelfDeck: true,
           activeDeck,
         });
+        const specialDeckCards = normalizeDeckCardTemplates(
+          activeDeck.specialCards || [],
+          {
+            isSelfDeck: true,
+            activeDeck,
+          }
+        );
 
         const selSkin = activeDeck.playerSkins
           ? activeDeck.playerSkins[selLeaderId]
@@ -109,6 +116,7 @@ export default function OnlineLobbyScreen() {
           name: storedName,
           leaderConfig: chara,
           deck: deckCards,
+          specialDeck: specialDeckCards,
           playmat: activeDeck.playmatId || null,
           skin: selSkin || null,
           stage: selStage,
@@ -119,6 +127,7 @@ export default function OnlineLobbyScreen() {
           name: storedName,
           leaderConfig: CHARACTERS.android,
           deck: [],
+          specialDeck: [],
           playmat: null,
           skin: null,
           stage: selStage,
@@ -171,12 +180,24 @@ export default function OnlineLobbyScreen() {
         deck: normalizeDeckCardTemplates(meData.leaderConfig.deck, {
           isSelfDeck: true,
         }),
+        specialDeck: normalizeDeckCardTemplates(
+          meData.leaderConfig.specialDeck || [],
+          {
+            isSelfDeck: true,
+          }
+        ),
       };
       GameState.enemyConfig = {
         ...opData.leaderConfig.leaderConfig,
         deck: normalizeDeckCardTemplates(opData.leaderConfig.deck, {
           isSelfDeck: false,
         }),
+        specialDeck: normalizeDeckCardTemplates(
+          opData.leaderConfig.specialDeck || [],
+          {
+            isSelfDeck: false,
+          }
+        ),
       };
 
       GameState.playerConfig.playmat = meData.leaderConfig.playmat || null;

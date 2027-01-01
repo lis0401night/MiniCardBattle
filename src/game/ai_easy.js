@@ -2,11 +2,13 @@ import { GameState } from '../state/gameState.js';
 import {
   debugLog,
   getCardCurrentPower,
+  getCardMaterialSlots,
   getSeededRandom,
   hasSkill,
   matchesAssembleTarget,
   matchesCardIds,
   matchesCardKeyword,
+  matchesEvolveTarget,
   matchesInvokeTarget,
   matchesPuppetTarget,
   matchesResurrectTarget,
@@ -15,7 +17,11 @@ import {
 } from '../utils/gameUtils.js';
 import { simulateMove } from './ai_normal.js';
 import { getValidSummonLanes } from './battle/index.js';
-import { isReverseActive, PORTENT_THRESHOLD_HP } from './engine.js';
+import {
+  isReverseActive,
+  isWatchActive,
+  PORTENT_THRESHOLD_HP,
+} from './engine.js';
 
 /**
  * ミニカードバトル - 敵AIロジック（初級・ランダム版）
@@ -51,22 +57,39 @@ export function getEasyDecision() {
       let validSpaces = [];
       if (hasSkill(card, 'legendary')) {
         validSpaces = [1].filter((l) => mySealedLanes[l] === 0);
+      } else if (hasSkill(card, 'left_wing')) {
+        validSpaces = [0].filter((l) => mySealedLanes[l] === 0);
+      } else if (hasSkill(card, 'right_wing')) {
+        validSpaces = [2].filter((l) => mySealedLanes[l] === 0);
       } else if (hasSkill(card, 'takeover')) {
         validSpaces = [...occupiedLanes];
       } else {
-        // 1ターン目の制限 (先攻RED)
-        if (GameState.turnCount === 1 && GameState.firstPlayer === 'red') {
-          validSpaces = [1].filter((l) => mySealedLanes[l] === 0);
+        // 空きを優先するが、空きがなければ上書きも候補
+        if (emptyLanes.length > 0) {
+          validSpaces = [...emptyLanes];
         } else {
-          // 空きを優先するが、空きがなければ上書きも候補
-          if (emptyLanes.length > 0) {
-            validSpaces = [...emptyLanes];
-          } else {
-            validSpaces = [0, 1, 2].filter((l) => mySealedLanes[l] === 0);
-          }
+          validSpaces = [0, 1, 2].filter((l) => mySealedLanes[l] === 0);
         }
       }
 
+      // 1ターン目の制限 (先攻RED: 中央レーンのみ召喚可能。左翼・右翼との複合時は合法レーンなしとなる)
+      if (GameState.turnCount === 1 && GameState.firstPlayer === 'red') {
+        validSpaces = validSpaces.filter((l) => l === 1);
+      }
+      if (hasSkill(card, 'legendary')) {
+        validSpaces = validSpaces.filter((l) => l === 1);
+      }
+      if (hasSkill(card, 'left_wing')) {
+        validSpaces = validSpaces.filter((l) => l === 0);
+      }
+      if (hasSkill(card, 'right_wing')) {
+        validSpaces = validSpaces.filter((l) => l === 2);
+      }
+      if (hasSkill(card, 'takeover')) {
+        validSpaces = validSpaces.filter(
+          (idx) => GameState.enemyBoard[idx] !== null
+        );
+      }
       if (hasSkill(card, 'challenge')) {
         validSpaces = validSpaces.filter(
           (idx) => GameState.playerBoard[idx] !== null
@@ -220,6 +243,7 @@ export function isImmediatelySelfDestructiveOnPlay(
     'summon', // 召喚（追加ユニット召喚）
     'assemble', // 召集（デッキからの召喚）
     'invoke', // 招来（手札・場のカードを捨てて降臨カードを召喚）
+    'evolve', // 覚醒（旧名: 進化。手札・場のカードを素材として捨てて特殊デッキから召喚。※TODO: 内部ID将来リネーム予定）
     'call', // 号令（デッキトップ召喚）
     'clone', // 分身（隣接分身配置）
     'resurrect', // 復活（自墓地配置）
@@ -328,7 +352,9 @@ export function canResolveStandaloneSkill(
       );
 
     case 'call': {
-      // 号令（デッキトップから召喚）: 自身のデッキトップに対象カードが存在するか判定
+      // 号令（デッキトップから召喚）: 監視発動時は召喚不可
+      if (isWatchActive(gameState)) return false;
+      // 自身のデッキトップに対象カードが存在するか判定
       const deck = myDeck || [];
       if (deck.length === 0) return false;
       const topCard = deck[deck.length - 1];
@@ -352,7 +378,9 @@ export function canResolveStandaloneSkill(
     }
 
     case 'assemble': {
-      // 召集（デッキ内から条件合致カードを召喚）: 自身のデッキ内に対象カードが存在するか判定
+      // 召集（デッキ内から条件合致カードを召喚）: 監視発動時は召喚不可
+      if (isWatchActive(gameState)) return false;
+      // 自身のデッキ内に対象カードが存在するか判定
       const deck = myDeck || [];
       if (deck.length === 0) return false;
 
@@ -384,6 +412,10 @@ export function canResolveStandaloneSkill(
 
     case 'invoke': {
       // 招来（手札・自陣カードを捨て、合計パワー以下の降臨カードを手札・山札から召喚）
+      // 相手盤面に「監視（watch）」が存在する場合、デッキからの召喚は不可（手札からの召喚のみ可）
+      const oppHasWatch = (oppBoard || []).some(
+        (bCard) => bCard && hasSkill(bCard, 'watch')
+      );
       const hand = (myHand || []).filter((hCard) => hCard && hCard !== card);
       const deck = myDeck || [];
       let maxTotalPower = getCardCurrentPower(card);
@@ -395,8 +427,57 @@ export function canResolveStandaloneSkill(
       }
       return (
         hand.some((hCard) => matchesInvokeTarget(hCard, maxTotalPower)) ||
-        deck.some((dCard) => matchesInvokeTarget(dCard, maxTotalPower))
+        (!oppHasWatch &&
+          deck.some((dCard) => matchesInvokeTarget(dCard, maxTotalPower)))
       );
+    }
+
+    case 'evolve': {
+      // 進化（手札・自陣カードを素材として捨て、完全一致する特殊デッキカードを召喚）
+      // 相手盤面に「監視（watch）」が存在する場合は自身の素材破棄では解除できないため不可
+      const oppHasWatch = (oppBoard || []).some(
+        (bCard) => bCard && hasSkill(bCard, 'watch')
+      );
+      if (oppHasWatch) return false;
+      const myWatchCards = presentBoardCards.filter((bCard) =>
+        hasSkill(bCard, 'watch')
+      );
+      const specialDeck = isBlue
+        ? gameState?.playerSpecialDeck || []
+        : gameState?.enemySpecialDeck || [];
+      if (!Array.isArray(specialDeck) || specialDeck.length === 0) return false;
+      const pool = [
+        card,
+        ...presentBoardCards,
+        ...(myHand || []).filter((hCard) => hCard && hCard !== card),
+      ];
+      return specialDeck.some((spCard) => {
+        const slots = getCardMaterialSlots(spCard);
+        if (!slots || slots.length === 0 || slots.length > pool.length) {
+          return false;
+        }
+        const chosen = [];
+        const dfs = (startIdx) => {
+          if (chosen.length === slots.length) {
+            // 自陣盤面に監視カードがある場合、全ての監視カードを素材として捨て切る必要がある
+            if (
+              myWatchCards.length > 0 &&
+              !myWatchCards.every((wCard) => chosen.includes(wCard))
+            ) {
+              return false;
+            }
+            return matchesEvolveTarget(spCard, chosen);
+          }
+          const remainNeeded = slots.length - chosen.length;
+          for (let i = startIdx; i <= pool.length - remainNeeded; i++) {
+            chosen.push(pool[i]);
+            if (dfs(i + 1)) return true;
+            chosen.pop();
+          }
+          return false;
+        };
+        return dfs(0);
+      });
     }
 
     case 'resurrect': {

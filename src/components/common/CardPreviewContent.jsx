@@ -264,6 +264,9 @@ function CardPreviewContent({
   const renderDescContent = (descContent) => {
     if (Array.isArray(descContent)) {
       return descContent.map((seg, i) => {
+        if (seg.type === 'br') {
+          return <br key={i} />;
+        }
         if (seg.type === 'link') {
           return (
             <span
@@ -1136,10 +1139,10 @@ function CardPreviewContent({
 
                     const targetChoices =
                       sk.id === 'supremacy'
-                        ? cardSupremacySkills
+                        ? sk._sourceSupremacySkills || cardSupremacySkills
                         : sk.choiceGroup === 2
-                          ? cardChoices2
-                          : cardChoices;
+                          ? sk._sourceChoices2 || cardChoices2
+                          : sk._sourceChoices || cardChoices;
 
                     if (
                       isAccordionSkill &&
